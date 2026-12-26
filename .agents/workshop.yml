@@ -1,0 +1,5 @@
+# The repositories this foyer holds, and what each one's setup answered
+# (config/client_mode.yml). Versioned at the foyer, never in a client's repository.
+trees:
+  - {path: ., family: internal, lot_end: last_commit, agent_push: false, ship: false,
+  doc: [], remote: 'git@github-perso:adrien-parasote/ha-sci-fi.git'}

@@ -10,6 +10,7 @@ import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
 import type { BridgeStoveConfig } from '../config.js';
 import { readSlotOrWarn, warnOnce } from '../bridge-warn.js';
+import { isUnusable } from '../../../utils/entity-state.js';
 import { normalizePelletPct } from '../../../utils/pellet.js';
 import '../../../components/sf-icon/sf-icon.js';
 import '../../../components/sf-circle-progress-bar.js';
@@ -36,8 +37,6 @@ const STOVE_OFF_STATES = new Set([
   'cooling',
   'cold_start_off',
   'wood_burning_off',
-  'unknown',
-  'unavailable',
 ]);
 
 @localized()
@@ -68,9 +67,9 @@ export class SfBridgeStove extends LitElement {
 
     // Stove on/off — membership, not equality (see STOVE_OFF_STATES)
     const rawStatus: string | undefined = this.hass.states[this.config.status]?.state;
-    const statusAbsent = rawStatus === undefined;
-    if (statusAbsent) warnOnce('not-found', this.config.status);
-    const isOn = !statusAbsent && !STOVE_OFF_STATES.has(rawStatus);
+    if (rawStatus === undefined) warnOnce('not-found', this.config.status);
+    const statusUnusable = isUnusable(rawStatus);
+    const isOn = !statusUnusable && !STOVE_OFF_STATES.has(rawStatus as string);
 
     return html`
       <div class="bridge-section">
@@ -86,8 +85,8 @@ export class SfBridgeStove extends LitElement {
             style="--icon-color: ${isOn ? 'var(--sf-warning, #ffd60a)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'};"
             .connection="${this.hass.connection}"
           ></sf-icon>
-          <span class="stove-status-chip ${isOn ? 'stove-on' : 'stove-off'} ${statusAbsent ? 'stove-unknown' : ''}">
-            ${statusAbsent ? '--' : isOn ? msg('Active') : msg('Inactive')}
+          <span class="stove-status-chip ${isOn ? 'stove-on' : 'stove-off'} ${statusUnusable ? 'stove-unknown' : ''}">
+            ${statusUnusable ? '--' : isOn ? msg('Active') : msg('Inactive')}
           </span>
         </div>
 

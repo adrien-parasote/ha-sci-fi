@@ -706,7 +706,7 @@ export const bridgeStyles = css`
 ├── [SI config.smoke_switch] .toggle-row.siren-row (flex-row, align-center)
 │   ├── sf-icon (mdi:alarm-light, --sf-accent-on si state = 'on', sinon --sf-text-disabled)
 │   ├── .toggle-name msg('Sirens') (flex: 1) — .toggle-on | .toggle-off | .toggle-unknown (entité absente ou unavailable/unknown)
-│   └── toggle partagé renderSfToggle (désactivé si l'entité est absente ou unavailable/unknown) → switch.turn_on / switch.turn_off
+│   └── toggle partagé renderSfToggle (désactivé si l'entité est absente ou unavailable/unknown) → <domaine de l'entité>.turn_on / .turn_off
 │
 ├── [SI config.toggles?.length] .alerts-toggles-row (flex-col, gap: 4px)
 │   └── [per toggle] .toggle-row (flex-row, align-center)
@@ -871,7 +871,7 @@ private _setSliderValue(entity: string, value: number): void {
 }
 ```
 
-> L'event `input` du range slider appelle `_setSliderValue` en debounce 300ms (évite les appels WS trop fréquents).
+> L'event `input` du range slider appelle `_setSliderValue` en debounce 300ms (évite les appels WS trop fréquents). La valeur choisie s'affiche tout de suite, puis le curseur revient à l'état de HA : dès que cet état change sans envoi en attente, si l'appel échoue, ou si la section est retirée de la page.
 
 ---
 
@@ -940,7 +940,7 @@ private _setSliderValue(entity: string, value: number): void {
 |----------|--------|-------|
 | `pelletQty` | `parseFloat(hass.states[config.pellet_quantity]?.state)` | 0.0–1.0 (ratio) |
 | `pelletStock` | `parseInt(hass.states[config.pellet_stock]?.state)` | nb sacs |
-| `isOn` | `raw !== undefined && !STOVE_OFF_STATES.has(raw)`, où `raw = hass.states[config.status]?.state` | boolean — voir la note ci-dessous |
+| `isOn` | `!isUnusable(raw) && !STOVE_OFF_STATES.has(raw)` (`isUnusable` : absente, `unavailable` ou `unknown` → `--`), où `raw = hass.states[config.status]?.state` | boolean — voir la note ci-dessous |
 | `isLow` | `pelletQty < (config.low_threshold ?? 0.3)` | boolean |
 
 > [!IMPORTANT]
@@ -958,7 +958,6 @@ private _setSliderValue(entity: string, value: number): void {
 > ```typescript
 > const STOVE_OFF_STATES = new Set([
 >   'off', 'cooling', 'cold_start_off', 'wood_burning_off',
->   'unknown', 'unavailable',
 > ]);
 > ```
 >
@@ -1484,7 +1483,7 @@ title="${msg('Équipage')}"
 | `hass` absent | `SciFiBaseCard` guard | — | Carte vide transparente | — |
 | Section config absente | `config.section === undefined` | Section non rendue | Sections définies restent visibles | — |
 | Entité absente de `hass.states` | `hass.states[id]?.state === undefined` | Indicateur individuel affiche `--` sur un emplacement de valeur (pastille fumée, occupation, cycle, consommable, statut poêle, valeur du slider) ou `Unavailable` sur une étiquette d'état (accès, véhicule) ; ailleurs un état neutre (ni « on/ok » ni « off/idle ») et les contrôles liés sont désactivés. Une `entity` vide n'est jamais journalisée | Section reste visible | `console.warn('[sf-bridge] entity not found:', id)` **une fois par entité** (`Set` de module, vidé par `setConfig()`) |
-| Entité `unavailable` / `unknown` | `state === 'unavailable'` ou `'unknown'` | Valeur affichée en gris désaturé ; sur un emplacement numérique (pellet, stock, puissance EV) : `--` | Section reste visible | `—` ; `console.warn('[sf-bridge] non-numeric state:', id)` une fois par entité sur les trois emplacements numériques |
+| Entité `unavailable` / `unknown` | `state === 'unavailable'` ou `'unknown'` | Comme une entité absente : `--` ou état neutre, contrôle lié désactivé, jamais « on/ok » ni « off/idle ». Trois exceptions, inchangées : équipage (`persons`), accès (`access.items`) et boutons d'action (`actions.items`) | Section reste visible | `—` ; `console.warn('[sf-bridge] non-numeric state:', id)` une fois par entité sur les trois emplacements numériques |
 | `callService` echec (toggle/cover/etc.) | `.catch((e) => ...)` | Aucun message visible — log console | État HA inchangé | `console.error('[sf-bridge] callService error:', e)` |
 | `pellet_quantity` non numérique | `!Number.isFinite(parseFloat(state))` ou valeur `< 0` | Afficher `-- %`, cacher barre | Stock sacs reste visible | `console.warn('[sf-bridge] non-numeric state:', id)` une fois par entité (`Set` vidé par `setConfig()`) |
 | EV power non numérique | `!Number.isFinite(parseFloat(state))` ou valeur `< 0` | Afficher `-- W`, "Indisponible" | Section reste visible | `console.warn('[sf-bridge] non-numeric state:', id)` une fois par entité (`Set` vidé par `setConfig()`) |

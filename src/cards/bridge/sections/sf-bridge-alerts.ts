@@ -13,8 +13,8 @@ import { bridgeStyles } from '../styles.js';
 import type { BridgeAlertsConfig } from '../config.js';
 import { bridgeCall } from '../bridge-call.js';
 import { warnOnce } from '../bridge-warn.js';
+import { isUnusable } from '../../../utils/entity-state.js';
 import { renderSfToggle } from '../bridge-toggle.js';
-import { DOMAIN } from '../../../types/domains.js';
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-alerts';
@@ -66,8 +66,8 @@ export class SfBridgeAlerts extends LitElement {
       <div class="alerts-smoke-row">
         ${this.config.smoke.map(entry => {
           const stateObj = this.hass.states[entry.entity];
-          const absent = stateObj === undefined;
-          if (absent) warnOnce('not-found', entry.entity);
+          if (stateObj === undefined) warnOnce('not-found', entry.entity);
+          const unusable = isUnusable(stateObj?.state);
           const isActive = stateObj?.state === 'on';
           // Use smoke-detector-variant icons (user spec)
           const icon = entry.icon ?? (isActive
@@ -75,10 +75,10 @@ export class SfBridgeAlerts extends LitElement {
             : 'mdi:smoke-detector-variant');
 
           return html`
-            <div class="smoke-chip ${absent ? 'smoke-unknown' : isActive ? 'smoke-active' : 'smoke-ok'}">
+            <div class="smoke-chip ${unusable ? 'smoke-unknown' : isActive ? 'smoke-active' : 'smoke-ok'}">
               <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
               <span class="smoke-name">${entry.name}</span>
-              ${absent
+              ${unusable
                 ? html`<span class="smoke-state-placeholder">--</span>`
                 : html`<sf-icon
                     icon="${isActive ? 'mdi:alert-circle' : 'mdi:check-circle'}"
@@ -98,7 +98,7 @@ export class SfBridgeAlerts extends LitElement {
     const stateObj = this.hass.states[id];
     if (stateObj === undefined) warnOnce('not-found', id);
     const state: string | undefined = stateObj?.state;
-    const unusable = state === undefined || state === 'unavailable' || state === 'unknown';
+    const unusable = isUnusable(state);
     const isOn = state === 'on';
     return html`
       <div class="toggle-row siren-row">
@@ -119,9 +119,9 @@ export class SfBridgeAlerts extends LitElement {
       <div class="alerts-toggles-row">
         ${this.config.toggles.map(entry => {
           const stateObj = this.hass.states[entry.entity];
-          const absent = stateObj === undefined;
-          if (absent) warnOnce('not-found', entry.entity);
-          const state = stateObj?.state ?? 'off';
+          if (stateObj === undefined) warnOnce('not-found', entry.entity);
+          const state: string | undefined = stateObj?.state;
+          const unusable = isUnusable(state);
           const isOn = state === 'on' || state === 'enabled';
           const icon = entry.icon ?? toggleDefaultIcon(entry.entity);
           return html`
@@ -133,8 +133,8 @@ export class SfBridgeAlerts extends LitElement {
                 .connection="${this.hass.connection}"
               ></sf-icon>
               <!-- Name colored to match state -->
-              <span class="toggle-name ${absent ? 'toggle-unknown' : isOn ? 'toggle-on' : 'toggle-off'}">${entry.name}</span>
-              ${renderSfToggle(absent, isOn, () => this._toggle(entry.entity, isOn, entry.name))}
+              <span class="toggle-name ${unusable ? 'toggle-unknown' : isOn ? 'toggle-on' : 'toggle-off'}">${entry.name}</span>
+              ${renderSfToggle(unusable, isOn, () => this._toggle(entry.entity, isOn, entry.name))}
             </div>
           `;
         })}
@@ -145,8 +145,8 @@ export class SfBridgeAlerts extends LitElement {
   private _renderOccupancy(): TemplateResult | typeof nothing {
     if (this.config.occupancy === undefined || this.config.occupancy === null) return nothing;
     const stateObj = this.hass.states[this.config.occupancy];
-    const absent = stateObj === undefined;
-    if (absent) warnOnce('not-found', this.config.occupancy);
+    if (stateObj === undefined) warnOnce('not-found', this.config.occupancy);
+    const unusable = isUnusable(stateObj?.state);
     const isOccupied = stateObj?.state === 'on';
     return html`
       <div class="occupancy-badge">
@@ -155,19 +155,20 @@ export class SfBridgeAlerts extends LitElement {
           style="--icon-color: ${isOccupied ? 'var(--sf-accent-on, #00ff9d)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'};"
           .connection="${this.hass.connection}"
         ></sf-icon>
-        <span class="occupancy-pill ${absent ? 'unknown' : isOccupied ? 'occupied' : 'empty'}">
-          ${absent ? '--' : isOccupied ? msg('Occupied') : msg('Empty')}
+        <span class="occupancy-pill ${unusable ? 'unknown' : isOccupied ? 'occupied' : 'empty'}">
+          ${unusable ? '--' : isOccupied ? msg('Occupied') : msg('Empty')}
         </span>
       </div>
     `;
   }
 
   private _toggleSiren(entity: string, isOn: boolean): void {
+    const [domain, service] = toggleService(entity, isOn);
     void bridgeCall(
       this,
       this.hass,
-      DOMAIN.SWITCH,
-      isOn ? 'turn_off' : 'turn_on',
+      domain,
+      service,
       { entity_id: entity },
       isOn ? msg('Sirens off') : msg('Sirens on')
     );

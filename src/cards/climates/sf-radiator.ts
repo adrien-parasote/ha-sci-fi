@@ -5,6 +5,7 @@ import { sciFiCommonStyles } from '../../styles/common.js';
 import '../../components/sf-wheel.js';
 import '../../components/buttons/sf-button-card-select.js';
 import { RADIATOR_SVG } from './radiator-svg.js';
+import { temperatureChoices } from './temperature-wheel.js';
 
 const STATE_CLIMATE_HEAT = 'heat';
 const STATE_CLIMATE_COOL = 'cool';
@@ -246,8 +247,7 @@ export class SciFiRadiator extends LitElement {
   }
 
   private __displayleft(): TemplateResult {
-    const temp = this.climateEntity.attributes.temperature || 0;
-    const minTemp = this.climateEntity.attributes.min_temp || 0;
+    const choices = temperatureChoices(this.climateEntity.attributes);
     return html`
       <div class="select-temperature">
         <div class="display">
@@ -255,13 +255,13 @@ export class SciFiRadiator extends LitElement {
           <div class="h-path"></div>
         </div>
         <sf-wheel
-          .items=${this.__getTemperatureItems()}
-          selected-id="${String(temp - minTemp)}"
+          .items=${this.__getTemperatureItems(choices)}
+          selected-id="${String(Number(this.climateEntity.attributes.temperature))}"
           @wheel-change="${this.__select}"
-          ?disabled=${[STATE_CLIMATE_AUTO, STATE_CLIMATE_OFF].includes(
-            this.climateEntity.state
-          )}
+          ?disabled=${choices.length === 0 ||
+          [STATE_CLIMATE_AUTO, STATE_CLIMATE_OFF].includes(this.climateEntity.state)}
           in-line
+          no-wrap
         ></sf-wheel>
       </div>
       ${this.__getCurrentTemperature()}
@@ -430,20 +430,14 @@ export class SciFiRadiator extends LitElement {
       });
   }
 
-  private __getTemperatureItems(): any[] {
-    const maxTemp = this.climateEntity.attributes.max_temp || 30;
-    const minTemp = this.climateEntity.attributes.min_temp || 7;
-    const length = maxTemp - minTemp + 1;
-    
-    return Array.from({ length }).map((_, idx) => {
-      const val = idx + minTemp;
-      return {
-        id: String(idx),
-        action: 'temperature',
-        text: `${val}${this.unit}`,
-        value: val,
-      };
-    });
+  private __getTemperatureItems(choices: readonly number[]): any[] {
+    if (choices.length === 0) return [{ id: 'none', text: '--' }];
+    return choices.map((value) => ({
+      id: String(value),
+      action: 'temperature',
+      text: `${value}${this.unit}`,
+      value,
+    }));
   }
 
   private __select(e: CustomEvent): void {

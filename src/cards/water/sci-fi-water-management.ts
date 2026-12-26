@@ -12,9 +12,9 @@ import { fireHassAction } from '../../utils/action.js';
 import { getFloors, getAreasByFloor } from '../../selectors/house.js';
 import { weatherIcon } from '../../components/sf-icon/weather-icon.js';
 import '../../components/editor-inputs/sf-editor-accordion.js';
-
 import { waterStyles } from './styles.js';
 import { DOMAIN } from '../../types/domains.js';
+import { isEntityActive, toggleService } from './water-control.js';
 import { callWS } from '../../utils/ws.js';
 import { ENTITY_ID } from '../../types/entity-ids.js';
 const TAG = 'sci-fi-water-management';
@@ -580,7 +580,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     const isSelected = floor.floor_id === this._activeFloorId;
     const isActive = this._getWaterEntitiesForFloor(floor.floor_id).some(e => {
       const stateObj = this.hass.states[e.entity_id];
-      return stateObj && stateObj.state === 'on';
+      return isEntityActive(e.entity_id, stateObj?.state);
     });
     const icon = floor.icon ?? DEFAULT_FLOOR_ICON;
 
@@ -685,7 +685,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   private _renderEntityRow(entityEntry: any): TemplateResult {
     const stateObj = this.hass.states[entityEntry.entity_id];
-    const isOn = stateObj?.state === 'on';
+    const isOn = isEntityActive(entityEntry.entity_id, stateObj?.state);
     const domain = entityEntry.entity_id.split('.')[0];
     const isSensor = domain === DOMAIN.SENSOR || domain === DOMAIN.NUMBER;
     const isSelect = domain === DOMAIN.SELECT;
@@ -747,7 +747,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     const serviceDomain = new Set<string>([DOMAIN.SWITCH, DOMAIN.VALVE, DOMAIN.AUTOMATION, DOMAIN.INPUT_BOOLEAN]).has(domain) ? domain : DOMAIN.HOMEASSISTANT;
     
     void this.hass
-      .callService(serviceDomain, isOn ? 'turn_off' : 'turn_on', { entity_id: entityId })
+      .callService(serviceDomain, toggleService(domain, isOn), { entity_id: entityId })
       .then(() => {
         const toastText = [msg('Turned on'), msg('Turned off')][isOn ? 1 : 0] as string;
         this._showToast(false, toastText);

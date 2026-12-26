@@ -19,6 +19,7 @@ import {
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import { LANDSPEEDER_SVG } from './landspeeder-svg.js';
+import { isUnusable } from '../../utils/entity-state.js';
 
 const TAG = 'sf-landspeeder';
 
@@ -370,17 +371,18 @@ export class SciFiLandspeeder extends LitElement {
   }
 
   /**
-   * AP#8: a panel whose sensor is not configured is not rendered. Without this
-   * guard `state === 'locked'` was simply false, so a vehicle with no lock
-   * sensor at all was painted exactly like one standing unlocked — in orange.
-   * The battery and charging panels below already honoured the rule; the lock
-   * and fuel panels did not, in the same file.
+   * AP#8: a panel whose sensor is not configured, or gives no reading, is not
+   * rendered: it would be painted exactly like a vehicle standing unlocked.
    */
   private _renderLock(): TemplateResult | typeof nothing {
     const v = this.vehicle!;
     if (!v.lock_status) return nothing;
+    const state = this.hass.states[v.lock_status]?.state;
+    if (isUnusable(state)) return nothing;
 
-    const isLocked = this.hass.states[v.lock_status]?.state === 'locked';
+    // A binary_sensor of class lock is `off` when locked; a lock entity says `locked`.
+    // Ref: https://www.home-assistant.io/integrations/binary_sensor/#device-class
+    const isLocked = state === 'off' || state === 'locked';
     const icon = isLocked ? 'mdi:lock-check-outline' : 'mdi:lock-open-alert-outline';
     return html`
       <div class="lock">

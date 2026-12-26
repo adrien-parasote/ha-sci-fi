@@ -262,7 +262,7 @@ describe('bridge error matrix — absent entities in the other sections', () => 
     card = await mk(hassOf({ 'person.x': 'home', 'switch.a': 'unavailable', 'automation.b': 'unknown' }));
     for (const tag of ['sf-bridge-alerts', 'sf-bridge-automations']) {
       const btn = section(card, tag).querySelector('button.sf-toggle') as HTMLButtonElement;
-      expect(btn.disabled, tag).to.be.false;
+      expect(btn.disabled, tag).to.be.true;
     }
     expect(bridgeWarns()).to.have.length(0);
   });

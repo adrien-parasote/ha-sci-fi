@@ -53,7 +53,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
     const entities = new Set<string>();
     entities.add(ENTITY_ID.SUN);
 
-    const ignored = this.config.ignored_entities ?? [];
+    const ignored = this._ignoredIds;
     for (const entityId of Object.keys(this.hass?.states || {})) {
       if (entityId.startsWith(`${DOMAIN.LIGHT}.`) && !ignored.includes(entityId)) {
         entities.add(entityId);
@@ -61,6 +61,10 @@ export class SciFiLightsCard extends SciFiBaseCard {
     }
 
     return Array.from(entities);
+  }
+
+  private get _ignoredIds(): readonly string[] {
+    return this.config.ignored_entities ?? [];
   }
 
   @state() private _activeFloorId: string | null = null;
@@ -80,13 +84,12 @@ export class SciFiLightsCard extends SciFiBaseCard {
       return html`<ha-card><div class="empty-state">${msg('No floor configured')}</div></ha-card>`;
     }
 
-    const ignored = this.config.ignored_entities ?? [];
+    const ignored = this._ignoredIds;
 
     // Helper: light-bearing areas for a floor
     const lightAreas = (floorId: string) =>
       getAreasByFloor(this.hass, floorId).filter(
-        a => getLightEntities(this.hass, a.area_id)
-               .filter(e => !ignored.includes(e.entity_id)).length > 0
+        a => getLightEntities(this.hass, a.area_id, ignored).length > 0
       );
 
 
@@ -127,17 +130,17 @@ export class SciFiLightsCard extends SciFiBaseCard {
     }
 
     const activeLights = this._activeAreaId
-      ? getLightEntities(this.hass, this._activeAreaId).filter(e => !ignored.includes(e.entity_id))
+      ? getLightEntities(this.hass, this._activeAreaId, ignored)
       : [];
 
     // Global house has active lights?
     const houseActive = floors.some(f =>
-      getAreasByFloor(this.hass, f.floor_id).some(a => hasActiveLights(this.hass, a.area_id))
+      getAreasByFloor(this.hass, f.floor_id).some(a => hasActiveLights(this.hass, a.area_id, ignored))
     );
 
     // Current floor stats
     const floorAllLights = areasWithLights.flatMap(a =>
-      getLightEntities(this.hass, a.area_id).filter(e => !ignored.includes(e.entity_id))
+      getLightEntities(this.hass, a.area_id, ignored)
     );
     const floorOnCount = floorAllLights.filter(e => this.hass.states[e.entity_id]?.state === 'on').length;
     const floorTotal = floorAllLights.length;
@@ -157,7 +160,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
               <div class="area-list">
                 ${repeat(areasWithLights, a => a.area_id, (a, idx) => this._renderAreaRow(a, idx))}
               </div>
-              <div class="area-content ${this._activeAreaId && hasActiveLights(this.hass, this._activeAreaId) ? '' : 'area-off'}">
+              <div class="area-content ${this._activeAreaId && hasActiveLights(this.hass, this._activeAreaId, this._ignoredIds) ? '' : 'area-off'}">
                 ${this._renderAreaContent(activeLights)}
               </div>
             ` : html`<div class="empty-state">${msg('No lights configured for this floor')}</div>`}
@@ -208,7 +211,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
     const isSelected = floor.floor_id === this._activeFloorId;
     // Active = ≥1 light ON in any area of this floor
     const isActive = getAreasByFloor(this.hass, floor.floor_id).some(a =>
-      hasActiveLights(this.hass, a.area_id)
+      hasActiveLights(this.hass, a.area_id, this._ignoredIds)
     );
     const icon = floor.icon ?? DEFAULT_FLOOR_ICON;
 
@@ -267,7 +270,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
   private _renderAreaRow(area: HassArea, idx: number): TemplateResult {
     const isSelected = area.area_id === this._activeAreaId;
     // Active = ≥1 light ON in this area
-    const isActive = hasActiveLights(this.hass, area.area_id);
+    const isActive = hasActiveLights(this.hass, area.area_id, this._ignoredIds);
     const icon = area.icon ?? DEFAULT_AREA_ICON;
     const isOdd = idx % 2 === 1;
 
@@ -306,7 +309,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
     }
 
     const area = getAreaById(this.hass, this._activeAreaId);
-    const active = hasActiveLights(this.hass, this._activeAreaId);
+    const active = hasActiveLights(this.hass, this._activeAreaId, this._ignoredIds);
     const overrides = this.config.custom_entities ?? {};
 
     return html`
@@ -395,9 +398,8 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   private _toggleAreaLights(areaId: string, active: boolean): void {
-    const ignored = this.config.ignored_entities ?? [];
-    const entityIds = getLightEntities(this.hass, areaId)
-      .filter(e => !ignored.includes(e.entity_id))
+    const ignored = this._ignoredIds;
+    const entityIds = getLightEntities(this.hass, areaId, ignored)
       .map(l => l.entity_id);
     if (entityIds.length === 0) return;
     void this.hass
@@ -407,10 +409,9 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   private _toggleFloorLights(floorId: string, active: boolean): void {
-    const ignored = this.config.ignored_entities ?? [];
+    const ignored = this._ignoredIds;
     const entityIds = getAreasByFloor(this.hass, floorId).flatMap(a =>
-      getLightEntities(this.hass, a.area_id)
-        .filter(e => !ignored.includes(e.entity_id))
+      getLightEntities(this.hass, a.area_id, ignored)
         .map(l => l.entity_id)
     );
     if (entityIds.length === 0) return;
@@ -421,11 +422,10 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   private _toggleAllLights(active: boolean): void {
-    const ignored = this.config.ignored_entities ?? [];
+    const ignored = this._ignoredIds;
     const entityIds = getFloors(this.hass).flatMap(f =>
       getAreasByFloor(this.hass, f.floor_id).flatMap(a =>
-        getLightEntities(this.hass, a.area_id)
-          .filter(e => !ignored.includes(e.entity_id))
+        getLightEntities(this.hass, a.area_id, ignored)
           .map(l => l.entity_id)
       )
     );

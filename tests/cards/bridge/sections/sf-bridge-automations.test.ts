@@ -324,14 +324,15 @@ describe('sf-bridge-automations', () => {
 
   // ── Slider with hass state fallback ──────────────────────────────────────
 
-  it('slider falls back to entry.min when state is NaN', async () => {
+  it('slider shows -- and rests on entry.min when the entity is unavailable', async () => {
     const el = makeEl();
     el.config = { items: [{ entity: 'input_number.tempo', name: 'Tempo', type: 'slider' as const, min: 5, max: 60 }] };
     el.hass = makeHass({ 'input_number.tempo': makeMockEntity({ entity_id: 'input_number.tempo', state: 'unavailable' }) });
     document.body.appendChild(el);
     await el.updateComplete;
     const valueSpan = el.shadowRoot!.querySelector('.slider-value');
-    expect(valueSpan?.textContent).to.equal('5');
+    expect(valueSpan?.textContent).to.equal('--');
+    expect(el.shadowRoot!.querySelector('input')!.value).to.equal('5');
   });
 
   it('slider shows unit when entry.unit is provided', async () => {

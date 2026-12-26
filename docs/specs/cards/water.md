@@ -29,7 +29,7 @@ A dynamic, spaceship-style dashboard component designed to display and manage wa
 1. **Dynamic Floor Selector**: Hexagonal tabs for floors (e.g., Ground, First Floor, Exterior). Selecting a floor filters the entities shown below. Floor name and a sync button are displayed in a horizontal bar below the selector.
 2. **Label-based Discovery**: Automatically finds and lists any HA entity labeled with `water` (or a custom configured label).
 3. **Smart Entity Controls**:
-   - `switch`, `valve`, `automation`, `input_boolean`: Rendered with an ON/OFF state and a sci-fi toggle switch.
+   - `switch`, `valve`, `automation`, `input_boolean`: Rendered with an ON/OFF state and a sci-fi toggle switch. A `valve` is never `on`: it reads ON while `open` or `opening`, and its toggle calls `valve.close_valve` / `valve.open_valve` (the domain has no `turn_on` / `turn_off`). The floor hexagon counts an open valve as active.
    - `sensor`, `number`, `select`: Rendered with their current value.
 4. **Grouped Accordions**: Entities are grouped by device. Each device gets its own `sf-editor-accordion`. Entities without a device (automations, standalone switches) are grouped under a dedicated "Automations" accordion. Each accordion manages its own expanded/collapsed state independently.
 5. **Execution Log per Accordion**: Every accordion (Automations + each device) shows a filtered execution log displaying state changes for that accordion's entities only.

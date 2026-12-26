@@ -80,7 +80,7 @@ vehicles:
 | `id` | String | ✅ | Unique vehicle identifier |
 | `name` | String | ✅ | Display name |
 | `charging` | String | | `binary_sensor` — charging state |
-| `lock_status` | String | | `binary_sensor` — locked/unlocked |
+| `lock_status` | String | | `binary_sensor` of class `lock` (`off` = locked, `on` = unlocked) or `lock` entity; hidden while unavailable |
 | `location` | String | | `device_tracker` entity |
 | `battery_level` | String | | `sensor` — % battery |
 | `battery_autonomy` | String | | `sensor` — km EV range |

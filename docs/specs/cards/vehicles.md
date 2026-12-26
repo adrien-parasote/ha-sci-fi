@@ -505,7 +505,7 @@ private _toast(error: boolean, text: string): void {
 | Variable | Source | Formula |
 |---|---|---|
 | `isCharging` | `hass.states[v.charging]?.state === 'on'` | boolean |
-| `isLocked` | `hass.states[v.lock_status]?.state` (`'locked'` → true, else false) | boolean |
+| `isLocked` | `hass.states[v.lock_status]?.state`: `'off'` (`binary_sensor` of class `lock`, where `on` means unlocked) or `'locked'` (`lock` entity) → true, any other reading → false. Absent, `unavailable` or `unknown` → the panel is not rendered | boolean |
 | `rawBattery` | `parseFloat(hass.states[v.battery_level]?.state)` | number or NaN |
 | `batteryLevel` | `Math.round(rawBattery / 10) * 10` | 0–100 in steps of 10 |
 | `batteryColor` | `batteryLevel >= 60 → 'green'`, `batteryLevel >= 20 → 'orange'`, `batteryLevel < 20 → 'red'` — on the ROUNDED level, so the colour agrees with the icon. This row used to threshold `rawBattery`, contradicting both § Cross-Spec Contracts and AP#3, and painting 19.6 % red while the icon read `mdi:battery-20`. | string |

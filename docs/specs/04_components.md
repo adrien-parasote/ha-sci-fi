@@ -117,7 +117,7 @@ deferred work, it is a rejected option.
 |---|---|---|
 | `sf-icon` | Spec 05 | Rendering MDI or custom package icons |
 | `sf-toggle-switch` | Spec 05 | Shared styled switch component |
-| `sf-wheel` | Spec 05 | Radial dial — stove + vehicles |
+| `sf-wheel` | Spec 05 | Radial dial — stove + vehicles + climates. Goes round at both ends unless `no-wrap` is set |
 
  ### Consumes
 | Artefact | Provider | Description |

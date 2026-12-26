@@ -104,6 +104,10 @@ export class SciFiWheel extends LitElement {
   @property({ type: Boolean })
   disabled = false;
 
+  /** Stops at both ends instead of going round. */
+  @property({ type: Boolean, attribute: 'no-wrap' })
+  noWrap = false;
+
   protected override render(): TemplateResult {
     return html`
       <div class="container">
@@ -160,6 +164,9 @@ export class SciFiWheel extends LitElement {
   private __findNext(direction: 'up' | 'down' | null): WheelItem | null {
     if (this.items.length === 0) return null;
     let item_idx = this.items.findIndex((e) => e.id === this.selectedId);
+    if (direction && this.noWrap) {
+      return this.items[item_idx + (direction === 'up' ? 1 : -1)] ?? null;
+    }
     if (direction) {
       if (direction === 'up') {
         item_idx = item_idx + 1 >= this.items.length ? 0 : item_idx + 1;

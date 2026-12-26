@@ -1,6 +1,6 @@
 {
   "base": "35f1020",
-  "total": 118,
+  "total": 119,
   "files": {
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
       "AUTOMATION": 3,
@@ -26,9 +26,6 @@
       "HOMEASSISTANT": 1,
       "INPUT_BUTTON": 2,
       "SCRIPT": 2
-    },
-    "src/cards/bridge/sections/sf-bridge-alerts.ts": {
-      "SWITCH": 1
     },
     "src/cards/bridge/sections/sf-bridge-appliances.ts": {
       "BINARY_SENSOR": 1
@@ -113,6 +110,9 @@
       "SELECT": 2,
       "SENSOR": 3,
       "SWITCH": 2,
+      "VALVE": 2
+    },
+    "src/cards/water/water-control.ts": {
       "VALVE": 2
     },
     "src/cards/weather/sci-fi-weather-editor.ts": {

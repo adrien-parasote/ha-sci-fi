@@ -9,13 +9,15 @@ import { DOMAIN } from '../types/domains.js';
 
 /**
  * Returns all light entity entries in a given area.
- * Disabled entities are excluded.
+ * Disabled entities and the `ignored` ids are excluded.
  */
 export function getLightEntities(
   hass: HomeAssistantExt,
-  areaId: string
+  areaId: string,
+  ignored: readonly string[] = []
 ): readonly HassEntityEntry[] {
-  return getEntitiesByAreaAndDomain(hass, areaId, DOMAIN.LIGHT);
+  return getEntitiesByAreaAndDomain(hass, areaId, DOMAIN.LIGHT)
+    .filter(entry => !ignored.includes(entry.entity_id));
 }
 
 /**
@@ -23,9 +25,10 @@ export function getLightEntities(
  */
 export function countActiveLights(
   hass: HomeAssistantExt,
-  areaId: string
+  areaId: string,
+  ignored: readonly string[] = []
 ): number {
-  return getLightEntities(hass, areaId).filter(entry => {
+  return getLightEntities(hass, areaId, ignored).filter(entry => {
     const state = hass.states[entry.entity_id];
     return state?.state === 'on';
   }).length;
@@ -36,7 +39,8 @@ export function countActiveLights(
  */
 export function hasActiveLights(
   hass: HomeAssistantExt,
-  areaId: string
+  areaId: string,
+  ignored: readonly string[] = []
 ): boolean {
-  return countActiveLights(hass, areaId) > 0;
+  return countActiveLights(hass, areaId, ignored) > 0;
 }

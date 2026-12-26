@@ -3,7 +3,7 @@
  * Spec: docs/specs/cards/bridge.md §sf-bridge-automations
  * Slider debounced 300ms to avoid WS flood
  */
-import { html, LitElement, type TemplateResult } from 'lit';
+import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
@@ -11,6 +11,7 @@ import { bridgeStyles } from '../styles.js';
 import type { BridgeAutomationsConfig, BridgeAutomationEntry } from '../config.js';
 import { bridgeCall } from '../bridge-call.js';
 import { warnOnce } from '../bridge-warn.js';
+import { isUnusable } from '../../../utils/entity-state.js';
 import { renderSfToggle } from '../bridge-toggle.js';
 import { DOMAIN } from '../../../types/domains.js';
 import '../../../components/sf-icon/sf-icon.js';
@@ -46,6 +47,14 @@ export class SfBridgeAutomations extends LitElement {
   private _debounceTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
   @state() private _localValues: Map<string, number> = new Map();
 
+  protected override willUpdate(changed: PropertyValues): void {
+    const previous = changed.get('hass') as { states?: Record<string, { state?: string }> } | undefined;
+    if (!previous) return;
+    for (const entity of this._localValues.keys()) {
+      if (previous.states?.[entity]?.state !== this.hass?.states[entity]?.state) this._releaseLocalValue(entity);
+    }
+  }
+
   override render(): TemplateResult {
     if (!this.hass || !this.config?.items?.length) return html``;
     const sectionIcon = this.config.icon ?? 'mdi:robot';
@@ -67,9 +76,9 @@ export class SfBridgeAutomations extends LitElement {
 
   private _renderToggle(entry: BridgeAutomationEntry): TemplateResult {
     const stateObj = this.hass.states[entry.entity];
-    const absent = stateObj === undefined;
-    if (absent) warnOnce('not-found', entry.entity);
-    const state = stateObj?.state ?? 'off';
+    if (stateObj === undefined) warnOnce('not-found', entry.entity);
+    const state: string | undefined = stateObj?.state;
+    const unusable = isUnusable(state);
     const isOn = state === 'on' || state === 'enabled';
     const icon = entry.icon ?? autoDefaultIcon(entry.entity);
 
@@ -81,20 +90,20 @@ export class SfBridgeAutomations extends LitElement {
           style="--icon-color: ${isOn ? 'var(--sf-accent-on, #00ff9d)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'}"
           .connection="${this.hass.connection}"
         ></sf-icon>
-        <span class="auto-name ${absent ? 'toggle-unknown' : isOn ? 'toggle-on' : 'toggle-off'}">${entry.name}</span>
-        ${renderSfToggle(absent, isOn, () => this._toggle(entry.entity, isOn, entry.name))}
+        <span class="auto-name ${unusable ? 'toggle-unknown' : isOn ? 'toggle-on' : 'toggle-off'}">${entry.name}</span>
+        ${renderSfToggle(unusable, isOn, () => this._toggle(entry.entity, isOn, entry.name))}
       </div>
     `;
   }
 
   private _renderSlider(entry: BridgeAutomationEntry): TemplateResult {
     const stateObj = this.hass.states[entry.entity];
-    const absent = stateObj === undefined;
-    if (absent) warnOnce('not-found', entry.entity);
+    if (stateObj === undefined) warnOnce('not-found', entry.entity);
+    const unusable = isUnusable(stateObj?.state);
     const rawValue = parseFloat(stateObj?.state ?? '0');
     const hassValue = isNaN(rawValue) ? (entry.min ?? 0) : rawValue;
-    // Use local value for immediate display feedback
-    const value = this._localValues.get(entry.entity) ?? hassValue;
+    // The value being set shows at once; an unusable entity shows none
+    const value = unusable ? hassValue : this._localValues.get(entry.entity) ?? hassValue;
     const unit = entry.unit ?? '';
     const icon = entry.icon ?? autoDefaultIcon(entry.entity);
 
@@ -103,7 +112,7 @@ export class SfBridgeAutomations extends LitElement {
         <div class="slider-header">
           <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
           <span class="auto-name">${entry.name}</span>
-          <span class="slider-value">${absent ? '--' : `${value}${unit ? `\u00a0${unit}` : ''}`}</span>
+          <span class="slider-value">${unusable ? '--' : `${value}${unit ? `\u00a0${unit}` : ''}`}</span>
         </div>
         <input
           type="range"
@@ -111,7 +120,7 @@ export class SfBridgeAutomations extends LitElement {
           max="${entry.max ?? 100}"
           step="${entry.step ?? 1}"
           .value="${String(value)}"
-          ?disabled="${absent}"
+          ?disabled="${unusable}"
           @input="${(e: Event) => this._onSliderInput(entry, e)}"
         />
       </div>
@@ -131,8 +140,8 @@ export class SfBridgeAutomations extends LitElement {
   }
 
   private _onSliderInput(entry: BridgeAutomationEntry, e: Event): void {
-    // A control bound to an absent entity never calls a service (FR-6.2)
-    if (this.hass.states[entry.entity] === undefined) return;
+    // A control bound to an unusable entity never calls a service (FR-6.2)
+    if (isUnusable(this.hass.states[entry.entity]?.state)) return;
     const target = e.target as HTMLInputElement;
     const value = parseFloat(target.value);
     if (isNaN(value)) return;
@@ -144,13 +153,18 @@ export class SfBridgeAutomations extends LitElement {
     const existing = this._debounceTimers.get(entry.entity);
     if (existing) clearTimeout(existing);
     const timer = setTimeout(() => {
-      this._setSliderValue(entry.entity, value);
       this._debounceTimers.delete(entry.entity);
+      this._setSliderValue(entry.entity, value);
     }, 300);
     this._debounceTimers.set(entry.entity, timer);
   }
 
   private _setSliderValue(entity: string, value: number): void {
+    // The entity may have become unusable while the value waited to be sent
+    if (isUnusable(this.hass.states[entity]?.state)) {
+      this._releaseLocalValue(entity);
+      return;
+    }
     const domain = entity.split('.')[0] as string;
     void bridgeCall(
       this,
@@ -158,8 +172,17 @@ export class SfBridgeAutomations extends LitElement {
       domain,
       'set_value',
       { entity_id: entity, value },
-      `${value}`
+      `${value}`,
+      { after: succeeded => { if (!succeeded) this._releaseLocalValue(entity); } }
     );
+  }
+
+  /** Gives the slider back to Home Assistant's state, unless a newer value waits to be sent. */
+  private _releaseLocalValue(entity: string): void {
+    if (this._debounceTimers.has(entity) || !this._localValues.has(entity)) return;
+    const remaining = new Map(this._localValues);
+    remaining.delete(entity);
+    this._localValues = remaining;
   }
 
   override disconnectedCallback(): void {
@@ -167,6 +190,7 @@ export class SfBridgeAutomations extends LitElement {
     // Clear all debounce timers on disconnect
     for (const timer of this._debounceTimers.values()) clearTimeout(timer);
     this._debounceTimers.clear();
+    if (this._localValues.size > 0) this._localValues = new Map();
   }
 }
 

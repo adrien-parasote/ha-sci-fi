@@ -17,6 +17,7 @@ import { msg, str } from '@lit/localize';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import type { SciFiBaseConfig } from '../../types/config.js';
+import { readNumber, readWholeNumber } from '../../utils/entity-state.js';
 import { normalizePelletPct } from '../../utils/pellet.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { stoveStyles } from './styles.js';
@@ -299,8 +300,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
   private _renderPelletStock(): TemplateResult | typeof nothing {
     if (!this.config.storage_counter) return nothing;
     const st = this.hass.states[this.config.storage_counter];
-    if (!st) return nothing;
-    const val = parseInt(st.state, 10);
+    const val = readWholeNumber(st?.state);
+    if (!st || val === undefined) return nothing;
     const max = (st.attributes['maximum'] as number | undefined) ?? 100;
     const threshold = this.config.storage_counter_threshold ?? STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT;
     return html`
@@ -353,8 +354,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
           ${this._renderTimeToService(timeToService, timeUnit)}
           ${this._renderStatus(msg('Status'), status)}
           ${this._renderDiagnostics(diagnostics)}
-          ${this._renderTemperature(msg('External'), insideTemp ? parseFloat(insideTemp) : undefined, tempUnit)}
-          ${this._renderTemperature(msg('Internal'), combustionTemp ? parseFloat(combustionTemp) : undefined, tempUnit)}
+          ${this._renderTemperature(msg('External'), readNumber(insideTemp), tempUnit)}
+          ${this._renderTemperature(msg('Internal'), readNumber(combustionTemp), tempUnit)}
           ${this._renderPressure(msg('Pressure'), pressure, pressureUnit)}
         </div>
       </div>
@@ -403,8 +404,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   private _renderTimeToService(hours: string | undefined, unit: string): TemplateResult | typeof nothing {
-    if (!hours) return nothing;
-    const h = parseInt(hours, 10);
+    const h = readWholeNumber(hours);
+    if (h === undefined) return nothing;
     const state = h <= 240 ? 'high' : h <= 480 ? 'medium' : null;
     return html`
       <div class="temperature ${state ?? ''}">
@@ -456,7 +457,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   private _renderPressure(text: string, pressure: string | undefined, unit: string): TemplateResult | typeof nothing {
-    if (!pressure) return nothing;
+    if (readNumber(pressure) === undefined) return nothing;
     return html`
       <div class="temperature ${pressure === '0' ? 'off' : ''}">
         <sf-icon icon="mdi:gauge" .connection="${this.hass.connection}"></sf-icon>
@@ -489,18 +490,18 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   private _renderPower(text: string, value: string | undefined, unit: string | undefined): TemplateResult {
-    const display = value ?? 'N/A';
+    const display = readNumber(value) === undefined ? 'N/A' : value;
     return html`
       <div class="power">
         <sf-icon icon="mdi:lightning-bolt" .connection="${this.hass.connection}"></sf-icon>
         <div class="label">${text}</div>
-        <div class="${display === 'N/A' ? 'nothing' : ''}">${display} ${unit ?? ''}</div>
+        <div class="${display === 'N/A' ? 'nothing' : ''}">${display} ${display === 'N/A' ? '' : unit ?? ''}</div>
       </div>
     `;
   }
 
   private _renderFan(text: string, value: string | undefined, unit: string | undefined): TemplateResult | typeof nothing {
-    if (value === undefined || value === null) return nothing;
+    if (readNumber(value) === undefined) return nothing;
     return html`
       <div class="power">
         <sf-icon icon="mdi:speedometer" .connection="${this.hass.connection}"></sf-icon>

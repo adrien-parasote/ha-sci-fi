@@ -53,13 +53,13 @@ describe('O2', () => {
   });
 
   it('test_O2_water_valve_toggle_calls_the_valve_domain', async () => {
-    const el = await waterCard('valve.main', 'on');
+    const el = await waterCard('valve.main', 'open');
     const callService = vi.fn(() => Promise.resolve({}));
     el.hass = { ...el.hass, callService };
     await el.updateComplete;
     el.shadowRoot!.querySelector('sf-toggle-switch')!
       .dispatchEvent(new CustomEvent('sf-toggle-change', { bubbles: true, composed: true }));
-    expect(callService).toHaveBeenCalledWith('valve', 'turn_off', { entity_id: 'valve.main' });
+    expect(callService).toHaveBeenCalledWith('valve', 'close_valve', { entity_id: 'valve.main' });
   });
 
   it('test_O2_water_number_entity_renders_as_a_reading', async () => {

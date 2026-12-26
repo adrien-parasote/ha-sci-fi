@@ -153,15 +153,16 @@ interface SiteTable {
 const table = (): SiteTable => JSON.parse(read('tests/specs/domain-site-table.json')) as SiteTable;
 
 describe('per-file per-key table', () => {
-  it('TC-DC-U-08 and IT-DC-I-02 match the committed table: each card uses the same domain keys as before, 118 in all', () => {
+  it('TC-DC-U-08 and IT-DC-I-02 match the committed table: each card uses the same domain keys as before, 119 in all', () => {
     // 111 at 35f1020, + 1 DOMAIN.CLIMATE in the stove editor (fix lot vague-1, bead ha-sci-fi-iu8m),
     // + DOMAIN.NUMBER and DOMAIN.INPUT_NUMBER in the stove card (lot stove-power-level, FR-12),
     // moved to number-wheel.ts, + BINARY_SENSOR and 2 SENSOR in stove diagnostics.ts (lot stove-diagnostics),
-    // + 1 SENSOR in stove wear-counters.ts (lot stove-wear-counters)
+    // + 1 SENSOR in stove wear-counters.ts (lot stove-wear-counters),
+    // - SWITCH in the bridge alerts (the siren's own domain is called), + 2 VALVE in water-control.ts
     const t = table();
     expect(t.base).toBe('35f1020');
-    expect(t.total).toBe(118);
-    expect(Object.values(t.files).flatMap((r) => Object.values(r)).reduce((a, b) => a + b, 0)).toBe(118);
+    expect(t.total).toBe(119);
+    expect(Object.values(t.files).flatMap((r) => Object.values(r)).reduce((a, b) => a + b, 0)).toBe(119);
     expect(countDomainRefs(expectedFiles()).perFile).toEqual(t.files);
   });
 

@@ -84,6 +84,10 @@ Fallback, unconditional and without any config key: when no floor holds a radiat
 
 A floor or an area is shown **active**, and the header's summer/winter toggle reads "on", when at least one of its non-excluded radiators is on per `isClimateOn` ([Spec 02](../02_domain_selectors.md)): a state of `off`, `unavailable` or `unknown` does not count (user decision 2026-11-04, fix lot `ui`, O6, bead `ha-sci-fi-jbun`).
 
+## Temperature wheel
+
+The wheel of `sf-radiator` shows the thermostat's own setpoint, on its grid or not (19.5 with a step of 1), and each arrow moves to the neighbouring value of the grid that runs from `min_temp` to `max_temp`, `target_temp_step` apart. Only the setpoint and its two neighbours are handed to `sf-wheel`, so the length of the range costs nothing. Each attribute falls back on its own, never the three together: `min_temp` to 7, `max_temp` to 30 when missing or non-numeric, `target_temp_step` to 1 when missing, non-numeric or not above 0. The wheel stops at both ends (`sf-wheel` `no-wrap`): "up" at the maximum never sends the minimum. A thermostat with no numeric `temperature` (dual setpoint, unavailable) shows `--` and the wheel is disabled, as it is in `auto` and `off`.
+
 ## Anti-Patterns
 
 > This file is a Reference (YAML contract). Full anti-patterns are in [05_cards.md Anti-Patterns](../05_cards.md#anti-patterns).

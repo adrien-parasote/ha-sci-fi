@@ -51,7 +51,7 @@ export const MOCK_STATES = {
   'sensor.s7_duree_de_nettoyage': { entity_id: 'sensor.s7_duree_de_nettoyage', state: '38', attributes: { unit_of_measurement: 'min' } },
   'image.s7_map_0': { entity_id: 'image.s7_map_0', state: 'idle', attributes: {} },
   'binary_sensor.captur_ii_en_charge': { entity_id: 'binary_sensor.captur_ii_en_charge', state: 'off', attributes: { friendly_name: 'Captur II en charge' } },
-  'binary_sensor.captur_ii_serrure': { entity_id: 'binary_sensor.captur_ii_serrure', state: 'locked', attributes: { friendly_name: 'Serrure' } },
+  'binary_sensor.captur_ii_serrure': { entity_id: 'binary_sensor.captur_ii_serrure', state: 'off', attributes: { friendly_name: 'Serrure', device_class: 'lock' } },
   'binary_sensor.eau_active': { entity_id: 'binary_sensor.eau_active', state: 'off', attributes: { friendly_name: 'Eau Active' } },
   'device_tracker.captur_ii_emplacement': { entity_id: 'device_tracker.captur_ii_emplacement', state: 'home', attributes: {} },
   'sensor.captur_ii_autonomie_de_la_batterie': { entity_id: 'sensor.captur_ii_autonomie_de_la_batterie', state: '42', attributes: { unit_of_measurement: 'km' } },

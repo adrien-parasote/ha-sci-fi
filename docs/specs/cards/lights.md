@@ -90,6 +90,7 @@ custom_entities:
 |---|---|---|---|
 | No `hass` object | Null check in `render()` | Return `nothing` | Blank render |
 | `first_floor_to_render` not in `hass.floors` | ID lookup fails | Fallback to first floor with lights | First floor of registry |
+| An `ignored_entities` light is on | `ignored` argument of the light selectors | It counts nowhere: house, floor and room activity, counters and power buttons read the other lights only | N/A |
 | All entities ignored | Post-filter empty array | Empty state message | N/A |
 
 ## Cross-Spec Contracts

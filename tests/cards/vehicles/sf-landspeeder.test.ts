@@ -51,8 +51,8 @@ describe('sf-landspeeder', () => {
 
     it('renders the lock panel locked when the sensor says locked', async () => {
       const el = await mount(
-        { lock_status: 'binary_sensor.v1_lock' },
-        { 'binary_sensor.v1_lock': makeMockEntity({ entity_id: 'binary_sensor.v1_lock', state: 'locked' }) }
+        { lock_status: 'lock.v1' },
+        { 'lock.v1': makeMockEntity({ entity_id: 'lock.v1', state: 'locked' }) }
       );
       const lock = el.shadowRoot!.querySelector('.lock');
       expect(lock).not.to.be.null;
@@ -61,8 +61,8 @@ describe('sf-landspeeder', () => {
 
     it('renders the lock panel orange when the sensor says unlocked', async () => {
       const el = await mount(
-        { lock_status: 'binary_sensor.v1_lock' },
-        { 'binary_sensor.v1_lock': makeMockEntity({ entity_id: 'binary_sensor.v1_lock', state: 'unlocked' }) }
+        { lock_status: 'lock.v1' },
+        { 'lock.v1': makeMockEntity({ entity_id: 'lock.v1', state: 'unlocked' }) }
       );
       expect(el.shadowRoot!.querySelector('.lock .orange')).not.to.be.null;
     });

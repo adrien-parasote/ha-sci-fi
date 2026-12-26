@@ -5,6 +5,7 @@
 import { msg } from '@lit/localize';
 
 import { DOMAIN } from '../../types/domains.js';
+import { readNumber } from '../../utils/entity-state.js';
 
 // ── Number wheels (specs docs/specs/stove-power-level, docs/specs/stove-fan-speed) ──
 /** Quiet time after the last wheel pick before the one set_value call (FR-8). */
@@ -76,9 +77,7 @@ export type NumberEntity = { state: unknown; attributes: Record<string, unknown>
 
 /** FR-5: a finite number, or a non-blank string that reads as one. parseFloat is never used. */
 export function isNumeric(raw: unknown): boolean {
-  // Number.isFinite never coerces: it is true only for a finite number value.
-  if (typeof raw === 'string') return raw.trim() !== '' && Number.isFinite(Number(raw));
-  return Number.isFinite(raw);
+  return readNumber(raw) !== undefined;
 }
 
 /** FR-5.2: the smallest j in 0..10 such that x·10^j is an integer (10 when none). */

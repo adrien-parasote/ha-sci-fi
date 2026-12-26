@@ -670,7 +670,7 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
 
   it('_loadPowerChart renders the error state, not a toast, on callApi error', async () => {
     const card = await mountPlugWithPowerSensor();
-    const toastSpy = vi.spyOn(card as any, '_toast');
+    const toastSpy = vi.spyOn(card as any, '_showToast');
     (card as any).hass.callApi = vi.fn().mockRejectedValue(new Error('api error'));
     (card as any)._historyAttempts = new Map();
     await card.updateComplete;

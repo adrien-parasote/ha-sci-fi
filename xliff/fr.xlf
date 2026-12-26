@@ -1530,6 +1530,10 @@
 <trans-unit id="s702880469d70023a">
   <source>No change</source>
 <target>Sans effet</target></trans-unit>
+<trans-unit id="s2dac48b3f033dc1c">
+  <source>Action failed</source>
+  <target>Échec de l'action</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

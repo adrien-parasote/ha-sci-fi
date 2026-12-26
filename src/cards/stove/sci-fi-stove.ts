@@ -694,10 +694,12 @@ export class SciFiStoveCard extends SciFiBaseCard {
       return;
     }
     this._setNumberPick(spec, { index: k, sent: true });
-    void this.hass
-      .callService(domain, 'set_value', { entity_id: this.config[spec.field], value: numberValue(grid, k) })
-      .then(() => { this._showToast(false, spec.successMessage()); })
-      .catch((err: unknown) => { this._showToast(true, err instanceof Error ? err.message : String(err)); });
+    void this._callService(
+      domain,
+      'set_value',
+      { entity_id: this.config[spec.field], value: numberValue(grid, k) },
+      spec.successMessage()
+    );
   }
 
   /** FR-8 per wheel: after the call, HA's state takes over; while waiting, only a lost or disabled entity cancels. */
@@ -732,40 +734,38 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   private _onHvacSelect(e: CustomEvent, entityId: string): void {
     const mode: string = e.detail.id;
-    void this.hass
-      .callService(DOMAIN.CLIMATE, 'set_hvac_mode', { entity_id: entityId, hvac_mode: mode })
-      .then(() => { this._showToast(false, msg('HVAC mode changed')); })
-      .catch((err: Error) => { this._showToast(true, err.message); });
+    void this._callService(
+      DOMAIN.CLIMATE,
+      'set_hvac_mode',
+      { entity_id: entityId, hvac_mode: mode },
+      msg('HVAC mode changed')
+    );
   }
 
   private _onTempChange(e: CustomEvent, entityId: string): void {
     const temp = parseFloat(e.detail.id);
     if (!isNaN(temp)) {
-      void this.hass
-        .callService(DOMAIN.CLIMATE, 'set_temperature', { entity_id: entityId, temperature: temp })
-        .then(() => { this._showToast(false, msg('Temperature changed')); })
-        .catch((err: Error) => { this._showToast(true, err.message); });
+      void this._callService(
+        DOMAIN.CLIMATE,
+        'set_temperature',
+        { entity_id: entityId, temperature: temp },
+        msg('Temperature changed')
+      );
     }
   }
 
   private _onEcoToggle(switchEntityId: string): void {
-    void this.hass
-      .callService(DOMAIN.SWITCH, 'toggle', { entity_id: switchEntityId })
-      .then(() => { this._showToast(false, msg('Eco mode changed')); })
-      .catch((err: Error) => { this._showToast(true, err.message); });
+    void this._callService(DOMAIN.SWITCH, 'toggle', { entity_id: switchEntityId }, msg('Eco mode changed'));
   }
 
   private _onPresetSelect(e: CustomEvent, entityId: string): void {
     const preset: string = e.detail.id;
-    void this.hass
-      .callService(DOMAIN.CLIMATE, 'set_preset_mode', { entity_id: entityId, preset_mode: preset })
-      .then(() => { this._showToast(false, msg('Preset changed')); })
-      .catch((err: Error) => { this._showToast(true, err.message); });
-  }
-
-  private _showToast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
+    void this._callService(
+      DOMAIN.CLIMATE,
+      'set_preset_mode',
+      { entity_id: entityId, preset_mode: preset },
+      msg('Preset changed')
+    );
   }
 
   // ── Card registration ─────────────────────────────────────────────────────

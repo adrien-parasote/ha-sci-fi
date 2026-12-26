@@ -30,6 +30,7 @@ src/
 │   ├── base-editor.ts              [NEW] Base editor class — label lookup
 │   │                                     MECHANISM + sharedEditorLabels()
 │   │                                     + SHARED_SECTION_ICONS (ADR-017)
+│   ├── error-message.ts            [NEW] errorMessage() — le texte d'un échec
 │   ├── action.ts                   [NEW] fireHassAction() — l'événement
 │   │                                     `hass-action` natif HA (tap/hold/
 │   │                                     double_tap), consommé par les cartes
@@ -56,10 +57,9 @@ Une carte notifie par `<sf-toast>`, et par rien d'autre :
 La colonne des consommateurs est **dérivée de `src/` par
 `socle-contract.test.ts`**, qui refuse une liste qui ne l'égale pas. Elle nomme
 des cartes, jamais un nombre (un nombre faux se lit comme un nombre vrai ; une
-liste fausse se compare), et elle cherche le symbole **en mot entier** : les
-`this._showToast(…)` de `water`, `tv`, `stove`, `vehicles` et `lights` sont des
-méthodes privées qui pilotent leur `<sf-toast>`, pas un second mécanisme.
-`src/cards/hexa-tiles/` et `src/cards/weather/` n'émettent aucune notification.
+liste fausse se compare), et elle cherche le symbole **en mot entier** :
+`this._showToast(…)` est la méthode du socle qui pilote le `<sf-toast>` de la carte,
+pas un second mécanisme. `src/cards/weather/` n'émet aucune notification.
 
 Le socle portait aussi `src/utils/toast.ts`, retiré depuis et qui n’existe pas dans l’arbre (`showToast(message, type)`, un
 élément impératif appendu à `document.body`, hors de tout token). Mesuré le
@@ -68,6 +68,23 @@ Le socle portait aussi `src/utils/toast.ts`, retiré depuis et qui n’existe pa
 spec ne lui donnait — la notification d'une carte démontée serait une capacité
 nouvelle, à spécifier d'abord si on la veut. `socle-contract.test.ts` refuse qu'un
 `showToast` réapparaisse dans `src/`.
+
+## Appels de service et retour à l'utilisateur
+
+Une carte n'écrit ni sa méthode de toast ni sa chaîne `.then().catch()` :
+
+| Méthode de `SciFiBaseCard` | Contrat |
+|---|---|
+| `_showToast(error, text)` | Affiche `text` dans le `<sf-toast>` de la carte ; sans effet si la carte n'en rend pas |
+| `_callService(domain, service, data, success?)` | Appelle le service, puis affiche `success` s'il est donné, ou la raison de l'échec. Ne rejette jamais |
+
+La raison vient de `errorMessage(err)` (`src/utils/error-message.ts`) : le texte lui-même,
+ou le champ `message` (une `Error`, l'objet `{ code, message }` que HA rejette), sinon
+`Action failed`. Une carte n'affiche jamais `String(err)`.
+
+Trois appels gardent leur propre fin : le pont (`bridgeCall`, échec silencieux par sa
+spec), la télécommande TV (message fixe `Remote command failed`) et la bascule globale de
+climates (un seul retour pour plusieurs appels).
 
 ## Design Tokens — two families, two reaches
 
@@ -164,25 +181,29 @@ n'existait pas. Voici ce que le socle livre.
    l'état de la bannière de configuration manquante se repeint, il ne lève pas ;
 3. `hass` a changé et **la langue diffère** (`oldHass.locale?.language !==
    this.hass.locale?.language`) — cf. AP#6 ;
-4. `hass` a changé et **`getRelevantEntities()` rend une liste vide** — le repli
+4. `hass` a changé, la carte déclare **`usesRegistries`**, et l'un des registres `entities`,
+   `devices`, `areas`, `floors` est un autre objet (`registriesChanged()`) ;
+5. `hass` a changé et **`getRelevantEntities()` rend une liste vide** — le repli
    conservateur : sans liste, la carte ne peut pas savoir ce qui la concerne,
    donc elle se re-rend ;
-5. `hass` a changé et **au moins une entité de la liste a changé d'objet d'état**
+6. `hass` a changé et **au moins une entité de la liste a changé d'objet d'état**
    (`oldHass.states[e] !== this.hass.states[e]`, comparaison d'identité : HA
    remplace l'objet à chaque mise à jour) ;
-6. **tout le reste** — le `return true` final : premier rendu (`oldHass` absent),
+7. **tout le reste** — le `return true` final : premier rendu (`oldHass` absent),
    `this.hass` encore absent, ou `changedProps` vide. Le défaut est le rendu ;
-   seule la branche 5 peut le refuser.
+   seule la branche 6 peut le refuser.
 
 Il rend `false` dans un seul cas : `hass` seul a changé, `config` est présent,
-`oldHass` **et** `this.hass` sont là, la langue est la même, la liste est non vide, et aucune de
-ses entités n'a changé d'objet d'état.
+`oldHass` **et** `this.hass` sont là, la langue est la même, aucun registre
+que la carte lit n'a changé, la liste est non vide, et aucune de ses entités n'a changé
+d'objet d'état.
 
 ### Ce que la carte doit fournir
 
 | Élément | Contrat |
 |---|---|
 | `protected getRelevantEntities(): string[]` | **Chaque carte la surcharge** et rend l'`entity_id` de **toute** entité dont son rendu dépend — celles de sa config, et celles qu'elle lit par ailleurs (capteurs dérivés, `sensor.season`, entité d'application…). Défaut de la classe de base : `[]` |
+| `protected get usesRegistries(): boolean` | Rend `true` dans toute carte dont le rendu lit un étage, une pièce, un appareil ou le registre des entités (climates, lights, plugs, water). Défaut : `false` |
 | La liste doit être **exhaustive** | Une entité oubliée ne fait pas planter : la carte **se périme en silence**, elle n'affiche plus les changements de cette entité et rien ne le signale. C'est le mode de défaillance de ce contrat, et il est invisible en revue comme en test |
 | La liste doit rester **à jour** | Une option de configuration ajoutée qui introduit une entité est incomplète tant que `getRelevantEntities()` ne l'inclut pas. Une nouvelle clé de config sans ligne ici est un défaut |
 
@@ -246,6 +267,8 @@ prescrire l'AP#7 contre du code déjà relu.
 | `sciFiCommonStyles` | Custom elements | CSS Lit styles with shared styling tokens |
 | `shouldUpdate(changedProps)` | Lit — **scellé** | Décide le re-rendu ; une carte ne le surcharge pas. § Contrat de rendu sélectif |
 | `getRelevantEntities(): string[]` | **Chaque carte** | Le hook à surcharger : les `entity_id` dont le rendu dépend. Défaut `[]` = re-rendu à chaque changement d'état HA |
+| `usesRegistries` | Cartes qui lisent un registre | `true` : la carte se repeint quand un registre change. Défaut `false` |
+| `_callService(…)`, `_showToast(…)` | Cartes | Appel de service et toast : § Appels de service et retour à l'utilisateur |
 | `renderCard()` | Card subclasses | Abstrait — implémenté au lieu de `render()`, qui est scellé dans un try/catch (AP#1, TC-301) |
 | `setConfig(config)` | HA / Lovelace | Valide (`validateConfig`), gèle la config (`Object.freeze`) et la stocke ; jette sur un non-objet |
 
@@ -261,10 +284,11 @@ prescrire l'AP#7 contre du code déjà relu.
 | 3 | Manual update calls | `this.performUpdate()` in card | Lit properties handle reactivity automatically |
 | 4 | Duplicated editor styles | Copy-pasting styling rules | Importer `sciFiEditorCommonStyles` de [`src/styles/editor-common.ts`](../../src/styles/editor-common.ts) — la règle nommait un fichier « editor.ts » qui n'a jamais existé. ⚠ L'import ne porte que sur les **éditeurs de carte** (les onze l'importent, mesuré le 2026-11-01) ; les composants de `src/components/editor-inputs/` ne l'importent pas et lisent la famille `--editor-*` par héritage : cf. § Les deux étages de l'éditeur |
 | 5 | Unhandled rendering exception | Empty render blocks | Wrap rendering loop in try/catch block |
-| 6 | Orphaned locale sync | Card or editor uses `willUpdate` as the only locale trigger | Use the `hass` property setter (with getter/setter pair) — call `setLocale(hass.locale.language)` when language differs, and `updateWhenLocaleChanges(this)` in the constructor. The `hass` setter fires on every HA state propagation, not just on property changes seen by `willUpdate`. |
+| 6 | Orphaned locale sync | Card or editor uses `willUpdate` as the only locale trigger | Use the `hass` property setter (with getter/setter pair) — it calls `syncLocale(hass)` (`src/locales/sync-locale.ts`), the one function that maps the HA language to a locale, and `updateWhenLocaleChanges(this)` in the constructor. The `hass` setter fires on every HA state propagation, not just on property changes seen by `willUpdate`. |
 | 7 | `getRelevantEntities()` omet une entité que la carte lit | Une carte rend une liste non vide qui ne contient pas une entité dont son rendu dépend (capteur dérivé, entité d'application, `sensor.season`…) | Y lister **toute** entité dont le rendu dépend, config et dérivées. ⚠ Rendre `[]` quand il n'y a rien à suivre n'est **pas** cet anti-patron : c'est le comportement correct, et deux cartes le font exprès — § La liste vide délibérée |
 | 8 | `shouldUpdate()` surchargé dans une carte | `override shouldUpdate()` dans une sous-classe | Il est scellé : la carte fournit `getRelevantEntities()`, pas une politique de rendu à elle |
 | 9 | Setter `hass` surchargé dans un éditeur | `override set hass()` sans getter : `this.hass` vaut `undefined` | Surcharger `onHass(hass)` |
+| 10 | `hass` redéclaré dans une carte (`static properties`) | L'accesseur du socle est masqué : la carte ne suit plus la langue de HA | Hériter `hass` ; l'état propre à la carte passe par `@state()` |
 
 ---
 

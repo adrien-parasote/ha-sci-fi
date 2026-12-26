@@ -80,6 +80,7 @@
 's2bc5f15a69db0c5b': `Compteur stock sacs`,
 's2c6f8fc63e3acf05': `Icône section`,
 's2c8189544e3ea679': `Réessayer`,
+'s2dac48b3f033dc1c': `Échec de l'action`,
 's2e2d63eb23e92aa3': `Pas en charge`,
 's2eda024d0ca3dbae': `Batterie`,
 's2f4b44954b8bab46': `Régler la vitesse du ventilateur ?`,

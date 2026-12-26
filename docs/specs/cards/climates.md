@@ -84,6 +84,10 @@ Fallback, unconditional and without any config key: when no floor holds a radiat
 
 A floor or an area is shown **active**, and the header's summer/winter toggle reads "on", when at least one of its non-excluded radiators is on per `isClimateOn` ([Spec 02](../02_domain_selectors.md)): a state of `off`, `unavailable` or `unknown` does not count (user decision 2026-11-04, fix lot `ui`, O6, bead `ha-sci-fi-jbun`).
 
+## Global on/off
+
+The header toggle (`header.display`) sends one `climate.set_hvac_mode` per non-excluded radiator. When at least one is on, every radiator goes `off`. When none is, each takes the first mode it offers in `hvac_modes` among `auto`, `heat`, `heat_cool`: `auto` hands a radiator back to its own schedule. A radiator that offers none of the wanted modes is left alone, and one without `hvac_modes` counts as offering `off` and `heat`. The toast comes once every call has settled: `Mode applied` when all succeeded, else one error naming each radiator that failed with its reason (`Salon: <reason>, Bureau: <reason>`).
+
 ## Temperature wheel
 
 The wheel of `sf-radiator` shows the thermostat's own setpoint, on its grid or not (19.5 with a step of 1), and each arrow moves to the neighbouring value of the grid that runs from `min_temp` to `max_temp`, `target_temp_step` apart. Only the setpoint and its two neighbours are handed to `sf-wheel`, so the length of the range costs nothing. Each attribute falls back on its own, never the three together: `min_temp` to 7, `max_temp` to 30 when missing or non-numeric, `target_temp_step` to 1 when missing, non-numeric or not above 0. The wheel stops at both ends (`sf-wheel` `no-wrap`): "up" at the maximum never sends the minimum. A thermostat with no numeric `temperature` (dual setpoint, unavailable) shows `--` and the wheel is disabled, as it is in `auto` and `off`.
@@ -127,6 +131,9 @@ The wheel of `sf-radiator` shows the thermostat's own setpoint, on its grid or n
 | No `hass` object | Null check in `render()` | Return `nothing` | Blank render |
 | HVAC mode not in `mode_icons` | Lookup returns undefined | Use `off` icon/color as fallback | No crash |
 | Missing `sensor.season` | `hass.states['sensor.season']` undefined | Season icon hidden | No crash |
+| `set_hvac_mode` fails for some radiators | `Promise.allSettled` | One error toast naming them, no `Mode applied` | The others keep the mode they took |
+| Areas or entities delivered after the floors | `houseWasIncomplete()` on the `hass` change | The floor and area picked meanwhile are dropped and picked again | — |
+| The active floor is removed from the registry | Floor lookup at render | The card picks a floor again, as on its first render | — |
 | Radiators in areas with no floor | No floor holds a radiator | First floor then first registry area selected (see Floor and area selection) | No crash, no log |
 
 ## Cross-Spec Contracts

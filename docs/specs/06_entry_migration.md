@@ -60,7 +60,7 @@ src/
 |---|---|---|
 | `window.customIconsets['sci']` | HA Frontend (`<ha-icon>`) | Fonction de résolution du namespace `sci` (`src/components/sf-icon/sf-iconset.ts`) |
 | `window.customIcons` | HA Frontend (icon-picker) | Porte `['sci']` avec `getIcon`/`getIconList` pour le picker, et `['sf']` que `sf-icon.ts` peuple pour son propre rendu. ⚠ Seul `sci` est enregistré auprès de `customIconsets`, donc seul `sci:` résout dans un `<ha-icon>` |
-| `setLocale` | [`src/locales/localization.ts`](../../src/locales/localization.ts#L12) | Appelé par `SciFiBaseCard` dans son setter `hass` quand la locale cible change, et sa méthode `shouldUpdate()` re-rend sur un changement de `hass.locale?.language` ; `SciFiBaseEditor` fait de même (`src/utils/base-card.ts`, `src/utils/base-editor.ts` — nommés par symbole, un numéro de ligne se périme). ⚠ Cette ligne nommait `syncHALocale`, symbole qui n'a jamais existé dans `src/` |
+| `setLocale` | [`src/locales/localization.ts`](../../src/locales/localization.ts#L12) | Appelé par `syncLocale()` ([`src/locales/sync-locale.ts`](../../src/locales/sync-locale.ts)) quand la locale cible change. `SciFiBaseCard` appelle `syncLocale()` dans son setter `hass`, et sa méthode `shouldUpdate()` re-rend sur un changement de `hass.locale?.language` ; `SciFiBaseEditor` fait de même (`src/utils/base-card.ts`, `src/utils/base-editor.ts` — nommés par symbole, un numéro de ligne se périme). ⚠ Cette ligne nommait `syncHALocale`, symbole qui n'a jamais existé dans `src/` |
 
 ---
 

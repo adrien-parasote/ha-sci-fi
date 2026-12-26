@@ -1,13 +1,15 @@
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { climateStyles } from './styles.js';
 import type { SciFiClimatesConfig } from './config.js';
+import type { HomeAssistantExt } from '../../types/ha.js';
 import { DOMAIN } from '../../types/domains.js';
+import { errorMessage } from '../../utils/error-message.js';
 import { getClimateEntitiesExcluding, isClimateOn } from '../../selectors/climate.js';
-import { getFloors, getAreasByFloor, getEntitiesByAreaAndDomain, getFloorById, getAreaById, getAreas } from '../../selectors/house.js';
+import { getFloors, getAreasByFloor, getEntitiesByAreaAndDomain, getFloorById, getAreaById, getAreas, houseWasIncomplete } from '../../selectors/house.js';
 
 import '../../components/sf-hexa-row.js';
 import './sf-radiator.js';
@@ -15,12 +17,19 @@ import { ENTITY_ID } from '../../types/entity-ids.js';
 
 const TAG = 'sci-fi-climates';
 
+/** How a radiator is turned on, the first it offers: `auto` hands it back to its own schedule. */
+const MODES_ON = ['auto', 'heat', 'heat_cool'];
+
 /** HA's season integration entity, read by the header for its icon and colour. */
 const SEASON_ENTITY = ENTITY_ID.SEASON;
 
 @customElement(TAG)
 export class SciFiClimatesCard extends SciFiBaseCard {
   static override styles = [sciFiCommonStyles, climateStyles];
+
+  protected override get usesRegistries(): boolean {
+    return true;
+  }
 
   protected override getRelevantEntities(): string[] {
     const entities = new Set<string>();
@@ -51,6 +60,15 @@ export class SciFiClimatesCard extends SciFiBaseCard {
   @state() private _active_floor_id: string | null = null;
   @state() private _active_area_id: string | null = null;
 
+  override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    const before = changedProperties.get('hass') as HomeAssistantExt | undefined;
+    if (before && houseWasIncomplete(before, this.hass)) {
+      this._active_floor_id = null;
+      this._active_area_id = null;
+    }
+  }
+
   protected override renderCard(): TemplateResult {
     if (!this.hass || !this.config) return html``;
 
@@ -63,6 +81,9 @@ export class SciFiClimatesCard extends SciFiBaseCard {
       return html`<div class="empty-message">${msg('No radiator configured')}</div>`;
     }
     
+    // The active floor was removed from Home Assistant: pick one again.
+    if (this._active_floor_id && !getFloorById(this.hass, this._active_floor_id)) this._active_floor_id = null;
+
     // Initialize active floor if empty
     if (!this._active_floor_id) {
       const allFloors = getFloors(this.hass);
@@ -205,18 +226,30 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     const icon = active ? (h.icon_summer_state || 'mdi:thermometer-chevron-down') : (h.icon_winter_state || 'mdi:thermometer-chevron-up');
     const headerMsg = active ? (h.message_summer_state || msg('Summer time')) : (h.message_winter_state || msg('Winter is coming'));
 
-    return html`<div class="action" @click="${() => this.__globalOnOffClimates(entities, active)}">
+    return html`<div class="action" @click="${() => void this.__globalOnOffClimates(entities, active)}">
       <sf-icon .icon=${icon}></sf-icon>
       <div>${headerMsg}</div>
     </div>`;
   }
 
-  private __globalOnOffClimates(allClimates: any[], isCurrentlyActive: boolean): void {
-    const action = isCurrentlyActive ? 'off' : 'heat';
-    allClimates.forEach(c => {
-      void this.hass.callService(DOMAIN.CLIMATE, 'set_hvac_mode', { entity_id: c.entity_id, hvac_mode: action });
+  /** Turns every radiator off, or on in its own way, and tells the outcome once all have answered. */
+  private async __globalOnOffClimates(allClimates: any[], isCurrentlyActive: boolean): Promise<void> {
+    const wanted = isCurrentlyActive ? ['off'] : MODES_ON;
+    const calls = allClimates.flatMap(({ entity_id }: { entity_id: string }) => {
+      const attributes = this.hass.states[entity_id]?.attributes;
+      const offered = (attributes?.hvac_modes as readonly string[] | undefined) ?? ['off', 'heat'];
+      const mode = wanted.find(m => offered.includes(m));
+      return mode === undefined ? [] : [{ entity_id, mode, name: attributes?.friendly_name ?? entity_id }];
     });
-    this.__toast(false, msg('Mode applied'));
+    if (calls.length === 0) return;
+    const results = await Promise.allSettled(
+      calls.map(({ entity_id, mode }) =>
+        this.hass.callService(DOMAIN.CLIMATE, 'set_hvac_mode', { entity_id, hvac_mode: mode }))
+    );
+    const failures = results.flatMap((result, i) =>
+      result.status === 'rejected' ? [`${calls[i]!.name}: ${errorMessage(result.reason)}`] : []);
+    if (failures.length > 0) this._showToast(true, failures.join(', '));
+    else this._showToast(false, msg('Mode applied'));
   }
 
   private __displayFloors(excluded: readonly string[]): TemplateResult {
@@ -347,30 +380,30 @@ export class SciFiClimatesCard extends SciFiBaseCard {
   }
 
   private _changeTemperature(e: CustomEvent): void {
-    void this.hass.callService(DOMAIN.CLIMATE, 'set_temperature', { entity_id: e.detail.id, temperature: e.detail.temperature })
-      .then(() => this.__toast(false, msg('Temperature changed')))
-      .catch((err) => this.__toast(true, String(err)));
+    void this._callService(
+      DOMAIN.CLIMATE,
+      'set_temperature',
+      { entity_id: e.detail.id, temperature: e.detail.temperature },
+      msg('Temperature changed')
+    );
   }
 
   private _changeHvacMode(e: CustomEvent): void {
-    void this.hass.callService(DOMAIN.CLIMATE, 'set_hvac_mode', { entity_id: e.detail.id, hvac_mode: e.detail.mode })
-      .then(() => this.__toast(false, msg('HVAC mode changed')))
-      .catch((err) => this.__toast(true, String(err)));
+    void this._callService(
+      DOMAIN.CLIMATE,
+      'set_hvac_mode',
+      { entity_id: e.detail.id, hvac_mode: e.detail.mode },
+      msg('HVAC mode changed')
+    );
   }
 
   private _changePresetMode(e: CustomEvent): void {
-    void this.hass.callService(DOMAIN.CLIMATE, 'set_preset_mode', { entity_id: e.detail.id, preset_mode: e.detail.mode })
-      .then(() => this.__toast(false, msg('Preset changed')))
-      .catch((err) => this.__toast(true, String(err)));
-  }
-
-  private __toast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast && toast.addMessage) {
-      toast.addMessage(text, error);
-    } else {
-      console.warn(`Toast (${error ? 'ERROR' : 'OK'}): ${text}`);
-    }
+    void this._callService(
+      DOMAIN.CLIMATE,
+      'set_preset_mode',
+      { entity_id: e.detail.id, preset_mode: e.detail.mode },
+      msg('Preset changed')
+    );
   }
 
   override getCardSize(): number {

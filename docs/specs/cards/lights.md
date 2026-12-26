@@ -47,6 +47,7 @@ custom_entities:
 | `first_floor_to_render` absent or unknown | Fallback → first floor with lights → first floor |
 | `first_area_to_render: 'bedroom'` | Selects 'bedroom' if it is in the active floor's areas |
 | `first_area_to_render` absent or area outside floor | Fallback → first area with lights → first area of floor |
+| Areas or entities delivered after the floors | The floor and area picked meanwhile are provisional: the selection starts again from the configuration |
 
 > [!NOTE]
 > Validation does **not** require lights to be present to keep a configured floor/area. This prevents an empty screen flash on first render when the HA entity registry is not yet loaded (L042).

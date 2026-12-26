@@ -782,16 +782,11 @@ private _getFanSpeedItems(entityId: string, currentFanSpeed: string | undefined)
 }
 
 private _setFanSpeed(entityId: string, fanSpeed: string): void {
-  void this.hass.callService('vacuum', 'set_fan_speed', { entity_id: entityId, fan_speed: fanSpeed })
-    .then(() => this._toast(false, msg('done')))
-    .catch((e: Error) => this._toast(true, e.message));
+  void this._callService('vacuum', 'set_fan_speed', { entity_id: entityId, fan_speed: fanSpeed }, msg('done'));
 }
 
 private _callAction(entityId: string, service: string): void {
-
-  void this.hass.callService('vacuum', service, { entity_id: entityId })
-    .then(() => this._toast(false, msg('done')))
-    .catch((e: Error) => this._toast(true, e.message));
+  void this._callService('vacuum', service, { entity_id: entityId }, msg('done'));
 }
 
 private _callShortcut(v: SciFiVacuumEntry, idx: number): void {
@@ -801,18 +796,11 @@ private _callShortcut(v: SciFiVacuumEntry, idx: number): void {
   if (!domain || !service) return;
   const desc: SciFiVacuumShortcutDescription | undefined = sc.description?.[idx];
   if (!desc) return;
-  void this.hass.callService(domain, service, {
+  void this._callService(domain, service, {
     entity_id: v.entity,
     command: sc.command ?? 'app_segment_clean',
     params: [{ segments: desc.segments }],
-  })
-    .then(() => this._toast(false, msg('done')))
-    .catch((e: Error) => this._toast(true, e.message));
-}
-
-private _toast(error: boolean, text: string): void {
-  const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-  if (toast?.addMessage) toast.addMessage(text, error);
+  }, msg('done'));
 }
 ```
 
@@ -935,7 +923,7 @@ private _toast(error: boolean, text: string): void {
 | Map entity not in `hass.states` | `v.sensors?.map` → `mapState` undefined | Fallback `.map-content` with `msg('No map defined')` | Text fallback shown |
 | Shortcut service missing or malformed | `!sc?.service` or `!domain \|\| !service` after split | Early return, no service call | Nothing happens |
 | Shortcut description missing at index | `!desc` guard | Early return, no service call | Nothing happens |
-| Action service call fails | `.catch((e) => this._toast(true, e.message))` | Toast error message shown | Toast shown |
+| Action service call fails | `_callService` ([spec 03](../03_base_classes.md#appels-de-service-et-retour-à-lutilisateur)) | Toast error message shown | Toast shown |
 | `_vacuum_selected_id >= vacuums.length` after config update (e.g. last vacuum removed while selected) | `willUpdate()` detects via `changedProperties.has('config')` | `_vacuum_selected_id = Math.max(0, len - 1)` | Index clamped to valid range |
 
 ---

@@ -14,7 +14,6 @@ import type { SciFiHexaTilesConfig, SciFiHexaTileConfig } from './config.js';
 import type { HassEntity } from '../../types/ha.js';
 import { HexaTileGestures, describeTile, standaloneEntity } from './sci-fi-hexa-tiles-quick-actions.js';
 import '../../components/sf-toast.js';
-import type { SfToast } from '../../components/sf-toast.js';
 
 import { hexaTilesStyles } from './styles.js';
 import { DOMAIN } from '../../types/domains.js';
@@ -110,7 +109,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     element: this,
     stateOf: (entity) => this.hass?.states[entity]?.state,
     navigate: (path) => this._navigate(path),
-    onMuted: (tile) => this._toast(`${this._tileName(tile)} : ${msg('Unavailable')}`),
+    onMuted: (tile) => this._showToast(true, `${this._tileName(tile)} : ${msg('Unavailable')}`),
     onPendingChanged: (tile) => {
       const view = this._viewOf(tile);
       const entity = standaloneEntity(tile);
@@ -118,7 +117,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       this._live = `${this._tileName(tile)}, ${view.subtitle || (raw ?? '')}`;
     },
     onNoChange: (tile) => {
-      this._toast(`${this._tileName(tile)} : ${msg('No change')}`);
+      this._showToast(true, `${this._tileName(tile)} : ${msg('No change')}`);
       this._live = `${this._tileName(tile)}, ${msg('No change')}`;
     },
     requestUpdate: () => this.requestUpdate(),
@@ -256,10 +255,6 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
         <sf-toast></sf-toast>
       </ha-card>
     `;
-  }
-
-  private _toast(text: string): void {
-    (this.shadowRoot?.querySelector('sf-toast') as SfToast | null)?.addMessage(text, true);
   }
 
   private _tileName(tile: SciFiHexaTileConfig): string {

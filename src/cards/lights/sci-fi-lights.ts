@@ -4,7 +4,7 @@
  * Layout matches production (main branch): hexa floor row + vertical hexa area list + right panel.
  */
 
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { msg } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { DOMAIN } from '../../types/domains.js';
@@ -13,12 +13,13 @@ import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { floorNavStyles } from '../../styles/floor-nav.js';
 import type { SciFiLightsConfig } from './config.js';
-import type { HassFloor, HassArea, HassEntityEntry } from '../../types/ha.js';
+import type { HassFloor, HassArea, HassEntityEntry, HomeAssistantExt } from '../../types/ha.js';
 import { fireHassAction } from '../../utils/action.js';
 import {
   getFloors,
   getAreasByFloor,
   getAreaById,
+  houseWasIncomplete,
 } from '../../selectors/house.js';
 import {
   getLightEntities,
@@ -49,6 +50,10 @@ export class SciFiLightsCard extends SciFiBaseCard {
     lightStyles,
   ];
 
+  protected override get usesRegistries(): boolean {
+    return true;
+  }
+
   protected override getRelevantEntities(): string[] {
     const entities = new Set<string>();
     entities.add(ENTITY_ID.SUN);
@@ -74,8 +79,18 @@ export class SciFiLightsCard extends SciFiBaseCard {
 
   override setConfig(config: SciFiLightsConfig): void {
     super.setConfig(config);
-    this._activeFloorId = config.first_floor_to_render ?? null;
-    this._activeAreaId = config.first_area_to_render ?? null;
+    this._selectFirst();
+  }
+
+  private _selectFirst(): void {
+    this._activeFloorId = this.config.first_floor_to_render ?? null;
+    this._activeAreaId = this.config.first_area_to_render ?? null;
+  }
+
+  override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    const before = changedProperties.get('hass') as HomeAssistantExt | undefined;
+    if (before && houseWasIncomplete(before, this.hass)) this._selectFirst();
   }
 
   protected override renderCard(): TemplateResult {
@@ -391,21 +406,25 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   private _toggleLight(entityId: string, isOn: boolean): void {
-    void this.hass
-      .callService(DOMAIN.LIGHT, isOn ? 'turn_off' : 'turn_on', { entity_id: entityId })
-      .then(() => { this._showToast(false, [msg('Light turned on'), msg('Light turned off')][isOn ? 1 : 0] as string); })
-      .catch((e: Error) => { this._showToast(true, e.message); });
+    void this._callService(
+      DOMAIN.LIGHT,
+      isOn ? 'turn_off' : 'turn_on',
+      { entity_id: entityId },
+      [msg('Light turned on'), msg('Light turned off')][isOn ? 1 : 0]
+    );
+  }
+
+  private _switchLights(entityIds: string[], active: boolean, onText: string, offText: string): void {
+    if (entityIds.length === 0) return;
+    const [service, text] = active ? ['turn_off', offText] : ['turn_on', onText];
+    void this._callService(DOMAIN.LIGHT, service, { entity_id: entityIds }, text);
   }
 
   private _toggleAreaLights(areaId: string, active: boolean): void {
     const ignored = this._ignoredIds;
     const entityIds = getLightEntities(this.hass, areaId, ignored)
       .map(l => l.entity_id);
-    if (entityIds.length === 0) return;
-    void this.hass
-      .callService(DOMAIN.LIGHT, active ? 'turn_off' : 'turn_on', { entity_id: entityIds })
-      .then(() => { this._showToast(false, [msg('Room turned on'), msg('Room turned off')][active ? 1 : 0] as string); })
-      .catch((e: Error) => { this._showToast(true, e.message); });
+    this._switchLights(entityIds, active, msg('Room turned on'), msg('Room turned off'));
   }
 
   private _toggleFloorLights(floorId: string, active: boolean): void {
@@ -414,11 +433,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
       getLightEntities(this.hass, a.area_id, ignored)
         .map(l => l.entity_id)
     );
-    if (entityIds.length === 0) return;
-    void this.hass
-      .callService(DOMAIN.LIGHT, active ? 'turn_off' : 'turn_on', { entity_id: entityIds })
-      .then(() => { this._showToast(false, [msg('Floor turned on'), msg('Floor turned off')][active ? 1 : 0] as string); })
-      .catch((e: Error) => { this._showToast(true, e.message); });
+    this._switchLights(entityIds, active, msg('Floor turned on'), msg('Floor turned off'));
   }
 
   private _toggleAllLights(active: boolean): void {
@@ -429,16 +444,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
           .map(l => l.entity_id)
       )
     );
-    if (entityIds.length === 0) return;
-    void this.hass
-      .callService(DOMAIN.LIGHT, active ? 'turn_off' : 'turn_on', { entity_id: entityIds })
-      .then(() => { this._showToast(false, [msg('All turned on'), msg('All turned off')][active ? 1 : 0] as string); })
-      .catch((e: Error) => { this._showToast(true, e.message); });
-  }
-
-  private _showToast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
+    this._switchLights(entityIds, active, msg('All turned on'), msg('All turned off'));
   }
 
   // ── Card registration ────────────────────────────────────────────────────────

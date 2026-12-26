@@ -45,7 +45,7 @@ function makeHass(ctl: Ctl, opts: { twoFloors?: boolean; entityName?: string } =
     entities['switch.valve_b'] = makeMockEntityEntry({ entity_id: 'switch.valve_b', area_id: 'bedroom', domain: 'switch', labels: ['water'] });
     states['switch.valve_b'] = makeMockEntity({ entity_id: 'switch.valve_b', state: 'off', attributes: { friendly_name: 'Valve B' } });
   }
-  const hass: any = makeMockHass({ floors, areas, entities, states });
+  const hass: any = makeMockHass({ floors, areas, entities, states, language: 'en' });
   ctl.callWS = vi.fn<WsFn>((message: any) => {
     if (message.type === HIST || message.type === LOGBOOK) {
       if (ctl.mode === 'pending') return new Promise(() => {});

@@ -461,11 +461,9 @@ export class SciFiTVCard extends SciFiBaseCard {
     const now = Date.now();
     if (now - this._lastVolumeCall >= 80) {
       this._lastVolumeCall = now;
-      void this.hass.callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
+      void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
         entity_id: entityId,
         volume_level: volume
-      }).catch((err: Error) => {
-        this._showToast(err.message);
       });
     }
   }
@@ -488,7 +486,7 @@ export class SciFiTVCard extends SciFiBaseCard {
         entity_id: this.config.remote_entity,
         command: D_PAD_KEYS[btn],
       }).catch(() => {
-        this._showToast(msg('Remote command failed'));
+        this._showToast(true, msg('Remote command failed'));
       });
     }
   }
@@ -509,22 +507,18 @@ export class SciFiTVCard extends SciFiBaseCard {
 
     const entityId = this.config.volume_entity || this.config.entity;
     const isMuted = this.hass.states[entityId]?.attributes?.is_volume_muted === true;
-    void this.hass.callService(DOMAIN.MEDIA_PLAYER, 'volume_mute', {
+    void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_mute', {
       entity_id: entityId,
       is_volume_muted: !isMuted,
-    }).catch((err: Error) => {
-      this._showToast(err.message);
     });
   }
 
   private _selectSource(source: string | Record<string, any>): void {
     if (typeof source === 'string') {
       const targetEntityId = this.config.volume_entity || this.config.entity;
-      void this.hass.callService(DOMAIN.MEDIA_PLAYER, 'select_source', {
+      void this._callService(DOMAIN.MEDIA_PLAYER, 'select_source', {
         entity_id: targetEntityId,
         source,
-      }).catch((err: Error) => {
-        this._showToast(err.message);
       });
     } else {
       // Direct service execution for 'call-service' or 'perform-action'
@@ -535,9 +529,7 @@ export class SciFiTVCard extends SciFiBaseCard {
             ...(source.data || source.service_data || {}),
             ...(source.target || {})
           };
-          void this.hass.callService(domain, srv, payload).catch((err: Error) => {
-            this._showToast(err.message);
-          });
+          void this._callService(domain, srv, payload);
           return;
         }
       }
@@ -556,16 +548,9 @@ export class SciFiTVCard extends SciFiBaseCard {
       return;
     }
 
-    void this.hass.callService(DOMAIN.MEDIA_PLAYER, isOn ? 'turn_off' : 'turn_on', {
+    void this._callService(DOMAIN.MEDIA_PLAYER, isOn ? 'turn_off' : 'turn_on', {
       entity_id: this.config.entity,
-    }).catch((err: Error) => {
-      this._showToast(err.message);
     });
-  }
-
-  private _showToast(text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, true);
   }
 
   private _getPowerButtonTitle(isOn: boolean): string {

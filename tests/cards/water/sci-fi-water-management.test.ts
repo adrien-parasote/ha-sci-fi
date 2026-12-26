@@ -39,7 +39,7 @@ describe('sci-fi-water-management', () => {
   it('renders empty message if no floors exist', async () => {
     const el = document.createElement('sci-fi-water-management') as SciFiWaterManagementCard;
     (el as any).setConfig(SciFiWaterManagementCard.getStubConfig());
-    el.hass = makeMockHass({ floors: {} });
+    el.hass = makeMockHass({ floors: {}, language: 'en' });
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.textContent).to.include('No floor configured');
@@ -102,6 +102,7 @@ describe('sci-fi-water-management', () => {
     } as unknown as unknown as any);
 
     el.hass = makeMockHass({
+      language: 'en',
       floors: {
         'first': makeMockFloor({ floor_id: 'first', name: 'First Floor', level: 1 }),
       },

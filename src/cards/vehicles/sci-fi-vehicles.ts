@@ -188,30 +188,18 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
   private _startAc(v: SciFiVehicleEntry): void {
     this._is_ac_loading = true;
     const temperature = this._selected_temp_id + AC_TEMP_MIN_C;
-    void this.hass
-      .callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_START_AC, {
-        vehicle: v.id,
-        temperature,
-      })
-      .then(() => { this._showToast(false, msg('done')); })
-      .catch((e: Error) => { this._showToast(true, e.message); })
-      .finally(() => { this._is_ac_loading = false; });
+    void this._callService(
+      HASS_RENAULT_SERVICE,
+      HASS_RENAULT_SERVICE_ACTION_START_AC,
+      { vehicle: v.id, temperature },
+      msg('done')
+    ).finally(() => { this._is_ac_loading = false; });
   }
 
   private _stopAc(v: SciFiVehicleEntry): void {
     this._is_ac_loading = true;
-    void this.hass
-      .callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_STOP_AC, {
-        vehicle: v.id,
-      })
-      .then(() => { this._showToast(false, msg('done')); })
-      .catch((e: Error) => { this._showToast(true, e.message); })
+    void this._callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_STOP_AC, { vehicle: v.id }, msg('done'))
       .finally(() => { this._is_ac_loading = false; });
-  }
-
-  private _showToast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
   }
 
   // ── STATIC CONFIG ─────────────────────────────────────────────────────────

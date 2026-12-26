@@ -399,11 +399,11 @@ describe('le socle ne se trompe pas sur sa propre taille', () => {
       ).toBe(cartes.length === 0 ? '⬜ aucun appelant' : cartes.join(', '));
     }
 
-    // `_showToast` est une méthode privée de carte, pas le symbole du socle :
+    // `_showToast` est la méthode de `SciFiBaseCard`, pas le module impératif supprimé :
     // c'est la sous-chaîne qui a fait écrire cinq faux consommateurs.
     expect(
       cardsCarrying('_showToast').length,
-      'les méthodes privées _showToast ont disparu — le § les nomme'
+      'plus aucune carte n’appelle _showToast — le § la nomme'
     ).toBeGreaterThan(0);
   });
 

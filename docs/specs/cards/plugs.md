@@ -645,13 +645,12 @@ private _next = (): void => {
 private _toggle(device: SciFiPlugDevice): void {
   if (!device.entity_id || !this.hass.states[device.entity_id]) return;
   const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
-  void this.hass.callService(
+  void this._callService(
     HASS_PLUG_SERVICE,
     isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
-    { entity_id: device.entity_id }
-  )
-    .then(() => this._toast(false, msg('done')))
-    .catch((e: Error) => this._toast(true, e.message));
+    { entity_id: device.entity_id },
+    msg('done')
+  );
 }
 ```
 
@@ -750,14 +749,9 @@ private _updateChart(datasets: unknown[], labels: string[]): void {
 }
 ```
 
-### _toast utility
+### Toast
 
-```ts
-private _toast(error: boolean, text: string): void {
-  const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-  if (toast?.addMessage) toast.addMessage(text, error);
-}
-```
+`_callService` and `_showToast` come from `SciFiBaseCard` ([spec 03](../03_base_classes.md#appels-de-service-et-retour-à-lutilisateur)).
 
 ---
 

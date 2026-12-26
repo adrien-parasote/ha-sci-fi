@@ -51,9 +51,9 @@ N/A — This spec defines a visual component that consumes HA API data and expos
 | `./water.md` | Markdown | [water.md](./water.md#L1) | Base Water Card Spec |
 
 ### Public Interface
-This component MUST expose the following reactive Lit properties:
-- `@property({ type: Object }) hass`: The Home Assistant instance.
-- `@property({ type: Array }) entityIds`: The list of valid water entity IDs for the active floor.
+This component carries the following reactive state:
+- `hass`, inherited from `SciFiBaseCard`: The Home Assistant instance.
+- `@state() entityIds`: The list of valid water entity IDs for the active floor.
 - It exposes no card-level open-state property: each accordion keeps its own open state in `_expandedMap` ([water.md](./water.md) AP "Global expanded state"). The legacy one was removed by fix lot `water` (D21, `ha-sci-fi-xrc`).
 
 ### External Invocations
@@ -155,11 +155,11 @@ Arbitrage `ha-sci-fi-enr`: [water.md](./water.md) is the reference and the code 
 
 | Gap | Code today | Bead |
 |---|---|---|
-| D12 offline cache and `[ OFFLINE ]` | resolved by lot `water-offline` (bead `ha-sci-fi-8fn3`, the product decision `ha-sci-fi-1k7` tracked): both-fail keeps the cache and sets `_historyOffline` (in `_markOffline`) (`:233`), one retry at 5 s; spec [water-offline](../water-offline/spec.md) | `ha-sci-fi-8fn3` |
+| D12 offline cache and `[ OFFLINE ]` | resolved by lot `water-offline` (bead `ha-sci-fi-8fn3`, the product decision `ha-sci-fi-1k7` tracked): both-fail keeps the cache and sets `_historyOffline` (in `_markOffline`) (`:191`), one retry at 5 s; spec [water-offline](../water-offline/spec.md) | `ha-sci-fi-8fn3` |
 
 Resolved by fix lot `water` (`ha-sci-fi-d6nc`, one regression test each in `tests/cards/water/fix-water.test.ts`): D01 the spin targets `sf-icon` (`ha-sci-fi-9vv`), D07 an unlisted floor falls back to the first listed (`ha-sci-fi-rd4`), D15 `_historyLogs` removed, `_visibleLogs` is the one log contract (`ha-sci-fi-ijw`), D20 no inline `style=` left (`ha-sci-fi-ln3`), D21 `expanded` removed (`ha-sci-fi-xrc`), D22 malformed rows dropped with a `console.warn` (`ha-sci-fi-5aw`), D23 `_fetchId` incremented on entry (`ha-sci-fi-p5a`), D24 water.md F-WATER-06 amended to six domains (`ha-sci-fi-7kb`).
 
-Resolved by alignment, not by a bead: D16 (the "Warning" filter of IT-003 never existed, removed above), window and endpoint (`ha-sci-fi-o5p`), D14 (TC-WATER-HISTORY-U-005, played since lot `water-orphan-ids`, bead `ha-sci-fi-78y.7`, pins what `_formatTimestamp` returns, `DD/MM HH:MM` (`:371`, the `return` at `:382`) with the `00/00 00:00` fallback; the brackets come from the template that wraps it (`:418`) and no test pins the brackets: a render test of `.log-time` would close that).
+Resolved by alignment, not by a bead: D16 (the "Warning" filter of IT-003 never existed, removed above), window and endpoint (`ha-sci-fi-o5p`), D14 (TC-WATER-HISTORY-U-005, played since lot `water-orphan-ids`, bead `ha-sci-fi-78y.7`, pins what `_formatTimestamp` returns, `DD/MM HH:MM` (`:329`, the `return` at `:340`) with the `00/00 00:00` fallback; the brackets come from the template that wraps it (`:376`) and no test pins the brackets: a render test of `.log-time` would close that).
 
 ## Local Development
 

@@ -451,28 +451,19 @@ private _onTempChange(e: CustomEvent): void {
 private _startAc(v: SciFiVehicleEntry): void {
   this._is_ac_loading = true;
   const temperature = this._selected_temp_id + 16;
-  void this.hass.callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_START_AC, {
+  void this._callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_START_AC, {
     vehicle: v.id,
     temperature,
-  })
-  .then(() => this._toast(false, msg('done')))
-  .catch((e: Error) => this._toast(true, e.message))
+  }, msg('done'))
   .finally(() => { this._is_ac_loading = false; });
 }
 
 private _stopAc(v: SciFiVehicleEntry): void {
   this._is_ac_loading = true;
-  void this.hass.callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_STOP_AC, {
+  void this._callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_STOP_AC, {
     vehicle: v.id,
-  })
-  .then(() => this._toast(false, msg('done')))
-  .catch((e: Error) => this._toast(true, e.message))
+  }, msg('done'))
   .finally(() => { this._is_ac_loading = false; });
-}
-
-private _toast(error: boolean, text: string): void {
-  const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-  if (toast?.addMessage) toast.addMessage(text, error);
 }
 ```
 
@@ -686,7 +677,7 @@ The component CSS is ported 1:1 from 'main:src/components/landspeeder/style.js',
 | Sensor entity not found in `hass.states` | `hass.states[entityId]?.state` undefined | Return `nothing` for that panel | Panel simply hidden |
 | Sensor **not configured at all** on the vehicle | the config key itself is absent (`!v.lock_status`, `!v.fuel_autonomy && !v.fuel_quantity`) | Return `nothing` for that panel, per AP#8 | Panel absent. It is NOT rendered in its "off" appearance: an unconfigured lock sensor was painted identically to a vehicle standing unlocked, and the fuel panel printed `--` instead of disappearing. |
 | `_active_vehicle_id` out of bounds | **It can happen**, and this row used to deny it: prev/next are bounded, but an EDIT that shortens `config.vehicles` leaves the index past the new end. `willUpdate()` clamps it to 0 whenever it exceeds `length - 1`. | Clamped to the first vehicle | First vehicle shown, no error card |
-| AC service call fails | `.catch((e) => this._toast(true, e.message))` | Toast error message shown | User notified |
+| AC service call fails | `_callService` ([spec 03](../03_base_classes.md#appels-de-service-et-retour-à-lutilisateur)) | Toast error message shown | User notified |
 | GPS latitude null | `_openLocation` checks `gps?.latitude === null` | No-op — button click ignored | No map opened |
 | Battery level NaN | `isNaN(parseFloat(...))` | Battery panel hidden (`return nothing`) | No broken display |
 

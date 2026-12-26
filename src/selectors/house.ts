@@ -118,3 +118,20 @@ export function getEntitiesByAreaAndDomain(
     return entryDomain === domain && !isDisabled;
   });
 }
+
+const REGISTRIES = ['entities', 'devices', 'areas', 'floors'] as const;
+
+/** Whether a registry was replaced: Home Assistant hands over a new object on every change. */
+export function registriesChanged(before: HomeAssistantExt, after: HomeAssistantExt): boolean {
+  return REGISTRIES.some((registry) => before[registry] !== after[registry]);
+}
+
+const isEmpty = (registry: object | undefined): boolean => Object.keys(registry ?? {}).length === 0;
+
+/**
+ * Whether the rooms or the entities were still missing before this registry change. Home
+ * Assistant may deliver the registries one by one: a choice made on the first ones is provisional.
+ */
+export function houseWasIncomplete(before: HomeAssistantExt, after: HomeAssistantExt): boolean {
+  return registriesChanged(before, after) && (isEmpty(before.areas) || isEmpty(before.entities));
+}

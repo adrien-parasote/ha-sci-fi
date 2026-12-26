@@ -40,7 +40,7 @@ const WORD_RE = new RegExp(
 );
 
 const SINK_ATTRS = new Set(['label', 'title', 'text', 'placeholder', 'aria-label']);
-const TOAST_CALLS = new Set(['_showToast', '__toast', 'showToast']);
+const TOAST_CALLS = new Set(['_showToast', '_callService']);
 const SLOT = '\u0000';
 
 function stripCommentRanges(text: string): Array<[number, number]> {

@@ -75,7 +75,6 @@ For entities to appear automatically in the card, they must:
 | `_historyLogsLoading` | `boolean` | True while history fetch is in progress |
 | `_activeFilter` | `'all' \| 'alerts'` | Log filter toggle |
 | `entityIds` | `string[]` | All water entity IDs for current floor |
-| `_devices` / `_entities` | `Record<string, any>` | Registry cache (device + entity registry) |
 
 ### Key Methods
 | Method | Description |
@@ -127,7 +126,7 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 ### External Invocations
 - `history/history_during_period` (HA recorder WebSocket API)
 - `logbook/get_events` (fallback)
-- `config/device_registry/list` + `config/entity_registry/list` (registry cache)
+- `hass.entities` and `hass.devices`, read at each render: the card keeps no copy of the registries
 
 ### Tracked Concepts
 | Concept | Status | Mentioned in |
@@ -186,4 +185,3 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 | API Failure | Show connection error; the history log keeps its last rows dimmed under a `[ OFFLINE · HH:MM ]` badge ([water-offline](../water-offline/spec.md)) | Retry in 5s (once for the history log, then the sync button) | Log error |
 | Invalid Entity | Hide entity | N/A | Log warning |
 | History API unavailable | Fallback to logbook | Empty log if both fail | `console.warn` |
-| Registry fetch failure | Use `hass.entities` / `hass.devices` | Reduced label filtering | `console.warn` |

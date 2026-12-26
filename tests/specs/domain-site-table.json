@@ -1,6 +1,6 @@
 {
   "base": "35f1020",
-  "total": 119,
+  "total": 117,
   "files": {
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
       "AUTOMATION": 3,
@@ -55,7 +55,7 @@
       "LIGHT": 3
     },
     "src/cards/lights/sci-fi-lights.ts": {
-      "LIGHT": 5
+      "LIGHT": 3
     },
     "src/cards/plugs/plug_const.ts": {
       "SWITCH": 1

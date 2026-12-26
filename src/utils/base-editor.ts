@@ -14,7 +14,7 @@ import { LitElement, html, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { HomeAssistantExt } from '../types/ha.js';
 import type { SciFiBaseConfig } from '../types/config.js';
-import { getLocale, setLocale } from '../locales/localization.js';
+import { syncLocale } from '../locales/sync-locale.js';
 import '../components/sf-icon/sf-icon.js';
 
 
@@ -93,21 +93,7 @@ export abstract class SciFiBaseEditor extends LitElement {
   @property({ attribute: false })
   set hass(hass: HomeAssistantExt | undefined) {
     this._hassInternal = hass;
-    const lang = hass?.locale?.language;
-    if (typeof lang === 'string') {
-      const cleanLang = (lang.split('-')[0] ?? '').toLowerCase();
-      const targetLocale = cleanLang === 'fr' ? 'fr' : 'en';
-      if (targetLocale !== getLocale()) {
-        void (async () => {
-          try {
-            await setLocale(targetLocale);
-            this.requestUpdate();
-          } catch (e) {
-            console.error(`[BaseEditor] Error loading locale ${targetLocale}: ${(e as Error).message}`);
-          }
-        })();
-      }
-    }
+    syncLocale(hass);
     if (hass) this.onHass(hass);
   }
 

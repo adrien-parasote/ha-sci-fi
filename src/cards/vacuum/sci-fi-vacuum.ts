@@ -308,15 +308,11 @@ export class SciFiVacuumCard extends SciFiBaseCard {
   }
 
   private _setFanSpeed(entityId: string, fanSpeed: string): void {
-    void this.hass.callService(DOMAIN.VACUUM, 'set_fan_speed', { entity_id: entityId, fan_speed: fanSpeed })
-      .then(() => this._toast(false, msg('done')))
-      .catch((e: Error) => this._toast(true, e.message));
+    void this._callService(DOMAIN.VACUUM, 'set_fan_speed', { entity_id: entityId, fan_speed: fanSpeed }, msg('done'));
   }
 
   private _callAction(entityId: string, service: string): void {
-    void this.hass.callService(DOMAIN.VACUUM, service, { entity_id: entityId })
-      .then(() => this._toast(false, msg('done')))
-      .catch((e: Error) => this._toast(true, e.message));
+    void this._callService(DOMAIN.VACUUM, service, { entity_id: entityId }, msg('done'));
   }
 
   /**
@@ -330,18 +326,12 @@ export class SciFiVacuumCard extends SciFiBaseCard {
     if (!domain || !service) return;
     const desc: SciFiVacuumShortcutDescription | undefined = sc.description?.[idx];
     if (!desc) return;
-    void this.hass.callService(domain, service, {
-      entity_id: v.entity,
-      command: sc.command ?? 'app_segment_clean',
-      params: [{ segments: desc.segments }],
-    })
-      .then(() => this._toast(false, msg('done')))
-      .catch((e: Error) => this._toast(true, e.message));
-  }
-
-  private _toast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
+    void this._callService(
+      domain,
+      service,
+      { entity_id: v.entity, command: sc.command ?? 'app_segment_clean', params: [{ segments: desc.segments }] },
+      msg('done')
+    );
   }
 
   override getCardSize(): number {

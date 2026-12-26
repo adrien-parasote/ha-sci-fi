@@ -219,10 +219,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
 
   /** Forward bridge-toast custom events to the embedded sf-toast */
   private _onBridgeToast = (e: CustomEvent): void => {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) {
-      toast.addMessage(e.detail.message, e.detail.error ?? false);
-    }
+    this._showToast(e.detail.error ?? false, e.detail.message);
   };
 
   // ── Card size ───────────────────────────────────────────────────────────────

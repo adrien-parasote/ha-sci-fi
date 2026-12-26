@@ -15,7 +15,10 @@ import { LitElement, html, nothing, type TemplateResult, type PropertyValues } f
 import { property, state } from 'lit/decorators.js';
 import type { HomeAssistantExt } from '../types/ha.js';
 import type { SciFiBaseConfig } from '../types/config.js';
-import { getLocale, setLocale } from '../locales/localization.js';
+import { syncLocale } from '../locales/sync-locale.js';
+import { registriesChanged } from '../selectors/house.js';
+import type { SfToast } from '../components/sf-toast.js';
+import { errorMessage } from './error-message.js';
 
 // Control (C0, DEL, C1) and bidi characters never reach the screen: an entity id
 // comes from user YAML and is displayed verbatim in the banner.
@@ -45,20 +48,7 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
   @property({ attribute: false })
   set hass(hass: HomeAssistantExt) {
     this._hass = hass;
-    const lang = hass?.locale?.language;
-    if (typeof lang === 'string') {
-      const cleanLang = (lang.split('-')[0] ?? '').toLowerCase();
-      const targetLocale = cleanLang === 'fr' ? 'fr' : 'en';
-      if (targetLocale !== getLocale()) {
-        void (async () => {
-          try {
-            await setLocale(targetLocale);
-          } catch (e) {
-            console.error(`Error loading locale ${targetLocale}: ${(e as Error).message}`);
-          }
-        })();
-      }
-    }
+    syncLocale(hass);
   }
 
   @state()
@@ -87,6 +77,9 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
         if (oldHass.locale?.language !== this.hass.locale?.language) {
           return true;
         }
+        if (this.usesRegistries && registriesChanged(oldHass, this.hass)) {
+          return true;
+        }
 
         const relevantEntities = this.getRelevantEntities();
         if (!relevantEntities || relevantEntities.length === 0) {
@@ -110,6 +103,14 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
     return [];
   }
 
+  /**
+   * A card whose render reads floors, areas, devices or the entity registry returns true:
+   * it then repaints when one of them changes, whatever its entities do.
+   */
+  protected get usesRegistries(): boolean {
+    return false;
+  }
+
   override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
   }
@@ -127,7 +128,7 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
       }
       return this.renderCard();
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+      const message = errorMessage(err);
       console.error(`[${this.tagName}] Render error:`, err);
       this._renderError = message;
       return this._renderErrorCard(message);
@@ -170,6 +171,32 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
 
   /** Subclasses implement this instead of render(). */
   protected abstract renderCard(): TemplateResult;
+
+  // ─── Service calls ──────────────────────────────────────────────────────────
+
+  /** Shows a message in the card's own `<sf-toast>`. */
+  protected _showToast(error: boolean, text: string): void {
+    this.shadowRoot?.querySelector<SfToast>('sf-toast')?.addMessage?.(text, error);
+  }
+
+  /**
+   * Calls a service, then announces how it ended: `success` when it is given, the reason of
+   * the failure otherwise. Never rejects, so an event handler may ignore the promise.
+   */
+  protected async _callService(
+    domain: string,
+    service: string,
+    data: Record<string, unknown>,
+    success?: string
+  ): Promise<void> {
+    try {
+      await this.hass.callService(domain, service, data);
+    } catch (err) {
+      this._showToast(true, errorMessage(err));
+      return;
+    }
+    if (success !== undefined) this._showToast(false, success);
+  }
 
   // ─── Error display ──────────────────────────────────────────────────────────
 

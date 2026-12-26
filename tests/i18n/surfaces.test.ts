@@ -166,7 +166,7 @@ describe('climates card toasts (FR-3)', () => {
     await el.updateComplete;
     const toasts = captureToasts(el);
     const e = (detail: Record<string, unknown>) => ({ detail: { id: 'climate.salon', ...detail } });
-    (el as any).__globalOnOffClimates([{ entity_id: 'climate.salon' }], true);
+    (el as any).__globalOnOffClimates([{ entity_id: 'climate.salon' }], true); await settle();
     (el as any)._changeTemperature(e({ temperature: 20 })); await settle();
     (el as any)._changeHvacMode(e({ mode: 'heat' })); await settle();
     (el as any)._changePresetMode(e({ mode: 'eco' })); await settle();

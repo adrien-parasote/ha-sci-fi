@@ -181,7 +181,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<string, [string, string[]]> = {
-  D12: ['_historyOffline = true', ['233']],
+  D12: ['_historyOffline = true', ['191']],
 };
 
 const checkU04 = (doc: string, srcLines: string[]): Fails => {
@@ -208,9 +208,9 @@ const checkU04 = (doc: string, srcLines: string[]): Fails => {
   const resolved = doc.split('\n').find((l) => l.startsWith('Resolved by alignment')) ?? '';
   has(f, 'resolved line', resolved, 'D14', '_formatTimestamp', 'no test pins the brackets');
   const D14_CITES: [number, string][] = [
-    [371, '_formatTimestamp(when'],
-    [382, '${dd}/${mo}'],
-    [418, '[${this._formatTimestamp('],
+    [329, '_formatTimestamp(when'],
+    [340, '${dd}/${mo}'],
+    [376, '[${this._formatTimestamp('],
   ];
   for (const [n, construct] of D14_CITES) {
     if (!new RegExp(`:${n}(?!\\d)`).test(resolved)) f.push(`D14: resolved line does not cite :${n}`);
@@ -316,7 +316,7 @@ describe('water_history.md aligned on water.md and the code', () => {
     expect(checkU04(DOC + '\nspec not bent', SRC).length).toBeGreaterThan(0);
     expect(checkU04(mutant(DOC, 'makes one retry in 5s', 'never retries'), SRC).length).toBeGreaterThan(0);
     const drifted = [...SRC];
-    drifted[232] = ''; // the D12 cite
+    drifted[190] = ''; // the D12 cite
     expect(checkU04(DOC, drifted).length).toBeGreaterThan(0);
     for (const [g, cites] of Object.entries(CITES)) {
       for (const n of cites[1]) {
@@ -325,13 +325,13 @@ describe('water_history.md aligned on water.md and the code', () => {
         expect(checkU04(DOC, d).length, `${g} :${n}`).toBeGreaterThan(0);
       }
     }
-    expect(checkU04(mutant(DOC, '(`:233`)', '(`:999`)'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '(`:233`)', '(`:2330`)'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '(`:191`)', '(`:999`)'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '(`:191`)', '(`:1910`)'), SRC).length).toBeGreaterThan(0);
     // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
-    expect(checkU04(mutant(DOC, '`:382`', '`:999`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:382`', '`:3820`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:418`', '`:999`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:371`', '`:999`'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '`:340`', '`:999`'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '`:340`', '`:3400`'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '`:376`', '`:999`'), SRC).length).toBeGreaterThan(0);
+    expect(checkU04(mutant(DOC, '`:329`', '`:999`'), SRC).length).toBeGreaterThan(0);
     expect(checkU04(mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'), SRC).length).toBeGreaterThan(0);
   });
 

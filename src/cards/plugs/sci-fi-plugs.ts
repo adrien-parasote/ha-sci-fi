@@ -88,6 +88,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return this.getRelevantEntities();
   }
 
+  protected override get usesRegistries(): boolean {
+    return true;
+  }
+
   protected override getRelevantEntities(): string[] {
     const entities = new Set<string>();
 
@@ -457,19 +461,13 @@ export class SciFiPlugsCard extends SciFiBaseCard {
 
   private _onSelectChange(e: CustomEvent, entityId: string): void {
     const value: string = (e.detail as ButtonSelectItem).id;
-    void this.hass
-      .callService(DOMAIN.SELECT, 'select_option', { entity_id: entityId, option: value })
-      .then(() => this._toast(false, msg('done')))
-      .catch((err: Error) => this._toast(true, err.message));
+    void this._callService(DOMAIN.SELECT, 'select_option', { entity_id: entityId, option: value }, msg('done'));
   }
 
   private _onLockToggle(entityId: string): void {
     const currentState = this.hass.states[entityId]?.state;
     const service = currentState === 'on' ? 'turn_off' : 'turn_on';
-    void this.hass
-      .callService(DOMAIN.SWITCH, service, { entity_id: entityId })
-      .then(() => this._toast(false, msg('done')))
-      .catch((err: Error) => this._toast(true, err.message));
+    void this._callService(DOMAIN.SWITCH, service, { entity_id: entityId }, msg('done'));
   }
 
 
@@ -519,14 +517,12 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _toggle(device: SciFiPlugDevice): void {
     if (!device.entity_id || this._isUnavailable(device)) return;
     const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
-    void this.hass
-      .callService(
-        HASS_PLUG_SERVICE,
-        isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
-        { entity_id: device.entity_id }
-      )
-      .then(() => this._toast(false, msg('done')))
-      .catch((e: Error) => this._toast(true, e.message));
+    void this._callService(
+      HASS_PLUG_SERVICE,
+      isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
+      { entity_id: device.entity_id },
+      msg('done')
+    );
   }
 
   // ── Chart ──────────────────────────────────────────────────────────────────
@@ -753,13 +749,6 @@ export class SciFiPlugsCard extends SciFiBaseCard {
         },
       },
     });
-  }
-
-  // ── Toast ──────────────────────────────────────────────────────────────────
-
-  private _toast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
   }
 
   private _getPlugStateLabel(isOn: boolean): string {

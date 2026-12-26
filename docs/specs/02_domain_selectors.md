@@ -86,6 +86,8 @@ cellule qui ne l'égale pas — voir § Pourquoi cette colonne est mesurée.
 | `getAreas(hass)` | climates | Tous les espaces du registre, `readonly HassArea[]` |
 | `getAreaById(hass, areaId)` | climates, lights | Un espace, `HassArea \| undefined` |
 | `getEntitiesByAreaAndDomain(hass, areaId, domain)` | climates, lights | Filtre par espace **et** domaine ; la primitive sur laquelle `getLightEntities` est bâti |
+| `registriesChanged(before, after)` | ⬜ aucun appelant | `true` quand `entities`, `devices`, `areas` ou `floors` est un autre objet ; lu par `SciFiBaseCard.shouldUpdate()`, pas par une carte ([spec 03](./03_base_classes.md#contrat-de-rendu-sélectif)) |
+| `houseWasIncomplete(before, after)` | climates, lights | `true` quand un registre a changé alors que les pièces ou les entités manquaient encore : l'étage et la pièce choisis avant étaient provisoires |
 | `hasActiveLights(hass, areaId)` | lights | Vrai si l'espace a au moins une lumière `'on'` |
 | `getClimateEntitiesExcluding(hass, excluded)` | climates | Tous les `climate.*` hors une liste d'`entity_id` |
 | `isClimateOn(hass, entityId)` | climates | Vrai si l'entité existe et que son état n'est ni `'off'`, ni `'unavailable'`, ni `'unknown'` — cf. § `isClimateOn` |
@@ -104,7 +106,7 @@ indistinguable d'une attribution vraie à la lecture, et c'est exactement le
 défaut que ce lot existe pour retirer — y compris quand c'est le lot qui
 l'écrit.
 
-**Les trois `⬜ aucun appelant` restants sont des primitives documentées** :
+**Trois des `⬜ aucun appelant` restants sont des primitives documentées** :
 `getEntitiesByArea`, `getClimateEntities` et `countActiveLights` sont chacune la
 base d'un export appelé (`getEntitiesByAreaAndDomain`, `getClimateEntitiesExcluding`,
 `hasActiveLights`) et portent un cas de test de cette spec (TC-203, TC-204,

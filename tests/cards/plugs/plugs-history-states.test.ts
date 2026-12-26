@@ -105,7 +105,7 @@ describe('sci-fi-plugs — power history states', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     drawSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_drawChart');
-    toastSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_toast');
+    toastSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_showToast');
   });
 
   afterEach(() => {

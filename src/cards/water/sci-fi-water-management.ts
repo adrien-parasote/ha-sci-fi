@@ -7,7 +7,7 @@ import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { floorNavStyles } from '../../styles/floor-nav.js';
 import type { SciFiWaterManagementConfig } from './config.js';
-import type { HassFloor, HassEntityEntry } from '../../types/ha.js';
+import type { HassFloor, HassDeviceEntry, HassEntityEntry } from '../../types/ha.js';
 import { fireHassAction } from '../../utils/action.js';
 import { getFloors, getAreasByFloor } from '../../selectors/house.js';
 import { weatherIcon } from '../../components/sf-icon/weather-icon.js';
@@ -31,8 +31,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   static override styles = [sciFiCommonStyles, floorNavStyles, waterStyles];
 
   @state() private _activeFloorId: string | null = null;
-  @state() private _devices: Record<string, any> = {};
-  @state() private _entities: Record<string, any> = {};
   @state() private _rawLogs: any[] = [];
   @state() private _historyLogsLoading: boolean = false;
   @state() private _activeFilter: 'all' | 'alerts' = 'all';
@@ -44,22 +42,9 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   private _offlineRetryTimer: number | null = null;
 
   declare config: SciFiWaterManagementConfig;
-  declare entityIds: string[];
+  /** Water entities of the active floor. */
+  @state() entityIds: string[] = [];
   private _fetchId: number = 0;
-
-  constructor() {
-    super();
-    this.entityIds = [];
-  }
-
-
-  static override get properties() {
-    return {
-      hass: { type: Object },
-      config: { type: Object },
-      entityIds: { type: Array }
-    };
-  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -79,35 +64,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     }
   }
 
-  protected override firstUpdated(): void {
-    if (this.hass) {
-      void this._fetchRegistry();
-    }
-  }
-
-
-  private async _fetchRegistry() {
-    try {
-      const devices = await callWS<unknown>(this.hass, { type: 'config/device_registry/list' });
-      const entities = await callWS<unknown>(this.hass, { type: 'config/entity_registry/list' });
-      
-      const deviceDict: Record<string, any> = {};
-      if (Array.isArray(devices)) {
-        for (const d of devices) deviceDict[d.id] = d;
-      }
-      
-      const entityDict: Record<string, any> = {};
-      if (Array.isArray(entities)) {
-        for (const e of entities) entityDict[e.entity_id] = e;
-      }
-
-      this._devices = deviceDict;
-      this._entities = entityDict;
-    } catch (e) {
-      console.warn('Sci-Fi Water: Failed to fetch HA registry', e);
-    }
-  }
-
   override setConfig(config: SciFiWaterManagementConfig): void {
     super.setConfig(config);
     this._activeFloorId = config.first_floor_to_render ?? null;
@@ -115,7 +71,9 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   override willUpdate(changedProperties: Map<string | number | symbol, unknown>): void {
     super.willUpdate(changedProperties);
-    if (changedProperties.has('_activeFloorId') || changedProperties.has('_entities') || changedProperties.has('_devices') || changedProperties.has('hass')) {
+    if (changedProperties.has('_activeFloorId') || changedProperties.has('hass')) {
+      // Before the entities are listed: their history is fetched on the same update.
+      if (this.config && this.hass) this._activeFloorId = this._resolveFloorId();
       if (changedProperties.has('_activeFloorId')) {
         // Floor changed: drop the cache of the previous floor and reset accordion states
         this._resetHistoryCache();
@@ -431,99 +389,58 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
 
-  protected override getRelevantEntities(): string[] {
-    const entities = new Set<string>();
-    entities.add(ENTITY_ID.SUN);
-
-    const label = this.config.filter_label || 'water';
-    const ignored = this.config.ignored_entities || [];
-
-    const entitiesSource = Object.keys(this._entities).length > 0 ? this._entities : (this.hass?.entities || {});
-    const devicesSource = Object.keys(this._devices).length > 0 ? this._devices : (this.hass?.devices || {});
-
-    for (const [entityId, entry] of Object.entries(entitiesSource)) {
-      const ent = entry;
-      let hasLabel = ent.labels?.includes(label);
-      if (!hasLabel && ent.device_id && devicesSource[ent.device_id]) {
-        const device = devicesSource[ent.device_id];
-        if (device.labels?.includes(label)) {
-          hasLabel = true;
-        }
-      }
-      if (hasLabel && !ignored.includes(entityId)) {
-        entities.add(entityId);
-      }
-    }
-
-    return Array.from(entities);
+  protected override get usesRegistries(): boolean {
+    return true;
   }
 
-  // Find all HA entities that match the specified label
-  private _getWaterEntitiesForFloor(floorId: string): HassEntityEntry[] {
+  protected override getRelevantEntities(): string[] {
+    return [ENTITY_ID.SUN, ...this._getWaterEntities().map(e => e.entity_id)];
+  }
+
+  /** The entities that carry the label, by themselves or through their device. */
+  private _getWaterEntities(): HassEntityEntry[] {
     const label = this.config.filter_label || 'water';
     const ignored = this.config.ignored_entities || [];
-    const floorAreas = getAreasByFloor(this.hass, floorId).map(a => a.area_id);
-    
-    const matched: HassEntityEntry[] = [];
-    const entitiesSource = Object.keys(this._entities).length > 0 ? this._entities : (this.hass?.entities || {});
-    const devicesSource = Object.keys(this._devices).length > 0 ? this._devices : (this.hass?.devices || {});
-    
-    for (const [entityId, entry] of Object.entries(entitiesSource)) {
-      const ent = entry; // Cast for accessing labels
-        
-      let hasLabel = ent.labels?.includes(label);
-      if (!hasLabel && ent.device_id && devicesSource[ent.device_id]) {
-        const device = devicesSource[ent.device_id];
-        if (device.labels?.includes(label)) {
-          hasLabel = true;
-        }
-      }
+    return Object.values(this.hass?.entities ?? {}).filter(e =>
+      !ignored.includes(e.entity_id) &&
+      (e.labels?.includes(label) || this._deviceOf(e)?.labels?.includes(label))
+    );
+  }
 
-      if (hasLabel && !ignored.includes(entityId)) {
-        // Find areaId from entity, fallback to device
-        let areaId = ent.area_id;
-        if (!areaId && ent.device_id && devicesSource[ent.device_id]) {
-          areaId = devicesSource[ent.device_id]!.area_id;
-        }
-        // Check if entity is assigned to an area that is on this floor
-        if (areaId && floorAreas.includes(areaId)) {
-          matched.push(ent);
-        }
-      }
-    }
-    return matched;
+  private _deviceOf(entity: HassEntityEntry): HassDeviceEntry | undefined {
+    return entity.device_id ? this.hass?.devices?.[entity.device_id] : undefined;
+  }
+
+  /** Those whose area, or their device's, is on the floor. */
+  private _getWaterEntitiesForFloor(floorId: string): HassEntityEntry[] {
+    const floorAreas = getAreasByFloor(this.hass, floorId).map(a => a.area_id);
+    return this._getWaterEntities().filter(e => {
+      const areaId = e.area_id || this._deviceOf(e)?.area_id;
+      return !!areaId && floorAreas.includes(areaId);
+    });
+  }
+
+  /** The floors the selector offers: those with a water entity. */
+  private _getWaterFloors(): HassFloor[] {
+    return getFloors(this.hass).filter(f => this._getWaterEntitiesForFloor(f.floor_id).length > 0);
+  }
+
+  /**
+   * The active floor while the selector offers it, else the configured one, by id or by
+   * name, else the first. With no floor to offer, the active one is kept for later.
+   */
+  private _resolveFloorId(): string | null {
+    const floors = this._getWaterFloors();
+    if (floors.length === 0 || floors.some(f => f.floor_id === this._activeFloorId)) return this._activeFloorId;
+    const target = this.config.first_floor_to_render?.toLowerCase();
+    const configured = floors.find(f => f.floor_id.toLowerCase() === target || f.name?.toLowerCase() === target);
+    return (configured ?? floors[0])?.floor_id ?? null;
   }
 
   protected override renderCard(): TemplateResult {
-    let floors = getFloors(this.hass);
-    // Only keep floors that have at least one water entity
-    floors = floors.filter(f => this._getWaterEntitiesForFloor(f.floor_id).length > 0);
-
+    const floors = this._getWaterFloors();
     if (floors.length === 0) {
       return html`<ha-card><div class="empty-state">${msg('No floor configured')}</div></ha-card>`;
-    }
-
-    // The active floor must be one the selector offers: a configured floor
-    // without water entity falls back to the first listed. ha-sci-fi-rd4
-    const floorExists = !!this._activeFloorId && floors.some(f => f.floor_id === this._activeFloorId);
-    if (!floorExists) {
-      if (!this.hass.floors) {
-        // HA floors not loaded yet, preserve config target
-        this._activeFloorId = this.config?.first_floor_to_render ?? null;
-      } else {
-        let resolvedFloorId: string | null = null;
-        const targetConfig = this.config?.first_floor_to_render;
-        
-        if (targetConfig) {
-          const target = targetConfig.toLowerCase();
-          const matched = Object.values(this.hass.floors).find(
-            f => f.floor_id.toLowerCase() === target || (f.name && f.name.toLowerCase() === target)
-          );
-          if (matched && floors.some(f => f.floor_id === matched.floor_id)) resolvedFloorId = matched.floor_id;
-        }
-
-        this._activeFloorId = resolvedFloorId ?? floors[0]?.floor_id ?? null;
-      }
     }
 
     const currentFloor = this._activeFloorId ? (this.hass.floors?.[this._activeFloorId] ?? null) : null;
@@ -641,7 +558,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       return 0;
     });
 
-    const devicesSource = Object.keys(this._devices).length > 0 ? this._devices : (this.hass?.devices || {});
+    const devicesSource = this.hass?.devices || {};
 
     for (const devId of sortedDeviceIds) {
       const groupEntities = grouped.get(devId)!;
@@ -746,13 +663,8 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   private _toggleEntity(entityId: string, isOn: boolean, domain: string): void {
     const serviceDomain = new Set<string>([DOMAIN.SWITCH, DOMAIN.VALVE, DOMAIN.AUTOMATION, DOMAIN.INPUT_BOOLEAN]).has(domain) ? domain : DOMAIN.HOMEASSISTANT;
     
-    void this.hass
-      .callService(serviceDomain, toggleService(domain, isOn), { entity_id: entityId })
-      .then(() => {
-        const toastText = [msg('Turned on'), msg('Turned off')][isOn ? 1 : 0] as string;
-        this._showToast(false, toastText);
-      })
-      .catch((e: Error) => { this._showToast(true, e.message); });
+    const toastText = [msg('Turned on'), msg('Turned off')][isOn ? 1 : 0] as string;
+    void this._callService(serviceDomain, toggleService(domain, isOn), { entity_id: entityId }, toastText);
   }
 
   private _changeSelectEntity(entityId: string, e: Event): void {
@@ -760,15 +672,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     if (!target) return;
     const domain = entityId.split('.')[0];
     const serviceDomain = domain === DOMAIN.INPUT_SELECT ? DOMAIN.INPUT_SELECT : DOMAIN.SELECT;
-    void this.hass
-      .callService(serviceDomain, 'select_option', { entity_id: entityId, option: target.value })
-      .then(() => { this._showToast(false, msg('Option changed')); })
-      .catch((err: Error) => { this._showToast(true, err.message); });
-  }
-
-  private _showToast(error: boolean, text: string): void {
-    const toast = this.shadowRoot?.querySelector('sf-toast') as any;
-    if (toast?.addMessage) toast.addMessage(text, error);
+    void this._callService(
+      serviceDomain,
+      'select_option',
+      { entity_id: entityId, option: target.value },
+      msg('Option changed')
+    );
   }
 
   static getConfigElement(): HTMLElement {

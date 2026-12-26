@@ -232,7 +232,7 @@ describe('sci-fi-climates', () => {
     expect(radiators.length).to.equal(0);
   });
 
-  it('handles floor and area selection hexagon clicks and warns when sf-toast is missing', async () => {
+  it('handles floor and area selection hexagon clicks', async () => {
     const el = document.createElement('sci-fi-climates') as SciFiClimatesCard;
     el.setConfig(SciFiClimatesCard.getStubConfig());
 
@@ -249,24 +249,6 @@ describe('sci-fi-climates', () => {
 
     document.body.appendChild(el);
     await el.updateComplete;
-
-    // Test console.warn when toast is missing first (on default selected ground floor / living_room area)
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const toast = el.shadowRoot!.querySelector('sf-toast')!;
-    toast.remove();
-
-    const salonRadiator = el.shadowRoot!.querySelector('sf-radiator') as any;
-    expect(salonRadiator).to.exist;
-    salonRadiator.dispatchEvent(new CustomEvent('change-temperature', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.salon', temperature: 24 }
-    }));
-
-    await new Promise(r => setTimeout(r, 10));
-
-    expect(consoleWarnSpy).toHaveBeenCalled();
-    consoleWarnSpy.mockRestore();
 
     // Now test floor and area selections
     expect((el as any)._active_floor_id).to.equal('ground');

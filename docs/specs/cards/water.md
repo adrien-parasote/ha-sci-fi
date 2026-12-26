@@ -32,7 +32,7 @@ A dynamic, spaceship-style dashboard component designed to display and manage wa
    - `switch`, `valve`, `automation`, `input_boolean`: Rendered with an ON/OFF state and a sci-fi toggle switch. A `valve` is never `on`: it reads ON while `open` or `opening`, and its toggle calls `valve.close_valve` / `valve.open_valve` (the domain has no `turn_on` / `turn_off`). The floor hexagon counts an open valve as active.
    - `sensor`, `number`, `select`: Rendered with their current value.
 4. **Grouped Accordions**: Entities are grouped by device. Each device gets its own `sf-editor-accordion`. Entities without a device (automations, standalone switches) are grouped under a dedicated "Automations" accordion. Each accordion manages its own expanded/collapsed state independently.
-5. **Execution Log per Accordion**: Every accordion (Automations + each device) shows a filtered execution log displaying state changes for that accordion's entities only.
+5. **Execution Log per Accordion**: Every accordion (Automations + each device) shows a filtered execution log displaying state changes for that accordion's entities only, rendered while the accordion is open.
 6. **History Fetch Strategy**:
    - Fetches history **once per floor load** using `history/history_during_period` (HA recorder API). Payload must specify `start_time` as `now - 7 days` (e.g., `new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()`) and omit `end_time` to fetch up to now.
    - Falls back to `logbook/get_events` if the recorder API is unavailable.
@@ -126,7 +126,7 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 ### External Invocations
 - `history/history_during_period` (HA recorder WebSocket API)
 - `logbook/get_events` (fallback)
-- `hass.entities` and `hass.devices`, read at each render: the card keeps no copy of the registries
+- `hass.entities` and `hass.devices`, read at each update of `hass` or of the configuration: the card keeps the entries that carry its label, no other copy of the registries
 
 ### Tracked Concepts
 | Concept | Status | Mentioned in |

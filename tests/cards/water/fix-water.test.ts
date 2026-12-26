@@ -78,9 +78,9 @@ describe('fix lot water', () => {
     const el = await mount();
     expect(el._historyLogs).toBeUndefined();
     el._rawLogs = [
-      { entity_id: 'switch.valve_1', state: 'on', when: '2026-06-01T08:00:00Z', name: 'Valve 1' },
-      { entity_id: 'switch.valve_1', state: 'unavailable', when: '2026-06-01T09:00:00Z', name: 'Valve 1' },
       { entity_id: 'switch.other', state: 'unavailable', when: '2026-06-01T10:00:00Z', name: 'Other' },
+      { entity_id: 'switch.valve_1', state: 'unavailable', when: '2026-06-01T09:00:00Z', name: 'Valve 1' },
+      { entity_id: 'switch.valve_1', state: 'on', when: '2026-06-01T08:00:00Z', name: 'Valve 1' },
     ];
     expect(el._visibleLogs(['switch.valve_1']).map((l: any) => l.state)).toEqual(['unavailable', 'on']);
     el._activeFilter = 'alerts';

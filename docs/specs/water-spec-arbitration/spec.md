@@ -40,7 +40,7 @@ Known code defects are not hidden by rewriting requirements: `water_history.md �
 - **FR-7** [ACCEPTED-LIMIT: user decision of 2026-11-02 in chat, no test can pin who decided]: `water.md` is the reference and the code is not changed by this lot.
 - **FR-8**: `water_history.md` puts the log in every accordion (Automations and each device), filtered to that accordion's entities, as `water.md` F-WATER-05 and the code do: the `> Covers:` line and the `F-WATER-HIST-01` row say `every accordion` and none says the log lives inside the Automations accordion alone.
 - **FR-9**: The Error Handling Matrix says what the code does: the malformed-events row names Known Gap D22 and the `toUpperCase` throw; the offline row names the absent timeout and the unreconciled `retry in 5s`.
-- **FR-10**: `water_history.md` states the costs and limits the review found instead of hiding them: the Log Retention bullet says memory and CPU are `not bounded` by the 50 (full response held, re-filtered per accordion at each render; accepted); the Alert Definition says the `sensor` clause needs a `non-numeric` sensor; the first bullet of § 1 names `input_boolean` and D24; the Concurrency bullet names D23.
+- **FR-10**: `water_history.md` states the costs and limits the review found instead of hiding them: the Log Retention bullet says memory is `not bounded` by the 50 (full response held, filtered at each render for the open accordions only; accepted); the Alert Definition says the `sensor` clause needs a `non-numeric` sensor; the first bullet of § 1 names `input_boolean` and D24; the Concurrency bullet names D23.
 
 ## Assumptions
 

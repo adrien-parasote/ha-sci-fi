@@ -77,8 +77,14 @@ async function mount(ctl: Ctl, opts: { twoFloors?: boolean; entityName?: string 
   document.body.appendChild(el);
   await el.updateComplete;
   await flush();
-  await el.updateComplete;
+  await openLog(el);
   return el;
+}
+
+/** Only an open accordion renders its log. */
+async function openLog(el: any): Promise<void> {
+  el._expandedMap = new Map([['no_device', true]]);
+  await el.updateComplete;
 }
 
 const histCalls = (ctl: Ctl) => ctl.callWS.mock.calls.filter((c: any[]) => c[0].type === HIST).length;
@@ -353,7 +359,7 @@ describe('water history offline display', () => {
     qa(el, '.floor-hexa')[1]!.dispatchEvent(new MouseEvent('click'));
     await el.updateComplete;
     await flush();
-    await el.updateComplete;
+    await openLog(el);
     const n = ctl.callWS.mock.calls.length;
     expect(q(el, '.log-offline')).toBeNull();
     const entries = qa(el, '.log-entry');

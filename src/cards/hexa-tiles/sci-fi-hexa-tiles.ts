@@ -72,32 +72,45 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       entities.add(this.config.weather.weather_alert_entity);
     }
 
-    // Track person and zone entities for header
-    for (const entityId of Object.keys(this.hass?.states || {})) {
-      if (entityId.startsWith(`${DOMAIN.PERSON}.`) || entityId.startsWith(`${DOMAIN.ZONE}.`)) {
-        entities.add(entityId);
-      }
+    const tiles = this.config.tiles ?? [];
+    for (const tile of tiles) {
+      if (tile.entity) entities.add(tile.entity);
     }
 
-    // Track custom tiles
-    if (this.config.tiles) {
-      for (const tile of this.config.tiles) {
-        if (tile.entity) {
-          entities.add(tile.entity);
-        }
-        if (tile.entity_kind) {
-          const prefix = `${tile.entity_kind}.`;
-          const excludes = tile.entities_to_exclude ?? [];
-          for (const entityId of Object.keys(this.hass?.states || {})) {
-            if (entityId.startsWith(prefix) && !excludes.includes(entityId)) {
-              entities.add(entityId);
-            }
-          }
-        }
-      }
+    // Persons and zones are read by the header.
+    for (const domain of [DOMAIN.PERSON, DOMAIN.ZONE]) {
+      for (const state of this._statesOf(domain)) entities.add(state.entity_id);
+    }
+    for (const tile of tiles) {
+      for (const state of this._kindStates(tile)) entities.add(state.entity_id);
     }
 
     return Array.from(entities);
+  }
+
+  private _grouped?: { readonly states: unknown; readonly byDomain: ReadonlyMap<string, readonly HassEntity[]> };
+
+  /** The states of a domain. All are grouped in one pass per hass update: they number in the thousands. */
+  private _statesOf(domain: string): readonly HassEntity[] {
+    const states = this.hass?.states;
+    if (!states) return [];
+    if (this._grouped?.states !== states) {
+      const byDomain = new Map<string, HassEntity[]>();
+      for (const state of Object.values(states)) {
+        const key = state.entity_id.split('.')[0]!;
+        const group = byDomain.get(key);
+        if (group) group.push(state);
+        else byDomain.set(key, [state]);
+      }
+      this._grouped = { states, byDomain };
+    }
+    return this._grouped.byDomain.get(domain) ?? [];
+  }
+
+  /** The states a kind tile stands for; none for a tile of one entity. */
+  private _kindStates(tile: SciFiHexaTileConfig): readonly HassEntity[] {
+    if (!tile.entity_kind) return [];
+    return this._statesOf(tile.entity_kind).filter(s => !tile.entities_to_exclude?.includes(s.entity_id));
   }
 
   @state() private _cols = 2;
@@ -195,8 +208,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     const weather = this.config.weather;
 
     // connected user details
-    const connectedPerson = Object.values(this.hass.states).find(
-      state => state.entity_id.startsWith(`${DOMAIN.PERSON}.`) && state.attributes.user_id === this.hass.user?.id
+    const connectedPerson = this._statesOf(DOMAIN.PERSON).find(
+      state => state.attributes.user_id === this.hass.user?.id
     );
     const userId = connectedPerson?.entity_id;
 
@@ -282,9 +295,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
 
     let zoneIcon = 'mdi:home';
     if (personId) {
-      const activeZone = Object.values(this.hass.states).find(
-        s => s.entity_id.startsWith(`${DOMAIN.ZONE}.`) && 
-             Array.isArray(s.attributes.persons) && 
+      const activeZone = this._statesOf(DOMAIN.ZONE).find(
+        s => Array.isArray(s.attributes.persons) && 
              s.attributes.persons.includes(personId)
       );
       if (activeZone?.attributes.icon) {
@@ -463,14 +475,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       isActive = state ? isEntityActive(state.state, entityId) : false;
     } else if (tile.entity_kind) {
       // Aggregated kind tile logic (aggregates multiple entities of the same type/domain)
-      const prefix = `${tile.entity_kind}.`;
-      const excludes = tile.entities_to_exclude ?? [];
-
-      isActive = Object.values(this.hass.states).some(s => {
-        if (!s.entity_id.startsWith(prefix)) return false;
-        if (excludes.includes(s.entity_id)) return false;
-        return isEntityActive(s.state, s.entity_id);
-      });
+      isActive = this._kindStates(tile).some(s => isEntityActive(s.state, s.entity_id));
     }
 
     const name = this._tileName(tile);

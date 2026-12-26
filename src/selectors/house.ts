@@ -1,6 +1,7 @@
 /**
  * Domain selectors — house (floors + areas)
- * Pure, stateless functions. No mutation. Returns new readonly arrays.
+ * Pure functions. No mutation. Returns readonly arrays. The only state is the registry index,
+ * bound to the registry objects it was built from.
  * selectHouseState() is REMOVED per ADR-004 — use direct selectors instead.
  *
  * Area resolution order (mirrors HA UI behaviour):
@@ -87,6 +88,45 @@ export function getAreaById(
 
 // ─── Entity entries ───────────────────────────────────────────────────────────
 
+type EntriesBy = ReadonlyMap<string, readonly HassEntityEntry[]>;
+interface RegistryIndex {
+  readonly devices: HomeAssistantExt['devices'];
+  readonly byArea: EntriesBy;
+  readonly byDomain: EntriesBy;
+}
+const registryIndexes = new WeakMap<HomeAssistantExt['entities'], RegistryIndex>();
+
+/**
+ * The entities by area and by domain, listed once per state of the registries: cards ask
+ * several times per render, and a registry holds thousands of entries. Home Assistant
+ * replaces a registry object when it changes, so an index never outlives its content.
+ */
+function registryIndex(hass: HomeAssistantExt): RegistryIndex {
+  const known = registryIndexes.get(hass.entities);
+  if (known && known.devices === hass.devices) return known;
+  const byArea = new Map<string, HassEntityEntry[]>();
+  const byDomain = new Map<string, HassEntityEntry[]>();
+  for (const entry of Object.values(hass.entities)) {
+    addTo(byDomain, entry.entity_id.split('.')[0]!, entry);
+    const areaId = resolveEntityAreaId(hass, entry);
+    if (areaId) addTo(byArea, areaId, entry);
+  }
+  const index = { devices: hass.devices, byArea, byDomain };
+  registryIndexes.set(hass.entities, index);
+  return index;
+}
+
+function addTo(groups: Map<string, HassEntityEntry[]>, key: string, entry: HassEntityEntry): void {
+  const entries = groups.get(key);
+  if (entries) entries.push(entry);
+  else groups.set(key, [entry]);
+}
+
+/** Returns all entity entries of a domain, wherever they are. */
+export function getEntitiesByDomain(hass: HomeAssistantExt, domain: Domain): readonly HassEntityEntry[] {
+  return hass.entities ? registryIndex(hass).byDomain.get(domain) ?? [] : [];
+}
+
 /**
  * Returns all entity entries in an area.
  * Resolves area via the entity directly OR via the entity's device (HA standard pattern).
@@ -95,10 +135,7 @@ export function getEntitiesByArea(
   hass: HomeAssistantExt,
   areaId: string
 ): readonly HassEntityEntry[] {
-  if (!hass.entities) return [];
-  return Object.values(hass.entities).filter(
-    entry => resolveEntityAreaId(hass, entry) === areaId
-  );
+  return hass.entities ? registryIndex(hass).byArea.get(areaId) ?? [] : [];
 }
 
 /**

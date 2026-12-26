@@ -16,7 +16,6 @@ coverage/
 lint_output.txt
 
 # local tooling state (machine-local, never committed)
-.sc/*
 .sc-*
 .tdd_lock
 .specconformance
@@ -39,19 +38,11 @@ CLAUDE.md
 .dolt/
 *.db
 .beads-credential-key
-.beads/proxieddb/
 wt/*
 .claude/worktrees/*
-.agents/*
-!.agents/lanes/
-!.agents/tests.yml
-!.agents/config/
 
 # Runtime gate locks (machine-local)
 *.gate.lock
-!.agents/workshop.yml
 
 # IT-EIT-I-05 extracts the base-commit src/ here, removed after the test
 tests/.eit-base-*/
-!.agents/merged/
-!.agents/trees/

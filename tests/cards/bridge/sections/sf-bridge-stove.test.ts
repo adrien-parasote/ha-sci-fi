@@ -17,7 +17,7 @@ for (const tag of ['sf-icon', 'sf-circle-progress-bar', 'sf-stack-bar']) {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const BASE_CONFIG = {
-  status: 'switch.stove',
+  status: 'sensor.stove',
   pellet_quantity: 'sensor.pellet_qty',
   pellet_stock: 'sensor.pellet_stock',
 };
@@ -29,7 +29,7 @@ function makeEl(): any {
 function makeHass(pelletQty: string, pelletStock: string, stoveState = 'off', stockMax?: number) {
   return makeMockHass({
     states: {
-      'switch.stove': makeMockEntity({ entity_id: 'switch.stove', state: stoveState }),
+      'sensor.stove': makeMockEntity({ entity_id: 'sensor.stove', state: stoveState }),
       'sensor.pellet_qty': makeMockEntity({ entity_id: 'sensor.pellet_qty', state: pelletQty }),
       'sensor.pellet_stock': makeMockEntity({
         entity_id: 'sensor.pellet_stock',
@@ -201,7 +201,7 @@ describe('sf-bridge-stove', () => {
     el.config = BASE_CONFIG;
     el.hass = makeMockHass({
       states: {
-        'switch.stove': makeMockEntity({ entity_id: 'switch.stove', state: 'off' }),
+        'sensor.stove': makeMockEntity({ entity_id: 'sensor.stove', state: 'off' }),
         'sensor.pellet_qty': makeMockEntity({ entity_id: 'sensor.pellet_qty', state: '50' }),
         'sensor.pellet_stock': makeMockEntity({
           entity_id: 'sensor.pellet_stock',

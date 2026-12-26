@@ -552,7 +552,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
                 icon="mdi:refresh"
                 aria-label="${msg('Retry')}"
                 title="${msg('Retry')}"
-                @click="${this._retryHistory}"
+                @button-click="${this._retryHistory}"
               ></sf-button>
             </div>`
           : nothing}

@@ -108,7 +108,15 @@ export abstract class SciFiBaseEditor extends LitElement {
         })();
       }
     }
+    if (hass) this.onHass(hass);
   }
+
+  /**
+   * Called each time Home Assistant hands over its state: the place to derive lists from it.
+   * Override this, never the `hass` setter: a setter alone hides the getter, and `this.hass`
+   * then reads undefined.
+   */
+  protected onHass(_hass: HomeAssistantExt): void {}
 
   @property({ attribute: false })
   config!: SciFiBaseConfig;

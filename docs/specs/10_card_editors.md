@@ -566,9 +566,9 @@ export class SciFi<Card>Editor extends SciFiBaseEditor {
   @state() private _editTarget: string | null = null;
 
   // Load entities from hass on first set
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass || this._<entities>.length > 0) return;
+  // Never override the `hass` setter: alone, it hides the getter and `this.hass` reads undefined
+  protected override onHass(hass: HomeAssistantExt): void {
+    if (this._<entities>.length > 0) return;
     this._<entities> = Object.values(hass.states).filter(/* domain filter */);
   }
 
@@ -746,7 +746,7 @@ switch (e.detail.kind) {
 
 **State loaded:**
 - `_switchEntities: EditorHassEntity[]` et `_sensorEntities: EditorHassEntity[]` — dérivées de
-  `Object.values(hass.states)` au premier `set hass`, filtrées sur les domaines `switch.` et
+  `Object.values(hass.states)` au premier `onHass`, filtrées sur les domaines `switch.` et
   `sensor.`, et non recalculées ensuite.
 
 ⚠ Pas de `hass.devices` ni de filtre `entry_type` : cet éditeur ne lit pas le registre
@@ -872,7 +872,7 @@ Le seul éditeur qui consomme `<sf-editor-action>` et `<sf-editor-source-list>`.
 - `_mediaPlayers: EditorHassEntity[]` — `hass.states` filtré sur le domaine `media_player.`
 - `_remotes: EditorHassEntity[]` — `hass.states` filtré sur le domaine `remote.`
 
-Les deux sont remplies au premier `set hass` et ne sont pas recalculées ensuite.
+Les deux sont remplies au premier `onHass` et ne sont pas recalculées ensuite.
 
 **Main view sections**, chacune dans un `<sf-editor-accordion>` :
 1. **Settings** (`_renderSettingsAccordion`) — `<sf-editor-input>` pour le nom, puis trois

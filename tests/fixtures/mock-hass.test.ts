@@ -25,6 +25,16 @@ describe('mock-hass factories', () => {
     expect(state.state).to.equal('on');
   });
 
+  it.each([
+    ['binary_sensor.serrure', 'locked'],
+    ['climate.salon', 'on'],
+    ['vacuum.robot', 'on'],
+  ])('makeMockHass refuses %s in state %s, which Home Assistant never gives', (entity_id, state) => {
+    const states = { [entity_id]: makeMockEntity({ entity_id, state }) };
+    expect(() => makeMockHass({ states })).to.throw(`${entity_id}: ${state}`);
+    expect(makeMockHass({ states, allowImpossibleStates: true }).states).to.equal(states);
+  });
+
   it('makeMockHass creates a complete mock HomeAssistant object', () => {
     const hass = makeMockHass();
     expect(hass.floors).to.have.property('ground');

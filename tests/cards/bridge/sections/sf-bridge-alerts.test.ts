@@ -151,8 +151,9 @@ describe('sf-bridge-alerts', () => {
   it('treats "enabled" as on state for toggle', async () => {
     const el = makeEl();
     el.config = { toggles: [{ entity: 'switch.gate', name: 'Gate' }] };
-    el.hass = makeHass({
-      'switch.gate': makeMockEntity({ entity_id: 'switch.gate', state: 'enabled' }),
+    el.hass = makeMockHass({
+      states: { 'switch.gate': makeMockEntity({ entity_id: 'switch.gate', state: 'enabled' }) },
+      allowImpossibleStates: true,
     });
     document.body.appendChild(el);
     await el.updateComplete;

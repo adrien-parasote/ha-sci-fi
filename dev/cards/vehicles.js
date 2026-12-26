@@ -15,7 +15,7 @@ export default {
       'sensor.captur_ii_batterie': { state: '18' }
     },
     'Voiture déverrouillée': {
-      'binary_sensor.captur_ii_serrure': { state: 'unlocked' }
+      'binary_sensor.captur_ii_serrure': { state: 'on' }
     },
   }
 };

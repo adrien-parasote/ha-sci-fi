@@ -56,7 +56,9 @@ const NOT_OPTED_IN: Fixture[] = [
   { tag: 'sci-fi-water-management', ids: [], config: { type: 'custom:sci-fi-water-management' } },
 ];
 
-const entity = (id: string): HassEntity => makeMockEntity({ entity_id: id, state: 'on' });
+const PRESENT: Readonly<Record<string, string>> = { climate: 'heat', vacuum: 'docked' };
+const entity = (id: string): HassEntity =>
+  makeMockEntity({ entity_id: id, state: PRESENT[id.split('.')[0]!] ?? 'on' });
 const hassOf = (ids: string[]) =>
   makeMockHass({ language: 'en', states: Object.fromEntries(ids.map(i => [i, entity(i)])) });
 

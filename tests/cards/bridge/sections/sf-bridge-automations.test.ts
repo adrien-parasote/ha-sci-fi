@@ -192,7 +192,7 @@ describe('sf-bridge-automations', () => {
   it('renders toggle-on class when state is "enabled"', async () => {
     const el = makeEl();
     el.config = { items: [{ entity: 'automation.nuit', name: 'Nuit', type: 'toggle' as const }] };
-    el.hass = makeHass({ 'automation.nuit': makeMockEntity({ entity_id: 'automation.nuit', state: 'enabled' }) });
+    el.hass = makeMockHass({ states: { 'automation.nuit': makeMockEntity({ entity_id: 'automation.nuit', state: 'enabled' }) }, allowImpossibleStates: true });
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('.auto-name.toggle-on')).not.to.be.null;

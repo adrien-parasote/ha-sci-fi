@@ -242,6 +242,7 @@ prescrire l'AP#7 contre du code déjà relu.
 |---|---|---|
 | `SciFiBaseCard` | Card subclasses | Extends LitElement, manages state safely |
 | `SciFiBaseEditor` | Editor subclasses | Extends LitElement, manages card config |
+| `onHass(hass)` | Editor subclasses | Hook appelé par le setter `hass` de `SciFiBaseEditor` à chaque état reçu : l'éditeur y dérive ses listes. Il ne surcharge jamais le setter, qui masquerait le getter |
 | `sciFiCommonStyles` | Custom elements | CSS Lit styles with shared styling tokens |
 | `shouldUpdate(changedProps)` | Lit — **scellé** | Décide le re-rendu ; une carte ne le surcharge pas. § Contrat de rendu sélectif |
 | `getRelevantEntities(): string[]` | **Chaque carte** | Le hook à surcharger : les `entity_id` dont le rendu dépend. Défaut `[]` = re-rendu à chaque changement d'état HA |
@@ -263,6 +264,7 @@ prescrire l'AP#7 contre du code déjà relu.
 | 6 | Orphaned locale sync | Card or editor uses `willUpdate` as the only locale trigger | Use the `hass` property setter (with getter/setter pair) — call `setLocale(hass.locale.language)` when language differs, and `updateWhenLocaleChanges(this)` in the constructor. The `hass` setter fires on every HA state propagation, not just on property changes seen by `willUpdate`. |
 | 7 | `getRelevantEntities()` omet une entité que la carte lit | Une carte rend une liste non vide qui ne contient pas une entité dont son rendu dépend (capteur dérivé, entité d'application, `sensor.season`…) | Y lister **toute** entité dont le rendu dépend, config et dérivées. ⚠ Rendre `[]` quand il n'y a rien à suivre n'est **pas** cet anti-patron : c'est le comportement correct, et deux cartes le font exprès — § La liste vide délibérée |
 | 8 | `shouldUpdate()` surchargé dans une carte | `override shouldUpdate()` dans une sous-classe | Il est scellé : la carte fournit `getRelevantEntities()`, pas une politique de rendu à elle |
+| 9 | Setter `hass` surchargé dans un éditeur | `override set hass()` sans getter : `this.hass` vaut `undefined` | Surcharger `onHass(hass)` |
 
 ---
 

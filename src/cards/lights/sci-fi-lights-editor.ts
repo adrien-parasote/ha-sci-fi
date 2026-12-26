@@ -62,9 +62,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
 
   static override styles = [sciFiEditorCommonStyles];
 
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass) return;
+  protected override onHass(hass: HomeAssistantExt): void {
     const floors = getFloors(hass);
     this._floorItems = floors.map(f => ({
       entity_id: f.floor_id,

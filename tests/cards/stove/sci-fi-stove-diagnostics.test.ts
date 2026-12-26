@@ -47,8 +47,11 @@ const DIAG = { sensor_door: DOOR, sensor_alert: ALERT, sensor_error: ERROR };
 const ent = (id: string, state: unknown, attributes: Record<string, unknown> = {}) =>
   makeMockEntity({ entity_id: id, state: state as string, attributes });
 
+/** Given as `extra` by the cases about a state, or a domain, Home Assistant never gives. */
+const IMPOSSIBLE = { allowImpossibleStates: true };
+
 const hassOf = (states: Record<string, any>, extra: Record<string, unknown> = {}, callService?: any) =>
-  ({ ...makeMockHass({ states, language: 'en', callService }), ...extra }) as any;
+  ({ ...makeMockHass({ states, language: 'en', callService, allowImpossibleStates: extra === IMPOSSIBLE }), ...extra }) as any;
 
 async function mount(
   sensors: Record<string, unknown>,
@@ -148,7 +151,7 @@ describe('sci-fi-stove — diagnostics', () => {
       ['off', '', '   '],
     ];
     for (const [d, a, e] of cases) {
-      const el = await mount(DIAG, { ...baseStates(), [DOOR]: ent(DOOR, d), [ALERT]: ent(ALERT, a), [ERROR]: ent(ERROR, e) });
+      const el = await mount(DIAG, { ...baseStates(), [DOOR]: ent(DOOR, d), [ALERT]: ent(ALERT, a), [ERROR]: ent(ERROR, e) }, IMPOSSIBLE);
       noDiagnostics(el);
       const ids = (el as any).getRelevantEntities() as string[];
       expect(ids).toEqual(expect.arrayContaining([DOOR, ALERT, ERROR]));
@@ -164,7 +167,7 @@ describe('sci-fi-stove — diagnostics', () => {
 
   it('TC-SDG-U-04: door open renders a line and no badge', async () => {
     for (const state of ['on', ' ON ']) {
-      const el = await mount({ sensor_door: DOOR }, { ...baseStates(), [DOOR]: ent(DOOR, state) });
+      const el = await mount({ sensor_door: DOOR }, { ...baseStates(), [DOOR]: ent(DOOR, state) }, IMPOSSIBLE);
       const zone = root(el).querySelector('.diagnostics') as HTMLElement;
       expect(zone).not.toBeNull();
       expect(zone.previousElementSibling!.classList.contains('status')).toBe(true);
@@ -309,6 +312,7 @@ describe('sci-fi-stove — diagnostics', () => {
         'binary_sensor.stove_alert': ent('binary_sensor.stove_alert', 'low_fuel'),
         'switch.stove_error': ent('switch.stove_error', 'e101', { code: 'E101' }),
       },
+      IMPOSSIBLE,
     );
     noDiagnostics(el);
     expect(other(warn)).toEqual([]);

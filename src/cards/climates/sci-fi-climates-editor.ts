@@ -50,9 +50,8 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   static override styles = [sciFiEditorCommonStyles];
 
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass || this._climateEntities.length > 0) return;
+  protected override onHass(hass: HomeAssistantExt): void {
+    if (this._climateEntities.length > 0) return;
     this._climateEntities = Object.values(hass.states)
       .filter(e => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
       .map(e => ({

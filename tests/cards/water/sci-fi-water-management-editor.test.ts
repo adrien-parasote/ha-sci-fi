@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { expect, describe, it, afterEach } from 'vitest';
+import type { LitElement } from 'lit';
+import { clickButton, pickIcon, typeInto } from '../../helpers/controls.js';
 import '../../../src/cards/water/sci-fi-water-management-editor.js';
 import type { SciFiWaterManagementEditor } from '../../../src/cards/water/sci-fi-water-management-editor.js';
 
@@ -53,46 +55,42 @@ describe('sci-fi-water-management-editor', () => {
     expect(editorContainer).not.toBeNull();
   });
 
-  it('dispatches config-changed when header message is updated', async () => {
+  it.each([
+    ['header_message', 'New Message'],
+    ['filter_label', 'new_label'],
+    ['first_floor_to_render', 'rdc'],
+    ['default_icon', 'mdi:water-pump'],
+  ])('saves %s when its field is edited', async (field, value) => {
     const el = await createElement();
-    el.setConfig(makeConfig({ header_message: 'Old Message' }));
+    el.setConfig(makeConfig({ [field]: 'before' }));
     el.hass = { states: {}, devices: {}, entities: {} } as any;
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
     el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
 
-    const inputs = el.shadowRoot!.querySelectorAll('sf-editor-input');
-    const headerInput = Array.from(inputs).find(i => (i as any).configValue === 'header_message');
-    headerInput?.dispatchEvent(new CustomEvent('value-changed', {
-      bubbles: true,
-      composed: true,
-      detail: { value: 'New Message' },
-    }));
+    const host = el.shadowRoot!.querySelector(`[element-id="${field}"]`) as LitElement;
+    if (field === 'default_icon') {
+      await pickIcon(host, value);
+    } else {
+      typeInto(host, value);
+      typeInto(host, '');
+    }
 
-    expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.header_message).toBe('New Message');
+    expect(received[0]!.detail.config).toEqual(makeConfig({ [field]: value }));
+    if (field !== 'default_icon') expect(received[1]!.detail.config[field]).toBeUndefined();
   });
 
-  it('dispatches config-changed when filter label is updated', async () => {
+  it('leaves an emptied filter label empty while it is edited', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ filter_label: 'old_label' }));
+    el.setConfig(makeConfig({ filter_label: 'w' }));
     el.hass = { states: {}, devices: {}, entities: {} } as any;
     await el.updateComplete;
-
-    const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-
-    const inputs = el.shadowRoot!.querySelectorAll('sf-editor-input');
-    const labelInput = Array.from(inputs).find(i => (i as any).configValue === 'filter_label');
-    labelInput?.dispatchEvent(new CustomEvent('value-changed', {
-      bubbles: true,
-      composed: true,
-      detail: { value: 'new_label' },
-    }));
-
-    expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.filter_label).toBe('new_label');
+    const host = el.shadowRoot!.querySelector('[element-id="filter_label"]') as LitElement;
+    typeInto(host, '');
+    await el.updateComplete;
+    await host.updateComplete;
+    expect(host.shadowRoot!.querySelector('input')!.value).toBe('');
   });
 
   it('dispatches config-changed when ignored entities are updated', async () => {
@@ -111,10 +109,7 @@ describe('sci-fi-water-management-editor', () => {
     el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
 
     const toggleButton = el.shadowRoot!.querySelector('.people-row sf-button') as HTMLElement;
-    toggleButton?.dispatchEvent(new CustomEvent('button-click', {
-      bubbles: true,
-      composed: true
-    }));
+    clickButton(toggleButton);
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.ignored_entities).toContain('some_entity_id');
@@ -136,10 +131,7 @@ describe('sci-fi-water-management-editor', () => {
     el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
 
     const toggleButton = el.shadowRoot!.querySelector('.people-row sf-button') as HTMLElement;
-    toggleButton?.dispatchEvent(new CustomEvent('button-click', {
-      bubbles: true,
-      composed: true
-    }));
+    clickButton(toggleButton);
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.ignored_entities || []).not.toContain('some_entity_id');

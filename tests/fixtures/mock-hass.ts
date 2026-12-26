@@ -10,6 +10,7 @@ import type {
   HassFloor,
   HassEntityEntry,
 } from '../../src/types/ha.js';
+import { impossibleStates } from '../helpers/entity-states.js';
 
 // ─── Mock builders ────────────────────────────────────────────────────────────
 
@@ -76,8 +77,14 @@ export function makeMockHass(
     callService?: any;
     /** hass.locale.language; default 'fr' (FR-11). A card still needs `await setLocale(...)`. */
     language?: string;
+    /** For a test of what a card does with a state Home Assistant never gives. */
+    allowImpossibleStates?: boolean;
   } = {}
 ): HomeAssistantExt {
+  const impossible = overrides.allowImpossibleStates ? [] : impossibleStates(overrides.states ?? {});
+  if (impossible.length > 0) {
+    throw new Error(`Home Assistant never gives these states: ${impossible.join(', ')}`);
+  }
   const callService = overrides.callService ?? (() =>
     Promise.resolve({} as Awaited<ReturnType<HomeAssistantExt['callService']>>));
 

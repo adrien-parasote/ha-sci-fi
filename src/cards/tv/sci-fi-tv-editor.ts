@@ -49,9 +49,8 @@ export class SciFiTVEditor extends SciFiBaseEditor {
 
   static override styles = [sciFiEditorCommonStyles];
 
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass || this._mediaPlayers.length > 0) return;
+  protected override onHass(hass: HomeAssistantExt): void {
+    if (this._mediaPlayers.length > 0) return;
     const states = Object.values(hass.states);
     
     this._mediaPlayers = states

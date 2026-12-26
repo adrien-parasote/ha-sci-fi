@@ -5,6 +5,12 @@ import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type { SciFiWaterManagementConfig } from './config.js';
 import { waterLabels } from './labels.js';
 import { callWS } from '../../utils/ws.js';
+import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
+
+import '../../components/buttons/sf-button.js';
+import '../../components/editor-inputs/sf-editor-accordion.js';
+import '../../components/editor-inputs/sf-editor-dropdown-icon.js';
+import '../../components/editor-inputs/sf-editor-input.js';
 
 const TAG = 'sci-fi-water-management-editor';
 
@@ -76,29 +82,29 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
         <sf-editor-input
           label=${this.getLabel('input-header-message')}
           .value=${config.header_message ?? ''}
-          .configValue=${'header_message'}
-          @value-changed=${this._valueChanged}
+          element-id="header_message"
+          @input-update=${this._update}
         ></sf-editor-input>
 
         <sf-editor-input
           label=${this.getLabel('input-filter-label')}
-          .value=${config.filter_label ?? 'water'}
-          .configValue=${'filter_label'}
-          @value-changed=${this._valueChanged}
+          .value=${config.filter_label ?? ''}
+          element-id="filter_label"
+          @input-update=${this._update}
         ></sf-editor-input>
 
         <sf-editor-input
           label=${this.getLabel('input-default-floor')}
           .value=${config.first_floor_to_render ?? ''}
-          .configValue=${'first_floor_to_render'}
-          @value-changed=${this._valueChanged}
+          element-id="first_floor_to_render"
+          @input-update=${this._update}
         ></sf-editor-input>
 
         <sf-editor-dropdown-icon
           label=${this.getLabel('input-default-icon')}
           .value=${config.default_icon ?? 'mdi:water'}
-          .configValue=${'default_icon'}
-          @value-changed=${this._valueChanged}
+          element-id="default_icon"
+          @input-update=${this._update}
         ></sf-editor-dropdown-icon>
 
         <section class="visibility-section">
@@ -212,18 +218,10 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
     this._dispatchChange(newConfig);
   }
 
-  private _valueChanged(ev: CustomEvent): void {
-    if (!this.hass) return;
-    
-    const target = ev.target as any;
-    if (!target.configValue) return;
-
-    let value = ev.detail.value;
-    if (value === '') value = undefined;
-
+  private _update(e: CustomEvent<InputUpdateDetail>): void {
+    const { id, value } = e.detail;
     const newConfig = this._getNewConfig<SciFiWaterManagementConfig>();
-    (newConfig as any)[target.configValue] = value;
-
+    (newConfig as Record<string, unknown>)[id] = value === '' ? undefined : value;
     this._dispatchChange(newConfig);
   }
 }

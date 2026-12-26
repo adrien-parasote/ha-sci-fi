@@ -59,9 +59,8 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
 
   static override styles = [sciFiEditorCommonStyles];
 
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass || this._vacuumEntities.length > 0) return;
+  protected override onHass(hass: HomeAssistantExt): void {
+    if (this._vacuumEntities.length > 0) return;
     this._vacuumEntities = Object.values(hass.states)
       .filter(e => e.entity_id.startsWith(`${DOMAIN.VACUUM}.`))
       .map(e => ({

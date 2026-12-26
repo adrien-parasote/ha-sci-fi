@@ -104,15 +104,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
     }
   `];
 
-  // The setter below shadows the base accessor pair: the getter must be restated.
-  override get hass(): HomeAssistantExt | undefined {
-    return super.hass;
-  }
-
-  override set hass(hass: HomeAssistantExt | undefined) {
-    super.hass = hass;
-    if (!hass) return;
-
+  protected override onHass(hass: HomeAssistantExt): void {
     const allEntities = Object.values(hass.states);
 
     // Always recompute persons — their picture/name can change at any time.

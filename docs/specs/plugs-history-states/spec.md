@@ -168,7 +168,7 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 | B-6 | Token vs card generation; reconnect | an answer is current only if token matches AND card generation unchanged; `connectedCallback` deletes every `'loading'` record so FR-2 restarts it (agent's call: otherwise stuck spinner) |
 | B-7 | "Most recent 5000" | last 5000 elements after FR-8 filtering, in the API's chronological order; labels built as today; no downsampling (agent's call) |
 | B-8 | Point without valid timestamp | dropped (agent's call) |
-| B-9 | Retry binding | `@click` on `sf-button.history-retry` (agent's call) |
+| B-9 | Retry binding | `@button-click` on `sf-button.history-retry`: `sf-button` stops the native click |
 | B-10 | Shared sensor | same chart under either header — accepted by user 2026-11-05 (Assumption 5) |
 | B-11 | Focus on pointer click | always moved to `.chart-section` (FR-16; agent's call) |
 | B-12 | Other locales | only `xliff/fr.xlf` exists for translation; `localize-build` output is regenerated and committed as the repo does today (agent's call) |

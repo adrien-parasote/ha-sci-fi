@@ -12,6 +12,7 @@ import '../../../src/cards/plugs/sci-fi-plugs.js';
 import { SciFiPlugsCard } from '../../../src/cards/plugs/sci-fi-plugs.js';
 import { plugStyles } from '../../../src/cards/plugs/styles.js';
 import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+import { clickButton } from '../../helpers/controls.js';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -91,7 +92,7 @@ const callsFor = (callApi: ReturnType<typeof vi.fn>, key: string) =>
   callApi.mock.calls.filter(c => String(c[1]).includes(`filter_entity_id=${encodeURIComponent(key)}`)).length;
 
 async function clickRetry(card: SciFiPlugsCard): Promise<void> {
-  q(card, 'sf-button.history-retry')!.click();
+  clickButton(q(card, 'sf-button.history-retry')!);
   await flush(card);
 }
 
@@ -287,9 +288,9 @@ describe('sci-fi-plugs — power history states', () => {
     const callApi = vi.fn().mockRejectedValueOnce(new Error('500')).mockReturnValue(never());
     const card = await mount([TV], callApi);
     const btn = q(card, 'sf-button.history-retry')!;
-    btn.click();
+    clickButton(btn);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loading');
-    btn.click();
+    clickButton(btn);
     await flush(card);
     expect(callApi).toHaveBeenCalledTimes(2);
   });

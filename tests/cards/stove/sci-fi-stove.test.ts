@@ -427,6 +427,7 @@ describe('sci-fi-stove', () => {
           attributes: { hvac_modes: ['dehumidify'], preset_modes: [], preset_mode: 'none', temperature: 20, min_temp: 15, max_temp: 25 },
         }),
       },
+      allowImpossibleStates: true,
     });
     document.body.appendChild(el);
     await el.updateComplete;

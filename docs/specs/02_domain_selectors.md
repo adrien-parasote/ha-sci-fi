@@ -80,6 +80,7 @@ cellule qui ne l'égale pas — voir § Pourquoi cette colonne est mesurée.
 | `getFloorById(hass, floorId)` | climates | Un étage, `HassFloor \| undefined` |
 | `getAreasByFloor(hass, floorId)` | climates, lights, water | `readonly HassArea[]` d'un étage |
 | `getEntitiesByArea(hass, areaId)` | ⬜ aucun appelant | `readonly HassEntityEntry[]` d'un espace |
+| `getEntitiesByDomain(hass, domain)` | ⬜ aucun appelant | `readonly HassEntityEntry[]` d'un domaine, tous espaces confondus ; la base de `getClimateEntities` |
 | `getLightEntities(hass, areaId)` | lights | Filtre les entités `light.*` d'un espace |
 | `getClimateEntities(hass)` | ⬜ aucun appelant | Toutes les entités `climate.*` |
 | `countActiveLights(hass, areaId)` | ⬜ aucun appelant | Nombre de lumières `'on'` dans un espace |
@@ -110,7 +111,7 @@ l'écrit.
 `getEntitiesByArea`, `getClimateEntities` et `countActiveLights` sont chacune la
 base d'un export appelé (`getEntitiesByAreaAndDomain`, `getClimateEntitiesExcluding`,
 `hasActiveLights`) et portent un cas de test de cette spec (TC-203, TC-204,
-TC-206). Les trois autres exports sans appelant ni cas de test — `getFirstFloor`,
+TC-206). `getEntitiesByDomain` est la base de `getClimateEntities`. Les trois autres exports sans appelant ni cas de test — `getFirstFloor`,
 `getLightState`, `getClimateState` — ont été supprimés (lot fix `socle`, O2,
 bead `ha-sci-fi-u9a`).
 
@@ -121,7 +122,7 @@ bead `ha-sci-fi-u9a`).
 | # | Anti-Pattern | Violation | Correct Behavior |
 |---|---|---|---|
 | 1 | Direct state mutation | `hass.states['light.x'].state = 'on'` | Treat HASS states as read-only, return a copy |
-| 2 | Heavy loops in render | Computing arrays in Lit `render()` | Appeler les sélecteurs hors du chemin de rendu, et borner les re-rendus par `getRelevantEntities()` — cf. [spec 03 § Contrat de rendu sélectif](./03_base_classes.md#contrat-de-rendu-sélectif). **Les sélecteurs ne sont PAS mémoïsés**, et ne doivent pas l'être : cf. § Mémoïsation ci-dessous |
+| 2 | Heavy loops in render | Computing arrays in Lit `render()` | Appeler les sélecteurs hors du chemin de rendu, et borner les re-rendus par `getRelevantEntities()` — cf. [spec 03 § Contrat de rendu sélectif](./03_base_classes.md#contrat-de-rendu-sélectif). **Les sélecteurs ne sont PAS mémoïsés**, et ne doivent pas l'être, sauf l'index du registre : cf. § Mémoïsation ci-dessous |
 | 3 | Incomplete typecasting | Cast `hass` as `any` | Always use strict custom types from `ha.ts` — **à l'intérieur** du projet. La frontière HA est exemptée et l'exemption est nommée : cf. § La frontière `any` ci-dessous |
 | 4 | Deep copying registry | `JSON.parse(JSON.stringify(hass))` | Perform shallow copy using spread operators |
 | 5 | Hardcoded entity types | String literals in filtering | **Non tenu, et c'est une dette, pas une erreur de lecture** : aucune constante de domaine n'existe dans le dépôt, les domaines sont des littéraux (`entry.entity_id.startsWith('climate.')` dans `climate.ts`, `'light'` passé à `getEntitiesByAreaAndDomain` dans `light.ts`). Mesuré le 2026-11-01. Le jour où une carte se trompe de domaine en silence, c'est ici que ça se paie — bead `ha-sci-fi-eud`. **Re-mesuré le 2026-11-03** (scan AST de `src/`, lot [domain-constants](./domain-constants/spec.md#re-mesure)) : ces deux sites sont 2 sur **111** littéraux de domaine remplaçables, répartis dans 24 fichiers (2 dans `selectors/`, 109 dans `cards/`) ; le lot les remplace par `DOMAIN.*` (`src/types/domains.ts`) et pose la sonde qui les garde. **Tenu depuis la livraison du lot `domain-constants`** (2026-11-03) : 24 clés `DOMAIN`, 111 sites remplacés dans 24 fichiers, gardés par la sonde AST et son ratchet (`tests/helpers/domain-scan.test.ts`). Reste ouvert, hors de cette ligne : les trois domaines sans test qui rougisse à la mutation (NUMBER, COUNTER, VALVE — bead `knps`) |
@@ -131,10 +132,10 @@ bead `ha-sci-fi-u9a`).
 L'AP#2 prescrivait « Use memoized selector functions ». Trois faits mesurés
 contredisaient la prescription, et c'est la prescription qui cède :
 
-1. **Aucune mémoïsation n'existe** : `grep -rniE 'memo|cache|WeakMap' src/selectors/`
-   ne rend rien. `getFloors()` refait `Object.values()` puis `sort()` à chaque
+1. **Aucune mémoïsation n'existait** : `grep -rniE 'memo|cache|WeakMap' src/selectors/`
+   ne rendait rien. `getFloors()` refait `Object.values()` puis `sort()` à chaque
    appel (`house.ts`).
-2. **Les trois fichiers se déclarent le contraire** : « Pure, stateless functions.
+2. **Les trois fichiers se déclaraient le contraire** : « Pure, stateless functions.
    No mutation. » en en-tête de `house.ts`, `climate.ts` et `light.ts`. Un cache
    est un état.
 3. **IT-201 l'interdit déjà** : il exige que `getFloors()` alloue un tableau neuf
@@ -146,6 +147,14 @@ Le bon mécanisme anti-rendu-inutile n'est pas ici : c'est `getRelevantEntities(
 dans la classe de base, qui empêche le rendu plutôt que d'accélérer le calcul.
 Un sélecteur mémoïsé derrière un `shouldUpdate()` qui rend `true` ne gagne rien.
 **Donc : sélecteurs purs et sans cache, et le coût se borne en amont.**
+
+**Une exception, mesurée le 2026-12-27 : l'index du registre, par pièce et par domaine.** À l'intérieur
+d'un même rendu, lights et climates demandent les entités pièce par pièce, plusieurs fois :
+3000 entités et 20 pièces coûtaient environ 23 ms par rendu sur un poste de bureau, ce que
+`getRelevantEntities()` ne peut pas borner. `getEntitiesByArea()` et `getEntitiesByDomain()` lisent donc un index dressé en
+un seul parcours et rangé dans une `WeakMap` sur l'objet `hass.entities`, valable pour le même
+`hass.devices`. HA remplace ces objets à chaque changement : l'index ne peut pas servir une
+pièce périmée, ce que craignait IT-201, qui reste vrai pour `getFloors()`.
 
 ### La frontière `any` — où elle est légitime, et où c'est une dette
 

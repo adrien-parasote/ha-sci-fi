@@ -44,6 +44,8 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   declare config: SciFiWaterManagementConfig;
   /** Water entities of the active floor. */
   @state() entityIds: string[] = [];
+  /** Every entity that carries the label, listed once per update. */
+  private _waterEntities: readonly HassEntityEntry[] = [];
   private _fetchId: number = 0;
 
   override connectedCallback(): void {
@@ -71,7 +73,10 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   override willUpdate(changedProperties: Map<string | number | symbol, unknown>): void {
     super.willUpdate(changedProperties);
-    if (changedProperties.has('_activeFloorId') || changedProperties.has('hass')) {
+    if (changedProperties.has('hass') || changedProperties.has('config')) {
+      this._waterEntities = this.config ? this._findWaterEntities() : [];
+    }
+    if (changedProperties.has('_activeFloorId') || changedProperties.has('hass') || changedProperties.has('config')) {
       // Before the entities are listed: their history is fetched on the same update.
       if (this.config && this.hass) this._activeFloorId = this._resolveFloorId();
       if (changedProperties.has('_activeFloorId')) {
@@ -79,14 +84,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         this._resetHistoryCache();
         this._expandedMap = new Map();
       }
-      if (this._activeFloorId) {
-        const waterEntities = this._getWaterEntitiesForFloor(this._activeFloorId);
-        const newEntityIds = waterEntities.map(e => e.entity_id);
-        if (JSON.stringify(this.entityIds) !== JSON.stringify(newEntityIds)) {
-          this.entityIds = newEntityIds;
-          // Another entity set must never show the previous set's rows (water-offline FR-6)
-          this._resetHistoryCache();
-        }
+      const waterEntities = this.hass && this._activeFloorId ? this._getWaterEntitiesForFloor(this._activeFloorId) : [];
+      const newEntityIds = waterEntities.map(e => e.entity_id);
+      if (JSON.stringify(this.entityIds) !== JSON.stringify(newEntityIds)) {
+        this.entityIds = newEntityIds;
+        // Another entity set must never show the previous set's rows (water-offline FR-6)
+        this._resetHistoryCache();
       }
     }
   }
@@ -169,7 +172,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       }
 
       if (this._fetchId !== currentFetchId) return; // Discard superseded response
-      this._rawLogs = logs;
+      this._rawLogs = logs.sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime());
       this._historyOffline = false;
       this._cachedAt = Date.now();
 
@@ -286,15 +289,14 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   /**
    * The one place the log contract lives: the entries of `entityIds`, the
-   * active filter, newest first, 50 at most (the limit applies after the
-   * filter). ha-sci-fi-ijw
+   * active filter, 50 at most (the limit applies after the filter), in the
+   * order of `_rawLogs`, newest first. ha-sci-fi-ijw
    */
   _visibleLogs(entityIds: string[]): any[] {
     const ids = new Set(entityIds);
     return this._rawLogs
       .filter(log => ids.has(log.entity_id))
       .filter(log => this._activeFilter !== 'alerts' || this._isAlertLog(log))
-      .sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime())
       .slice(0, 50);
   }
 
@@ -394,11 +396,11 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   protected override getRelevantEntities(): string[] {
-    return [ENTITY_ID.SUN, ...this._getWaterEntities().map(e => e.entity_id)];
+    return [ENTITY_ID.SUN, ...this._waterEntities.map(e => e.entity_id)];
   }
 
   /** The entities that carry the label, by themselves or through their device. */
-  private _getWaterEntities(): HassEntityEntry[] {
+  private _findWaterEntities(): HassEntityEntry[] {
     const label = this.config.filter_label || 'water';
     const ignored = this.config.ignored_entities || [];
     return Object.values(this.hass?.entities ?? {}).filter(e =>
@@ -414,7 +416,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   /** Those whose area, or their device's, is on the floor. */
   private _getWaterEntitiesForFloor(floorId: string): HassEntityEntry[] {
     const floorAreas = getAreasByFloor(this.hass, floorId).map(a => a.area_id);
-    return this._getWaterEntities().filter(e => {
+    return this._waterEntities.filter(e => {
       const areaId = e.area_id || this._deviceOf(e)?.area_id;
       return !!areaId && floorAreas.includes(areaId);
     });
@@ -565,36 +567,20 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       const groupEntityIds = groupEntities.map((e: any) => e.entity_id);
       const isExpanded = this._expandedMap.get(devId) ?? false;
 
-      if (devId === 'no_device') {
-        groups.push(html`
-          <sf-editor-accordion
-            title=${msg("Automations")}
-            ?open="${isExpanded}"
-            @sf-accordion-toggle="${(e: CustomEvent<{open: boolean}>) => {
-              this._expandedMap = new Map(this._expandedMap).set(devId, e.detail.open);
-            }}"
-            class="device-accordion"
-          >
-            ${repeat(groupEntities, (e: any) => e.entity_id, (e: any) => this._renderEntityRow(e))}
-            ${this._renderHistoryLogs(groupEntityIds)}
-          </sf-editor-accordion>
-        `);
-      } else {
-        const deviceName = devicesSource[devId]?.name || msg('Device');
-        groups.push(html`
-          <sf-editor-accordion
-            title="${deviceName}"
-            ?open="${isExpanded}"
-            @sf-accordion-toggle="${(e: CustomEvent<{open: boolean}>) => {
-              this._expandedMap = new Map(this._expandedMap).set(devId, e.detail.open);
-            }}"
-            class="device-accordion"
-          >
-            ${repeat(groupEntities, (e: any) => e.entity_id, (e: any) => this._renderEntityRow(e))}
-            ${this._renderHistoryLogs(groupEntityIds)}
-          </sf-editor-accordion>
-        `);
-      }
+      const title = devId === 'no_device' ? msg('Automations') : devicesSource[devId]?.name || msg('Device');
+      groups.push(html`
+        <sf-editor-accordion
+          title=${title}
+          ?open="${isExpanded}"
+          @sf-accordion-toggle="${(e: CustomEvent<{open: boolean}>) => {
+            this._expandedMap = new Map(this._expandedMap).set(devId, e.detail.open);
+          }}"
+          class="device-accordion"
+        >
+          ${repeat(groupEntities, (e: any) => e.entity_id, (e: any) => this._renderEntityRow(e))}
+          ${isExpanded ? this._renderHistoryLogs(groupEntityIds) : nothing}
+        </sf-editor-accordion>
+      `);
     }
     
     return html`${groups}`;

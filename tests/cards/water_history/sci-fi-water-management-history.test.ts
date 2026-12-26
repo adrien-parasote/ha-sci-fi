@@ -30,7 +30,7 @@ describe('sci-fi-water-management', () => {
       el._activeFilter = 'alerts';
       const alerts = el._visibleLogs(ids);
       expect(alerts.length).to.equal(2);
-      expect(alerts[0].state).to.equal('unavailable');
+      expect(alerts.map((l: any) => l.entity_id)).to.deep.equal(['sensor.leak_sensor', 'switch.valve_1']);
     });
 
     it('TC-WATER-HISTORY-U-007: never fetches when expanded becomes true', async () => {
@@ -266,7 +266,7 @@ describe('sci-fi-water-management', () => {
       
       el._activeFloorId = 'basement';
       // Trigger willUpdate manually
-      el.willUpdate(new Map([['_activeFloorId', null]]));
+      el.willUpdate(new Map([['_activeFloorId', null], ['hass', undefined]]));
       
       // Should contain all water entities present on the basement floor
       expect(el.entityIds).to.deep.equal(['automation.gestion_chauffe_eau', 'switch.pump']);

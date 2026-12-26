@@ -5,16 +5,14 @@
 
 import type { HomeAssistantExt, HassEntityEntry } from '../types/ha.js';
 import { DOMAIN } from '../types/domains.js';
+import { getEntitiesByDomain } from './house.js';
 
 /**
  * Returns all climate entity entries registered in HA.
  * Disabled entities are excluded.
  */
 export function getClimateEntities(hass: HomeAssistantExt): readonly HassEntityEntry[] {
-  if (!hass.entities) return [];
-  return Object.values(hass.entities).filter(
-    entry => entry.entity_id.startsWith(`${DOMAIN.CLIMATE}.`) && !entry.disabled_by
-  );
+  return getEntitiesByDomain(hass, DOMAIN.CLIMATE).filter(entry => !entry.disabled_by);
 }
 
 /**

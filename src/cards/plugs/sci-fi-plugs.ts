@@ -154,6 +154,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    */
   protected override updated(changedProperties: Map<string | number | symbol, unknown>): void {
     super.updated(changedProperties);
+    // Off the page nothing would destroy a chart; connectedCallback asks for this update again.
+    if (!this.isConnected) return;
     if (!this.shadowRoot?.querySelector('.chart-container')) {
       this._destroyChart();
       return;
@@ -186,14 +188,17 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     super.connectedCallback();
     const kept = [...this._historyAttempts].filter(([, a]) => a.status !== 'loading');
     if (kept.length !== this._historyAttempts.size) this._historyAttempts = new Map(kept);
+    // The chart went with the disconnection: updated() draws the loaded record again.
+    this.requestUpdate();
   }
 
-  /** FR-17: no timer outlives the card, and no late answer writes anything. */
+  /** FR-17: no timer or chart outlives the card, and no late answer writes anything. */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     for (const timer of this._historyTimers) clearTimeout(timer);
     this._historyTimers.clear();
     this._cardGeneration++;
+    this._destroyChart();
   }
 
   /**

@@ -68,7 +68,7 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
 ### Data Models
 - **Sun State**: Calculate `isDay()` using `sun.sun` attributes (next_dawn, next_dusk, etc.).
 - **Weather State**: Fetch basic weather attributes and custom extra sensors (`daily_precipitation`, `freeze_chance`, `rain_chance`, `snow_chance`, `cloud_cover`).
-- **Date/Time**: Refresh current time every 10 seconds via `setInterval`.
+- **Date/Time**: The clock is read every 10 seconds via `setInterval`; the card repaints when the displayed minute changes.
 
 ### UI Layout
 - **Header**: Contains the main animated weather icon and a clock (hour + date) aligned to the right.
@@ -113,7 +113,7 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
  ### External Invocations
 | Service | Action | Params | When |
 |---|---|---|---|
-| `hass.callWS({ type: 'weather/subscribe_forecast' })` | Subscribe forecast | `entity_id`, `forecast_type: 'daily'` | On config set |
+| `hass.connection.subscribeMessage(…, { type: 'weather/subscribe_forecast' })` | Subscribe to the `hourly` and the `daily` forecast | `entity_id`, `forecast_type` | When the card is on the page and its entity is known. Released when the card leaves the page or the entity changes; what a released subscription still answers is ignored |
 
  ### Tracked Concepts
 | Concept | Shared with | Description |
@@ -131,12 +131,14 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
 | 3 | Unmanaged Chart.js instances | Memory leaks and rendering artifacts | Call `this._chart.update()` or `this._chart.destroy()` when updating. |
 | 4 | Duplicating SVG icons | Wasted bundle size | Import from 'sci-fi-weather-icons.js' as in original |
 | 5 | Polluting Home Assistant entity | Anti-pattern to add props to Hass objects | Create local wrapper or mapping dictionary |
+| 6 | Decoding an icon in the draw hook | `afterDatasetsDraw` runs at every frame | Each icon is decoded once into a shared image, the chart is drawn again when it is ready, and the chart has `animation: false` |
 
 ## Error Handling
 
 | Error | Detection | Response | Fallback |
 |---|---|---|---|
 | Missing `this.hass` or config | Null check in `render()` | Return `nothing` | Blank render |
+| A forecast subscription fails | `subscribeMessage` rejects | `console.warn`, then one retry after 5 s | The `forecast` attribute of the entity when it has one, else an empty chart |
 | Missing weather entity | `hass.states[config.weather_entity]` is undefined | Skip rendering sensor data | Empty state icons / N/A text |
 
 ## Test Case Specifications
@@ -150,5 +152,5 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
 | TC-WEATHER-U-005 | Days list rendering | Daily forecast exists | Render component | List of days is rendered |
 | IT-WEATHER-I-001 | Chart Interaction | Component rendered | Click dropdown menu | `_chartDataKind` updates, chart type changes |
 | IT-WEATHER-I-002 | Day Selection | Component rendered | Click a day in footer | `_day_selected` updates, chart updates hourly data |
-| IT-WEATHER-I-003 | Clock Update | Component rendered | Wait 10 seconds | Header time updates |
+| IT-WEATHER-I-003 | Clock Update | Component rendered | Wait 60 seconds | Header time updates |
 | IT-WEATHER-I-004 | weatherIcon plugin | Chart plugin from _getChartPlugins() | Call afterDatasetsDraw with a datum carrying a weather icon name (Image load mocked); then make Chart.js construction throw and render the chart | drawImage is called for the datum; the failure calls console.warn with "Chart.js failed to init" and the error, and does not throw |

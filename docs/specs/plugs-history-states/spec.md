@@ -33,7 +33,7 @@ The plugs card's 24 h power chart (`SciFiPlugs._loadPowerChart` in [sci-fi-plugs
 - **FR-14**: The three new strings of FR-4, FR-6 are added to `xliff/fr.xlf` — `Loading history…` → `Chargement de l'historique…`, `Power history unavailable` → `Historique de puissance indisponible`, `Retry` → `Réessayer` — and built via `npm run localize-build`; `No power data to display` already exists and is unchanged.
 - **FR-15**: `.history-loading` and `.history-error` occupy the same reserved height as `.chart-container` (the chart section has a fixed `min-height` equal to the chart height), so switching loading → error → chart moves no content below the section.
 - **FR-16**: After activating `.history-retry`, focus is moved to the chart section container (`.chart-section`, `tabindex="-1"`), which persists across the state change, so focus never falls to `document.body` when the button is removed.
-- **FR-17**: `disconnectedCallback` clears every pending budget timer and bumps a card-level generation so every in-flight token is stale: a late answer after disconnect writes neither record nor UI.
+- **FR-17**: `disconnectedCallback` clears every pending budget timer, destroys `_chart` (a loaded record is drawn again when the card is reattached), and bumps a card-level generation so every in-flight token is stale: a late answer after disconnect writes neither record nor UI.
 - **FR-18**: The power entity id is placed in the `history/period` query via `encodeURIComponent(powerEntityId)`.
 - **FR-19**: `docs/specs/cards/plugs.md` is amended in the same lot as listed in § Amendments owed to plugs.md.
 

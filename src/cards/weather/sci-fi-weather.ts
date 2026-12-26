@@ -70,6 +70,35 @@ const SENSORS_MAP: Record<string, any> = {
 
 const DEFAULT_CHART_KIND = 'temperature';
 
+const FORECAST_RETRY_MS = 5000;
+
+/** The figures of the day, each read from the sensor named after the weather entity. */
+const TODAY_SENSORS = ['cloud_cover', 'daily_precipitation', 'rain_chance', 'freeze_chance', 'snow_chance'] as const;
+
+function todaySensorId(weatherEntityId: string, suffix: (typeof TODAY_SENSORS)[number]): string {
+  return `${DOMAIN.SENSOR}.${weatherEntityId.split('.')[1]}_${suffix}`;
+}
+
+/** The icons decoded for the canvas, by name, null when one cannot be: a chart draws them at every frame. */
+const chartIcons = new Map<string, HTMLImageElement | null>();
+const decodingIcons = new Map<string, Promise<void>>();
+
+function decodeChartIcon(name: string): Promise<void> {
+  const known = decodingIcons.get(name);
+  if (known) return known;
+  const icons = WEATHER_ICON_SET as Record<string, TemplateResult | undefined>;
+  const svg = document.createElement('div');
+  render(icons[name] ?? icons['cloudy-day'], svg);
+  const decoding = new Promise<void>((resolve) => {
+    const image = new Image();
+    image.onload = () => { chartIcons.set(name, image); resolve(); };
+    image.onerror = () => { chartIcons.set(name, null); resolve(); };
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.innerHTML);
+  });
+  decodingIcons.set(name, decoding);
+  return decoding;
+}
+
 /**
  * The runtime keys of SENSORS_MAP are the HA forecast attribute names, so the
  * wind series is `wind_speed`. The YAML contract spells it `wind` (config.ts,
@@ -116,22 +145,31 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   @state() private _day_selected: number = 0;
   @state() private _chartDataKind: string = DEFAULT_CHART_KIND;
   
-  private _unsubHourly?: () => void | Promise<void>;
-  private _unsubDaily?: () => void | Promise<void>;
+  /** What releases the current subscriptions and their pending retries. */
+  private _unsubscribers: Array<() => void | Promise<void>> = [];
+  /** Changes when the subscriptions are released: an answer to a former one is stale. */
+  private _subscriptionId = 0;
   private _subscribedEntity?: string;
+  /** Whose forecasts are held: they outlive the subscription while the card is off the page. */
+  private _forecastEntity?: string;
   private _clockInterval?: number;
 
   declare config: SciFiWeatherConfig;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this._clockInterval = window.setInterval(() => {
-      this._date = new Date();
-    }, 10000);
+    this._date = new Date();
+    this._clockInterval = window.setInterval(() => this._tick(), 10000);
     if (this.hass && this.config) {
       this._chartDataKind = normalizeChartKind(this.config.chart_first_kind_to_render);
-      void this._subscribeForecasts();
+      this._subscribeForecasts();
     }
+  }
+
+  /** The clock shows minutes: the card repaints when the minute changes, not at every tick. */
+  private _tick(): void {
+    const now = new Date();
+    if (Math.floor(now.getTime() / 60000) !== Math.floor(this._date.getTime() / 60000)) this._date = now;
   }
 
   override disconnectedCallback(): void {
@@ -159,6 +197,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
     if (this.config?.weather_entity) {
       entities.add(this.config.weather_entity);
+      for (const suffix of TODAY_SENSORS) entities.add(todaySensorId(this.config.weather_entity, suffix));
     }
     if (this.config?.alert?.entity_id) {
       entities.add(this.config.alert.entity_id);
@@ -170,12 +209,14 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   override willUpdate(changedProps: PropertyValues): void {
     super.willUpdate(changedProps);
     if (changedProps.has('config') || !this._subscribedEntity) {
-      void this._subscribeForecasts();
+      this._subscribeForecasts();
     }
   }
 
   override updated(changedProps: PropertyValues): void {
     super.updated(changedProps);
+    // Off the page nothing would destroy a chart; the card draws it when it comes back.
+    if (!this.isConnected) return;
 
     // The canvas is re-created when the card goes banner -> card: a chart bound to
     // the removed one must not be updated in place.
@@ -195,49 +236,58 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     }
   }
 
-  private async _subscribeForecasts(): Promise<void> {
-    if (!this.hass || !this.config?.weather_entity) return;
-    const entityId = this.config.weather_entity;
-    
-    if (this._subscribedEntity === entityId) return;
-    
+  /** Follows the forecasts of the configured entity, while the card is on the page. */
+  private _subscribeForecasts(): void {
+    const entityId = this.config?.weather_entity;
+    if (!this.isConnected || !this.hass || this._subscribedEntity === entityId) return;
     this._unsubscribeForecasts();
-    this._subscribedEntity = entityId;
-
-    try {
-      this._unsubHourly = await this.hass.connection.subscribeMessage?.<{ forecast?: any[] }>(
-        (message) => {
-          this._hourlyForecast = message.forecast ?? [];
-        },
-        {
-          type: 'weather/subscribe_forecast',
-          forecast_type: 'hourly',
-          entity_id: entityId,
-        }
-      );
-    } catch {
-      this._hourlyForecast = (this.hass.states[entityId]?.attributes['forecast'] as any[]) ?? [];
+    if (this._forecastEntity !== entityId) {
+      this._hourlyForecast = [];
+      this._dailyForecast = [];
+      this._forecastEntity = entityId;
     }
+    if (!entityId) return;
+    this._subscribedEntity = entityId;
+    void this._subscribeForecast('hourly', entityId, this._subscriptionId, true);
+    void this._subscribeForecast('daily', entityId, this._subscriptionId, true);
+  }
 
+  /** One forecast. What reaches it after `_unsubscribeForecasts()` is released or ignored. */
+  private async _subscribeForecast(
+    type: 'hourly' | 'daily',
+    entityId: string,
+    subscriptionId: number,
+    retry: boolean
+  ): Promise<void> {
+    const isCurrent = (): boolean => subscriptionId === this._subscriptionId;
+    const show = (forecast: unknown): void => {
+      if (!isCurrent()) return;
+      this[`_${type}Forecast`] = Array.isArray(forecast) ? forecast : [];
+    };
     try {
-      this._unsubDaily = await this.hass.connection.subscribeMessage?.<{ forecast?: any[] }>(
-        (message) => {
-          this._dailyForecast = message.forecast ?? [];
-        },
-        {
-          type: 'weather/subscribe_forecast',
-          forecast_type: 'daily',
-          entity_id: entityId,
-        }
+      const unsubscribe = await this.hass.connection.subscribeMessage?.<{ forecast?: any[] }>(
+        (message) => show(message.forecast),
+        { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }
       );
-    } catch {
-      this._dailyForecast = (this.hass.states[entityId]?.attributes['forecast'] as any[]) ?? [];
+      if (isCurrent()) this._unsubscribers.push(() => unsubscribe?.());
+      else void unsubscribe?.();
+    } catch (err) {
+      if (!isCurrent()) return;
+      console.warn(`[sci-fi-weather] ${type} forecast of ${entityId} unavailable:`, err);
+      show(this.hass.states[entityId]?.attributes['forecast']);
+      if (!retry) return;
+      const timer = window.setTimeout(
+        () => void this._subscribeForecast(type, entityId, subscriptionId, false),
+        FORECAST_RETRY_MS
+      );
+      this._unsubscribers.push(() => window.clearTimeout(timer));
     }
   }
 
   private _unsubscribeForecasts(): void {
-    if (this._unsubHourly) { void this._unsubHourly(); this._unsubHourly = undefined; }
-    if (this._unsubDaily) { void this._unsubDaily(); this._unsubDaily = undefined; }
+    this._subscriptionId++;
+    for (const unsubscribe of this._unsubscribers) void unsubscribe();
+    this._unsubscribers = [];
     this._subscribedEntity = undefined;
   }
 
@@ -377,9 +427,8 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
   private _renderTodaySummary(weatherEntity: any) {
     // Look up extra sensors
-    const city = weatherEntity.entity_id.split('.')[1]; // e.g. "home"
-    const getSensorVal = (suffix: string) => {
-      const s = this.hass?.states[`${DOMAIN.SENSOR}.${city}_${suffix}`];
+    const getSensorVal = (suffix: (typeof TODAY_SENSORS)[number]) => {
+      const s = this.hass?.states[todaySensorId(weatherEntity.entity_id, suffix)];
       return s ? `${s.state}${s.attributes.unit_of_measurement ? String(s.attributes.unit_of_measurement) : ''}` : '0';
     };
 
@@ -565,28 +614,23 @@ export class SciFiWeatherCard extends SciFiBaseCard {
       id: 'weatherIcon',
       afterDatasetsDraw: (chart: any) => {
         const { ctx, data, chartArea: { top } } = chart;
+        const names: string[] = data.datasets[0].weather ?? [];
+        // From ten hours on, one icon out of two: they would overlap.
+        const step = names.length < 10 ? 1 : 2;
+        const missing = new Set<string>();
         ctx.save();
-        const dataset = data.datasets[0];
-        const dataLength = dataset.weather?.length ?? 0;
-        
-        dataset.weather?.forEach((iconName: string, idx: number) => {
-          if (dataLength < 10 || (dataLength >= 10 && idx % 2 === 0)) {
-            const xPos = chart.getDatasetMeta(0).data[idx].x;
-            const iconSvg = (WEATHER_ICON_SET as any)[iconName] ?? (WEATHER_ICON_SET as any)['cloudy-day'];
-            if (!iconSvg) return;
-            
-            // Convert lit svg to string
-            const div = document.createElement('div');
-            render(iconSvg, div);
-            
-            const image = new Image();
-            image.onload = () => {
-              ctx.drawImage(image, xPos - 10, top - 25, 20, 20);
-            };
-            image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(div.innerHTML);
-          }
+        names.forEach((name, idx) => {
+          if (idx % step !== 0) return;
+          const image = chartIcons.get(name);
+          if (image) ctx.drawImage(image, chart.getDatasetMeta(0).data[idx].x - 10, top - 25, 20, 20);
+          else if (image === undefined) missing.add(name);
         });
         ctx.restore();
+        if (missing.size === 0) return;
+        void Promise.all([...missing].map(decodeChartIcon)).then(() => {
+          // A destroyed chart has no context left.
+          if (chart.ctx) chart.draw();
+        });
       }
     };
   }
@@ -601,6 +645,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
         this._chart = new Chart(this._chartCanvas, {
           data: { labels, datasets },
           options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
             scales: SENSORS_MAP[this._chartDataKind].chartOptionsScales,

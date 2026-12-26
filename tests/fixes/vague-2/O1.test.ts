@@ -37,7 +37,7 @@ describe('O1', () => {
     expect(read('src/cards/lights/sci-fi-lights.ts')).not.toMatch(/WEATHER_ICON_SET/);
     expect(read('src/cards/water/sci-fi-water-management.ts')).not.toMatch(/WEATHER_ICON_SET/);
     const weather = read('src/cards/weather/sci-fi-weather.ts');
-    expect(weather.match(/WEATHER_ICON_SET as any\)\[/g)).toHaveLength(2);
-    expect(weather).toMatch(/const iconSvg = \(WEATHER_ICON_SET as any\)\[iconName\]/);
+    expect(weather.match(/WEATHER_ICON_SET/g)).toHaveLength(2);
+    expect(weather).toMatch(/const icons = WEATHER_ICON_SET as/);
   });
 });

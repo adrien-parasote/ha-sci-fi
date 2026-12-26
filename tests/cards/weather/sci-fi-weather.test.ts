@@ -225,13 +225,13 @@ describe('sci-fi-weather', () => {
     });
 
     it('IT-WEATHER-I-003: Clock Update via Interval', async () => {
-      const initialDate = (el as any)._date.getTime();
-      
-      // Advance timers by 11 seconds (interval is 10s)
-      vi.advanceTimersByTime(11000);
-      
-      const newDate = (el as any)._date.getTime();
-      expect(newDate).to.be.greaterThan(initialDate);
+      const hour = () => el.shadowRoot!.querySelector('.hour')!.textContent;
+      const before = hour();
+
+      vi.advanceTimersByTime(60000);
+      await el.updateComplete;
+
+      expect(hour()).not.to.equal(before);
     });
 
     it('IT-WEATHER-I-004: weatherIcon plugin draws the icon and a Chart.js init failure warns without throwing', async () => {
@@ -239,7 +239,8 @@ describe('sci-fi-weather', () => {
       expect(plugin.id).to.equal('weatherIcon');
 
       const drawImageSpy = vi.fn();
-      const mockChart = {
+      const mockChart: any = {
+        draw: () => plugin.afterDatasetsDraw(mockChart),
         ctx: {
           save: vi.fn(),
           restore: vi.fn(),
@@ -267,6 +268,7 @@ describe('sci-fi-weather', () => {
       globalThis.Image = MockImage as any;
 
       plugin.afterDatasetsDraw(mockChart);
+      await vi.waitFor(() => expect(drawImageSpy).toHaveBeenCalled());
 
       expect(drawImageSpy).toHaveBeenCalled();
       globalThis.Image = originalImage;

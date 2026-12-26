@@ -1245,3 +1245,76 @@ this.hass.callService(serviceDomain, 'select_option', { entity_id: entityId, opt
 - **Evidence:** VERIFY stove-wear-counters (ve4.4): the SubagentStart hook context pointed a fresh reviewer at a previous lot's review packet
 - **Tags:** component:evaluator-separation, gate-fired:false, category:a, phase:build, sc:v2
 - **Anti-pattern:** Relying on the hook-injected context to locate the review packet lets a reviewer audit the wrong lot → name the packet path (docs/reviews/<feature>/...) explicitly in the reviewer prompt and have it echo the path it read.
+
+### L140: A fallback-chain TC whose fixture value equals the default bites nothing — give each step a distinct value and test adjacent-step priority
+- **Date:** 2026-11-06
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — docs/specs/stove-pellet-cost/spec.md
+- **Route:** project
+- **Evidence:** VERIFY code review round 1 BLOCK (HIGH): TC-SPC-U-05 used hass.language 'en' = default, fallback-removal mutant survived 15/15; round 2 LOW: priority-swap mutant survived 180/180; both killed after amending the TC row (docs/reviews/stove-pellet-cost/code-review.md)
+- **Tags:** component:evaluator-separation, gate-fired:true, category:a, phase:spec, sc:v2
+- **Anti-pattern:** - **Anti-pattern:** a TC row for an ordered fallback chain (`hass.locale.language` → `hass.language` → `'en'`) picked `hass.language: 'en'`, the same value as the final default. Deleting the middle step left the suite green (mutant `… .language ?? 'en'` → `'en'` SURVIVED, 15/15). A second mutant swapping the first two steps also survived (180/180), because no fixture set both sources to different values.
+- **Fix:** for every fallback chain of N sources, the spec's TC rows must
+  1. give each step a value distinct from every later step AND from the default (e.g. locale `en`, `hass.language` `'de'`);
+  2. include one row where two adjacent sources are both set and differ, so the priority order is asserted, not only the presence of each step.
+  Write the row's expected value so it can only be produced by the step under test (`Cost (19,50 €)` vs `Cost (19.50 €)`).
+
+### L141: A dev rollup watch in a worktree rewrites dist/sci-fi.min.js.map with worktree paths; the prod build never regenerates it, so restore the base map before the commit
+- **Date:** 2026-11-19
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — hexa-tiles-quick-actions
+- **Route:** project
+- **Evidence:** code-review round 5 LOW dist/sci-fi.min.js.map:1: dev map (Nov 18 20:59) older than the prod bundle (Nov 19 08:27), 149 sources as ../../../node_modules/..., missing sci-fi-hexa-tiles-quick-actions.ts; rollup.config.mjs:18 sourcemap: dev
+- **Tags:** component:verify-py, gate-fired:false, category:a, phase:harden, sc:v2
+- **Fix:** Restore dist/sci-fi.min.js.map from the base unless the lot deliberately ships a new map; check git diff --stat <base> -- dist/ before the final review round.
+- **Anti-pattern:** In a worktree under `wt/`, a dev `rollup -w` writes `dist/sci-fi.min.js.map` with sources `../../../node_modules/...` (base: `../node_modules/...`). The production build (`sourcemap: dev` in `rollup.config.mjs`) does not write a map, so the stale dev map rides along with the prod bundle → anyone debugging the shipped bundle is misled.
+1. Before staging a lot that rebuilt `dist/`, run `git diff --stat <base> -- dist/`.
+2. If the `.map` moved and the lot did not intend a dev map, `git checkout <base> -- dist/sci-fi.min.js.map`.
+3. Rebuilding the bundle stales review proofs (L121): restore the map BEFORE the last review round, not after.
+
+### L142: A spec that names a visual state (pending, moving) but not its animation colour, period and target element gets reworked at the workbench
+- **Date:** 2026-11-19
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — hexa-tiles-quick-actions
+- **Route:** project
+- **Evidence:** Course-correct MEDIUM at VERIFY 2026-11-19: opacity pulse 1->0.3 invisible on a phone -> blink to --sf-primary (FR-10, FR-7.5); then 0.5s judged too fast -> 1s alternate border / 2s icon. Re-earned spec-gate, adversarial, doc-updated, verify, coldboot, whole UI walk, and a 5th code-review round through the user's review-round bypass
+- **Tags:** component:spec-gate, gate-fired:false, category:a, phase:spec, sc:v2
+- **Fix:** Spec rows for animated states carry property, token endpoints, period, direction, targets and reduced-motion fallback; show the workbench to the user before VERIFY reviews.
+- **Anti-pattern:** FR-10 originally said the pending tile pulses (`opacity` 1 → 0.3) without saying it must be visible on a phone. The user saw it at the workbench only at VERIFY, asked for a blink to light blue, then for a slower one → two spec amendments after the review cap.
+✅ For every animated state, the spec row names: the property animated (`stroke`, `--icon-color`, never `opacity` alone), both colour endpoints as tokens (`var(--sf-primary)`), the period and direction (`1s alternate infinite`), the elements targeted and excluded (`.tile-mark` never), and the `prefers-reduced-motion` fallback.
+✅ Open the workbench in a browser during BUILD (the BUILD summary said 'workbench not opened in a browser') so the human sees it before the reviews hash the source.
+
+### L143: Resetting a Lit .value binding to its last committed value in the same task does not rewrite the inner input, and sf-editor-input emits input-update per keystroke
+- **Date:** 2026-11-18
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — hexa-tiles-quick-actions
+- **Route:** project
+- **Evidence:** code-review round 1 MEDIUM sci-fi-hexa-tiles-editor.ts:241 (FR-12 state-key rename): field showed the typed key while the config kept the old one; intermediate prefixes (o, ope) committed as renames. Closed round 2
+- **Tags:** component:none, gate-fired:false, category:a, phase:build, sc:v2
+- **Fix:** Bind rename-like edits to change/blur; restore a refused value after updateComplete and test the inner input value.
+- **Anti-pattern:** Two traps in one handler:
+1. Setting `sf-editor-input.value` back to the old key in the same task as the component's own `this.value = input.value` → Lit's `.value` binding sees no change from its last committed value and never rewrites the inner `<input>`; the user sees a key the config does not hold.
+2. `sf-editor-input` fires `input-update` on every `@input`, so a rename handler bound to it commits every prefix (`on` → `o` → refused empty).
+✅ Commit renames on `change`/blur, not on `input-update`; when refusing, force the inner input value after `await updateComplete` (or set it directly), and pin it with a test that types a refused key and reads the inner `<input>`.
+
+### L144: A deferred mock service call in the workbench must read the current hass at fire time, not the one captured at the tap
+- **Date:** 2026-11-19
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — hexa-tiles-quick-actions
+- **Route:** project
+- **Evidence:** code-review self round past the cap (round 4) LOW dev/modules/hass-action.js:59 + workbench-app.js:411-421: tap the gate, switch scenario to Indisponible, at 3 s the gate read open with the base scenario states; fixed with republishedHass, closed round 5
+- **Tags:** component:none, gate-fired:false, category:a, phase:build, sc:v2
+- **Fix:** Resolve the current mock hass when a deferred mock call fires; test a scenario switch within the delay.
+- **Anti-pattern:** The Mock path delays `callService` by `MOCK_DELAY_MS` (3 s) with `setTimeout(call, ...)`. The closure captured the hass of the tap; a scenario, language or config change in between hands the card a NEW mock hass, and the old closure then published its stale states onto it.
+✅ A deferred mock mutation resolves the live hass when it fires (`republishedHass`), and a test switches scenario inside the delay and asserts the new scenario's state survives.
+
+### L145: A gesture guard that exempts one gesture wholesale (hold) lets that gesture fire its configured action on an unavailable entity
+- **Date:** 2026-11-18
+- **Type:** anti-pattern
+- **Source:** ha-sci-fi — hexa-tiles-quick-actions
+- **Route:** project
+- **Evidence:** code-review round 1 HIGH sci-fi-hexa-tiles-quick-actions.ts:270: guard `gesture !== 'hold'` let hold_action toggle the gate on an unavailable entity (spec limit F-07 broken, FR-5.1); fixed by returning before _emit for every gesture on absent/unavailable, closed round 2
+- **Tags:** component:spec-gate, gate-fired:false, category:a, phase:spec, sc:v2
+- **Fix:** Spec exceptions name the forced behaviour; TC rows test the exempted gesture with a dangerous configured action.
+- **Anti-pattern:** FR-5.1 said an unavailable entity mutes every gesture and a hold opens more-info. The code read that as 'exempt hold from the guard' (`gesture !== 'hold'`) → `_emit` then fired whatever `hold_action` the config held, a `toggle` included: a blind pulse on a relay the card itself shows as Unavailable.
+✅ When a spec row grants one gesture an exception, it names what the exception DOES (`more-info`, ignoring the configured action), and a TC row covers that gesture with a non-default configured action (`hold_action: toggle` on `unavailable`).

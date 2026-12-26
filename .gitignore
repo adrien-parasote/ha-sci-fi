@@ -53,3 +53,5 @@ wt/*
 
 # IT-EIT-I-05 extracts the base-commit src/ here, removed after the test
 tests/.eit-base-*/
+!.agents/merged/
+!.agents/trees/

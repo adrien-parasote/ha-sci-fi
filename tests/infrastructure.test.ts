@@ -31,6 +31,17 @@ const filesUnder = (dir: string, extension: string): string[] =>
 const testFileOf = (snap: string): string =>
   path.join(root, path.dirname(snap), '..', path.basename(snap, '.snap'));
 const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+const WORKFLOWS = filesUnder('.github/workflows', '.yml');
+/** Every value a workflow gives to a key, comments left out. */
+const workflowValues = (workflow: string, key: string): string[] =>
+  [...workflow.matchAll(new RegExp(`^[ -]*${key}: *['"]?([^\\s'"#]+)`, 'gm'))].map((m) => m[1]!);
+/** Whether a Node major is in a range made of `^x.y.z` and `>=x.y.z` parts. */
+const acceptsMajor = (range: string, major: number): boolean =>
+  range.split('||').some((part) => {
+    const [, operator, from] = /^(\^|>=)(\d+)/.exec(part.trim()) ?? [];
+    return operator === '^' ? major === Number(from) : operator === '>=' && major >= Number(from);
+  });
+const isPinned = (action: string): boolean => /@[0-9a-f]{40}$/.test(action);
 
 describe('build pipeline', () => {
   it('TC-101: a production build script is declared and targets the rollup config', () => {
@@ -85,6 +96,36 @@ describe('continuous integration', () => {
     for (const step of ['npm ci', 'npm run typecheck', 'npm run lint', 'npm test', 'npm run build']) {
       expect(ci, `ci.yml must still run "${step}"`).toContain(step);
     }
+  });
+
+  it('tells whether a Node major is in the range a package accepts', () => {
+    const range = '^22.12.0 || ^24.0.0 || >=26.0.0';
+    expect([20, 22, 23, 24, 25, 26, 27].filter((major) => acceptsMajor(range, major))).toEqual([22, 24, 26, 27]);
+  });
+
+  // Under an older Node, the tests fail on what it lacks, and Vitest cannot even print why.
+  it('runs every workflow that tests on a Node that Vitest accepts', () => {
+    const lock = JSON.parse(read('package-lock.json')) as { packages: Record<string, { engines: { node: string } }> };
+    const range = lock.packages['node_modules/vitest']!.engines.node;
+    const versions = WORKFLOWS.flatMap((file) =>
+      workflowValues(read(file), 'node-version').map((version) => ({ file, version })));
+    expect(versions).toHaveLength(2);
+    expect(versions.filter(({ version }) => !acceptsMajor(range, Number(version)))).toEqual([]);
+  });
+
+  it('pins every action to a commit, which nobody can move', () => {
+    expect(['actions/checkout@v4', 'hacs/action@main'].filter(isPinned)).toEqual([]);
+    const actions = WORKFLOWS.flatMap((file) => workflowValues(read(file), 'uses'));
+    expect(actions.length).toBeGreaterThan(5);
+    expect(actions.filter((action) => !isPinned(action))).toEqual([]);
+  });
+
+  it('gives the CI workflow no more than the right to read the code', () => {
+    expect(read('.github/workflows/ci.yml')).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+  });
+
+  it('has Dependabot follow the packages and the actions', () => {
+    expect(workflowValues(read('.github/dependabot.yml'), 'package-ecosystem')).toEqual(['npm', 'github-actions']);
   });
 
   it('fails a local run on a stored snapshot entry that no test asserts, as CI does', () => {

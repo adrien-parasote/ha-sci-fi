@@ -3,7 +3,7 @@
 [![HACS: Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/custom-components/hacs)
 [![Last commit](https://img.shields.io/github/last-commit/adrien-parasote/ha-sci-fi)](#)
 [![Current version](https://img.shields.io/github/v/release/adrien-parasote/ha-sci-fi)](https://github.com/adrien-parasote/ha-sci-fi/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-2543%20passing-brightgreen)](#)
+[![CI](https://github.com/adrien-parasote/ha-sci-fi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrien-parasote/ha-sci-fi/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-93%25-brightgreen)](#)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue)](#)
 [![Lit](https://img.shields.io/badge/Lit-3.x-blueviolet)](#)
@@ -28,8 +28,8 @@ All documentation regarding installation, usage, available cards, and custom ico
 ## 🔧 Developer setup
 
 ```bash
-npm install          # install deps
-npm test             # run 2543 tests (Vitest + happy-dom)
+npm install          # install deps (Node 22.12+, 24 or 26+)
+npm test             # run the tests (Vitest + happy-dom)
 npm run typecheck    # TypeScript strict check
 npm run lint         # ESLint
 npm run build        # produce dist/sci-fi.min.js
@@ -61,7 +61,7 @@ Available: 💂 English · 🥖 French
 The i18n system uses [`@lit/localize`](https://lit.dev/docs/localization/overview/) in **runtime mode**:
 - Language is automatically detected from your HA `locale.language` setting
 - No page reload required — locale switches reactively when HA language changes
-- Source strings: English · Translations: `xliff/fr.xlf` + `src/locales/locales/fr.ts`
+- Source strings: English · Translations: `xliff/fr.xlf` + `src/locales/locales/fr.js`
 
 To add a language:
 

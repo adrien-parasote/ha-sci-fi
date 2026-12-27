@@ -1574,6 +1574,12 @@
   <source>New source</source>
   <target>Nouvelle source</target>
 </trans-unit>
+<trans-unit id="sb4f1dffbb6be6302">
+  <source>Clear</source>
+<target>Effacer</target></trans-unit>
+<trans-unit id="s2d49108b2d507c89">
+  <source>This editor cannot show the configuration. Use the code editor.</source>
+<target>Cet éditeur ne peut pas afficher la configuration. Utilisez l'éditeur de code.</target></trans-unit>
 </body>
 </file>
 </xliff>

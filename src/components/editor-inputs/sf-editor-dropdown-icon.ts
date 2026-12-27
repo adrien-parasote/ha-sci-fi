@@ -14,6 +14,8 @@ import { SfEditorDropdown } from './sf-editor-dropdown.js';
 import { STATIC_ICON_NAMES } from '../sf-icon/icon-names.js';
 import '../sf-icon/sf-icon.js';
 
+const MAX_VISIBLE = 200;
+
 /** Common MDI icons used in sci-fi cards (curated list, not the full 7000+ MDI set) */
 const COMMON_MDI_ICONS: readonly string[] = [
   'mdi:home', 'mdi:home-outline', 'mdi:lightbulb', 'mdi:lightbulb-outline',
@@ -55,8 +57,6 @@ const ALL_ICONS: readonly string[] = [
   ...COMMON_MDI_ICONS,
 ];
 
-const MAX_VISIBLE = 200;
-
 @customElement('sf-editor-dropdown-icon')
 export class SfEditorDropdownIcon extends SfEditorDropdown {
 
@@ -93,6 +93,11 @@ export class SfEditorDropdownIcon extends SfEditorDropdown {
     this.items = ALL_ICONS as unknown[];
   }
 
+  protected override _updateFilter(): void {
+    super._updateFilter();
+    this._filteredItems = this._filteredItems.slice(0, MAX_VISIBLE);
+  }
+
   /** Show the currently selected icon as a preview on the left of the input field. */
   protected override renderIcon() {
     const iconToShow = this.value || this.icon;
@@ -106,18 +111,6 @@ export class SfEditorDropdownIcon extends SfEditorDropdown {
 
   protected override _itemMatchesQuery(item: unknown, query: string): boolean {
     return String(item).toUpperCase().includes(query);
-  }
-
-  protected override _renderDropdown(): TemplateResult {
-    if (!this._open) return html``;
-    this._updateFilter();
-    // Apply 200-limit AFTER filtering (spec: user can search full set)
-    const visibleItems = this._filteredItems.slice(0, MAX_VISIBLE);
-    return html`
-      <div class="dropdown-menu ${this._open ? 'open' : ''}">
-        ${visibleItems.map((item, i) => this._renderItem(item, i))}
-      </div>
-    `;
   }
 
   protected override _renderItem(item: unknown, index: number): TemplateResult {
@@ -137,28 +130,12 @@ export class SfEditorDropdownIcon extends SfEditorDropdown {
   }
 
   /** Force has-icon class when a value is selected so the left padding renders. */
+  /** The chosen icon takes the icon slot, so the field makes room for it. */
   override render(): TemplateResult {
-    const hasValue = this.value !== '' && this.value !== undefined;
-    const hasIconSlot = !!(this.value || this.icon);
-    const displayValue = this._open ? this._filterQuery : this.value;
-    return html`
-      <div class="container ${hasIconSlot ? 'has-icon' : ''} ${hasValue ? 'has-value' : ''} ${this._open ? 'open' : ''}">
-        ${this.renderIcon()}
-        <div class="input-group">
-          <input
-            type="text"
-            .value="${displayValue}"
-            placeholder=" "
-            ?disabled="${this.disabled}"
-            @focus="${this._onFocus}"
-            @blur="${this._onBlur}"
-            @input="${this._onInput}"
-          />
-          <label>${this.label}</label>
-        </div>
-      </div>
-      ${this._renderDropdown()}
-    `;
+    return this._renderField(this._open ? this._filterQuery : this.value, {
+      icon: Boolean(this.value || this.icon),
+      value: Boolean(this.value),
+    });
   }
 }
 

@@ -53,15 +53,10 @@ const e = (file: string, literal: string, context: string, max: number, reason: 
 const HEXA = 'src/cards/hexa-tiles/sci-fi-hexa-tiles.ts';
 const HEXA_EDITOR = 'src/cards/hexa-tiles/sci-fi-hexa-tiles-editor.ts';
 const STOVE_EDITOR = 'src/cards/stove/sci-fi-stove-editor.ts';
-const KINDS = 'ArrayLiteralExpression:ENTITY_KINDS';
 const KIND_CMP = 'BinaryExpression:kind';
 
-/** The bounded allow-list (D2, FR-9): 13 tokens. `renault` is outside the universe: no entry. */
+/** The bounded allow-list (D2, FR-9): 9 tokens. `renault` is outside the universe: no entry. */
 export const ALLOW: readonly AllowEntry[] = [
-  e(HEXA_EDITOR, 'light', KINDS, 1, 'config-kind vocabulary: the entity_kind choices of a tile'),
-  e(HEXA_EDITOR, 'climate', KINDS, 1, 'config-kind vocabulary: the entity_kind choices of a tile'),
-  e(HEXA_EDITOR, 'vacuum', KINDS, 1, 'config-kind vocabulary: the entity_kind choices of a tile'),
-  e(HEXA_EDITOR, 'switch', KINDS, 1, 'config-kind vocabulary: the entity_kind choices of a tile'),
   e(HEXA_EDITOR, 'light', 'PropertyAssignment:entity_kind', 1, 'config-kind default of a new tile'),
   e(HEXA, 'light', KIND_CMP, 1, 'compares a hybrid config kind or entity domain (tile.entity_kind ?? split), D2'),
   e(HEXA, 'switch', KIND_CMP, 1, 'compares a hybrid config kind or entity domain (tile.entity_kind ?? split), D2'),
@@ -80,7 +75,7 @@ describe('domain literals guard (real tree)', () => {
     expect(countDomainRefs(expectedFiles()).total).toBeGreaterThanOrEqual(111);
   });
 
-  it('TC-DC-U-09 holds an allow-list of 13 tokens, each with reason, max and context, no renault', () => {
+  it('TC-DC-U-09 holds an allow-list of 9 tokens, each with reason, max and context, no renault', () => {
     for (const entry of ALLOW) {
       expect(entry.reason.trim().length, entry.file).toBeGreaterThan(0);
       expect(entry.max).toBeGreaterThanOrEqual(1);
@@ -90,14 +85,14 @@ describe('domain literals guard (real tree)', () => {
     const perFile: Record<string, number> = {};
     for (const entry of ALLOW) perFile[entry.file] = (perFile[entry.file] ?? 0) + entry.max;
     expect(perFile).toEqual({
-      [HEXA_EDITOR]: 5,
+      [HEXA_EDITOR]: 1,
       [HEXA]: 3,
       [STOVE_EDITOR]: 2,
       'src/cards/bridge/sections/sf-bridge-access.ts': 1,
       'src/components/sf-stack-bar.ts': 1,
       'src/components/editor-inputs/sf-editor-input.ts': 1,
     });
-    expect(ALLOW.reduce((n, x) => n + x.max, 0)).toBe(13);
+    expect(ALLOW.reduce((n, x) => n + x.max, 0)).toBe(9);
   });
 
   it('TC-DC-U-10 pins the universe: DOMAIN values are inside it, renault and plug are not', () => {

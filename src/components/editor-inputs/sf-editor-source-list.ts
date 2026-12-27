@@ -9,6 +9,11 @@ import './sf-editor-input.js';
 import './sf-editor-action.js';
 import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
+/** The name of a source written as text (a number counts as one), or undefined for an action object. */
+function textSource(source: unknown): string | undefined {
+  return typeof source === 'object' && source !== null ? undefined : String(source ?? '');
+}
+
 @customElement('sf-editor-source-list')
 export class SfEditorSourceList extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantExt;
@@ -114,11 +119,8 @@ export class SfEditorSourceList extends LitElement {
   private _updateSourceName(index: number, newName: string): void {
     const source = this.values[index];
     const newValues = [...this.values];
-    if (typeof source === 'string') {
-      newValues[index] = { name: newName, action: 'none' };
-    } else {
-      newValues[index] = { ...source, name: newName };
-    }
+    // The TV selects a source written as text by that very text.
+    newValues[index] = textSource(source) === undefined ? { ...source, name: newName } : newName;
     this.values = newValues;
     this._dispatch();
   }
@@ -126,12 +128,7 @@ export class SfEditorSourceList extends LitElement {
   private _updateSourceAction(index: number, newAction: any): void {
     const source = this.values[index];
     const newValues = [...this.values];
-    if (typeof source === 'string') {
-      newValues[index] = { name: source, ...newAction };
-    } else {
-      // Omit 'name' from newAction if it has one (it shouldn't), keep existing name
-      newValues[index] = { ...newAction, name: source.name };
-    }
+    newValues[index] = { ...newAction, name: textSource(source) ?? source.name };
     this.values = newValues;
     this._dispatch();
   }
@@ -142,8 +139,9 @@ export class SfEditorSourceList extends LitElement {
         <div class="label">${this.label}</div>
         
         ${(this.values || []).map((src, index) => {
-          const name = typeof src === 'string' ? src : (src.name || '');
-          const actionConfig = typeof src === 'string' ? null : { ...src };
+          const text = textSource(src);
+          const name = text ?? (src.name || '');
+          const actionConfig = text === undefined ? { ...src } : null;
           // Remove name from action config for the ha-selector
           if (actionConfig) delete actionConfig.name;
 

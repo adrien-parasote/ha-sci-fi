@@ -107,7 +107,7 @@ tiles:
 |---|---|---|---|
 | `entity` | String | | Entity ID (for `standalone` tiles) |
 | `entity_kind` | String | | Domain type for aggregated tiles (e.g. `light`, `climate`, `vacuum`) |
-| `standalone` | Boolean | | `true` = single entity, `false` = aggregates by `entity_kind` | `false` |
+| `standalone` | Boolean | | `true` = single entity, `false` = aggregates by `entity_kind` | `true` when `entity` is set |
 | `name` | String | | Display label |
 | `active_icon` | String | | `mdi:` or `sci:` icon when active/on |
 | `inactive_icon` | String | | `mdi:` or `sci:` icon when inactive/off |

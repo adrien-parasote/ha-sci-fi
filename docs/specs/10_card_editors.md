@@ -371,15 +371,18 @@ This is the single unified event for all inputs, text fields, sliders, multi-ent
 |---|---|---|---|---|
 | `items` | `any[]` | — | `[]` | Options list (handles both string[] and HassEntity[] securely to prevent TS inheritance type conflicts, property binding only `.items=`) |
 | `disabledFilter` | `boolean` | `disabled-filter` | `false` | Show all items without filtering |
+| `required` | `boolean` | `required` | `false` | The configuration needs this value: the menu does not offer to clear it |
 
-**Render:** Extends parent render. Adds `<div class="dropdown-menu">` below container, shown on focus. Items rendered as `<div class="dropdown-item">` rows.
+**Render:** Extends parent render. Adds `<div class="dropdown-menu">` below container, shown on focus and on click. It is a `popover="manual"`: in the top layer, no accordion nor dialog cuts it. Items rendered as `<div class="dropdown-item">` rows.
 
 **Events dispatched:**
 - `input-update` on item click: `{ id: elementId, kind, value: selected }` then closes dropdown
+- `input-update` with `value: ''` on the first row, `Clear`, shown when the field holds a value, is not `required` and nothing is typed. An editor removes the key a cleared field stood for
 
 **Behavior:**
-- On focus → show dropdown
-- On blur (outside click) → close dropdown (100ms delay)
+- On focus → show dropdown. On click → show it too: the field keeps the focus after a choice, so no second focus comes
+- On blur (outside click) → close dropdown (150ms delay), unless it opened again meanwhile
+- The menu sits under the field, or above it when the window leaves more room there, and follows it on scroll and resize
 - On type → filter items by `value.toUpperCase().includes(query.toUpperCase())`. **CRITICAL**: Typing must NOT dispatch `input-update`, only selection does.
 
 ---
@@ -637,6 +640,7 @@ Consommé par `sci-fi-tv-editor` (F-EDITOR-23) pour la liste ordonnée des sourc
 | `elementId` | `string` | `element-id` | `''` |
 
 **Event:** `input-update`, `{ id: elementId, kind, value }` — la liste entière est renvoyée, jamais un delta.
+Une source écrite en texte reste un texte quand on la renomme : c'est par ce texte que la TV la sélectionne. Lui choisir une action en fait un objet.
 
 ---
 
@@ -683,6 +687,7 @@ switch (e.detail.kind) {
 1. **Header** — `<sf-toggle-switch>` for `header.display`; conditional `<sf-editor-input>` for winter/summer messages; `<sf-editor-dropdown-icon>` for winter/summer icons
 2. **Settings** — `<sf-editor-multi-entity>` for `entities_to_exclude` (items = `_climates`)
 3. **State** (accordion, required) — for each of `heat`, `off`, `auto`: row with disabled `<sf-editor-input>` showing current icon + `<button edit>` → enters edit mode
+   A state the configuration does not name shows the card's default (`DEFAULT_STATE_ICONS`, `DEFAULT_STATE_COLORS` of `climates/config.ts`).
 4. **Mode** (accordion, required) — for each of `frost_protection`, `eco`, `comfort`, `comfort-1`, `comfort-2`, `boost`: same pattern
 
 **Edit view:**
@@ -763,11 +768,11 @@ d'appareils, contrairement à `sci-fi-vehicles-editor`.
 **Sensor Mapping Logic:**
 The `sensors` field in `SciFiPlugDevice` is a `Record<string, SciFiPlugSensorEntry>` keyed by sensor `entity_id`. When updating the sensors:
 - **Power Sensor selection** (dropdown dispatches `e.detail.value`):
-  1. Remove any existing key in `sensors` that has `power: true`
-  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: msg('Power'), power: true }`
+  1. Remove the key the field shows, and only it: the first with `power: true`
+  2. If a new entity ID is selected, put in its place `[e.detail.value]: { show: true, name: msg('Power'), power: true }`; the other sensors keep theirs
 - **Energy Sensor selection**:
-  1. Remove any existing key in `sensors` that has `power: false` (or undefined)
-  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: msg('Energy'), power: false }`
+  1. Remove the key the field shows, and only it: the first with `power: false` (or undefined)
+  2. If a new entity ID is selected, put in its place `[e.detail.value]: { show: true, name: msg('Energy'), power: false }`; the other sensors keep theirs
 - If no keys remain, `sensors` is set to `undefined` or an empty record.
 
 ---
@@ -799,7 +804,7 @@ The `sensors` field in `SciFiPlugDevice` is a `Record<string, SciFiPlugSensorEnt
 
 **Main view sections per active vacuum:**
 1. **Entity** — `<sf-editor-dropdown-entity>` for `vacuums[N].entity`
-2. **Actions** (accordion) — toggles (using `<sf-toggle-switch>`) for start, pause, stop, return_to_base, set_fan_speed
+2. **Actions** (accordion) — toggles (using `<sf-toggle-switch>`) for start, pause, stop, return_to_base, set_fan_speed. A toggle is off only when the action is `false`, as the card reads it
 3. **Sensors** (accordion) — `<sf-editor-input>` for each sensor in `{ battery, current_clean_area, current_clean_duration, map, mop_intensite }`.
    The label key is derived from the field name: `input-${field.replaceAll('_', '-')}`
    → `current_clean_area` yields `input-current-clean-area`. **`replaceAll`, not
@@ -842,16 +847,16 @@ previous one. The last vacuum can be removed too: `vacuums` is then an empty lis
 **2nd most complex — handles weather tile + N tiles with visibility per person**
 
 **State loaded:**
-- `_entityKind: Record<string, HassEntity[]>` — all states grouped by domain prefix
+- `_entitiesByDomain: Record<string, EditorHassEntity[]>` — all states grouped by domain prefix
 - `_people: HassEntity[]` — `hass.states` filtered by `entity_id.startsWith('person.')`
 
 **Main view:**
 1. **Weather tile** — `<sf-toggle-switch .checked="${this.config.weather?.activate}">` for `weather.activate` + conditional `<sf-editor-dropdown-entity>` for `weather.weather_entity`
 2. **Tiles** (accordion list using `<sf-editor-accordion>` per tile, with `+ Add Tile` and `Delete Tile` buttons) — for each tile:
-   - **Standalone toggle**: `<sf-toggle-switch .checked="${tile.standalone}">`
+   - **Standalone toggle**: `<sf-toggle-switch .checked="${isStandalone(tile)}">` — the predicate the card uses: a tile that names an `entity` is standalone unless `standalone` is `false`; one that names none counts its `entity_kind`. Switching it on without an entity removes `entity_kind`
    - **Entity settings**:
-     - If `tile.standalone === true`: `<sf-editor-dropdown-entity>` for picking the single `entity`
-     - If `tile.standalone !== true`: `<sf-editor-dropdown>` for `entity_kind` (items = `['light', 'climate', 'vacuum', 'plug', 'switch']`) + `<sf-editor-multi-entity>` for `entities_to_exclude` (excluding selected entities from kind domain)
+     - If `isStandalone(tile)`: `<sf-editor-dropdown-entity>` for picking the single `entity`, among every entity of the house
+     - Otherwise: `<sf-editor-dropdown>` for `entity_kind` (items = the domains the house has entities of) + `<sf-editor-multi-entity>` for `entities_to_exclude` (excluding selected entities from kind domain)
    - **Appearance**: `<sf-editor-input>` for custom label `name`, `<sf-editor-dropdown-icon>` for `active_icon` and `inactive_icon`
    - **Technical**: `<sf-editor-chips>` for `state_on` (the active state strings, e.g. `'on'`), `<sf-editor-input>` for `state_error` (the error state value), `<sf-editor-input>` for `link` (the click navigation target, e.g. `'lights'`)
    - **Visibility**: row of custom toggle buttons (one per person in `_people`).
@@ -971,6 +976,7 @@ Chaque section rend un `<sf-editor-dropdown-icon>` pour son icône, sauf
 | `config` missing required field | `_getNewConfig()` returns partial clone | Editor renders with empty/default value in field | Field shows empty; user must fill |
 | Floor not found in `hass.floors` | `getFloors(hass)` returns empty array | Floors dropdown shows empty | User must configure floors in HA first |
 | `hass.devices` unavailable | `!hass.devices` guard | `_vehiclesList` stays empty | Vehicle dropdown empty; no crash |
+| The configuration cannot be drawn (hand-written YAML) | `try/catch` around `renderEditor()` in `SciFiBaseEditor.render()` | Logged, and a `role="alert"` line sends to the code editor | The editor does not disappear |
 | Icon list load error | `CUSTOM_ICONS` import fails | Catch at module level | Dropdown falls back to empty list |
 | `config-changed` event not received by Lovelace | `composed: true` missing | Verified by TC-1004 | Never happens if spec followed |
 

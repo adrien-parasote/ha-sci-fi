@@ -196,7 +196,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   private _renderHeader(houseActive: boolean): TemplateResult {
-    const label = this.config.header_message ?? msg('Lights');
+    const label = this.config.header_message || msg('Lights');
     return html`
       <div class="header">
         <div class="info">
@@ -355,19 +355,19 @@ export class SciFiLightsCard extends SciFiBaseCard {
 
     // Name priority: YAML custom_entities.name → HA friendly_name → entity_id
     const name = override?.name
-      ?? stateObj?.attributes?.friendly_name
-      ?? light.entity_id;
+      || stateObj?.attributes?.friendly_name
+      || light.entity_id;
 
     // Icon priority: YAML custom_entities.icon_on/off → HA entity icon attr → config default → hardcoded
     const haIcon = stateObj?.attributes?.icon as string | undefined;
     const iconOn = override?.icon_on
-      ?? haIcon
-      ?? this.config.default_icon_on
-      ?? 'mdi:lightbulb-on-outline';
+      || haIcon
+      || this.config.default_icon_on
+      || 'mdi:lightbulb-on-outline';
     const iconOff = override?.icon_off
-      ?? haIcon
-      ?? this.config.default_icon_off
-      ?? 'mdi:lightbulb-outline';
+      || haIcon
+      || this.config.default_icon_off
+      || 'mdi:lightbulb-outline';
     const icon = isOn ? iconOn : iconOff;
 
 

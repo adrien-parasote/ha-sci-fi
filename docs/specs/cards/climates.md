@@ -9,7 +9,7 @@
 ```typescript
 // src/types/config.ts
 interface SciFiClimatesHeaderConfig {
-  readonly display?: boolean;
+  readonly display?: boolean;                // default: false, on the card and in its editor
   readonly icon_winter_state?: string;      // default: mdi:thermometer-chevron-up
   readonly message_winter_state?: string;   // default: 'Winter is coming'
   readonly icon_summer_state?: string;      // default: mdi:thermometer-chevron-down
@@ -91,6 +91,10 @@ The header toggle (`header.display`) sends one `climate.set_hvac_mode` per non-e
 ## Temperature wheel
 
 The wheel of `sf-radiator` shows the thermostat's own setpoint, on its grid or not (19.5 with a step of 1), and each arrow moves to the neighbouring value of the grid that runs from `min_temp` to `max_temp`, `target_temp_step` apart. Only the setpoint and its two neighbours are handed to `sf-wheel`, so the length of the range costs nothing. Each attribute falls back on its own, never the three together: `min_temp` to 7, `max_temp` to 30 when missing or non-numeric, `target_temp_step` to 1 when missing, non-numeric or not above 0. The wheel stops at both ends (`sf-wheel` `no-wrap`): "up" at the maximum never sends the minimum. A thermostat with no numeric `temperature` (dual setpoint, unavailable) shows `--` and the wheel is disabled, as it is in `auto` and `off`.
+
+## Icons and colours of a state
+
+An icon or a colour the configuration does not give, or gives empty, is the default written above, on the card and in its editor (`DEFAULT_STATE_ICONS`, `DEFAULT_STATE_COLORS` of `src/cards/climates/config.ts`). A state with no default (`cool`, `dry`…) and a mode with no configured value take those of `off`.
 
 ## Anti-Patterns
 

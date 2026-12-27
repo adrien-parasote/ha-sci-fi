@@ -21,6 +21,7 @@ import { DOMAIN } from '../../types/domains.js';
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiLightsConfig,
@@ -101,7 +102,11 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
   private _tryAutoSetup(hass: NonNullable<typeof this.hass>): void {
     if (this._autoSetupDone || !this.config) return;
     const config = this.config as SciFiLightsConfig;
-    if (config.first_floor_to_render) return;
+    if (config.first_floor_to_render) {
+      // A floor cleared later stays cleared.
+      this._autoSetupDone = true;
+      return;
+    }
 
     const floors = getFloors(hass);
     for (const floor of floors) {
@@ -141,17 +146,10 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
   }
 
   private _update(e: CustomEvent<InputUpdateDetail>): void {
-    const newConfig = this._getNewConfig<SciFiLightsConfig>();
     const { id, value } = e.detail;
-
-    if (id === 'first_floor_to_render') {
-      (newConfig as unknown as Record<string, unknown>)['first_floor_to_render'] = value;
-      // Reset area when floor changes
-      (newConfig as unknown as Record<string, unknown>)['first_area_to_render'] = null;
-    } else {
-      (newConfig as unknown as Record<string, unknown>)[id] = value;
-    }
-
+    const newConfig = withKey(this._getNewConfig<SciFiLightsConfig>(), id, value);
+    // Reset area when floor changes
+    if (id === 'first_floor_to_render') (newConfig as unknown as Record<string, unknown>)['first_area_to_render'] = null;
     this._dispatchChange(newConfig);
   }
 
@@ -221,10 +219,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
     if (!this._editTarget) return;
     const newConfig = this._getNewConfig<SciFiLightsConfig>();
     const custom = { ...(newConfig.custom_entities ?? {}) };
-    custom[this._editTarget] = {
-      ...(custom[this._editTarget] ?? {}),
-      [e.detail.id]: e.detail.value,
-    };
+    custom[this._editTarget] = withKey(custom[this._editTarget], e.detail.id, e.detail.value);
     (newConfig as unknown as Record<string, unknown>)['custom_entities'] = custom;
     this._dispatchChange(newConfig);
   }
@@ -235,6 +230,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
         <sf-editor-dropdown-entity
           element-id="${entityId}"
           kind="custom_entities"
+          required
           label="${this.getLabel('input-entity-id')} ${this.getLabel('text-required')}"
           .value="${entityId}"
           .items="${this._lightEntities}"

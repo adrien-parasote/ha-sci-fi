@@ -138,9 +138,17 @@ interface Hold {
 const isActive = (a: ActionConfig | undefined | null): a is ActionConfig =>
   a !== undefined && a !== null && a.action !== 'none';
 
-/** The entity a standalone tile drives, as the card reads it (`standalone !== false`). */
+/**
+ * A tile that names an entity stands for it unless told not to; one that names none counts its
+ * domain, whatever `standalone` says.
+ */
+export function isStandalone(tile: SciFiHexaTileConfig): boolean {
+  return tile.entity ? tile.standalone !== false : tile.standalone === true && !tile.entity_kind;
+}
+
+/** The entity a standalone tile drives. */
 export function standaloneEntity(tile: SciFiHexaTileConfig): string | undefined {
-  return tile.standalone !== false && tile.entity ? tile.entity : undefined;
+  return isStandalone(tile) && tile.entity ? tile.entity : undefined;
 }
 
 export class HexaTileGestures {

@@ -228,8 +228,11 @@ export function resolveVars(
 
 export function foldComponent(cls: { styles?: unknown }, mode: 'declared' | 'fallback' | 'locals', declared?: Record<string, string>): FoldedCss {
   const folded = foldCss(resolveVars(flattenStyles(cls.styles), mode, declared));
-  // Added after the port the baseline describes; tests/styles/reduced-motion.test.ts holds it.
-  return Object.fromEntries(Object.entries(folded).filter(([rule]) => !rule.startsWith('@media (prefers-reduced-motion')));
+  // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), and the
+  // dropdown's menu in the top layer with its clear row.
+  const added = (rule: string) =>
+    rule.startsWith('@media (prefers-reduced-motion') || rule === '.clear-item' || rule === '.dropdown-menu:popover-open';
+  return Object.fromEntries(Object.entries(folded).filter(([rule]) => !added(rule)));
 }
 
 // ── FR-2 / FR-3 scanner ─────────────────────────────────────────────────────

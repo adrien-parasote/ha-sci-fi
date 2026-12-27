@@ -62,14 +62,14 @@ export class SfBridgeVehicle extends LitElement {
 
     // Optional friendly name from entity
     const entityName = this.config.name
-      ?? stateObj?.attributes?.friendly_name
-      ?? null;
+      || stateObj?.attributes?.friendly_name
+      || null;
 
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
           <sf-icon
-            icon="${this.config.icon ?? 'sci:landspeeder'}"
+            icon="${this.config.icon || 'sci:landspeeder'}"
             .connection="${this.hass.connection}"
           ></sf-icon>
           ${msg('Vehicle')}

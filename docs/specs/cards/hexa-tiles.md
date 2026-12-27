@@ -23,9 +23,9 @@ interface SciFiHexaTilesWeatherConfig {
 }
 
 interface SciFiHexaTileConfig {
-  readonly standalone?: boolean;
+  readonly standalone?: boolean;           // default: true when `entity` is set; a tile with `entity_kind` and no `entity` counts its domain whatever it says
   readonly entity?: string;                 // ← "entity" (PAS entity_id) — pour tiles standalone
-  readonly entity_kind?: string;            // type domaine (light, climate, vacuum...)
+  readonly entity_kind?: string;            // domaine HA (light, cover, lock, vacuum...)
   readonly entities_to_exclude?: readonly string[];
   readonly active_icon?: string;
   readonly inactive_icon?: string;
@@ -300,7 +300,7 @@ Instead of fixed sizing, hexagons dynamically resize to fit exactly 100% of thei
 | Connected user not found | No `person.*` entity matches `hass.user.id` | Display `hass.user.name` in header | Initials from user name, default home icon |
 | User picture missing | `entity_picture` attribute is null or undefined | Render name initials inside circle | First letter of friendly name |
 | Zone icon not found | Zone entity has no `icon` attribute | Fallback to home/away default icon | `mdi:home` or `mdi:home-off-outline` |
-| Tile entity absent from `hass.states` | `hass.states[entity] === undefined` | Error style, mark, second line and `aria-label` `… Unavailable`; no gesture emits; toast on tap | name = `tile.name ?? entity` |
+| Tile entity absent from `hass.states` | `hass.states[entity] === undefined` | Error style, mark, second line and `aria-label` `… Unavailable`; no gesture emits; toast on tap | name = `tile.name`, else `entity` |
 | Tile entity `unavailable` | `state === 'unavailable'` | Error style and mark; tap / double tap muted with toast; hold → more-info | — |
 | State equal to `state_error` | `state === tile.state_error` | Error style and mark; gestures act normally | — |
 | Relay pulse lost or HA service failed | State unchanged at `pending_timeout` | End of pending, no-change mark in `--sf-warning`, colour of the real state, announcement and toast | A new tap re-arms |

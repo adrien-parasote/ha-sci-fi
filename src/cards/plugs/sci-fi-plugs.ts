@@ -245,7 +245,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const switchState = this.hass.states[device.entity_id];
     const isOn = switchState?.state === PLUG_STATE_ON;
     const isUnavailable = this._isUnavailable(device);
-    const name = device.name ?? (switchState?.attributes as any)?.friendly_name ?? device.entity_id;
+    const name = device.name || (switchState?.attributes as any)?.friendly_name || device.entity_id;
 
     // Device registry lookup (area icon + model/manufacturer)
     const haDevice = (this.hass as any).devices?.[device.device_id];
@@ -286,8 +286,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const switchState = this.hass.states[device.entity_id];
     const isOn = switchState?.state === PLUG_STATE_ON;
     const icon = isOn
-      ? (device.active_icon ?? 'mdi:power-socket-fr')
-      : (device.inactive_icon ?? 'sci:power-socket-fr-off');
+      ? (device.active_icon || 'mdi:power-socket-fr')
+      : (device.inactive_icon || 'sci:power-socket-fr-off');
 
     const sensorEntries = Object.entries(device.sensors ?? {});
     // Non-power visible sensors for the sensor list
@@ -384,8 +384,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     sensorState: any,
     isUnavailable = false
   ): TemplateResult {
-    const label = entry.name ?? sensorState.attributes?.friendly_name ?? entityId;
-    const icon = entry.icon ?? 'mdi:format-list-bulleted';
+    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const icon = entry.icon || 'mdi:format-list-bulleted';
     const currentValue: string = sensorState.state ?? '';
     const options: string[] = (sensorState.attributes?.options as string[] | undefined) ?? [];
     const items: ButtonSelectItem[] = options.map(o => ({
@@ -424,8 +424,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     sensorState: any,
     isUnavailable = false
   ): TemplateResult {
-    const label = entry.name ?? sensorState.attributes?.friendly_name ?? entityId;
-    const icon = entry.icon ?? 'mdi:lock-outline';
+    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const icon = entry.icon || 'mdi:lock-outline';
     const isOn = sensorState.state === 'on';
     return html`
       <div class="sensor ${isUnavailable ? 'inert' : ''}">
@@ -454,8 +454,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   ): TemplateResult {
     const val = sensorState.state;
     const unit = (sensorState.attributes)['unit_of_measurement'] as string | undefined;
-    const label = entry.name ?? sensorState.attributes?.friendly_name ?? entityId;
-    const icon = entry.icon ?? 'mdi:information-outline';
+    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const icon = entry.icon || 'mdi:information-outline';
     return html`
       <div class="sensor">
         <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
@@ -490,8 +490,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           ${this.config.devices?.map((d, i) => {
             const isOn = this.hass.states[d.entity_id]?.state === PLUG_STATE_ON;
             const icon = isOn
-              ? (d.active_icon ?? 'mdi:power-socket-fr')
-              : (d.inactive_icon ?? 'sci:power-socket-fr-off');
+              ? (d.active_icon || 'mdi:power-socket-fr')
+              : (d.inactive_icon || 'sci:power-socket-fr-off');
             return html`
               <sf-button
                 icon="${icon}"

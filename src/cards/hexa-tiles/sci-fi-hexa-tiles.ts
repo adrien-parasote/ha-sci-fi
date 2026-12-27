@@ -273,8 +273,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   }
 
   private _tileName(tile: SciFiHexaTileConfig): string {
-    const state = tile.entity ? this.hass?.states[tile.entity] : undefined;
-    return tile.name ?? state?.attributes.friendly_name ?? tile.entity ?? '';
+    const entity = standaloneEntity(tile);
+    const state = entity ? this.hass?.states[entity] : undefined;
+    return tile.name || state?.attributes.friendly_name || entity || tile.entity_kind || tile.entity || '';
   }
 
   private _viewOf(tile: SciFiHexaTileConfig) {
@@ -327,7 +328,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
           </div>
         </div>
         <div class="header-info">
-          <div class="header-message">${this.config.header_message ?? msg('Hey, Welcome Back!')}</div>
+          <div class="header-message">${this.config.header_message || msg('Hey, Welcome Back!')}</div>
           <div class="header-name">${userName}</div>
         </div>
       </div>
@@ -365,10 +366,10 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     if (!alertState) return 'green';
 
     const lowerState = alertState.toLowerCase().trim();
-    const green = (weather.state_green ?? 'vert').toLowerCase().trim();
-    const yellow = (weather.state_yellow ?? 'jaune').toLowerCase().trim();
-    const orange = (weather.state_orange ?? 'orange').toLowerCase().trim();
-    const red = (weather.state_red ?? 'rouge').toLowerCase().trim();
+    const green = (weather.state_green || 'vert').toLowerCase().trim();
+    const yellow = (weather.state_yellow || 'jaune').toLowerCase().trim();
+    const orange = (weather.state_orange || 'orange').toLowerCase().trim();
+    const red = (weather.state_red || 'rouge').toLowerCase().trim();
 
     if (lowerState === green) return 'green';
     if (lowerState === yellow) return 'yellow';
@@ -389,9 +390,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     // Same logic as sci-fi-weather: attribute keys are phenomenon names (e.g. "canicule"),
     // attribute values are the alert level color (e.g. "Jaune"). Display matching keys.
     const nonGreenValues = new Set([
-      (weather.state_yellow ?? 'jaune').toLowerCase().trim(),
-      (weather.state_orange ?? 'orange').toLowerCase().trim(),
-      (weather.state_red ?? 'rouge').toLowerCase().trim(),
+      (weather.state_yellow || 'jaune').toLowerCase().trim(),
+      (weather.state_orange || 'orange').toLowerCase().trim(),
+      (weather.state_red || 'rouge').toLowerCase().trim(),
     ]);
     const activeLabels = Object.keys(alertEntity.attributes)
       .filter(key => nonGreenValues.has(String(alertEntity.attributes[key]).toLowerCase().trim()))
@@ -452,7 +453,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   }
 
   private _renderCustomTile(tile: SciFiHexaTileConfig): TemplateResult {
-    const entityId = tile.entity;
+    const entityId = standaloneEntity(tile);
 
     // Helper to evaluate active state of a single entity based on config criteria
     const isEntityActive = (entityState: string, id?: string): boolean => {
@@ -473,7 +474,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     let isActive = false;
     const state = entityId ? this.hass.states[entityId] : undefined;
 
-    if (tile.standalone !== false && entityId) {
+    if (entityId) {
       // Standalone tile logic
       isActive = state ? isEntityActive(state.state, entityId) : false;
     } else if (tile.entity_kind) {
@@ -484,18 +485,18 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     const name = this._tileName(tile);
 
     // Spec 07 domain/kind fallbacks
-    const kind = tile.entity_kind ?? (entityId ? entityId.split('.')[0] : '');
+    const kind = tile.entity_kind || (entityId ? entityId.split('.')[0] : '');
     const defaultIcon = kind === 'light' ? 'mdi:lightbulb' 
                       : kind === 'switch' ? 'mdi:power'
                       : kind === 'climate' ? 'mdi:thermometer'
                       : 'mdi:toggle-switch';
 
     const computedIcon = isActive
-      ? (tile.active_icon ?? state?.attributes.icon ?? defaultIcon)
-      : (tile.inactive_icon ?? state?.attributes.icon ?? defaultIcon);
+      ? (tile.active_icon || state?.attributes.icon || defaultIcon)
+      : (tile.inactive_icon || state?.attributes.icon || defaultIcon);
 
     const view = this._viewOf(tile);
-    const icon = view.entry?.icon ?? computedIcon;
+    const icon = view.entry?.icon || computedIcon;
     const color = view.entry?.color;
     const mark = view.error ? ERROR_MARK : view.noChange ? NO_CHANGE_MARK : undefined;
     const g = this._gestures;

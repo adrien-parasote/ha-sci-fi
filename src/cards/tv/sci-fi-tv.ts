@@ -241,7 +241,7 @@ export class SciFiTVCard extends SciFiBaseCard {
               <path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"/>
             </svg>
           </button>
-          <span class="header-text">${this.config.name ?? msg('Planet Orbit Exit')}</span>
+          <span class="header-text">${this.config.name || msg('Planet Orbit Exit')}</span>
         </div>
       </div>
     `;

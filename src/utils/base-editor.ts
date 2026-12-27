@@ -200,7 +200,12 @@ export abstract class SciFiBaseEditor extends LitElement {
 
   override render(): TemplateResult {
     if (!this.config) return html`<div>${msg('No config')}</div>`;
-    return this.renderEditor();
+    try {
+      return this.renderEditor();
+    } catch (err) {
+      console.error(`[${this.tagName}] Render error:`, err);
+      return html`<div role="alert">${msg('This editor cannot show the configuration. Use the code editor.')}</div>`;
+    }
   }
 
   /** Subclasses implement this to render the editor UI. */

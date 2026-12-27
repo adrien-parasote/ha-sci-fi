@@ -3,9 +3,9 @@
  * Futuristic TV remote control with orbital volume dial and bridge D-pad.
  */
 
-import { html, type TemplateResult } from 'lit';
+import { html, svg, type TemplateResult } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { tvStyles } from './style.js';
@@ -35,6 +35,20 @@ const D_PAD_KEYS = {
   menu: 'Menu',
 } as const;
 
+type TvSource = NonNullable<SciFiTVConfig['sources']>[number];
+
+/** An attribute as text: an integration may give a number, which has no text method. */
+function asText(value: unknown): string | undefined {
+  return value === undefined || value === null || value === '' ? undefined : String(value);
+}
+
+/** The usable entries of a hand-written `sources`: a name, or an action object. */
+function usableSources(sources: unknown): TvSource[] {
+  if (!Array.isArray(sources)) return [];
+  return sources
+    .filter((src: unknown) => (typeof src === 'object' ? src !== null : asText(src) !== undefined))
+    .map((src: unknown) => (typeof src === 'object' ? src : String(src)) as TvSource);
+}
 
 /** Volume-arc geometry for the orbital dial. */
 interface DialGeometry {
@@ -91,6 +105,8 @@ export class SciFiTVCard extends SciFiBaseCard {
   @state() private _localVolume: number | null = null;
 
   private _lastVolumeCall = 0;
+  /** The last volume the current drag sent. */
+  private _sentVolume: number | null = null;
 
   declare config: SciFiTVConfig;
 
@@ -173,17 +189,17 @@ export class SciFiTVCard extends SciFiBaseCard {
     const appState = this.hass.states[this.config.app_entity || entityId];
 
     // Metadata from the app entity first…
-    let sourceLabel = appState?.attributes?.source as string | undefined;
-    let mediaTitle = appState?.attributes?.media_title as string | undefined;
-    let appName = appState?.attributes?.app_name as string | undefined;
-    let appId = appState?.attributes?.app_id as string | undefined;
+    let sourceLabel = asText(appState?.attributes?.source);
+    let mediaTitle = asText(appState?.attributes?.media_title);
+    let appName = asText(appState?.attributes?.app_name);
+    let appId = asText(appState?.attributes?.app_id);
 
     // …and if it provides nothing (e.g. idle cast), fall back to volume/main entity.
     if (!sourceLabel && !mediaTitle && !appName && !appId) {
-      sourceLabel = (volState?.attributes?.source || tvState.attributes.source) as string | undefined;
-      mediaTitle = (volState?.attributes?.media_title || tvState.attributes.media_title) as string | undefined;
-      appName = (volState?.attributes?.app_name || tvState.attributes.app_name) as string | undefined;
-      appId = (volState?.attributes?.app_id || tvState.attributes.app_id) as string | undefined;
+      sourceLabel = asText(volState?.attributes?.source) ?? asText(tvState.attributes.source);
+      mediaTitle = asText(volState?.attributes?.media_title) ?? asText(tvState.attributes.media_title);
+      appName = asText(volState?.attributes?.app_name) ?? asText(tvState.attributes.app_name);
+      appId = asText(volState?.attributes?.app_id) ?? asText(tvState.attributes.app_id);
     }
 
     let subtext = msg('SYSTEM ONLINE');
@@ -225,7 +241,7 @@ export class SciFiTVCard extends SciFiBaseCard {
               <path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"/>
             </svg>
           </button>
-          <span class="header-text">${this.config.name ?? 'Planet Orbit Exit'}</span>
+          <span class="header-text">${this.config.name ?? msg('Planet Orbit Exit')}</span>
         </div>
       </div>
     `;
@@ -290,7 +306,7 @@ export class SciFiTVCard extends SciFiBaseCard {
 
           <!-- Orbit satellite marker -->
           ${vm.isOn
-            ? html`<circle cx="${vm.dial.satelliteX}" cy="${vm.dial.satelliteY}" r="5" class="dial-satellite" />`
+            ? svg`<circle cx="${vm.dial.satelliteX}" cy="${vm.dial.satelliteY}" r="5" class="dial-satellite" />`
             : ''}
         </svg>
 
@@ -344,23 +360,24 @@ export class SciFiTVCard extends SciFiBaseCard {
   // ── Honeycomb quick-select panel ───────────────────────────────────────────
 
   private _renderSourcesPanel(vm: TvViewModel): TemplateResult | string {
-    const sources = this.config.sources;
-    if (!sources || sources.length === 0) return '';
+    const sources = usableSources(this.config.sources);
+    if (sources.length === 0) return '';
 
     const activeLabels = [vm.appName, vm.sourceLabel, vm.appId, vm.mediaTitle]
-      .filter(Boolean)
-      .map(v => v!.toLowerCase());
+      .filter(v => v !== undefined)
+      .map(v => v.toLowerCase());
+    const nameOf = (src: TvSource) => asText(typeof src === 'string' ? src : src.name);
 
     const activeSourceIndex = sources.findIndex(src => {
-      const srcName = typeof src === 'string' ? src : src.name;
-      const srcId = typeof src === 'object' && ((src as any).data?.media_content_id || (src as any).service_data?.media_content_id);
-      return activeLabels.some(val => val === srcName.toLowerCase() || (srcId && val === srcId.toLowerCase()));
+      const mediaId = typeof src === 'object' && ((src as any).data?.media_content_id || (src as any).service_data?.media_content_id);
+      const names = [nameOf(src), asText(mediaId || undefined)].map(v => v?.toLowerCase());
+      return activeLabels.some(val => names.includes(val));
     });
 
     return html`
       <div class="sources-panel">
         ${sources.map((src, index) => {
-          const srcName = typeof src === 'string' ? src : src.name;
+          const srcName = nameOf(src) ?? msg(str`Source ${index + 1}`);
           return html`
             <div
               class="source-hexa"
@@ -384,23 +401,29 @@ export class SciFiTVCard extends SciFiBaseCard {
 
   // ── Drag & Trigonometry Math ───────────────────────────────────────────────
 
+  /** A TV that is off, unavailable or gone takes no volume. */
+  private _takesVolume(): boolean {
+    const state = this.hass.states[this.config.entity]?.state;
+    return state !== undefined && state !== 'off' && state !== 'unavailable';
+  }
+
   private _onPointerDown(e: PointerEvent): void {
-    const tvState = this.hass.states[this.config.entity];
-    if (!tvState || tvState.state === 'off' || tvState.state === 'unavailable') return;
+    if (!this._takesVolume()) return;
 
     if (this._dialSvg) {
       e.preventDefault();
       this._dialSvg.setPointerCapture(e.pointerId);
       this._isDragging = true;
       this._activePointerId = e.pointerId;
+      this._localVolume = null;
+      this._sentVolume = null;
       this._handleDrag(e);
     }
   }
 
   private _onPointerMove(e: PointerEvent): void {
     if (this._isDragging && this._activePointerId === e.pointerId) {
-      const tvState = this.hass.states[this.config.entity];
-      if (!tvState || tvState.state === 'off' || tvState.state === 'unavailable') return;
+      if (!this._takesVolume()) return;
       e.preventDefault();
       this._handleDrag(e);
     }
@@ -412,6 +435,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       if (this._dialSvg) {
         this._dialSvg.releasePointerCapture(e.pointerId);
       }
+      this._sendReleasedVolume();
       this._isDragging = false;
       this._activePointerId = null;
       this._localVolume = null;
@@ -453,19 +477,23 @@ export class SciFiTVCard extends SciFiBaseCard {
     const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100;
 
     this._localVolume = volumeLevel;
-    const volEntityId = this.config.volume_entity || this.config.entity;
-    this._throttleVolumeCall(volEntityId, volumeLevel);
+    // One call per 80 ms at most while dragging: what is skipped last is sent at the release.
+    if (Date.now() - this._lastVolumeCall >= 80) this._setVolume(volumeLevel);
   }
 
-  private _throttleVolumeCall(entityId: string, volume: number): void {
-    const now = Date.now();
-    if (now - this._lastVolumeCall >= 80) {
-      this._lastVolumeCall = now;
-      void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
-        entity_id: entityId,
-        volume_level: volume
-      });
-    }
+  /** The volume the dial shows at the end of a drag, when the throttle kept it back. */
+  private _sendReleasedVolume(): void {
+    const volume = this._localVolume;
+    if (volume !== null && volume !== this._sentVolume && this._takesVolume()) this._setVolume(volume);
+  }
+
+  private _setVolume(volume: number): void {
+    this._lastVolumeCall = Date.now();
+    this._sentVolume = volume;
+    void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
+      entity_id: this.config.volume_entity || this.config.entity,
+      volume_level: volume,
+    });
   }
 
   // ── Remote Action Executors ───────────────────────────────────────────────
@@ -595,7 +623,7 @@ export class SciFiTVCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return 5;
+    return this.config ? 8 : 3;
   }
 }
 

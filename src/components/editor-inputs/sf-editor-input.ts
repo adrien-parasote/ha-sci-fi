@@ -10,6 +10,7 @@
 import { LitElement, html, css, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import '../sf-icon/sf-icon.js';
+import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
 /** Payload dispatched by all editor input components. */
 export interface InputUpdateDetail {
@@ -30,7 +31,7 @@ export class SfEditorInput extends LitElement {
   @property({ type: String }) type = 'text';
   @property({ type: String }) placeholder = '';
 
-  static override styles: CSSResultGroup = css`
+  static override styles: CSSResultGroup = [css`
     :host {
       display: block;
       width: 100%;
@@ -126,7 +127,7 @@ export class SfEditorInput extends LitElement {
       cursor: pointer;
       border-radius: 4px;
     }
-  `;
+  `, reducedMotionStyles];
 
   protected _onInput(e: Event): void {
     const input = e.target as HTMLInputElement;

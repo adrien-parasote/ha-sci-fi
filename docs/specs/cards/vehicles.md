@@ -657,7 +657,7 @@ The component CSS is ported 1:1 from 'main:src/components/landspeeder/style.js',
 | TC-VEHICLES-U-1216 | Unit | `getRelevantEntities()` lists every configured entity field | one vehicle with its twelve entity fields set (`charging`, `lock_status`, `location`, `battery_autonomy`, `fuel_autonomy`, `battery_level`, `location_last_activity`, `charge_state`, `plug_state`, `mileage`, `fuel_quantity`, `charging_remaining_time`) | the result includes all twelve entity ids |
 | TC-VEHICLES-U-1217 | Unit | `getRelevantEntities()` lists the sensors of several vehicles | two vehicles, `battery_level` on the first, `fuel_quantity` on the second | the result includes both entity ids |
 | TC-VEHICLES-U-1218 | Unit | `getRelevantEntities()` is empty without sensors | one vehicle holding only `id` and `name` | the result is an empty list |
-| TC-VEHICLES-U-1219 | Unit | `getCardSize()` returns 5 once configured | card mounted with one vehicle | `getCardSize() === 5` |
+| TC-VEHICLES-U-1219 | Unit | `getCardSize()` returns 15 once configured (732 px drawn, 50 px a row) | card mounted with one vehicle | `getCardSize() === 15` |
 | TC-VEHICLES-U-1220 | Unit | Start AC success shows a success toast | mounted card, `callService` resolves, click on the `mdi:play` button | the toast `addMessage` is called with a string and `false` |
 | TC-VEHICLES-U-1221 | Unit | Start AC failure shows the error toast | mounted card, `callService` rejects `Error('AC failure')`, click on the `mdi:play` button | the toast `addMessage` is called with `'AC failure'` and `true` |
 | TC-VEHICLES-U-1222 | Unit | Stop AC success shows a success toast | mounted card, `callService` resolves, click on the `mdi:stop` button | the toast `addMessage` is called with a string and `false` |

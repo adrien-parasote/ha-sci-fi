@@ -281,7 +281,7 @@ fallback that makes kernel placement safe is also what hides an orphan, since
 
 **What the label guards cover, and what they do not.** TC-1017 (shared kernel)
 and TC-1018 (the 11 card dictionaries) together read every key both own —
-209 at the time of writing (32 in the shared kernel, 177 distinct across the
+210 at the time of writing (32 in the shared kernel, 178 distinct across the
 eleven dictionaries — the hexa-tiles quick-actions lot added its Actions
 vocabulary), a count the tests derive from the dictionaries themselves
 rather than from this number — through
@@ -648,17 +648,12 @@ Consommé par `sci-fi-tv-editor` (F-EDITOR-23) pour la liste ordonnée des sourc
 **Sections:**
 1. **Weather** (required) — `<sf-editor-dropdown-entity>` for `weather_entity`, filters `hass.states` by `entity_id.startsWith('weather.')`
 2. **Technical** (optional) — `<sf-editor-slider min="1" max="15">` for `weather_daily_forecast_limit`
-3. **Chart** (optional) — `<sf-editor-dropdown>` for `chart_first_kind_to_render` with items `['Temperature', 'Precipitation', 'Wind Speed']`, mapping to values `['temperature', 'precipitation', 'wind']`
+3. **Chart** (optional) — `<sf-editor-dropdown>` for `chart_first_kind_to_render` whose items are the labels of `temperature`, `precipitation` and `wind` in the current language
 4. **Alert** (optional) — 5 `<sf-editor-input>` fields: `entity_id`, `state_green`, `state_yellow`, `state_orange`, `state_red`
 
-**Mapping Constant:**
-```ts
-const CHART_KINDS: Record<string, 'temperature' | 'precipitation' | 'wind'> = {
-  'Temperature': 'temperature',
-  'Precipitation': 'precipitation',
-  'Wind Speed': 'wind',
-};
-```
+**Chart kinds:** the dropdown shows labels and the configuration keeps keys. `chartKindLabels()` gives the
+label of each key through `msg()`, read at each use so that it follows the language of the interface;
+`wind_speed`, which a hand-written dashboard may carry, shows the label of `wind`, and an unknown value shows none.
 
 **`_update` logic:**
 ```ts
@@ -667,7 +662,7 @@ switch (e.detail.kind) {
     newConfig.alert = { ...newConfig.alert, [e.detail.id]: e.detail.value };
     break;
   case 'chart':
-    newConfig.chart_first_kind_to_render = CHART_KINDS[e.detail.value];
+    newConfig.chart_first_kind_to_render = chartKindOf(e.detail.value);
     break;
   default:
     (newConfig as Record<string, unknown>)[e.detail.id] = e.detail.value;
@@ -769,10 +764,10 @@ d'appareils, contrairement à `sci-fi-vehicles-editor`.
 The `sensors` field in `SciFiPlugDevice` is a `Record<string, SciFiPlugSensorEntry>` keyed by sensor `entity_id`. When updating the sensors:
 - **Power Sensor selection** (dropdown dispatches `e.detail.value`):
   1. Remove any existing key in `sensors` that has `power: true`
-  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: 'Power', power: true }`
+  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: msg('Power'), power: true }`
 - **Energy Sensor selection**:
   1. Remove any existing key in `sensors` that has `power: false` (or undefined)
-  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: 'Energy', power: false }`
+  2. If a new entity ID is selected, add an entry to `sensors`: `[e.detail.value]: { show: true, name: msg('Energy'), power: false }`
 - If no keys remain, `sensors` is set to `undefined` or an empty record.
 
 ---
@@ -819,6 +814,10 @@ The `sensors` field in `SciFiPlugDevice` is a `Record<string, SciFiPlugSensorEnt
 - Name input (`<sf-editor-input>`), icon dropdown (`<sf-editor-dropdown-icon>`)
 - Segments list: list of segment number inputs (`<sf-editor-input type="number">`) with delete + `+ Add Segment` buttons
 - Button to save/exit edit mode.
+
+**Removing a vacuum:** a `mdi:delete-outline` button (`action-delete-vacuum`) at the foot of the
+active vacuum's panel removes it. The tab that takes its place opens: the next vacuum, else the
+previous one. The last vacuum can be removed too: `vacuums` is then an empty list.
 
 ---
 

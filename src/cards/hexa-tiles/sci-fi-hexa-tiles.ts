@@ -67,6 +67,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
 
     if (this.config.weather?.weather_entity) {
       entities.add(this.config.weather.weather_entity);
+      // The day or night icon of the weather tile.
+      if (this.config.weather.activate) entities.add(ENTITY_ID.SUN);
     }
     if (this.config.weather?.weather_alert_entity) {
       entities.add(this.config.weather.weather_alert_entity);
@@ -455,7 +457,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     // Helper to evaluate active state of a single entity based on config criteria
     const isEntityActive = (entityState: string, id?: string): boolean => {
       const isMedia = id?.startsWith(`${DOMAIN.MEDIA_PLAYER}.`);
-      if (tile.state_on) {
+      // The editor leaves an empty list behind the last state removed.
+      if (tile.state_on?.length) {
         if (tile.state_on.includes(entityState)) return true;
         // Special case: if state_on contains 'on', also accept common active states for media_player
         if (tile.state_on.includes('on') && isMedia && ['playing', 'paused', 'on'].includes(entityState)) return true;
@@ -545,7 +548,11 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return this.config ? 6 : 3;
+    if (!this.config) return 3;
+    // In a 400 px column: two tiles a row, five rows at least, under a header; never less than the window.
+    const tiles = (this.config.tiles?.length ?? 0) + (this.config.weather?.activate ? 1 : 0);
+    const drawn = 160 + 153 * Math.max(5, Math.ceil(tiles / 2));
+    return Math.ceil(Math.max(window.innerHeight, drawn) / 50);
   }
 
   static getConfigElement(): HTMLElement {

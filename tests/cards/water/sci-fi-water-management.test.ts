@@ -134,10 +134,10 @@ describe('sci-fi-water-management', () => {
     },
   });
 
-  it('TC-WATER-U-009: getCardSize returns 5', () => {
+  it('TC-WATER-U-009: getCardSize returns 7', () => {
     const el = document.createElement('sci-fi-water-management') as SciFiWaterManagementCard;
     (el as any).setConfig(SciFiWaterManagementCard.getStubConfig());
-    expect(el.getCardSize()).to.equal(5);
+    expect(el.getCardSize()).to.equal(7);
   });
 
   it('TC-WATER-U-010: _getStateLabel returns truthy strings for on and off', () => {

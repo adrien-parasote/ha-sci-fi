@@ -4,6 +4,7 @@
  */
 
 import { css } from 'lit';
+import { reducedMotionStyles } from './reduced-motion.js';
 
 export const sciFiEditorCommonStyles = css`
   :host {
@@ -319,4 +320,6 @@ export const sciFiEditorCommonStyles = css`
     color: var(--secondary-text-color, rgba(224, 232, 255, 0.6));
     margin-bottom: 6px;
   }
+
+  ${reducedMotionStyles}
 `;

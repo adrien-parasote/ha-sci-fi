@@ -30,7 +30,7 @@ interface SciFiHexaTileConfig {
   readonly active_icon?: string;
   readonly inactive_icon?: string;
   readonly name?: string;
-  readonly state_on?: readonly string[];    // états considérés actifs
+  readonly state_on?: readonly string[];    // états considérés actifs ; une liste vide vaut absente
   readonly state_error?: string;
   readonly link?: string;                   // navigation (ex: "lights")
   readonly visibility?: readonly string[];  // person entity IDs

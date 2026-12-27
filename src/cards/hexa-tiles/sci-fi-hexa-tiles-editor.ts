@@ -12,6 +12,7 @@
 
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { css, html, nothing, type TemplateResult } from 'lit';
+import { msg } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
@@ -308,7 +309,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
       entities_to_exclude: [],
       active_icon: 'mdi:lightbulb-on-outline',
       inactive_icon: 'mdi:lightbulb-outline',
-      name: 'Lights',
+      name: msg('Lights'),
       state_on: ['on'],
       visibility: [],
     });

@@ -31,6 +31,7 @@ export function vacuumLabels(): Record<string, string> {
     'input-battery': msg('Battery'),
     'input-mop-intensite': msg('Mop intensite'),
     'input-command': msg('Command'),
+    'action-delete-vacuum': msg('Delete vacuum'),
     'action-add-segment': msg('Add segment'),
     'action-add-shortcut': msg('Add shortcut'),
     'action-delete-shortcut': msg('Delete shortcut'),

@@ -458,7 +458,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return this.config ? 5 : 3;
+    return this.config ? 9 : 3;
   }
 }
 

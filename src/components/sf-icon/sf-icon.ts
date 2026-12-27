@@ -22,6 +22,10 @@ import CUSTOM_ICONS from './data/sf-icons.js';
 import WEATHER_ICONS from './data/sf-weather-icons.js';
 import { ownValue } from './icon-names.js';
 import { scopeSvgIds } from './svg-id-scope.js';
+import { prefersReducedMotion } from '../../styles/reduced-motion.js';
+
+/** A moment at which every animated icon is recognisable: at the start its drops, flakes and lightning are not drawn. */
+const STILL_FRAME_S = 0.4;
 
 let instanceCount = 0;
 
@@ -113,7 +117,16 @@ export class SfIcon extends LitElement {
   private readonly _idSuffix = `-sfi${++instanceCount}`;
 
   protected override updated(): void {
-    if (typeof this._pathData === 'object' && this._pathData !== null) scopeSvgIds(this, this._idSuffix);
+    if (typeof this._pathData !== 'object' || this._pathData === null) return;
+    scopeSvgIds(this, this._idSuffix);
+    if (prefersReducedMotion()) this._holdStill();
+  }
+
+  /** The animated templates move by SMIL, which no style sheet stops. */
+  private _holdStill(): void {
+    const icon = this.querySelector('svg');
+    icon?.pauseAnimations();
+    icon?.setCurrentTime(STILL_FRAME_S);
   }
 
   override willUpdate(changed: Map<string, unknown>): void {

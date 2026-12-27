@@ -293,7 +293,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     const tempUnit = (this.hass as any).config?.unit_system?.temperature || '°C';
     
     const icon = avgTemp !== null ? 'mdi:thermometer' : 'mdi:thermometer-off';
-    const label = avgTemp !== null ? `${avgTemp}${tempUnit}` : 'Off';
+    const label = avgTemp !== null ? `${avgTemp}${tempUnit}` : msg('Off');
     
     return html`
       <div class="title ${avgTemp === null ? 'off' : 'on'}">${floor.name} -</div>
@@ -407,7 +407,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return this.config ? 5 : 3;
+    return this.config ? 13 : 3;
   }
 
   static getConfigElement(): HTMLElement {

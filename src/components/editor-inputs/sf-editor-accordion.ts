@@ -14,6 +14,7 @@ import { customElement, property } from 'lit/decorators.js';
 import type { InputUpdateDetail } from './sf-editor-input.js';
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
+import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
 @customElement('sf-editor-accordion')
 export class SfEditorAccordion extends LitElement {
@@ -23,7 +24,7 @@ export class SfEditorAccordion extends LitElement {
   @property({ attribute: 'element-id', type: String }) elementId = 'ac';
   @property({ type: Boolean }) deletable = false;
 
-  static override styles = css`
+  static override styles = [css`
     :host {
       display: block;
       width: 100%;
@@ -157,7 +158,7 @@ export class SfEditorAccordion extends LitElement {
       25%  { transform: rotate(90deg) translate(0.25rem); }
       75%  { transform: rotate(90deg) translate(-0.25rem); }
     }
-  `;
+  `, reducedMotionStyles];
 
   private _onDelete(e: Event): void {
     e.stopPropagation();

@@ -192,7 +192,7 @@ describe('sci-fi-plugs-editor', () => {
 
     expect(received).toHaveLength(1);
     const updatedDevice = received[0]!.detail.config.devices[0];
-    expect(updatedDevice.sensors?.['sensor.power1']).toEqual({ show: true, name: 'Power', power: true });
+    expect(updatedDevice.sensors?.['sensor.power1']).toEqual({ show: true, name: 'Puissance', power: true });
   });
 
   it('dispatches config-changed when energy sensor is set', async () => {
@@ -213,7 +213,7 @@ describe('sci-fi-plugs-editor', () => {
 
     expect(received).toHaveLength(1);
     const updatedDevice = received[0]!.detail.config.devices[0];
-    expect(updatedDevice.sensors?.['sensor.energy1']).toEqual({ show: true, name: 'Energy', power: false });
+    expect(updatedDevice.sensors?.['sensor.energy1']).toEqual({ show: true, name: 'Énergie', power: false });
   });
 
   it('replaces existing power sensor when power sensor entity is changed', async () => {

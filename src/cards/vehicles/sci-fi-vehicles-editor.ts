@@ -9,6 +9,7 @@
 
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { html, type TemplateResult } from 'lit';
+import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
@@ -101,7 +102,7 @@ export class SciFiVehiclesEditor extends SciFiBaseEditor {
   }
 
   private _renderVehicle(vehicle: SciFiVehicleEntry, index: number): TemplateResult {
-    const title = vehicle.name || vehicle.id || `Vehicle ${index + 1}`;
+    const title = vehicle.name || vehicle.id || msg(str`Vehicle ${index + 1}`);
     return html`
       <sf-editor-accordion
         title="${title}"

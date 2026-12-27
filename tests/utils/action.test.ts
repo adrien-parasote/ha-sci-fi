@@ -9,6 +9,8 @@ import { SciFiVacuumCard } from '../../src/cards/vacuum/sci-fi-vacuum.js';
 import { SciFiVehiclesCard } from '../../src/cards/vehicles/sci-fi-vehicles.js';
 import { SciFiWeatherCard } from '../../src/cards/weather/sci-fi-weather.js';
 import { SciFiLightsCard } from '../../src/cards/lights/sci-fi-lights.js';
+import { SciFiTVCard } from '../../src/cards/tv/sci-fi-tv.js';
+import { SciFiWaterManagementCard } from '../../src/cards/water/sci-fi-water-management.js';
 
 describe('remediation utils', () => {
   it('TC-111: fireHassAction dispatches native CustomEvent', () => {
@@ -35,16 +37,19 @@ describe('remediation utils', () => {
   });
 
   it('TC-112: getCardSize() returns specific values per card class and handles guard clauses', () => {
+    // Rows of 50 px, rounded up, of the height each card draws 400 px wide.
     const cases = [
-      { CardClass: SciFiHexaTilesCard, type: 'custom:sci-fi-hexa-tiles', size: 6 },
-      { CardClass: SciFiClimatesCard, type: 'custom:sci-fi-climates', size: 5 },
-      { CardClass: SciFiPlugsCard, type: 'custom:sci-fi-plugs', size: 5 },
+      { CardClass: SciFiHexaTilesCard, type: 'custom:sci-fi-hexa-tiles', size: 19 },
+      { CardClass: SciFiClimatesCard, type: 'custom:sci-fi-climates', size: 13 },
+      { CardClass: SciFiPlugsCard, type: 'custom:sci-fi-plugs', size: 13 },
       // the stove card refuses a config without entity (fix lot stove-bridge O2)
-      { CardClass: SciFiStoveCard, type: 'custom:sci-fi-stove', size: 4, entity: 'climate.poele' },
-      { CardClass: SciFiVacuumCard, type: 'custom:sci-fi-vacuum', size: 6 },
-      { CardClass: SciFiVehiclesCard, type: 'custom:sci-fi-vehicles', size: 5 },
-      { CardClass: SciFiWeatherCard, type: 'custom:sci-fi-weather', size: 4 },
-      { CardClass: SciFiLightsCard, type: 'custom:sci-fi-lights', size: 5 },
+      { CardClass: SciFiStoveCard, type: 'custom:sci-fi-stove', size: 15, entity: 'climate.poele' },
+      { CardClass: SciFiVacuumCard, type: 'custom:sci-fi-vacuum', size: 15 },
+      { CardClass: SciFiVehiclesCard, type: 'custom:sci-fi-vehicles', size: 15 },
+      { CardClass: SciFiWeatherCard, type: 'custom:sci-fi-weather', size: 13 },
+      { CardClass: SciFiLightsCard, type: 'custom:sci-fi-lights', size: 9 },
+      { CardClass: SciFiTVCard, type: 'custom:sci-fi-tv', size: 8, entity: 'media_player.tv' },
+      { CardClass: SciFiWaterManagementCard, type: 'custom:sci-fi-water-management', size: 7 },
     ];
 
     for (const { CardClass, type, size, entity } of cases as Array<(typeof cases)[number] & { entity?: string }>) {

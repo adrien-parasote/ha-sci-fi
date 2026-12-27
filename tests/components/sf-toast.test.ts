@@ -90,7 +90,6 @@ describe('sf-toast', () => {
     const container = el.shadowRoot!.getElementById('toast')!;
     expect(container.children.length).toBe(1);
 
-    // success: autoDelay = 3000 + 2000 = 5000ms
     vi.advanceTimersByTime(5001);
 
     expect(container.children.length).toBe(0);
@@ -103,12 +102,34 @@ describe('sf-toast', () => {
     el.addMessage('Error!', true);
 
     const container = el.shadowRoot!.getElementById('toast')!;
-    // error: autoDelay = 3000 + 5000 = 8000ms — should still be present at 5s
+    // An error stays 8 s: it is still there at 5 s.
     vi.advanceTimersByTime(5000);
     expect(container.children.length).toBe(1);
 
     vi.advanceTimersByTime(3001);
     expect(container.children.length).toBe(0);
     vi.useRealTimers();
+  });
+
+  it.each([['success', false, 5000], ['error', true, 8000]] as const)('a %s toast fades out as it is removed, not before', async (_, error, life) => {
+    vi.useFakeTimers();
+    const el = await createElement();
+    el.addMessage('Message', error);
+    const container = el.shadowRoot!.getElementById('toast')!;
+    const fade = /fadeOut linear (\d+)ms (\d+)ms/.exec((container.children[0] as HTMLElement).style.animation);
+    expect(Number(fade?.[1]) + Number(fade?.[2])).toBe(life);
+
+    vi.advanceTimersByTime(life - 1);
+    expect(container.children.length).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(container.children.length).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('shows the whole of a long message', async () => {
+    const el = await createElement();
+    const css = [el.constructor.styles].flat().map((sheet: { cssText: string }) => sheet.cssText).join('');
+    expect(css).not.toMatch(/white-space:\s*nowrap|text-overflow/);
+    expect(css).toContain('overflow-wrap: anywhere');
   });
 });

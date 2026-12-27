@@ -14,6 +14,7 @@
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { DOMAIN } from '../../types/domains.js';
 import { html, type TemplateResult } from 'lit';
+import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
@@ -109,7 +110,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
     if (entityId) {
       existingSensors[entityId] = {
         show: true,
-        name: isPower ? 'Power' : 'Energy',
+        name: [msg('Energy'), msg('Power')][isPower ? 1 : 0],
         power: isPower,
       };
     }
@@ -136,7 +137,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
   }
 
   private _renderDevice(device: SciFiPlugDevice, index: number): TemplateResult {
-    const title = device.name || device.entity_id || `Device ${index + 1}`;
+    const title = device.name || device.entity_id || msg(str`Device ${index + 1}`);
     return html`
       <sf-editor-accordion
         title="${title}"

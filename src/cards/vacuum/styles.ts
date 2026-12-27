@@ -125,6 +125,14 @@ export const vacuumStyles = css`
     animation: moveAcross 20s linear infinite;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .sub-header sf-icon.CLEAN,
+    .sub-header sf-icon.RETURNING {
+      left: calc(50% - 20px);
+      transform: rotate(90deg);
+    }
+  }
+
   @keyframes moveAcross {
     0% {
       left: 0;

@@ -31,10 +31,10 @@ describe('sci-fi-tv', () => {
     expect(config.entity).to.equal('media_player.bravia_4k_vh22');
   });
 
-  it('returns card size of 5', () => {
+  it('returns card size of 8', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
     (el as any).setConfig(SciFiTVCard.getStubConfig());
-    expect(el.getCardSize()).to.equal(5);
+    expect(el.getCardSize()).to.equal(8);
   });
 
   // TC-TV-U-701: Throws error when mandatory entity is missing
@@ -1066,6 +1066,169 @@ describe('sci-fi-tv', () => {
       } finally {
         nowSpy.mockRestore();
       }
+    });
+  });
+
+  describe('volume at the end of a drag', () => {
+    const TV = 'media_player.tv';
+    const tvIn = (state: string) =>
+      makeMockEntity({ entity_id: TV, state, attributes: { volume_level: 0.2 } });
+
+    /** A dial 200 px wide, a clock that stands still, and what the card sends. */
+    async function dial() {
+      vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const callService = vi.fn().mockResolvedValue({});
+      const el = document.createElement('sci-fi-tv') as any;
+      el.setConfig({ type: 'custom:sci-fi-tv', entity: TV });
+      el.hass = makeMockHass({ callService, states: { [TV]: tvIn('on') } });
+      document.body.appendChild(el);
+      await el.updateComplete;
+      const svg = el.shadowRoot.querySelector('.dial-svg');
+      svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
+      svg.setPointerCapture = () => {};
+      svg.releasePointerCapture = () => {};
+      const pointer = (type: string, clientX: number, clientY: number) =>
+        svg.dispatchEvent(new PointerEvent(type, { pointerId: 1, bubbles: true, clientX, clientY }));
+      const sent = () => callService.mock.calls.map((call) => call[2].volume_level);
+      return { el, pointer, sent, callService };
+    }
+
+    it.each(['pointerup', 'pointercancel'])('sends on %s the volume the throttle kept back, once', async (end) => {
+      const { pointer, sent } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointermove', 180, 100);
+      expect(sent()).toEqual([0.5]);
+
+      pointer(end, 180, 100);
+      expect(sent()).toEqual([0.5, 0.83]);
+
+      pointer(end, 180, 100);
+      expect(sent()).toEqual([0.5, 0.83]);
+    });
+
+    it('sends nothing more when the last volume already left', async () => {
+      const { pointer, sent } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointerup', 100, 20);
+      expect(sent()).toEqual([0.5]);
+    });
+
+    it('sends nothing at the end of a tap that set no volume', async () => {
+      const { pointer, sent } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointerup', 100, 20);
+      pointer('pointerdown', 100, 100);
+      pointer('pointerup', 100, 100);
+      expect(sent()).toEqual([0.5]);
+    });
+
+    it('forgets the volume of a drag the card left the page in', async () => {
+      const { el, pointer, sent } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointermove', 180, 100);
+      el.remove();
+      document.body.appendChild(el);
+      await el.updateComplete;
+      pointer('pointerdown', 100, 100);
+      pointer('pointerup', 100, 100);
+      expect(sent()).toEqual([0.5]);
+    });
+
+    it('sends the same volume again for a second gesture', async () => {
+      const { pointer, sent } = await dial();
+      for (let i = 0; i < 2; i++) {
+        pointer('pointerdown', 100, 20);
+        pointer('pointerup', 100, 20);
+      }
+      expect(sent()).toEqual([0.5, 0.5]);
+    });
+
+    it('sends nothing at the release once the TV is gone', async () => {
+      const { el, pointer, sent, callService } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointermove', 180, 100);
+      el.hass = makeMockHass({ callService, states: {} });
+      pointer('pointerup', 180, 100);
+      expect(sent()).toEqual([0.5]);
+    });
+
+    it.each(['off', 'unavailable'])('sends nothing at the release once the TV is %s', async (state) => {
+      const { el, pointer, sent, callService } = await dial();
+      pointer('pointerdown', 100, 20);
+      pointer('pointermove', 180, 100);
+      el.hass = makeMockHass({ callService, states: { [TV]: tvIn(state) } });
+      await el.updateComplete;
+      pointer('pointerup', 180, 100);
+      expect(sent()).toEqual([0.5]);
+    });
+  });
+
+  it('draws the marker of the volume dial', async () => {
+    const el = document.createElement('sci-fi-tv') as any;
+    el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv' });
+    el.hass = makeMockHass({
+      states: { 'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes: { volume_level: 0.5 } }) },
+    });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    // An element of the HTML namespace is in the tree, and never painted.
+    expect(el.shadowRoot.querySelector('.dial-satellite').namespaceURI).toBe('http://www.w3.org/2000/svg');
+  });
+
+  describe('sources and metadata written by hand or by an integration', () => {
+    async function mount(sources: unknown, attributes: Record<string, unknown> = {}) {
+      const el = document.createElement('sci-fi-tv') as any;
+      el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv', sources });
+      const callService = vi.fn().mockResolvedValue({});
+      el.hass = makeMockHass({
+        callService,
+        states: { 'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes }) },
+      });
+      document.body.appendChild(el);
+      await el.updateComplete;
+      const hexagons = [...el.shadowRoot.querySelectorAll('.source-hexa')] as HTMLElement[];
+      return { el, callService, hexagons, names: hexagons.map((h) => h.textContent!.trim()) };
+    }
+    const active = (hexagons: HTMLElement[]) =>
+      hexagons.map((h) => h.classList.contains('active') || h.dataset['active'] === 'true');
+
+    it('renders a source without a name, and one whose media id is a number', async () => {
+      const { names, hexagons } = await mount(
+        [{ action: 'call-service' }, { name: 'Radio', data: { media_content_id: 42 } }],
+        { app_id: 42 },
+      );
+      expect(names).toEqual(['Source 1', 'Radio']);
+      expect(active(hexagons)).toEqual([false, true]);
+    });
+
+    it('renders numeric metadata, and matches a source named by a number', async () => {
+      const { el, names, hexagons, callService } = await mount([1984, 'HDMI 1'], { media_title: 1984 });
+      expect(names).toEqual(['1984', 'HDMI 1']);
+      expect(active(hexagons)).toEqual([true, false]);
+      expect(el.shadowRoot.textContent).toContain('1984');
+      hexagons[0]!.click();
+      expect(callService).toHaveBeenCalledWith('media_player', 'select_source', { entity_id: 'media_player.tv', source: '1984' });
+    });
+
+    it.each(['source', 'media_title', 'app_name', 'app_id'])('reads a numeric %s from the TV when the app and volume entities have none', async (attribute) => {
+      const el = document.createElement('sci-fi-tv') as any;
+      el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv', app_entity: 'media_player.cast', volume_entity: 'media_player.amp', sources: ['1984'] });
+      el.hass = makeMockHass({
+        states: {
+          'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes: { [attribute]: 1984 } }),
+          'media_player.amp': makeMockEntity({ entity_id: 'media_player.amp', state: 'on', attributes: {} }),
+          'media_player.cast': makeMockEntity({ entity_id: 'media_player.cast', state: 'idle', attributes: {} }),
+        },
+      });
+      document.body.appendChild(el);
+      await el.updateComplete;
+      expect(active([...el.shadowRoot.querySelectorAll('.source-hexa')] as HTMLElement[])).toEqual([true]);
+    });
+
+    it.each([['no list', 'HDMI 1'], ['empty entries only', [null, undefined, '']]])('shows no panel for %s', async (_, sources) => {
+      const { el, hexagons } = await mount(sources, { app_name: 'x' });
+      expect(hexagons).toEqual([]);
+      expect(el.shadowRoot.querySelector('.dial-svg')).not.toBeNull();
     });
   });
 

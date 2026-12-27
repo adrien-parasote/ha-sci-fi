@@ -1534,6 +1534,46 @@
   <source>Action failed</source>
   <target>Échec de l'action</target>
 </trans-unit>
+<trans-unit id="sd667856c73082c35">
+  <source>Device <x id="0" equiv-text="${index + 1}"/></source>
+  <target>Appareil <x id="0" equiv-text="${index + 1}"/></target>
+</trans-unit>
+<trans-unit id="s6f0071722e22db71">
+  <source>Planet Orbit Exit</source>
+  <target>Sortie d’orbite</target>
+</trans-unit>
+<trans-unit id="s265280d369303d42">
+  <source>Source <x id="0" equiv-text="${index + 1}"/></source>
+  <target>Source <x id="0" equiv-text="${index + 1}"/></target>
+</trans-unit>
+<trans-unit id="s6d7a298bb7bcfda1">
+  <source>Delete vacuum</source>
+  <target>Supprimer l’aspirateur</target>
+</trans-unit>
+<trans-unit id="se19ae4919406b7f5">
+  <source>Shortcut <x id="0" equiv-text="${si + 1}"/></source>
+  <target>Raccourci <x id="0" equiv-text="${si + 1}"/></target>
+</trans-unit>
+<trans-unit id="s08c402d2c9321e98">
+  <source>Vacuum <x id="0" equiv-text="${i + 1}"/></source>
+  <target>Aspirateur <x id="0" equiv-text="${i + 1}"/></target>
+</trans-unit>
+<trans-unit id="sf42f57c4c03e3f59">
+  <source>Vehicle <x id="0" equiv-text="${index + 1}"/></source>
+  <target>Véhicule <x id="0" equiv-text="${index + 1}"/></target>
+</trans-unit>
+<trans-unit id="sa438aec536dda04b">
+  <source>Water Management</source>
+  <target>Gestion de l’eau</target>
+</trans-unit>
+<trans-unit id="s1a9fd4db0b5d04a0">
+  <source>Wind Speed</source>
+  <target>Vitesse du vent</target>
+</trans-unit>
+<trans-unit id="se12969ade44cd2b6">
+  <source>New source</source>
+  <target>Nouvelle source</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -7,6 +7,7 @@ import { InputUpdateDetail } from './sf-editor-input.js';
 import '../sf-icon/sf-icon.js';
 import './sf-editor-input.js';
 import './sf-editor-action.js';
+import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
 @customElement('sf-editor-source-list')
 export class SfEditorSourceList extends LitElement {
@@ -76,7 +77,7 @@ export class SfEditorSourceList extends LitElement {
       background: var(--editor-accent-border, rgba(0, 210, 255, 0.2));
       border-color: var(--editor-accent-strong, rgba(0, 210, 255, 0.8));
     }
-  `];
+  `, reducedMotionStyles];
 
   constructor() {
     super();
@@ -99,7 +100,7 @@ export class SfEditorSourceList extends LitElement {
   }
 
   private _addSource(): void {
-    this.values = [...(this.values || []), { name: 'New Source', action: 'call-service' }];
+    this.values = [...(this.values || []), { name: msg('New source'), action: 'call-service' }];
     this._dispatch();
   }
 

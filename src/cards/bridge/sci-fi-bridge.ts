@@ -15,6 +15,7 @@ import { bridgeStyles } from './styles.js';
 import type { SciFiBridgeConfig } from './config.js';
 import { resetBridgeWarnings } from './bridge-warn.js';
 import { validateBridgeConfig } from './bridge-validate.js';
+import { bridgeHeightPx } from './bridge-size.js';
 
 import './sections/sf-bridge-crew.js';
 import './sections/sf-bridge-alerts.js';
@@ -225,16 +226,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
   // ── Card size ───────────────────────────────────────────────────────────────
 
   override getCardSize(): number {
-    // Estimate based on active sections
-    let size = 1;
-    if (this.config?.persons?.length) size += 2;
-    if (this.config?.alerts) size += 2;
-    if (this.config?.automations?.items?.length) size += Math.ceil(this.config.automations.items.length * 0.7);
-    if (this.config?.access?.items?.length) size += 1;
-    if (this.config?.appliances) size += 2;
-    if (this.config?.stove) size += 1;
-    if (this.config?.vehicle) size += 1;
-    return Math.min(size, 15);
+    return this.config ? Math.ceil(bridgeHeightPx(this.config) / 50) : 3;
   }
 }
 

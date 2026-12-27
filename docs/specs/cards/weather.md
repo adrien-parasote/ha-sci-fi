@@ -74,9 +74,11 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
 - **Header**: Contains the main animated weather icon and a clock (hour + date) aligned to the right.
 - **Alerts**: Shows active weather alerts based on the config thresholds (`state_yellow`, `state_orange`, `state_red`).
 - **Today Summary**: Renders 5 key metrics (`cloud`, `precipitation`, `rainy`, `frozen`, `snowy`) using `<sci-fi-weather-icon>`.
+- **Missing figures**: a sensor that is absent, `unavailable` or `unknown`, and a temperature the entity or the forecast does not carry, read `—`: never `0`, never `undefined`.
 - **Chart**: 
   - Integrated with 'Chart.js'.
   - Top dropdown to switch chart data type (`temperature`, `precipitation`, `wind_speed`).
+  - The unit in the title is the one of the weather entity (`temperature_unit`, `precipitation_unit`, `wind_speed_unit`), else the one of `hass.config.unit_system`; with neither, the title carries no unit.
   - Implements a custom Chart.js plugin `afterDatasetsDraw` to render weather SVG icons at data points directly on the canvas.
 - **Daily Forecast (Footer)**: 
   - Horizontal scrolling list of daily forecasts.

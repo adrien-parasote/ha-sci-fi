@@ -44,10 +44,12 @@ const TAG = 'sci-fi-weather';
 const CHART_BG_COLOR = 'rgba(105, 211, 251, 0.5)';
 const CHART_BORDER_COLOR = 'rgb(102, 156, 210)';
 
+// `unit`: the attribute of the weather entity, then the key of the unit system of the house.
 const SENSORS_MAP: Record<string, any> = {
   temperature: {
     dropdown: { label: 'temp', icon: 'thermometer-glass' },
     chartTitle: { label: 'forecasted_temp', icon: 'thermometer' },
+    unit: { attribute: 'temperature_unit', system: 'temperature' },
     chartDataKind: 'line',
     chartDatafill: true,
     chartOptionsScales: { y: { suggestedMin: undefined, suggestedMax: 30 } },
@@ -55,6 +57,7 @@ const SENSORS_MAP: Record<string, any> = {
   precipitation: {
     dropdown: { label: 'precipitation', icon: 'raindrop-measure' },
     chartTitle: { label: 'forecasted_precipitation', icon: 'raindrops' },
+    unit: { attribute: 'precipitation_unit', system: 'accumulated_precipitation' },
     chartDataKind: 'bar',
     chartDatafill: true,
     chartOptionsScales: { y: { suggestedMin: 0, suggestedMax: 10 } },
@@ -62,6 +65,7 @@ const SENSORS_MAP: Record<string, any> = {
   wind_speed: {
     dropdown: { label: 'wind_speed', icon: 'windy-day' },
     chartTitle: { label: 'forecasted_wind_speed', icon: 'windsock' },
+    unit: { attribute: 'wind_speed_unit', system: 'wind_speed' },
     chartDataKind: 'line',
     chartDatafill: false,
     chartOptionsScales: { y: { suggestedMin: 0, suggestedMax: 90 } },
@@ -77,6 +81,14 @@ const TODAY_SENSORS = ['cloud_cover', 'daily_precipitation', 'rain_chance', 'fre
 
 function todaySensorId(weatherEntityId: string, suffix: (typeof TODAY_SENSORS)[number]): string {
   return `${DOMAIN.SENSOR}.${weatherEntityId.split('.')[1]}_${suffix}`;
+}
+
+/** Shown for a figure Home Assistant does not have. */
+const NO_VALUE = '—';
+
+function withUnit(value: unknown, unit: unknown): string {
+  if (value === undefined || value === null || value === '') return NO_VALUE;
+  return `${String(value)}${String(unit ?? '')}`;
 }
 
 /** The icons decoded for the canvas, by name, null when one cannot be: a chart draws them at every frame. */
@@ -390,7 +402,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
       </div>
       <div class="weather-clock">
         <div class="state">
-          ${this._getlabels(condition)}, ${temp}${weatherEntity.attributes.temperature_unit ?? '°C'}
+          ${this._getlabels(condition)}, ${withUnit(temp, weatherEntity.attributes.temperature_unit ?? '°C')}
         </div>
         <div class="hour">${time}</div>
         <div class="date">${date}</div>
@@ -429,7 +441,8 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     // Look up extra sensors
     const getSensorVal = (suffix: (typeof TODAY_SENSORS)[number]) => {
       const s = this.hass?.states[todaySensorId(weatherEntity.entity_id, suffix)];
-      return s ? `${s.state}${s.attributes.unit_of_measurement ? String(s.attributes.unit_of_measurement) : ''}` : '0';
+      if (!s || s.state === 'unavailable' || s.state === 'unknown') return NO_VALUE;
+      return withUnit(s.state, s.attributes.unit_of_measurement);
     };
 
     const cloud = getSensorVal('cloud_cover');
@@ -480,10 +493,9 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
   private _renderChartSection(weatherEntity: any) {
     const config = SENSORS_MAP[this._chartDataKind];
-    const unit = this._chartDataKind === 'precipitation' ? 'mm' : 
-                 (this._chartDataKind === 'wind_speed' ? 'km/h' : 
-                 (this._chartDataKind === 'temperature' ? weatherEntity.attributes.temperature_unit : ''));
-                 
+    const unit = weatherEntity.attributes[config.unit.attribute]
+      ?? this.hass?.config?.unit_system?.[config.unit.system];
+
     return html`
       <div class="chart-header">
         <div class="title">
@@ -491,7 +503,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
              ${this._renderIcon(config.chartTitle.icon)}
           </div>
           <div class="label">
-            ${this._getlabels(config.chartTitle.label)} (${unit})
+            ${this._getlabels(config.chartTitle.label)}${unit ? ` (${unit})` : nothing}
           </div>
         </div>
         
@@ -548,8 +560,8 @@ export class SciFiWeatherCard extends SciFiBaseCard {
           <div class="weather ${this._day_selected === idx ? 'selected' : ''}" @click="${() => this._selectDay(idx)}">
             <div class="label">${getDayName(d.datetime)}</div>
             <div class="state">${this._getWeatherIcon(d.condition, true)}</div>
-            <div class="temp">${d.templow}${tempUnit}</div>
-            <div class="temp ${d.temperature > 20 ? 'high' : 'low'}">${d.temperature}${tempUnit}</div>
+            <div class="temp">${withUnit(d.templow, tempUnit)}</div>
+            <div class="temp ${d.temperature > 20 ? 'high' : 'low'}">${withUnit(d.temperature, tempUnit)}</div>
           </div>
         `)}
       </div>
@@ -672,7 +684,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return this.config ? 4 : 3;
+    return this.config ? 13 : 3;
   }
 
   static getConfigElement(): HTMLElement {

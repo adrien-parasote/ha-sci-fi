@@ -120,6 +120,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     ".bridge-grid": {
       "display": "grid",
       "grid-template-columns": "1fr",
@@ -916,6 +936,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -1257,6 +1297,26 @@
     "[role=\"button\"]:focus-visible": {
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
+    },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
     },
     ".header": {
       "display": "flex",
@@ -1734,6 +1794,26 @@
     "[role=\"button\"]:focus-visible": {
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
+    },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
     },
     ".header": {
       "display": "flex",
@@ -2286,6 +2366,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -2661,6 +2761,26 @@
     "[role=\"button\"]:focus-visible": {
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
+    },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
     },
     ".header": {
       "position": "relative",
@@ -3180,6 +3300,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -3632,6 +3772,9 @@
       "filter": "drop-shadow(0 0 3px var(--sf-glow-red, hsl(0, 100%, 50%)))",
       "opacity": "0.45"
     },
+    "@media (prefers-reduced-motion: reduce) :: .planet-orbit-satellite": {
+      "transform": "translate(32px, 0px)"
+    },
     "@keyframes planet-satellite-orbit-anim :: 0%": {
       "transform": "translate(32px, 0px)",
       "visibility": "visible"
@@ -3832,6 +3975,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -3928,6 +4091,14 @@
     },
     ".sub-header sf-icon.RETURNING": {
       "animation": "moveAcross 20s linear infinite"
+    },
+    "@media (prefers-reduced-motion: reduce) :: .sub-header sf-icon.CLEAN": {
+      "left": "calc(50% - 20px)",
+      "transform": "rotate(90deg)"
+    },
+    "@media (prefers-reduced-motion: reduce) :: .sub-header sf-icon.RETURNING": {
+      "left": "calc(50% - 20px)",
+      "transform": "rotate(90deg)"
     },
     "@keyframes moveAcross :: 0%": {
       "left": "0",
@@ -4171,6 +4342,26 @@
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
     },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
     "sf-landspeeder": {
       "flex": "1",
       "min-height": "0"
@@ -4345,6 +4536,26 @@
     "[role=\"button\"]:focus-visible": {
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
+    },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
     },
     ".header": {
       "display": "flex",
@@ -5020,6 +5231,26 @@
     "[role=\"button\"]:focus-visible": {
       "outline": "2px solid var(--sf-primary)",
       "outline-offset": "2px"
+    },
+    "@media (prefers-reduced-motion: reduce) :: :host": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::before": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
+    },
+    "@media (prefers-reduced-motion: reduce) :: *::after": {
+      "animation": "none !important",
+      "transition": "none !important",
+      "scroll-behavior": "auto !important"
     },
     ".header": {
       "padding-top": "0px",

@@ -16,7 +16,7 @@
 | F-REMED-04 | Lightweight event action dispatcher | ✅ `src/utils/action.ts` | tests/utils/action.test.ts :: TC-111 |
 | F-REMED-05 | Lovelace action handlers for hexa-tiles and lights | ✅ `src/cards/hexa-tiles/` & `src/cards/lights/` | tests/cards/hexa-tiles/sci-fi-hexa-tiles.test.ts :: IT-111 |
 | F-REMED-06 | `LovelaceCard` typescript interface declaration | ✅ `src/utils/base-card.ts` | tests/utils/base-card.test.ts :: TC-113 |
-| F-REMED-07 | Card height overrides (`getCardSize()`) | ✅ les 11 classes de carte | tests/utils/action.test.ts :: TC-112 — — couverture partielle : `tests/utils/action.test.ts` vérifie 8 des 11 cartes (hexa-tiles, climates, plugs, stove, vacuum, vehicles, weather, lights) ; `tv`, `water-management` et `bridge` ne sont vérifiées par aucun cas |
+| F-REMED-07 | Card height overrides (`getCardSize()`) | ✅ les 11 classes de carte | tests/utils/action.test.ts :: TC-112 (10 des 11 cartes) · tests/cards/bridge/bridge-size.test.ts (`bridge`) |
 | F-REMED-08 | Classification HACS — `hacs.json` conforme au schéma HACS 2.0, qui a **retiré** la clé `"type"` | ✅ `hacs.json` (`name`, `render_readme`, `filename`) & `src/sci-fi.ts` | tests/sci-fi.test.ts :: TC-114, TC-115, TC-116 |
 
 ---
@@ -168,7 +168,7 @@ export interface LovelaceCard extends HTMLElement {
 ```
 - `setConfig(config: any)`: Stores the user configuration.
 - `set hass(hass: any)`: Home Assistant calls this setter whenever state changes. The base card MUST store it and trigger a reactive update.
-- `getCardSize(): number`: Instance method returning the visual height in rows. By default, it returns `3`. Child cards override this (e.g. `hexa-tiles=6`, `stove=4`, `vacuum=6`, `vehicles=5`, `plugs=5`, `weather=4`, `climates=5`). Both the base class and all subclass overrides MUST handle undefined or invalid configurations gracefully by returning the default height `3` early (e.g., if `this.config` is not yet set or is incomplete).
+- `getCardSize(): number`: Instance method returning the visual height in rows. By default, it returns `3`. Child cards override this with their drawn height, measured 400 px wide, at 50 px per row and rounded up (`vacuum=15`, `vehicles=15`, `stove=15`, `climates=13`, `plugs=13`, `weather=13`, `lights=9`, `tv=8`, `water-management=7`). `hexa-tiles` counts 160 px plus 153 per row of two tiles, five rows at least, and never less than the window (`min-height: 100vh`); `bridge` adds up what its sections draw ([bridge.md](./cards/bridge.md#hauteur-annoncée--getcardsize)). Both the base class and all subclass overrides MUST handle undefined or invalid configurations gracefully by returning the default height `3` early (e.g., if `this.config` is not yet set or is incomplete).
 
 ---
 
@@ -177,7 +177,7 @@ export interface LovelaceCard extends HTMLElement {
 | Test ID | Type | Description | Input | Expected Output |
 |---|---|---|---|---|
 | TC-111 | Unit | `fireHassAction` dispatches native CustomEvent | Element node, config, action = 'tap' | CustomEvent `hass-action` caught with correct detail, composed=true, bubbles=true |
-| TC-112 | Unit | `getCardSize()` returns specific values per card class | Concrete card instances | Correct overrides: hexa-tiles=6, stove=4, vacuum=6, climates=5, plugs=5, vehicles=5, weather=4, lights=5 — soit 8 des 11 cartes ; `tv`, `water-management` et `bridge` ne sont pas vérifiées, et la valeur de repli de la classe de base (3) l'est |
+| TC-112 | Unit | `getCardSize()` returns specific values per card class | Concrete card instances | Correct overrides: vacuum=15, vehicles=15, stove=15, climates=13, plugs=13, weather=13, lights=9, tv=8, water-management=7, hexa-tiles from its tiles and the window height (cases in `sci-fi-hexa-tiles.test.ts`); the base class falls back to 3. `bridge` has its own cases (`tests/cards/bridge/bridge-size.test.ts`) |
 | TC-113 | Unit | `SciFiBaseCard` complies with `LovelaceCard` | Subclass contract verification | Class implements `getCardSize()`, `setConfig()`, `set hass()`, and supports Lit lifecycle |
 | TC-114 | Unit | customCards array contains `documentationURL` for all 11 cards | `sci-fi.ts` export | `window.customCards` entries have `documentationURL` string |
 | TC-115 | Unit | `hacs.json` suit le schéma HACS 2.0 | Parse `hacs.json` | Le JSON ne porte **pas** de clé `"type"` — `expect(hacsJson).to.not.have.property('type')` dans `tests/sci-fi.test.ts` |

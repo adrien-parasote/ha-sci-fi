@@ -4,6 +4,7 @@
  */
 
 import { css } from 'lit';
+import { reducedMotionStyles } from './reduced-motion.js';
 
 export const sciFiCommonStyles = css`
   :host {
@@ -156,4 +157,6 @@ export const sciFiCommonStyles = css`
     outline: 2px solid var(--sf-primary);
     outline-offset: 2px;
   }
+
+  ${reducedMotionStyles}
 `;

@@ -46,6 +46,19 @@ src/
 
 ---
 
+## Mouvement réduit
+
+Quand le système demande un mouvement réduit (`prefers-reduced-motion: reduce`), rien ne bouge.
+`src/styles/reduced-motion.ts` en porte les deux moyens :
+
+- `reducedMotionStyles` coupe animations, transitions et défilements doux du CSS. La feuille arrive par
+  `sciFiCommonStyles` et `sciFiEditorCommonStyles` ; un composant qui bouge sans inclure l'une d'elles la
+  compose lui-même. Un élément qui, sans son animation, reposerait hors de sa place la donne dans sa propre
+  feuille (icône de l'aspirateur, satellite de la télévision).
+- `prefersReducedMotion()` sert à ce qu'aucune règle CSS n'arrête : `<sf-icon>` fige les icônes météo animées
+  (SMIL) sur une image où chacune se reconnaît, et le graphique des prises se dessine sans animation. La
+  préférence est lue au moment du dessin.
+
 ## Un seul toast — `<sf-toast>`
 
 Une carte notifie par `<sf-toast>`, et par rien d'autre :
@@ -60,6 +73,9 @@ des cartes, jamais un nombre (un nombre faux se lit comme un nombre vrai ; une
 liste fausse se compare), et elle cherche le symbole **en mot entier** :
 `this._showToast(…)` est la méthode du socle qui pilote le `<sf-toast>` de la carte,
 pas un second mécanisme. `src/cards/weather/` n'émet aucune notification.
+
+Un toast vit 5 s, une erreur 8 s. Son fondu occupe la dernière seconde de cette durée : un toast
+déjà effacé intercepterait encore les clics. Son texte passe à la ligne, il n'est jamais coupé.
 
 Le socle portait aussi `src/utils/toast.ts`, retiré depuis et qui n’existe pas dans l’arbre (`showToast(message, type)`, un
 élément impératif appendu à `document.body`, hors de tout token). Mesuré le

@@ -23,7 +23,7 @@ Bead `ha-sci-fi-78y.6`, child of `78y`; the repo-wide guard is `78y.8`. Nine tit
 | 2 | `TC-V01` | `TC-VEHICLES-U-1216` | `getRelevantEntities` lists every configured entity field |
 | 3 | `TC-V02` | `TC-VEHICLES-U-1217` | it lists the fields of several vehicles |
 | 4 | `TC-V03` | `TC-VEHICLES-U-1218` | it returns `[]` for a vehicle without sensors |
-| 5 | `TC-V04` | `TC-VEHICLES-U-1219` | `getCardSize` is 5 with a config |
+| 5 | `TC-V04` | `TC-VEHICLES-U-1219` | `getCardSize` is 15 with a config |
 | 6 | `TC-V05` | `TC-VEHICLES-U-1220` | Start AC success shows a success toast |
 | 7 | `TC-V06` | `TC-VEHICLES-U-1221` | Start AC failure shows the error toast |
 | 8 | `TC-V07` | `TC-VEHICLES-U-1222` | Stop AC success shows a success toast |
@@ -47,7 +47,7 @@ No test body, assertion or comment is edited; only the nine title strings change
   | `TC-V01, TC-508: getRelevantEntities includes all` | `TC-VEHICLES-U-1216, TC-508: getRelevantEntities includes all` |
   | `TC-V02: getRelevantEntities includes sensors` | `TC-VEHICLES-U-1217: getRelevantEntities includes sensors` |
   | `TC-V03: getRelevantEntities returns empty` | `TC-VEHICLES-U-1218: getRelevantEntities returns empty` |
-  | `TC-V04: getCardSize returns 5` | `TC-VEHICLES-U-1219: getCardSize returns 5` |
+  | `TC-V04: getCardSize returns 5` | `TC-VEHICLES-U-1219: getCardSize returns 15` |
   | `TC-V05: _startAc shows success` | `TC-VEHICLES-U-1220: _startAc shows success` |
   | `TC-V06: _startAc shows error` | `TC-VEHICLES-U-1221: _startAc shows error` |
   | `TC-V07: _stopAc shows success` | `TC-VEHICLES-U-1222: _stopAc shows success` |
@@ -92,7 +92,7 @@ No test body, assertion or comment is edited; only the nine title strings change
 | TC-VEHOI-U-02 | The orphan detector returns the ghost id for a fixture title in `it(`, `test(`, `it.concurrent(` and `it.each([f(1)])(` form against an empty declared set, and returns nothing when the set declares it; the ghost id is built from fragments | FR-1 | Orphan reported for the four forms, then none |
 | TC-VEHOI-U-03 | `TC-VEHICLES-U-1215`..`1223` are each a row head of `vehicles.md` exactly once; the nine new titles are present (exact extracted title starts) and the nine old ones absent | FR-2, FR-3 | Nine single heads (`toEqual` on the array of heads, a failure prints it); nine new found, nine old absent |
 | TC-VEHOI-U-04 | No title matches the retired-id pattern `\bTC-(?:1215\|V\d{2})\b` (built from fragments); a fixture title citing a built `TC-V99`-shaped token is matched by the same pattern, and so is a fixture citing `TC-1215` | FR-4 | None in the file; the fixtures are detected |
-| TC-VEHOI-U-05 | Each of the nine rows names its anchor tokens after stripping backticks: 1215 `vehicleStyles` and `cssText`; 1216 `getRelevantEntities` and `charging_remaining_time`; 1217 `battery_level` and `fuel_quantity`; 1218 `getRelevantEntities` and `empty`; 1219 `getCardSize` and `returns 5`; 1220 `mdi:play` and `addMessage`; 1221 `AC failure` and `true`; 1222 `mdi:stop` and `addMessage`; 1223 `getCardSize`, `returns 3` and `setConfig`; no row matches `\blines? \d` | FR-2 | All tokens found, no line mention |
+| TC-VEHOI-U-05 | Each of the nine rows names its anchor tokens after stripping backticks: 1215 `vehicleStyles` and `cssText`; 1216 `getRelevantEntities` and `charging_remaining_time`; 1217 `battery_level` and `fuel_quantity`; 1218 `getRelevantEntities` and `empty`; 1219 `getCardSize` and `returns 15`; 1220 `mdi:play` and `addMessage`; 1221 `AC failure` and `true`; 1222 `mdi:stop` and `addMessage`; 1223 `getCardSize`, `returns 3` and `setConfig`; no row matches `\blines? \d` | FR-2 | All tokens found, no line mention |
 | TC-VEHOI-U-06 | Neither `sci-fi-vehicles.test.ts` nor the guard file itself matches the ban pattern of FR-4 (`skip`, `skipIf`, `todo`, `only`, `runIf`, `fails` on `it`, `test` or `describe`); fixtures built from fragments for `skip`, `skipIf`, `runIf` and `fails` are each detected | FR-4 | None in either file; the four fixtures detected |
 | TC-VEHOI-U-07 | Against the real specs, a fixture title citing a non-vehicles `05_cards.md` head (`TC-501`) returns it as orphan, and a fixture title citing `TC-508` returns nothing; the `F-VEH-D06` row of `vehicles.md` cites `TC-VEHICLES-U-1215` and not the bare id; the two fixture heads (`TC-501`, `TC-508`) are first checked present in the real `05_cards.md` | FR-1, FR-2 | Only the ids of the `F-CARD-07` row pass; D06 cites the new id |
 | TC-VEHOI-U-08 | In the table order of `vehicles.md`, the row heads from `TC-VEHICLES-U-1214` read `1214, 1215, ..., 1223` with no head between; none of the nine rows carries ⬜; the note under the Test Case Specifications title contains `vingt-six` and not `dix-sept` | FR-2 | Sequence equal; no ⬜ on the nine; note counts twenty-six |

@@ -546,6 +546,11 @@ export const tvStyles = css`
     opacity: 0.45;
   }
 
+  /* Still, it rests beside the planet instead of over its centre. */
+  @media (prefers-reduced-motion: reduce) {
+    .planet-orbit-satellite { transform: translate(32px, 0px); }
+  }
+
   @keyframes planet-satellite-orbit-anim {
     0% {
       transform: translate(32px, 0px);

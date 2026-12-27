@@ -71,7 +71,7 @@ const MAP: [string, string, string, 'hist' | 'water'][] = [
   [old('IT', '1203'), hi(7), 'triggers a new log fetch when _activeFloorId changes', 'hist'],
   [old('IT', '1204'), hi(8), 'a fetch keeps the old logs while it runs', 'hist'],
   [old('IT', '1205'), hi(9), 'filters entityIds to only include standalone (no-device) entities listed in the Automations accordion', 'hist'],
-  [old('TC', 'W01'), wid(9), 'getCardSize returns 5', 'water'],
+  [old('TC', 'W01'), wid(9), 'getCardSize returns 7', 'water'],
   [old('TC', 'W02'), wid(10), '_getStateLabel returns truthy strings for on and off', 'water'],
   [old('TC', 'W03'), wid(3), '_toggleEntity calls callService turn_off when entity is on', 'water'],
   [old('TC', 'W04'), wid(3), '_toggleEntity calls callService turn_on when entity is off', 'water'],

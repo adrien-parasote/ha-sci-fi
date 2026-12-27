@@ -399,12 +399,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     return [ENTITY_ID.SUN, ...this._waterEntities.map(e => e.entity_id)];
   }
 
-  /** The entities that carry the label, by themselves or through their device. */
+  /** The enabled entities that carry the label, by themselves or through their device. */
   private _findWaterEntities(): HassEntityEntry[] {
     const label = this.config.filter_label || 'water';
     const ignored = this.config.ignored_entities || [];
     return Object.values(this.hass?.entities ?? {}).filter(e =>
-      !ignored.includes(e.entity_id) &&
+      !e.disabled_by && !ignored.includes(e.entity_id) &&
       (e.labels?.includes(label) || this._deviceOf(e)?.labels?.includes(label))
     );
   }
@@ -476,7 +476,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   private _renderHeader(): TemplateResult {
-    const label = this.config.header_message ?? 'Water Management';
+    const label = this.config.header_message ?? msg('Water Management');
     return html`
       <div class="header">
         <div class="info">
@@ -675,7 +675,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return 5;
+    return this.config ? 7 : 3;
   }
 }
 

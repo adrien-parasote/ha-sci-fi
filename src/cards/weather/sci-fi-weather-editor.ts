@@ -12,6 +12,7 @@
 
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { html, type TemplateResult } from 'lit';
+import { msg } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
@@ -26,20 +27,24 @@ import '../../components/editor-inputs/sf-editor-dropdown.js';
 import { weatherLabels, weatherSectionIcons } from './labels.js';
 import { DOMAIN } from '../../types/domains.js';
 
-const CHART_KINDS: Record<string, 'temperature' | 'precipitation' | 'wind'> = {
-  Temperature: 'temperature',
-  Precipitation: 'precipitation',
-  'Wind Speed': 'wind',
-};
+/** The label of each series the dropdown offers, in the language of the moment. */
+function chartKindLabels(): Record<'temperature' | 'precipitation' | 'wind', string> {
+  return {
+    temperature: msg('Temperature'),
+    precipitation: msg('Precipitation'),
+    wind: msg('Wind Speed'),
+  };
+}
 
-const CHART_KIND_LABELS: Record<string, string> = {
-  temperature: 'Temperature',
-  precipitation: 'Precipitation',
-  wind: 'Wind Speed',
-  // A dashboard written by hand carries the spelling weather.md documents; the
-  // dropdown must still show its label rather than coming up blank.
-  wind_speed: 'Wind Speed',
-};
+/** A dashboard written by hand carries the spelling weather.md documents, `wind_speed`. */
+function chartKindLabel(kind: string | undefined): string {
+  const key = kind === 'wind_speed' ? 'wind' : kind;
+  return Object.entries(chartKindLabels()).find(([known]) => known === key)?.[1] ?? '';
+}
+
+function chartKindOf(label: string): string {
+  return Object.entries(chartKindLabels()).find(([, text]) => text === label)?.[0] ?? label;
+}
 
 @customElement('sci-fi-weather-editor')
 export class SciFiWeatherEditor extends SciFiBaseEditor {
@@ -75,7 +80,7 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
     if (kind === 'alert') {
       newConfig.alert = { ...(newConfig.alert ?? { entity_id: '' }), [id]: value };
     } else if (kind === 'chart') {
-      (newConfig as unknown as Record<string, unknown>)['chart_first_kind_to_render'] = CHART_KINDS[value] ?? value;
+      (newConfig as unknown as Record<string, unknown>)['chart_first_kind_to_render'] = chartKindOf(value);
     } else {
       (newConfig as unknown as Record<string, unknown>)[id] = value;
     }
@@ -124,8 +129,8 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
               element-id="chart_first_kind_to_render"
               kind="chart"
               label="${this.getLabel('input-chart-first-focus-data')}"
-              .value="${CHART_KIND_LABELS[config.chart_first_kind_to_render ?? ''] ?? ''}"
-              .items="${Object.keys(CHART_KINDS)}"
+              .value="${chartKindLabel(config.chart_first_kind_to_render)}"
+              .items="${Object.values(chartKindLabels())}"
             ></sf-editor-dropdown>
           </section>
 

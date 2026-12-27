@@ -11,6 +11,7 @@
 
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { html, nothing, type TemplateResult } from 'lit';
+import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
@@ -220,6 +221,17 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     this._dispatchChange(newConfig);
   }
 
+  /** The tab that takes its place stays open: the next vacuum, else the previous one. */
+  private _removeVacuum(vacuumIndex: number): void {
+    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
+    const vacuums = (newConfig.vacuums ?? []).filter((_, i) => i !== vacuumIndex);
+    this._activeVacuum = Math.max(0, Math.min(vacuumIndex, vacuums.length - 1));
+    this._edit = false;
+    this._shortcutId = null;
+    const next: SciFiVacuumConfig = { ...newConfig, vacuums };
+    this._dispatchChange(next);
+  }
+
   private _renderShortcutEditView(vi: number): TemplateResult {
     if (this._shortcutId === null) return html``;
     const config = this.config as SciFiVacuumConfig;
@@ -345,7 +357,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
           ></sf-editor-input>
           ${descriptions.map((sc, si) => html`
             <div class="row">
-              <span class="row-label">${sc.name || `Shortcut ${si + 1}`}</span>
+              <span class="row-label">${sc.name || msg(str`Shortcut ${si + 1}`)}</span>
               <button class="edit-btn" @click="${() => { this._shortcutId = si; this._edit = true; }}">✎</button>
               <div class="delete-btn">
                 <sf-button
@@ -360,6 +372,15 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
             + ${this.getLabel('action-add-shortcut')}
           </button>
         </sf-editor-accordion>
+
+        <div class="delete-btn" style="width:100%;">
+          <sf-button
+            icon="mdi:delete-outline"
+            style="--btn-icon-size: 20px;"
+            @button-click="${() => this._removeVacuum(vi)}"
+          ></sf-button>
+          <span style="font-size:0.875rem;color:var(--editor-section-color)">${this.getLabel('action-delete-vacuum')}</span>
+        </div>
       </div>
 
       <div class="editor ${this._edit ? 'true' : 'false'}">
@@ -381,7 +402,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
                 class="tab-btn ${this._activeVacuum === i ? 'active' : ''}"
                 @click="${() => { this._activeVacuum = i; this._edit = false; this._shortcutId = null; }}"
               >
-                ${v.entity || `Vacuum ${i + 1}`}
+                ${v.entity || msg(str`Vacuum ${i + 1}`)}
               </button>
             `)}
             <button class="tab-btn" @click="${this._addVacuum}">+</button>

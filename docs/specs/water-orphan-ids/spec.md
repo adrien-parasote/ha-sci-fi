@@ -40,7 +40,7 @@ Bead `ha-sci-fi-78y.7`, child of `78y`; the repo-wide guard is `78y.8`. `tests/c
 | 11 | 321 | `IT-1203` | `IT-WATER-HISTORY-I-007` | `_activeFloorId` change with `expanded` true refetches once (D21) | water_history.md | history |
 | 12 | 342 | `IT-1204` | `IT-WATER-HISTORY-I-008` | `_rawLogs` and `_historyLogs` emptied synchronously at fetch start | water_history.md | history |
 | 13 | 358 | `IT-1205` | `IT-WATER-HISTORY-I-009` | `willUpdate` sets `entityIds` to every water entity of the floor, device-owned included | water_history.md | history |
-| 14 | 401 | `TC-W01` | `TC-WATER-U-009` | `getCardSize()` is 5 | water.md | water |
+| 14 | 401 | `TC-W01` | `TC-WATER-U-009` | `getCardSize()` is 7 | water.md | water |
 | 15 | 407 | `TC-W02` | `TC-WATER-U-010` | `_getStateLabel` gives two different non-empty strings | water.md | water |
 | 16 | 418 | `TC-W03` | `TC-WATER-U-003` (existing, reworded) | `_toggleEntity` called with `true` calls `turn_off` | water.md | water |
 | 17 | 432 | `TC-W04` | `TC-WATER-U-003` (existing, reworded) | `_toggleEntity` called with `false` calls `turn_on` | water.md | water |

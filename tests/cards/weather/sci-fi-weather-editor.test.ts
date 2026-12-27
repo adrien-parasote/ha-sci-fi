@@ -186,14 +186,13 @@ describe('sci-fi-weather-editor', () => {
     expect((el as any)._weatherEntities).toBe(firstList);
   });
 
-  it('renders CHART_KIND_LABELS for current chart selection', async () => {
+  it('shows the current chart kind by its label, in the language of the interface', async () => {
     const el = await createElement();
     el.setConfig(makeConfig({ chart_first_kind_to_render: 'wind' }));
     await el.updateComplete;
 
     const dropdown = el.shadowRoot!.querySelector('sf-editor-dropdown') as any;
-    // value should be 'Wind Speed' (the label)
-    expect(dropdown?.value).toBe('Wind Speed');
+    expect(dropdown?.value).toBe('Vitesse du vent');
   });
 
   it('renders empty chart value when chart_first_kind_to_render is not set', async () => {

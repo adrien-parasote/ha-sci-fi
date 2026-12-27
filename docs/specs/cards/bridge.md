@@ -550,6 +550,23 @@ ${config.title ? html`<div class="bridge-card-title">${config.title}</div>` : no
 </ha-card>
 ```
 
+### Hauteur annoncée — getCardSize()
+
+`bridge-size.ts` (`bridgeHeightPx`) additionne ce que la carte dessine en une colonne de 400 px ;
+`getCardSize()` en rend le nombre de rangées de 50 px, arrondi au-dessus, et `3` sans configuration.
+La carte vide fait 34 px, le titre en ajoute 41, et chaque section présente 72 (titre, marges, écart) plus :
+
+| Section | Pixels |
+|---|---|
+| crew | 50 par rangée de 5 personnes |
+| alerts | 23 par détecteur `smoke`, 40 par `toggles`, 35 pour `smoke_switch`, 27 pour `occupancy` |
+| access | 55 par élément |
+| automations | 37 par élément, 24 de plus pour un `slider` |
+| appliances | 121 par rangée de 3 cycles, 20 pour les consommables |
+| stove | 137 |
+| vehicle | 47 |
+| actions | 75 par rangée de 3 |
+
 ### Responsive Layout — styles.ts
 
 ```ts

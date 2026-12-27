@@ -14,6 +14,7 @@ import Chart from 'chart.js/auto';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
+import { prefersReducedMotion } from '../../styles/reduced-motion.js';
 import { plugStyles } from './styles.js';
 import type { SciFiPlugsConfig, SciFiPlugDevice, SciFiPlugSensorEntry } from './config.js';
 import { DOMAIN } from '../../types/domains.js';
@@ -720,7 +721,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
       type: 'bar',
       data: { labels, datasets: datasets as any },
       options: {
-        animation: {
+        animation: !prefersReducedMotion() && {
           delay: (context: any) => {
             if (context.type === 'data' && context.mode === 'default') {
               return (context.dataIndex as number) * 10 + (context.datasetIndex as number) * 10;
@@ -763,7 +764,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   // ── Card registration ──────────────────────────────────────────────────────
 
   override getCardSize(): number {
-    return this.config ? 5 : 3;
+    return this.config ? 13 : 3;
   }
 
   static getConfigElement(): HTMLElement {

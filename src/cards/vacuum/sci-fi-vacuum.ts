@@ -335,7 +335,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
   }
 
   override getCardSize(): number {
-    return this.config ? 6 : 3;
+    return this.config ? 15 : 3;
   }
 
   static getConfigElement(): HTMLElement {

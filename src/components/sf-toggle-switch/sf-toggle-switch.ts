@@ -5,6 +5,7 @@
 
 import { LitElement, html, css, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
 @customElement('sf-toggle-switch')
 export class SfToggleSwitch extends LitElement {
@@ -17,7 +18,7 @@ export class SfToggleSwitch extends LitElement {
   @property({ type: String })
   label = '';
 
-  static override styles = css`
+  static override styles = [css`
     :host {
       display: flex;
       align-items: center;
@@ -67,7 +68,7 @@ export class SfToggleSwitch extends LitElement {
     :host([checked]) .thumb {
       transform: translateX(16px);
     }
-  `;
+  `, reducedMotionStyles];
 
   private _handleClick(): void {
     if (this.disabled) return;

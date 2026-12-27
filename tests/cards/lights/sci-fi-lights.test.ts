@@ -37,10 +37,10 @@ describe('sci-fi-lights', () => {
     expect(el.shadowRoot!.textContent).to.be.empty;
   });
 
-  it('returns card size of 5', () => {
+  it('returns card size of 9', () => {
     const el = document.createElement('sci-fi-lights') as SciFiLightsCard;
     (el as any).setConfig(SciFiLightsCard.getStubConfig());
-    expect(el.getCardSize()).to.equal(5);
+    expect(el.getCardSize()).to.equal(9);
   });
 
   it('TC-I18N-U-15 renders empty message if no floors exist', async () => {

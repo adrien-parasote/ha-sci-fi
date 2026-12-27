@@ -449,9 +449,9 @@ describe('sci-fi-vehicles — Spec 12 design', () => {
 
   // ── TC-V04 / getCardSize ───────────────────────────────────────────────────
 
-  it('TC-VEHICLES-U-1219: getCardSize returns 5 when config is set', async () => {
+  it('TC-VEHICLES-U-1219: getCardSize returns 15 when config is set', async () => {
     const el = await mountCard([V1]);
-    expect(el.getCardSize()).to.equal(5);
+    expect(el.getCardSize()).to.equal(15);
   });
 
   // ── TC-V05 / _startAc toast on success ────────────────────────────────────

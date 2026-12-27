@@ -100,6 +100,11 @@ export interface SciFiTVConfig extends LovelaceCardConfig {
 }
 ```
 
+**Hand-written `sources` and foreign metadata.** An entry that is a number counts as its text; `null`, an empty
+text and a `sources` that is no list are ignored. An action object without a `name` shows `Source N`, its place in
+the list, and is never the active source by its name. Metadata (`source`, `media_title`, `app_name`, `app_id`,
+`media_content_id`) are read as text, a number included: no value of theirs may break the card.
+
 **Custom action key lookup:** `this._config.custom_actions?.[btn as keyof SciFiTVCustomActions]`
 
 **Example YAML:**
@@ -155,7 +160,7 @@ custom_actions:
   const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100; // [0.00, 1.00]
   ```
 
-* **Throttle**: `volume_set` service calls throttled to max **once per 80ms** during active drag to prevent flooding the TV WiFi integration.
+* **Throttle**: `volume_set` service calls throttled to max **once per 80ms** during active drag to prevent flooding the TV WiFi integration. The volume shown when the pointer is released (or cancelled) is always the last one sent: if the throttle kept it back, it leaves at the release, unless the TV went `off`, `unavailable` or away meanwhile.
 
 ### 2. Tactical D-Pad
 * **Layout**: Standard D-pad cross grid (Up, Left, Confirm, Right, Down) + supplementary buttons row (Back, Home, Menu).
@@ -260,7 +265,7 @@ Follows the standard `e.detail.id` / `e.detail.value` mapping directly onto the 
 |---|---|---|---|
 | 1 | **window event binding for pointer drag** | Binding `pointermove`/`pointerup` on `window` is a fragile workaround. On mobile (touch), `pointercancel` fires when the finger drifts off the SVG and the drag stops mid-gesture. | Use `svgElement.setPointerCapture(event.pointerId)` on `pointerdown`. Bind `pointermove`, `pointerup`, `pointercancel` on the **SVG element** itself. Release capture in `pointerup`/`pointercancel`. Clean up in `disconnectedCallback()`. |
 | 2 | **Dynamic script injection for slider libraries** | Importing a third-party gauge or dial library via dynamic `import()` at runtime. | Direct mathematical trigonometry (`Math.atan2`) with DOM→SVG coordinate conversion in pure TypeScript. Keeps bundle `<30KB`. |
-| 3 | **Uncontrolled volume service flooding** | Calling `volume_set` on every `pointermove` event without rate-limiting. | Implement time throttling of `80ms` — at most one `volume_set` call per 80ms window during active drag. |
+| 3 | **Uncontrolled volume service flooding** | Calling `volume_set` on every `pointermove` event without rate-limiting. | Implement time throttling of `80ms` — at most one `volume_set` call per 80ms window during active drag, plus the released value if the throttle kept it back. |
 | 4 | **Ignoring disconnected/turn-off states** | Sending commands or rendering an active dial when TV state is `off` or `unavailable`. | Draw the dial in dim grey/red with "OFFLINE" label. Disable all interactive elements (D-pad, hex sources). |
 | 5 | **Inline CSS duplicated styles** | Copy-pasting color tokens or layout rules into this card's `styles.ts`. | Extend `SciFiBaseCard` and import shared styles from `common.ts`. |
 | 6 | **Uppercase D-pad command strings** | Using `"UP"`, `"DOWN"` etc. — incorrect casing for Bravia integration. | Use PascalCase: `"Up"`, `"Down"`, `"Left"`, `"Right"`, `"Confirm"`, `"Back"`, `"Home"`, `"Menu"` (see Interaction §2 command table). |

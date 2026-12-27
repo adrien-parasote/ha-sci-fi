@@ -81,7 +81,7 @@ Sélection initiale floor/area — le contrat que la carte applique :
 **Icône jour/nuit dans le header :**
 L'icône en haut à droite du header lit l'état de `sun.sun`. Si `above_horizon` → icône animée `sf:sunny-day` ; sinon → `sf:starry-night`. Utilise `WEATHER_ICON_SET` de `sf-weather-icons.ts`.
  
-**getCardSize() :** retourne `5`.
+**getCardSize() :** retourne `9`, la hauteur dessinée (409 px) en rangées de 50 px.
  
 ---
  

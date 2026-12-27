@@ -489,7 +489,7 @@ describe('climates floor/area fallback', () => {
   it('TC-CFF-U-01: scenario A falls back to the first floor', async () => {
     const el = await mount(build(scenarioA()));
     expect(el._active_floor_id).to.equal('ground');
-    expect(floorText(el)).to.equal('Ground - Off');
+    expect(floorText(el)).to.equal('Ground - Éteint');
     expect(cells(el, '.floors')).to.have.length(0);
   });
 
@@ -564,13 +564,13 @@ describe('climates floor/area fallback', () => {
     document.body.replaceChildren();
 
     const c = await mount(build(scenarioC));
-    expect(floorText(c)).to.equal('Ground - Off');
+    expect(floorText(c)).to.equal('Ground - Éteint');
     expect(areaTitle(c)).to.equal('Cave');
     expect(radiators(c)).to.equal(0);
     document.body.replaceChildren();
 
     const f = await mount(build(scenarioF()));
-    expect(floorText(f)).to.equal('Rdc - Off');
+    expect(floorText(f)).to.equal('Rdc - Éteint');
     expect(areaTitle(f)).to.equal('Hall');
     expect(radiators(f)).to.equal(0);
   });
@@ -613,7 +613,7 @@ describe('climates floor/area fallback', () => {
     expect(doc).to.not.include('TC-CFF-');
   });
 
-  it('TC-CFF-U-07: no msg() source is added', async () => {
+  it('TC-CFF-U-07: the fallback adds no msg() source', async () => {
     const el = await mount(build(scenarioA()));
     expect(radiators(el)).to.equal(1);
     const src = read('src/cards/climates/sci-fi-climates.ts');
@@ -627,6 +627,7 @@ describe('climates floor/area fallback', () => {
         'Temperature changed',
         'HVAC mode changed',
         'Preset changed',
+        'Off',
       ].sort()
     );
   });
@@ -666,21 +667,21 @@ describe('climates floor/area fallback', () => {
 
   it('IT-CFF-I-04: the fallback floor is kept when the area moves to another floor', async () => {
     const el = await mount(build(scenarioF()));
-    expect(floorText(el)).to.equal('Rdc - Off');
+    expect(floorText(el)).to.equal('Rdc - Éteint');
     expect(areaTitle(el)).to.equal('Hall');
     el.hass = build({
       ...scenarioF(),
       areas: { hall: area('hall', 'Hall', 'rdc'), salon: area('salon', 'Salon', 'up') },
     });
     await el.updateComplete;
-    expect(floorText(el)).to.equal('Rdc - Off');
+    expect(floorText(el)).to.equal('Rdc - Éteint');
     expect(areaTitle(el)).to.equal('Hall');
     expect(radiators(el)).to.equal(0);
   });
 
   it('IT-CFF-I-01: the radiator area later assigned to the fallback floor shows up', async () => {
     const el = await mount(build(scenarioA()));
-    expect(floorText(el)).to.equal('Ground - Off');
+    expect(floorText(el)).to.equal('Ground - Éteint');
     expect(areaTitle(el)).to.equal('Salon');
     expect(radiators(el)).to.equal(1);
     el.hass = build({

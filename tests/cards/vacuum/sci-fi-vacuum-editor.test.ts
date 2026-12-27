@@ -513,4 +513,48 @@ describe('sci-fi-vacuum-editor', () => {
       expect(el.config).toBeDefined();
     }
   });
+
+  describe('removing a vacuum', () => {
+    async function mount(...entities: string[]) {
+      const el = await createElement();
+      el.setConfig(makeConfig({ vacuums: entities.map((entity) => makeVacuum({ entity })) }));
+      el.hass = makeMockHass();
+      const left: string[][] = [];
+      el.addEventListener('config-changed', (e) => {
+        const { config } = (e as CustomEvent).detail;
+        left.push(config.vacuums.map((v: { entity: string }) => v.entity));
+        el.setConfig(config); // as the dashboard does
+      });
+      await el.updateComplete;
+      const tabs = () => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.tab-btn')];
+      const open = async (index: number) => { tabs()[index]!.click(); await el.updateComplete; };
+      const remove = async () => {
+        const button = [...el.shadowRoot!.querySelectorAll('.delete-btn')]
+          .find((row) => row.textContent!.includes('Supprimer l’aspirateur'))?.querySelector('sf-button');
+        expect(button, 'the delete button of the vacuum').toBeTruthy();
+        button!.dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true }));
+        await el.updateComplete;
+      };
+      const shown = () => (el.shadowRoot!.querySelector('sf-editor-dropdown-entity') as any)?.value;
+      return { left, open, remove, shown };
+    }
+
+    it('opens the vacuum that takes its place, else the previous one', async () => {
+      const { left, open, remove, shown } = await mount('vacuum.a', 'vacuum.b', 'vacuum.c');
+      await open(1);
+      await remove();
+      expect(left).toEqual([['vacuum.a', 'vacuum.c']]);
+      expect(shown()).toBe('vacuum.c');
+      await remove();
+      expect(left[1]).toEqual(['vacuum.a']);
+      expect(shown()).toBe('vacuum.a');
+    });
+
+    it('removes the last one', async () => {
+      const { left, remove, shown } = await mount('vacuum.a');
+      await remove();
+      expect(left).toEqual([[]]);
+      expect(shown()).toBeUndefined();
+    });
+  });
 });

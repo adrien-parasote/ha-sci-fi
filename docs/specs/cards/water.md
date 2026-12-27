@@ -27,7 +27,7 @@ A dynamic, spaceship-style dashboard component designed to display and manage wa
 
 ## Features
 1. **Dynamic Floor Selector**: Hexagonal tabs for floors (e.g., Ground, First Floor, Exterior). Selecting a floor filters the entities shown below. Floor name and a sync button are displayed in a horizontal bar below the selector.
-2. **Label-based Discovery**: Automatically finds and lists any HA entity labeled with `water` (or a custom configured label).
+2. **Label-based Discovery**: Automatically finds and lists any HA entity labeled with `water` (or a custom configured label). An entity disabled in the registry is not listed.
 3. **Smart Entity Controls**:
    - `switch`, `valve`, `automation`, `input_boolean`: Rendered with an ON/OFF state and a sci-fi toggle switch. A `valve` is never `on`: it reads ON while `open` or `opening`, and its toggle calls `valve.close_valve` / `valve.open_valve` (the domain has no `turn_on` / `turn_off`). The floor hexagon counts an open valve as active.
    - `sensor`, `number`, `select`: Rendered with their current value.
@@ -160,7 +160,7 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 | TC-WATER-U-006 | Unit | `_expandedMap` tracks each accordion independently |
 | TC-WATER-U-007 ⬜ | Unit | `_renderHistoryLogs` filters rawLogs by provided entity IDs (no test of the card's suite calls it; the render filter is asserted under TC-WATER-HISTORY-U-003 and `-008` of [water_history.md](./water_history.md)) |
 | TC-WATER-U-008 | Unit | Sync button triggers `_fetchHistoryLogs` |
-| TC-WATER-U-009 | Unit | `getCardSize()` returns 5 once `setConfig` has received the stub config |
+| TC-WATER-U-009 | Unit | `getCardSize()` returns 7 once `setConfig` has received the stub config |
 | TC-WATER-U-010 | Unit | `_getStateLabel(true)` and `_getStateLabel(false)` each return a non-empty string, and the two differ |
 | TC-WATER-U-011 | Unit | `_toggleEntity` on a `sensor` entity (a domain with no turn_on/turn_off service of its own) calls `callService('homeassistant', 'turn_on', { entity_id })` |
 | TC-WATER-U-012 | Unit | `_toggleEntity` with `callService` rejecting `Error('toggle failed')` calls the toast `addMessage('toggle failed', true)` |

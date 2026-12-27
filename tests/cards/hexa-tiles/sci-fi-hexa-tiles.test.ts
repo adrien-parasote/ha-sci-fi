@@ -808,4 +808,70 @@ describe('sci-fi-hexa-tiles', () => {
       expect(use, `${use} must carry a hex fallback`).toMatch(/var\(--sf-primary,\s*#[0-9a-fA-F]{3,6}\)/);
     }
   });
+
+  it('follows the sun while the weather tile shows a day or night icon', async () => {
+    const el = document.createElement('sci-fi-hexa-tiles') as SciFiHexaTilesCard;
+    el.setConfig({
+      type: 'custom:sci-fi-hexa-tiles', tiles: [],
+      weather: { activate: true, weather_entity: 'weather.home' },
+    } as any);
+    const at = (sun: string) => makeMockHass({
+      states: {
+        'weather.home': weather,
+        'sun.sun': makeMockEntity({ entity_id: 'sun.sun', state: sun }),
+      },
+    });
+    const weather = makeMockEntity({ entity_id: 'weather.home', state: 'sunny', attributes: { temperature: 20 } });
+    const icon = () => el.shadowRoot!.querySelector('.hexa-tile')!.innerHTML;
+    el.hass = at('above_horizon');
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const day = icon();
+    el.hass = at('below_horizon');
+    await el.updateComplete;
+    expect(icon()).not.toBe(day);
+  });
+
+  it('does not follow the sun without a weather tile', () => {
+    const el = document.createElement('sci-fi-hexa-tiles') as any;
+    el.setConfig({ type: 'custom:sci-fi-hexa-tiles', tiles: [], weather: { activate: false, weather_entity: 'weather.home' } });
+    expect(el.getRelevantEntities()).not.toContain('sun.sun');
+  });
+
+  it('a tile with an empty state_on uses the default active states', async () => {
+    const el = document.createElement('sci-fi-hexa-tiles') as SciFiHexaTilesCard;
+    el.setConfig({
+      type: 'custom:sci-fi-hexa-tiles',
+      tiles: [{ entity: 'switch.on', state_on: [] }, { entity: 'switch.off', state_on: [] }],
+    } as any);
+    el.hass = makeMockHass({
+      states: {
+        'switch.on': makeMockEntity({ entity_id: 'switch.on', state: 'on' }),
+        'switch.off': makeMockEntity({ entity_id: 'switch.off', state: 'off' }),
+      },
+    });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const tiles = [...el.shadowRoot!.querySelectorAll('.hexa-tile[role="button"]')];
+    expect(tiles.map((tile) => tile.getAttribute('data-active'))).toEqual(['true', 'false']);
+  });
+
+  // Heights measured in a browser, 400 px wide: 917, 1222 and 1833 px.
+  it.each([[0, 19], [10, 19], [13, 25], [21, 37]])('%i tiles: a card size of %i rows', (count, size) => {
+    const el = document.createElement('sci-fi-hexa-tiles') as SciFiHexaTilesCard;
+    el.setConfig({ type: 'custom:sci-fi-hexa-tiles', tiles: Array.from({ length: count }, () => ({ entity: 'switch.x' })) } as any);
+    expect(el.getCardSize()).toBe(size);
+  });
+
+  it('the size counts the weather tile, and is never less than the window', () => {
+    const sizeOf = (config: Record<string, unknown>) => {
+      const el = document.createElement('sci-fi-hexa-tiles') as SciFiHexaTilesCard;
+      el.setConfig({ type: 'custom:sci-fi-hexa-tiles', ...config } as any);
+      return el.getCardSize();
+    };
+    const tiles = Array.from({ length: 10 }, () => ({ entity: 'switch.x' }));
+    expect(sizeOf({ tiles, weather: { activate: true, weather_entity: 'weather.home' } })).toBe(22);
+    vi.stubGlobal('innerHeight', 1400);
+    expect(sizeOf({ tiles: [] })).toBe(28);
+  });
 });

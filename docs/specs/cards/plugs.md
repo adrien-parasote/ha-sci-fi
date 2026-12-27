@@ -599,7 +599,7 @@ private _renderFooter(): TemplateResult {
   return html`
     <div class="footer">
       <div class="${multiple ? '' : 'hide'}">
-        <sf-button icon="mdi:chevron-left" @button-click="${this._prev}"></sf-button>
+        <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
       </div>
       <div class="number">
         ${this.config.devices?.map((d, i) => {
@@ -608,6 +608,8 @@ private _renderFooter(): TemplateResult {
           return html`
             <sf-button
               icon="${icon}"
+              label="${this._deviceName(d)}"
+              ?current="${i === this._selected_plug_id}"
               class="${i === this._selected_plug_id ? 'active' : ''}"
               @button-click="${() => { this._selected_plug_id = i; }}"
             ></sf-button>
@@ -615,7 +617,7 @@ private _renderFooter(): TemplateResult {
         })}
       </div>
       <div class="${multiple ? '' : 'hide'}">
-        <sf-button icon="mdi:chevron-right" @button-click="${this._next}"></sf-button>
+        <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
       </div>
     </div>
   `;

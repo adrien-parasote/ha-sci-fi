@@ -239,13 +239,17 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
+  private _deviceName(device: SciFiPlugDevice): string {
+    return device.name || this.hass.states[device.entity_id]?.attributes.friendly_name || device.entity_id;
+  }
+
   // ── Header ─────────────────────────────────────────────────────────────────
 
   private _renderHeader(device: SciFiPlugDevice): TemplateResult {
     const switchState = this.hass.states[device.entity_id];
     const isOn = switchState?.state === PLUG_STATE_ON;
     const isUnavailable = this._isUnavailable(device);
-    const name = device.name || (switchState?.attributes as any)?.friendly_name || device.entity_id;
+    const name = this._deviceName(device);
 
     // Device registry lookup (area icon + model/manufacturer)
     const haDevice = (this.hass as any).devices?.[device.device_id];
@@ -393,11 +397,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
       text: o,
       icon: 'mdi:circle-medium',
     }));
-    // `?disabled` is the right attribute and is kept, but neither
-    // sf-button-card-select nor sf-button-card reads it today (the select
-    // overrides clickBtn without a guard, the card has no disabled handling at
-    // all) — both are out of this lot's diff. The `inert` class on the wrapper
-    // is what actually stops the interaction and dims the control, so an
+    // `disabled` stops the click and the keyboard, and tells a screen reader the
+    // control is unavailable. The `inert` class on the wrapper dims it, so an
     // offline plug does not merely refuse a click it still invites.
     return html`
       <div class="sensor ${isUnavailable ? 'inert' : ''}">
@@ -434,6 +435,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
         <div class="value">
           <sf-button-card
             no-title
+            label="${label}"
             text="${this._getPlugStateLabel(isOn)}"
             ?disabled="${isUnavailable}"
             @button-click="${() => {
@@ -484,7 +486,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return html`
       <div class="footer">
         <div class="${multiple ? '' : 'hide'}">
-          <sf-button icon="mdi:chevron-left" @button-click="${this._prev}"></sf-button>
+          <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
         </div>
         <div class="number">
           ${this.config.devices?.map((d, i) => {
@@ -495,6 +497,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
             return html`
               <sf-button
                 icon="${icon}"
+                label="${this._deviceName(d)}"
+                ?current="${i === this._selected_plug_id}"
                 class="${i === this._selected_plug_id ? 'active' : ''}"
                 @button-click="${() => { this._selected_plug_id = i; }}"
               ></sf-button>
@@ -502,7 +506,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           })}
         </div>
         <div class="${multiple ? '' : 'hide'}">
-          <sf-button icon="mdi:chevron-right" @button-click="${this._next}"></sf-button>
+          <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
         </div>
       </div>
     `;
@@ -552,8 +556,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
               <sf-button
                 class="history-retry"
                 icon="mdi:refresh"
-                aria-label="${msg('Retry')}"
-                title="${msg('Retry')}"
+                label="${msg('Retry')}"
                 @button-click="${this._retryHistory}"
               ></sf-button>
             </div>`

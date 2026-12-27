@@ -2,7 +2,8 @@
 import { expect, describe, it} from 'vitest';
 
 import '../../../src/components/editor-inputs/sf-editor-accordion.js';
-import type { SfEditorAccordion } from '../../../src/components/editor-inputs/sf-editor-accordion.js';
+import { SfEditorAccordion } from '../../../src/components/editor-inputs/sf-editor-accordion.js';
+import { flattenStyles, foldCss } from '../../styles/css-equivalence.js';
 
 async function createElement(
   props: Partial<{ title: string; icon: string; open: boolean; elementId: string; deletable: boolean }> = {}
@@ -112,5 +113,26 @@ describe('sf-editor-accordion', () => {
     expect(el.open).toBe(false);
     expect(received).toHaveLength(2);
     expect(received[1]!.detail.open).toBe(false);
+  });
+
+  it('hides the content of a closed panel, and only then', async () => {
+    const closed = '.tab input:not(:checked) ~ .content';
+    const rules = foldCss(flattenStyles(SfEditorAccordion.styles));
+    expect(rules[closed]).toEqual({ visibility: 'hidden', transition: 'max-height 0.35s ease, visibility 0.35s' });
+    expect(rules['.content']!['transition']).toBe('max-height 0.35s ease');
+    // `visible` would show an open panel inside a closed one.
+    expect(Object.entries(rules).filter(([, rule]) => rule['visibility'] !== undefined).map(([selector]) => selector)).toEqual([closed]);
+
+    const el = await createElement({ elementId: 'nested', title: 'My Section' });
+    const checkbox = el.shadowRoot!.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    const content = el.shadowRoot!.querySelector('.content')!;
+    const hidden: boolean[] = [content.matches(closed)];
+    for (const checked of [true, false]) {
+      checkbox.checked = checked;
+      checkbox.dispatchEvent(new Event('change'));
+      await el.updateComplete;
+      hidden.push(content.matches(closed));
+    }
+    expect(hidden).toEqual([true, false, true]);
   });
 });

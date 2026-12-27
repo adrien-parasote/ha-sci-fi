@@ -1,7 +1,9 @@
+import { localized } from '@lit/localize';
 import { css, html, type TemplateResult, type CSSResultGroup } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { SciFiButton } from './sf-button.js';
+import { SciFiButton, joinLabel } from './sf-button.js';
 
+@localized()
 @customElement('sf-button-card')
 export class SciFiCardButton extends SciFiButton {
   static override get styles() {
@@ -54,7 +56,7 @@ export class SciFiCardButton extends SciFiButton {
         color: var(--label-text-color);
         text-align: var(--btn-label-text-alignment);
       }
-      .btn .label div:first-of-type {
+      .btn .label span:first-of-type {
         font-size: var(--sf-text-xs, 10px);
         font-weight: normal;
         color: var(--title-text-color);
@@ -81,22 +83,21 @@ export class SciFiCardButton extends SciFiButton {
   noTitle = false;
 
   override displayBtn(): TemplateResult {
-    return html`
-      <div class="btn ${this.noTitle ? 'col' : ''}" @click="${this.clickBtn}">
-        <sf-icon .icon=${this.icon}></sf-icon>
-        ${this.__displayLabel()}
-      </div>
-    `;
+    return this.renderBtn(this.noTitle ? 'col' : '', this.__displayLabel());
+  }
+
+  protected override accessibleName(): string {
+    return this.label && joinLabel(this.label, this.text);
   }
 
   private __displayLabel(): TemplateResult {
     if (this.noTitle) {
-      return html`<div class="label label-alone">${this.text}</div>`;
+      return html`<span class="label label-alone">${this.text}</span>`;
     }
-    return html`<div class="label">
-      <div>${this.title}</div>
-      <div>${this.text}</div>
-    </div>`;
+    return html`<span class="label">
+      <span>${this.title}</span>
+      <span>${this.text}</span>
+    </span>`;
   }
 }
 

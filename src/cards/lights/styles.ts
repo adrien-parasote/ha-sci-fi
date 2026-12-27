@@ -167,6 +167,13 @@ export const lightStyles = css`
     filter: drop-shadow(0 0 7px var(--sf-primary, #00d2ff));
   }
 
+  .area-hexa:focus-visible { outline: none; }
+
+  .area-hexa:focus-visible .hexa-border {
+    stroke: var(--sf-primary, #00d2ff);
+    stroke-width: 5px;
+  }
+
   .area-hexa .hexa-content {
     position: absolute;
     inset: 0;

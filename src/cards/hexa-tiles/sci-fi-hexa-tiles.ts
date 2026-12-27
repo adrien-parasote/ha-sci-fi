@@ -9,6 +9,8 @@ import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { ref } from 'lit/directives/ref.js';
 import { SciFiBaseCard } from '../../utils/base-card.js';
+import { preventHeldEnter } from '../../components/buttons/sf-button.js';
+import { bareButtonStyles } from '../../styles/bare-button.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import type { SciFiHexaTilesConfig, SciFiHexaTileConfig } from './config.js';
 import type { HassEntity } from '../../types/ha.js';
@@ -48,6 +50,7 @@ function applyStateColor(el: Element | undefined, color: string | undefined): vo
 export class SciFiHexaTilesCard extends SciFiBaseCard {
   static override styles = [
     sciFiCommonStyles,
+    bareButtonStyles,
     hexaTilesStyles,
   ];
 
@@ -432,23 +435,38 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     // Compute alert level to color the tile border accordingly
     const alertLevel = weather.weather_alert_entity ? this._getAlertLevel(weather) : 'green';
 
+    const content = html`
+      <svg class="hexa-svg" viewBox="0 0 132 164">
+        <polygon class="hexa-bg" points="66,2 130,42 130,122 66,162 2,122 2,42" />
+        <polygon class="hexa-border" points="66,4 128,43 128,121 66,160 4,121 4,43" />
+      </svg>
+      <span class="hexa-content">
+        <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <span class="tile-label">${name}</span>
+      </span>
+    `;
+
+    const { link } = weather;
+    if (!link) {
+      return html`
+        <div
+          class="hexa-tile weather-tile"
+          data-active="${isActive ? 'true' : 'false'}"
+          data-alert-level="${alertLevel}"
+          aria-label="${name}"
+        >${content}</div>
+      `;
+    }
     return html`
-      <div
-        class="hexa-tile weather-tile"
+      <button
+        type="button"
+        class="hexa-tile weather-tile bare"
         data-active="${isActive ? 'true' : 'false'}"
         data-alert-level="${alertLevel}"
         aria-label="${name}"
-        @click="${() => weather.link ? this._navigate(weather.link) : undefined}"
-      >
-        <svg class="hexa-svg" viewBox="0 0 132 164">
-          <polygon class="hexa-bg" points="66,2 130,42 130,122 66,162 2,122 2,42" />
-          <polygon class="hexa-border" points="66,4 128,43 128,121 66,160 4,121 4,43" />
-        </svg>
-        <div class="hexa-content">
-          <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
-          <span class="tile-label">${name}</span>
-        </div>
-      </div>
+        @click="${() => this._navigate(link)}"
+        @keydown=${preventHeldEnter}
+      >${content}</button>
     `;
   }
 

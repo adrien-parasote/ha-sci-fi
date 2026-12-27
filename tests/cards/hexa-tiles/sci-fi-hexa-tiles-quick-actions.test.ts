@@ -941,7 +941,7 @@ describe('sci-fi-hexa-tiles quick actions', () => {
     const weather = el.shadowRoot!.querySelector<HTMLElement>('.hexa-tile.weather-tile')!;
     const [agg, clou, portail] = tilesOf(el);
     for (const [name, t] of [['mixed_weather', weather], ['mixed_aggregated', agg!], ['mixed_clou', clou!]] as const) {
-      expect(norm(t.innerHTML), name).toBe(SNAPSHOT[name]!.inner);
+      expect(norm(t.outerHTML), name).toBe(SNAPSHOT[name]!.outer);
       expect(iconOf(t), name).toBe(SNAPSHOT[name]!.icon);
     }
     expect(portail!.getAttribute('data-state-color')).toBe('true');

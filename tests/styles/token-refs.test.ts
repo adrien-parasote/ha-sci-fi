@@ -56,7 +56,6 @@ export const OPEN_CARD_NAMES: Record<string, OpenName> = {};
 
 /** Public override points: read with a fallback, set by no one in `src/`. */
 export const HOOKS: Record<string, string> = {
-  '--sf-hexa-border': 'public override point read by src/components/sf-hexa-tile.ts, set by no one in src/',
   '--sf-hexa-row-icon-off-color': 'public override point read by src/components/sf-hexa-row.ts, set by no one in src/',
   '--sf-default-hexa-width': 'public override point read by src/components/sf-hexa-row.ts, set by no one in src/',
   '--sf-selected-hexa-width': 'public override point read by src/components/sf-hexa-row.ts, set by no one in src/',

@@ -1,7 +1,8 @@
+import { localized, msg } from '@lit/localize';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { sciFiCommonStyles } from '../styles/common.js';
-import './buttons/sf-button.js';
+import { joinLabel } from './buttons/sf-button.js';
 
 export interface WheelItem {
   id: string;
@@ -9,6 +10,7 @@ export interface WheelItem {
   icon?: string;
 }
 
+@localized()
 @customElement('sf-wheel')
 export class SciFiWheel extends LitElement {
   static override styles = [
@@ -98,6 +100,10 @@ export class SciFiWheel extends LitElement {
   @property({ type: String })
   text: string | null = null;
 
+  /** Names the arrows for a screen reader instead of `text`. Not drawn. */
+  @property({ type: String })
+  label = '';
+
   @property({ type: Boolean, attribute: 'in-line' })
   inLine = false;
 
@@ -109,12 +115,14 @@ export class SciFiWheel extends LitElement {
   noWrap = false;
 
   protected override render(): TemplateResult {
+    const name = this.label || this.text || '';
     return html`
       <div class="container">
         <div class="core ${this.inLine ? 'inline' : ''}">
           <sf-button
             class="up"
             icon="mdi:menu-up-outline"
+            label=${joinLabel(name, msg('Increase'))}
             @button-click=${(e: Event) => this.__click(e, 'up')}
             ?disabled=${this.disabled}
           ></sf-button>
@@ -124,6 +132,7 @@ export class SciFiWheel extends LitElement {
           <sf-button
             class="down"
             icon="mdi:menu-down-outline"
+            label=${joinLabel(name, msg('Decrease'))}
             @button-click=${(e: Event) => this.__click(e, 'down')}
             ?disabled=${this.disabled}
           ></sf-button>

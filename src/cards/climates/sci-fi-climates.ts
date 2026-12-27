@@ -258,6 +258,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     const cells = floors.map(floor => {
       return {
         id: floor.floor_id,
+        name: floor.name,
         state: this._active_floor_id === floor.floor_id ? 'on' : 'off',
         selected: this._active_floor_id === floor.floor_id,
         active: this.__isFloorActive(floor.floor_id, excluded) ? 'on' : 'off',
@@ -311,6 +312,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     const cells = areas.map(area => {
       return {
         id: area.area_id,
+        name: area.name,
         state: this._active_area_id === area.area_id ? 'on' : 'off',
         selected: this._active_area_id === area.area_id,
         active: this.__isAreaActive(area.area_id, excluded) ? 'on' : 'off',

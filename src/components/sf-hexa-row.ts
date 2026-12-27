@@ -1,10 +1,14 @@
-import { LitElement, css, html, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { bareButtonStyles } from '../styles/bare-button.js';
 import { sciFiCommonStyles } from '../styles/common.js';
+import { preventHeldEnter } from './buttons/sf-button.js';
 import './sf-hexa-tile.js';
 
 export interface HexaCell {
   id: string;
+  /** What a screen reader and the tooltip call the cell. */
+  name: string;
   state: string;
   selected: boolean;
   active: string;
@@ -15,6 +19,7 @@ export interface HexaCell {
 export class SciFiHexaRow extends LitElement {
   static override styles = [
     sciFiCommonStyles,
+    bareButtonStyles,
     css`
       :host {
         display: flex;
@@ -47,6 +52,16 @@ export class SciFiHexaRow extends LitElement {
           var(--sf-bg-secondary, rgba(255, 255, 255, 0.04))
         );
       }
+      .cell {
+        display: flex;
+      }
+      .cell:focus-visible {
+        outline: none;
+      }
+      .cell:focus-visible sf-hexa-tile {
+        --sf-hexa-border-width: 10px;
+        --sf-hexa-border: var(--sf-primary);
+      }
       sf-hexa-tile {
         --sf-hexa-width: var(--row-hexa-width);
       }
@@ -75,16 +90,25 @@ export class SciFiHexaRow extends LitElement {
 
   protected override render(): TemplateResult | TemplateResult[] {
     return this.cells.map((cell) => {
-      return html`<sf-hexa-tile
-        active-tile
-        state="${cell.state}"
-        class="${cell.selected ? 'selected' : ''}"
+      return html`<button
+        type="button"
+        class="cell bare"
+        aria-label=${cell.name}
+        title=${cell.name}
+        aria-current=${cell.selected ? 'true' : nothing}
         @click="${() => this.__onCellSelect(cell)}"
+        @keydown=${preventHeldEnter}
       >
-        <div class="item-icon ${cell.active}">
-          <sf-icon .icon=${cell.icon}></sf-icon>
-        </div>
-      </sf-hexa-tile>`;
+        <sf-hexa-tile
+          active-tile
+          state="${cell.state}"
+          class="${cell.selected ? 'selected' : ''}"
+        >
+          <span class="item-icon ${cell.active}">
+            <sf-icon aria-hidden="true" .icon=${cell.icon}></sf-icon>
+          </span>
+        </sf-hexa-tile>
+      </button>`;
     });
   }
 

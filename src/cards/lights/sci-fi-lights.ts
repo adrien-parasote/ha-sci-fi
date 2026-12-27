@@ -11,7 +11,7 @@ import { DOMAIN } from '../../types/domains.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
-import { floorNavStyles } from '../../styles/floor-nav.js';
+import { floorNavStyles, renderNavHexa } from '../../components/nav-hexa.js';
 import type { SciFiLightsConfig } from './config.js';
 import type { HassFloor, HassArea, HassEntityEntry, HomeAssistantExt } from '../../types/ha.js';
 import { fireHassAction } from '../../utils/action.js';
@@ -31,10 +31,6 @@ import { lightStyles } from './styles.js';
 import { ENTITY_ID } from '../../types/entity-ids.js';
 
 const TAG = 'sci-fi-lights';
-
-// SVG hexagon points (pointy-top, portrait orientation)
-const HEXA_BG = '66,2 130,42 130,122 66,162 2,122 2,42';
-const HEXA_BORDER = '66,4 128,43 128,121 66,160 4,121 4,43';
 
 // Default icon fallbacks
 const DEFAULT_FLOOR_ICON = 'mdi:floor-plan';
@@ -228,25 +224,16 @@ export class SciFiLightsCard extends SciFiBaseCard {
     const isActive = getAreasByFloor(this.hass, floor.floor_id).some(a =>
       hasActiveLights(this.hass, a.area_id, this._ignoredIds)
     );
-    const icon = floor.icon ?? DEFAULT_FLOOR_ICON;
 
-    return html`
-      <div
-        class="floor-hexa"
-        data-selected="${isSelected}"
-        data-active="${isActive}"
-        title="${floor.name}"
-        @click="${() => this._selectFloor(floor.floor_id)}"
-      >
-        <svg viewBox="0 0 132 164">
-          <polygon class="hexa-bg" points="${HEXA_BG}" />
-          <polygon class="hexa-border" points="${HEXA_BORDER}" />
-        </svg>
-        <div class="hexa-content">
-          <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
-        </div>
-      </div>
-    `;
+    return renderNavHexa({
+      className: 'floor-hexa',
+      name: floor.name,
+      icon: floor.icon ?? DEFAULT_FLOOR_ICON,
+      isSelected,
+      isActive,
+      connection: this.hass.connection,
+      onSelect: () => this._selectFloor(floor.floor_id),
+    });
   }
 
   // ── Floor info bar ───────────────────────────────────────────────────────────
@@ -286,26 +273,19 @@ export class SciFiLightsCard extends SciFiBaseCard {
     const isSelected = area.area_id === this._activeAreaId;
     // Active = ≥1 light ON in this area
     const isActive = hasActiveLights(this.hass, area.area_id, this._ignoredIds);
-    const icon = area.icon ?? DEFAULT_AREA_ICON;
     const isOdd = idx % 2 === 1;
 
     return html`
       <div class="area-row ${isOdd ? 'row-odd' : ''}">
-        <div
-          class="area-hexa"
-          data-selected="${isSelected}"
-          data-active="${isActive}"
-          title="${area.name}"
-          @click="${() => this._selectArea(area.area_id)}"
-        >
-          <svg viewBox="0 0 132 164">
-            <polygon class="hexa-bg" points="${HEXA_BG}" />
-            <polygon class="hexa-border" points="${HEXA_BORDER}" />
-          </svg>
-          <div class="hexa-content">
-            <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
-          </div>
-        </div>
+        ${renderNavHexa({
+          className: 'area-hexa',
+          name: area.name,
+          icon: area.icon ?? DEFAULT_AREA_ICON,
+          isSelected,
+          isActive,
+          connection: this.hass.connection,
+          onSelect: () => this._selectArea(area.area_id),
+        })}
         <!-- Connector: visible=selected, bright=active -->
         <div class="h-separator ${isSelected ? 'show' : ''}">
           <div class="sep-circle ${isActive ? 'active' : ''}"></div>

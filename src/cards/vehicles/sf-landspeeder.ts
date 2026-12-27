@@ -332,6 +332,7 @@ export class SciFiLandspeeder extends LitElement {
             ${locationGps?.latitude !== null && locationGps?.latitude !== undefined ? html`
               <sf-button
                 icon="mdi:open-in-new"
+                label="${msg('Open in maps')}"
                 @button-click="${() => this._openLocation(locationGps.latitude, locationGps.longitude)}"
               ></sf-button>
             ` : nothing}

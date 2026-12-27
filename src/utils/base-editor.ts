@@ -9,7 +9,7 @@
  *  - getLabel(key)        — i18n label dictionary (80+ keys)
  */
 
-import { msg, updateWhenLocaleChanges } from '@lit/localize';
+import { msg, str, updateWhenLocaleChanges } from '@lit/localize';
 import { LitElement, html, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { HomeAssistantExt } from '../types/ha.js';
@@ -50,6 +50,8 @@ export function sharedEditorLabels(): Record<string, string> {
     'text-power-outage-memory': msg('Power outage memory'),
     'text-other-sensor': msg('Others sensors'),
     'edit-section-title': msg('Edit'),
+    'action-back': msg('Back'),
+    'action-delete': msg('Delete'),
     'input-entities-to-exclude': msg('Entities to exclude'),
     'input-icon': msg('Icon'),
     'input-weather-alert-entity-id': msg('Weather alert entity id'),
@@ -180,6 +182,11 @@ export abstract class SciFiBaseEditor extends LitElement {
   getLabel(key: string): string {
     const labels: Record<string, string> = { ...sharedEditorLabels(), ...this.cardLabels };
     return (key in labels ? labels[key] : '') ?? '';
+  }
+
+  /** What the button beside a person or an entity does: hide it when it is shown, else show it. */
+  protected toggleLabel(name: string, shown: boolean): string {
+    return shown ? msg(str`Hide ${name}`) : msg(str`Show ${name}`);
   }
 
   /**

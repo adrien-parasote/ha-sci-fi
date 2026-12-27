@@ -1318,6 +1318,22 @@
       "transition": "none !important",
       "scroll-behavior": "auto !important"
     },
+    ".bare": {
+      "appearance": "none",
+      "margin": "0",
+      "padding": "0",
+      "border": "none",
+      "background": "none",
+      "font": "inherit",
+      "color": "inherit",
+      "letter-spacing": "inherit",
+      "text-transform": "inherit",
+      "text-align": "inherit",
+      "text-shadow": "inherit",
+      "cursor": "inherit",
+      "transition": "none",
+      "box-sizing": "content-box"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -1518,6 +1534,15 @@
       "stroke": "var(--sf-error)",
       "stroke-width": "2.5px",
       "filter": "drop-shadow(0 0 8px var(--sf-error))"
+    },
+    ".weather-tile:focus-visible": {
+      "outline": "none"
+    },
+    ".weather-tile:focus-visible .hexa-border": {
+      "stroke": "var(--sf-primary, #00d2ff)"
+    },
+    ".hexa-tile.weather-tile:focus-visible .hexa-border": {
+      "stroke-width": "5px"
     },
     ".hexa-tile.weather-tile[data-alert-level=\"yellow\"] .hexa-content sf-icon": {
       "--icon-color": "var(--sf-warning, #ffd60a)",
@@ -1815,6 +1840,22 @@
       "transition": "none !important",
       "scroll-behavior": "auto !important"
     },
+    ".bare": {
+      "appearance": "none",
+      "margin": "0",
+      "padding": "0",
+      "border": "none",
+      "background": "none",
+      "font": "inherit",
+      "color": "inherit",
+      "letter-spacing": "inherit",
+      "text-transform": "inherit",
+      "text-align": "inherit",
+      "text-shadow": "inherit",
+      "cursor": "inherit",
+      "transition": "none",
+      "box-sizing": "content-box"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -1893,6 +1934,13 @@
     ".floor-hexa:hover .hexa-border": {
       "stroke": "var(--sf-primary, #00d2ff)",
       "filter": "drop-shadow(0 0 5px var(--sf-primary, #00d2ff))"
+    },
+    ".floor-hexa:focus-visible": {
+      "outline": "none"
+    },
+    ".floor-hexa:focus-visible .hexa-border": {
+      "stroke": "var(--sf-primary, #00d2ff)",
+      "stroke-width": "5px"
     },
     ".floor-hexa .hexa-content": {
       "position": "absolute",
@@ -2090,6 +2138,13 @@
       "stroke": "var(--sf-primary, #00d2ff)",
       "stroke-width": "2.5px",
       "filter": "drop-shadow(0 0 7px var(--sf-primary, #00d2ff))"
+    },
+    ".area-hexa:focus-visible": {
+      "outline": "none"
+    },
+    ".area-hexa:focus-visible .hexa-border": {
+      "stroke": "var(--sf-primary, #00d2ff)",
+      "stroke-width": "5px"
     },
     ".area-hexa .hexa-content": {
       "position": "absolute",
@@ -3320,6 +3375,22 @@
       "transition": "none !important",
       "scroll-behavior": "auto !important"
     },
+    ".bare": {
+      "appearance": "none",
+      "margin": "0",
+      "padding": "0",
+      "border": "none",
+      "background": "none",
+      "font": "inherit",
+      "color": "inherit",
+      "letter-spacing": "inherit",
+      "text-transform": "inherit",
+      "text-align": "inherit",
+      "text-shadow": "inherit",
+      "cursor": "inherit",
+      "transition": "none",
+      "box-sizing": "content-box"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -3682,6 +3753,13 @@
     },
     ".source-hexa:hover:not([data-disabled=\"true\"]) .hexa-border": {
       "stroke": "var(--sf-glow-cyan, hsl(190, 100%, 50%))"
+    },
+    ".source-hexa:focus-visible": {
+      "outline": "none"
+    },
+    ".source-hexa:focus-visible .hexa-border": {
+      "stroke": "var(--sf-glow-cyan, hsl(190, 100%, 50%))",
+      "stroke-width": "4px"
     },
     ".source-hexa .hexa-content": {
       "position": "absolute",
@@ -4557,6 +4635,22 @@
       "transition": "none !important",
       "scroll-behavior": "auto !important"
     },
+    ".bare": {
+      "appearance": "none",
+      "margin": "0",
+      "padding": "0",
+      "border": "none",
+      "background": "none",
+      "font": "inherit",
+      "color": "inherit",
+      "letter-spacing": "inherit",
+      "text-transform": "inherit",
+      "text-align": "inherit",
+      "text-shadow": "inherit",
+      "cursor": "inherit",
+      "transition": "none",
+      "box-sizing": "content-box"
+    },
     ".header": {
       "display": "flex",
       "flex-direction": "row",
@@ -4635,6 +4729,13 @@
     ".floor-hexa:hover .hexa-border": {
       "stroke": "var(--sf-primary, #00d2ff)",
       "filter": "drop-shadow(0 0 5px var(--sf-primary, #00d2ff))"
+    },
+    ".floor-hexa:focus-visible": {
+      "outline": "none"
+    },
+    ".floor-hexa:focus-visible .hexa-border": {
+      "stroke": "var(--sf-primary, #00d2ff)",
+      "stroke-width": "5px"
     },
     ".floor-hexa .hexa-content": {
       "position": "absolute",

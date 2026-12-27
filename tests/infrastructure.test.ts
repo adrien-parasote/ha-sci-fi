@@ -12,9 +12,16 @@
 import { expect, describe, it } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import { blankComments } from './helpers/blank-comments.js';
+import { listSourceFiles } from './i18n/french-literals.js';
 
 const root = path.resolve(__dirname, '..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
+/** The names a source declares under a Lit decorator, which registers them as strings. */
+const decoratedNames = (source: string): string[] =>
+  [...source.matchAll(
+    /@(?:state|property|query\w*)\((?:[^()]|\([^()]*\))*\)\s+(?:(?:private|protected|public|override|readonly|accessor)\s+)*(\w+)/g
+  )].map((m) => m[1]!);
 const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
 
 describe('build pipeline', () => {
@@ -45,6 +52,22 @@ describe('build pipeline', () => {
     expect(pkg.scripts.lint).toContain('eslint');
     expect(pkg.scripts.lint).toContain('src/**/*.ts');
     expect(pkg.scripts.lint).toContain('tests/**/*.ts');
+  });
+
+  it('reads the decorated names of a source, whatever their options and modifiers', () => {
+    const source = "@state()\n  private __open = false;\n  @property({ type: Array, hasChanged: () => true })\n  override items = [];";
+    expect(decoratedNames(source)).toEqual(['__open', 'items']);
+  });
+
+  it('gives no decorated property a name that the production build shortens', () => {
+    // The build renames each `__name`, but not the string the decorator registers: such a
+    // property would change without the component being drawn again, in production only.
+    expect(read('rollup.config.mjs')).toContain('properties: { regex: /^__/ }');
+    const names = listSourceFiles(`${root}/`).flatMap((file) =>
+      decoratedNames(blankComments(read(file))).map((name) => `${file}: ${name}`)
+    );
+    expect(names.length).toBeGreaterThan(100);
+    expect(names.filter((n) => n.includes(': __'))).toEqual([]);
   });
 });
 

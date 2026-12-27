@@ -34,7 +34,7 @@ export class SciFiHexaTile extends LitElement {
       .hexa svg .border {
         fill: var(--sf-bg-tile, #101626);
         stroke: var(--custom-border);
-        stroke-width: 5px;
+        stroke-width: var(--sf-hexa-border-width, 5px);
         stroke-linejoin: round;
         transition: stroke 0.15s, filter 0.15s;
       }
@@ -59,7 +59,7 @@ export class SciFiHexaTile extends LitElement {
       }
       .item-on svg .border {
         stroke: var(--sf-primary, #00d2ff);
-        stroke-width: 2.5px;
+        stroke-width: var(--sf-hexa-border-width, 2.5px);
         filter: drop-shadow(0 0 6px var(--sf-primary, #00d2ff));
       }
       .item-on .item-content {

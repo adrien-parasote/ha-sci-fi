@@ -712,6 +712,7 @@ private _renderActions(v: SciFiVacuumEntry): TemplateResult {
         ${enabledActions.map((a) => html`
           <sf-button
             icon="${a.icon}"
+            label="${this._actionLabel(a.key)}"
             @button-click="${() => this._callAction(v.entity, a.key)}"
           ></sf-button>
         `)}
@@ -719,7 +720,8 @@ private _renderActions(v: SciFiVacuumEntry): TemplateResult {
       <div class="shortcuts">
         ${shortcuts.map((s, id) => html`
           <sf-button
-            icon="${s.icon ?? 'mdi:broom'}"
+            icon="${s.icon || 'mdi:broom'}"
+            label="${s.name || msg(str`Shortcut ${id + 1}`)}"
             @button-click="${() => this._callShortcut(v, id)}"
           ></sf-button>
         `)}
@@ -739,13 +741,13 @@ private _renderDevices(): TemplateResult {
 
   return html`
     <div class="devices">
-      <sf-button icon="mdi:chevron-left" @button-click="${this._prev}"></sf-button>
+      <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
       <div class="number">
         ${this.config.vacuums.map((_, id) => html`
           <div class="${id === this._vacuum_selected_id ? 'active' : ''}"></div>
         `)}
       </div>
-      <sf-button icon="mdi:chevron-right" @button-click="${this._next}"></sf-button>
+      <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
     </div>
   `;
 }

@@ -51,6 +51,7 @@ src/
     │   ├── sf-editor-dropdown-icon.ts  sf-editor-input.ts
     │   ├── sf-editor-multi-entity.ts   sf-editor-slider.ts
     │   └── sf-editor-source-list.ts
+    ├── nav-hexa.ts                 Hexagon of the floor navigation, a template (lights + water)
     ├── sf-circle-progress-bar.ts   Circular progress indicator
     ├── sf-dropdown.ts              Generic dropdown
     ├── sf-hexa-row.ts              Hexagonal tile row
@@ -135,6 +136,32 @@ deferred work, it is a rejected option.
 > `<sf-radiator>` and `<sf-landspeeder>` were listed here as shared public
 > interfaces. They have exactly one consumer each and are card-private as of
 > ADR-017 — see Spec 05 § Climates / Vehicles.
+
+### Shared buttons and keyboard access
+
+`sf-button`, `sf-button-card` and `sf-button-card-select` each draw one native `<button type="button">`
+in their shadow root (`delegatesFocus`), reset by `src/styles/bare-button.ts`. Focus, Enter, Space and
+`disabled` are the browser's.
+
+| Property | On | Effect |
+|---|---|---|
+| `label` | the three buttons | Name for a screen reader, and tooltip. Not drawn. **Required on every `sf-button`**, which draws only an icon. On the card buttons it is optional: without it the drawn title and text name the button, with it the name is `label: text` |
+| `current` | the three buttons | `aria-current="true"` — the button of the element shown, among a set |
+| `disabled` | the three buttons | Native `disabled`: out of the Tab order, no event |
+
+- **A held key acts once.** `preventHeldEnter` (`sf-button.ts`) ignores the repeats of a held Enter;
+  the hexagons drawn as native buttons (`sf-hexa-row`, `nav-hexa.ts`, the TV card, the weather tile) use it too.
+- **`sf-button-card-select`** opens a `role="menu"` list; the button carries `aria-haspopup="menu"` and
+  `aria-expanded`. Opening moves the focus to the first item. Arrow Up/Down go round, Home/End go to the ends,
+  Enter/Space choose, Escape closes and gives the focus back to the button, Tab closes and moves on. Pressing
+  the button of an open list closes it without choosing. The list also closes when its choices change or when
+  the button is disabled.
+- **`sf-hexa-row`** draws one `<button>` per `HexaCell`. `HexaCell.name` is required: it is the name and the
+  tooltip of the cell. The selected cell carries `aria-current`.
+- **`sf-wheel`** names its arrows `label: Increase` and `label: Decrease`; without `label`, `text` is used.
+  `label` is for a wheel that draws no `text`.
+- **No decorated property name starts with `__`**: the production build renames those, and the property then
+  stops triggering a render. `tests/infrastructure.test.ts` refuses one.
 
 ### HA Icon Picker API
 

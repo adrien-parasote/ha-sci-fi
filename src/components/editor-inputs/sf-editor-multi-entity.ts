@@ -8,7 +8,7 @@
  * Spec 10 § sf-editor-multi-entity
  */
 
-import { html, css, type TemplateResult } from 'lit';
+import { html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { editorChipsStyles } from '../../styles/editor-inputs-shared.js';
 import { SfEditorDropdownEntity, type EditorHassEntity } from './sf-editor-dropdown-entity.js';
@@ -68,28 +68,12 @@ export class SfEditorMultiEntity extends SfEditorDropdownEntity {
   }
 
   override render(): TemplateResult {
-    const hasValue = this.values.length > 0;
-    return html`
-      <div class="container ${this.icon ? 'has-icon' : ''} ${hasValue || this._open ? 'has-value' : ''} ${this._open ? 'open' : ''}">
-        ${this.values.length > 0
-          ? html`<div class="chips-row">${this._renderChips()}</div>`
-          : ''}
-        ${this.renderIcon()}
-        <div class="input-group">
-          <input
-            type="text"
-            .value="${this._filterQuery}"
-            placeholder=" "
-            ?disabled="${this.disabled}"
-            @focus="${this._onFocus}"
-            @blur="${this._onBlur}"
-            @input="${this._onInput}"
-          />
-          <label>${this.label}</label>
-        </div>
-      </div>
-      ${this._renderDropdown()}
-    `;
+    const chosen = this.values.length > 0;
+    return this._renderField(
+      this._filterQuery,
+      { icon: Boolean(this.icon), value: chosen || this._open },
+      chosen ? html`<div class="chips-row">${this._renderChips()}</div>` : nothing
+    );
   }
 }
 

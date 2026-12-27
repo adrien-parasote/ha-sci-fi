@@ -15,6 +15,8 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { msg } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
+import { isStandalone } from './sci-fi-hexa-tiles-quick-actions.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiHexaTilesConfig,
@@ -39,8 +41,6 @@ import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import { hexaTilesLabels, hexaTilesSectionIcons } from './labels.js';
 import { DOMAIN } from '../../types/domains.js';
-
-const ENTITY_KINDS = ['light', 'climate', 'vacuum', 'plug', 'switch'];
 
 /** Alert state colour fields — values are the HA state strings (e.g. "Vert", "Jaune"). */
 const ALERT_FIELDS: { field: 'state_green' | 'state_yellow' | 'state_orange' | 'state_red'; labelKey: string }[] = [
@@ -134,17 +134,16 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
         },
       }));
 
+    // Every domain of the house: the card counts the states of whichever one a tile names.
     const byDomain: Record<string, EditorHassEntity[]> = {};
-    for (const kind of ENTITY_KINDS) {
-      byDomain[kind] = allEntities
-        .filter(e => e.entity_id.startsWith(`${kind}.`))
-        .map(e => ({
-          entity_id: e.entity_id,
-          attributes: {
-            friendly_name: e.attributes['friendly_name'],
-            icon: e.attributes['icon'] as string | undefined,
-          },
-        }));
+    for (const e of allEntities) {
+      (byDomain[e.entity_id.split('.')[0]!] ??= []).push({
+        entity_id: e.entity_id,
+        attributes: {
+          friendly_name: e.attributes['friendly_name'],
+          icon: e.attributes['icon'] as string | undefined,
+        },
+      });
     }
     this._entitiesByDomain = byDomain;
   }
@@ -176,22 +175,22 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
     this._dispatchChange(newConfig);
   }
 
+  /** The domain goes with the switch while no entity is chosen: a tile that names a domain alone counts it. */
+  private _setStandalone(index: number, standalone: boolean): void {
+    const newConfig = this._getNewConfig<SciFiHexaTilesConfig>();
+    const tiles = (newConfig.tiles ?? []).map((tile, i) => {
+      if (i !== index) return tile;
+      const next = { ...tile, standalone };
+      return standalone && !tile.entity ? withKey(next, 'entity_kind', undefined) : next;
+    });
+    this._dispatchChange({ ...newConfig, tiles } as SciFiHexaTilesConfig);
+  }
+
+  /** Sets one key of a tile; an emptied value removes it. */
   private _updateTileField(index: number, field: string, value: unknown): void {
     const newConfig = this._getNewConfig<SciFiHexaTilesConfig>();
     const tiles = ([...(newConfig.tiles ?? [])].map(t => ({ ...t })) as unknown as SciFiHexaTileConfig[]);
-    tiles[index] = { ...tiles[index], [field]: value };
-    (newConfig as unknown as Record<string, unknown>)['tiles'] = tiles;
-    this._dispatchChange(newConfig);
-  }
-
-  /** Sets one key of a tile, or removes it when `value` is undefined. */
-  private _setTileKey(index: number, field: string, value: unknown): void {
-    const newConfig = this._getNewConfig<SciFiHexaTilesConfig>();
-    const tiles = [...(newConfig.tiles ?? [])].map(t => ({ ...t })) as unknown as Record<string, unknown>[];
-    const next: Record<string, unknown> = { ...tiles[index] };
-    if (value === undefined) delete next[field];
-    else next[field] = value;
-    tiles[index] = next;
+    tiles[index] = withKey(tiles[index], field, value);
     (newConfig as unknown as Record<string, unknown>)['tiles'] = tiles;
     this._dispatchChange(newConfig);
   }
@@ -199,7 +198,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
   /** FR-11: `pending_timeout` is written as a number; anything non-numeric removes it. */
   private _setPendingTimeout(index: number, raw: string): void {
     const n = Number(raw);
-    this._setTileKey(index, 'pending_timeout', raw.trim() !== '' && Number.isFinite(n) ? n : undefined);
+    this._updateTileField(index, 'pending_timeout', raw.trim() !== '' && Number.isFinite(n) ? n : undefined);
   }
 
   private _stateEntries(tile: SciFiHexaTileConfig): StateEntry[] {
@@ -209,7 +208,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
 
   /** The last entry removed takes `states` away (FR-12). */
   private _writeStates(index: number, entries: StateEntry[]): void {
-    this._setTileKey(index, 'states', entries.length > 0 ? Object.fromEntries(entries) : undefined);
+    this._updateTileField(index, 'states', entries.length > 0 ? Object.fromEntries(entries) : undefined);
   }
 
   private _addState(index: number, tile: SciFiHexaTileConfig): void {
@@ -373,6 +372,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
         <sf-editor-dropdown-entity
           element-id="weather_entity"
           kind="weather_entity"
+          required
           label="${this.getLabel('input-weather-entity')} ${this.getLabel('text-required')}"
           icon="mdi:weather-sunny"
           .value="${config.weather?.weather_entity ?? ''}"
@@ -452,16 +452,17 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
       <section>
         <h1>${this.getSectionTitle('section-title-entity')}</h1>
         <sf-toggle-switch
-          .checked="${tile.standalone ?? false}"
+          .checked="${isStandalone(tile)}"
           label="${this.getLabel('text-switch-hexa-standalone')}"
-          @sf-toggle-change="${(e: CustomEvent<{ checked: boolean }>) => this._updateTileField(index, 'standalone', e.detail.checked)}"
+          @sf-toggle-change="${(e: CustomEvent<{ checked: boolean }>) => this._setStandalone(index, e.detail.checked)}"
         ></sf-toggle-switch>
 
-        ${tile.standalone
+        ${isStandalone(tile)
           ? html`
             <sf-editor-dropdown-entity
               element-id="entity"
               kind="entity"
+              required
               label="${this.getLabel('section-title-entity')} ${this.getLabel('text-required')}"
               .value="${tile.entity ?? ''}"
               .items="${Object.values(this._entitiesByDomain).flat()}"
@@ -472,9 +473,10 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
             <sf-editor-dropdown
               element-id="entity_kind"
               kind="entity_kind"
+              required
               label="${this.getLabel('input-entity-kind')} ${this.getLabel('text-required')}"
               .value="${tile.entity_kind ?? ''}"
-              .items="${ENTITY_KINDS}"
+              .items="${Object.keys(this._entitiesByDomain).sort()}"
               @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateTileField(index, 'entity_kind', e.detail.value)}"
             ></sf-editor-dropdown>
             <sf-editor-multi-entity
@@ -564,7 +566,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
           kind="subtitle"
           label="${this.getLabel('input-subtitle')} ${this.getLabel('text-optional')}"
           .value="${tile.subtitle ?? ''}"
-          @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._setTileKey(index, 'subtitle', e.detail.value || undefined)}"
+          @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateTileField(index, 'subtitle', e.detail.value)}"
         ></sf-editor-input>
         <sf-editor-input
           element-id="pending_timeout"
@@ -581,7 +583,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
             .hass="${this.hass}"
             .value="${tile[field]}"
             @input-update="${(e: CustomEvent<{ value: SciFiHexaTileConfig['tap_action'] | null }>) =>
-              this._setTileKey(index, field, isEmptyAction(e.detail.value) ? undefined : e.detail.value)}"
+              this._updateTileField(index, field, isEmptyAction(e.detail.value) ? undefined : e.detail.value)}"
           ></sf-editor-action>
         `)}
         <p class="hint">${this.getLabel('hint-double-tap-delay')}</p>

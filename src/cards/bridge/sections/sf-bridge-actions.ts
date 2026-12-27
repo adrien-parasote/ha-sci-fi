@@ -49,7 +49,7 @@ export class SfBridgeActions extends LitElement {
 
   override render(): TemplateResult {
     if (!this.hass || !this.config?.items?.length) return html``;
-    const sectionIcon = this.config.icon ?? 'mdi:lightning-bolt';
+    const sectionIcon = this.config.icon || 'mdi:lightning-bolt';
 
     return html`
       <div class="bridge-section">
@@ -66,9 +66,9 @@ export class SfBridgeActions extends LitElement {
   }
 
   private _renderActionBtn(item: BridgeActionItem): TemplateResult {
-    const icon    = item.icon  ?? 'mdi:play';
-    const label   = item.name  ?? item.entity.split('.').pop() ?? '—';
-    const color   = item.color ?? 'var(--sf-primary, #00d2ff)';
+    const icon    = item.icon  || 'mdi:play';
+    const label   = item.name  || item.entity.split('.').pop() || '—';
+    const color   = item.color || 'var(--sf-primary, #00d2ff)';
     const loading = this._loading.has(item.entity);
     const absent = this.hass.states[item.entity] === undefined;
     if (absent) warnOnce('not-found', item.entity);
@@ -96,7 +96,7 @@ export class SfBridgeActions extends LitElement {
     if (this._loading.has(item.entity)) return;
 
     const [domain, service] = resolveActionService(item.entity);
-    const label = item.name ?? item.entity.split('.').pop() ?? '—';
+    const label = item.name || item.entity.split('.').pop() || '—';
 
     // Start loading state
     this._loading = new Set([...this._loading, item.entity]);

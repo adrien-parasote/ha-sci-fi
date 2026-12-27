@@ -4,13 +4,19 @@
  * Extends SfEditorInput. Accepts `items: any[]` via property binding only.
  * Dispatches 'input-update' on item selection (NOT on typing).
  * Typing only filters the visible list — it never dispatches.
+ * A value can be cleared from the menu, which dispatches '', unless the field is `required`.
  *
  * Spec 10 § sf-editor-dropdown
  */
 
-import { html, css, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
+import { html, css, nothing, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { msg } from '@lit/localize';
 import { SfEditorInput } from './sf-editor-input.js';
+
+/** Same as `max-height` of the menu. */
+const MENU_MAX_PX = 240;
+const MENU_GAP_PX = 4;
 
 @customElement('sf-editor-dropdown')
 export class SfEditorDropdown extends SfEditorInput {
@@ -18,10 +24,13 @@ export class SfEditorDropdown extends SfEditorInput {
   // without TypeScript inheritance conflicts when subclasses override items type.
   @property({ attribute: false }) items: unknown[] = [];
   @property({ attribute: 'disabled-filter', type: Boolean }) disabledFilter = false;
+  /** The configuration makes no sense without this value: the menu does not offer to clear it. */
+  @property({ type: Boolean }) required = false;
 
   @state() protected _open = false;
   @state() protected _filterQuery = '';
   protected _filteredItems: unknown[] = [];
+  private _closing?: ReturnType<typeof setTimeout>;
 
   static override styles: CSSResultGroup = [
     SfEditorInput.styles,
@@ -71,6 +80,15 @@ export class SfEditorDropdown extends SfEditorInput {
         display: block;
       }
 
+      /* In the top layer no accordion nor dialog cuts it; _placeMenu gives its place. */
+      .dropdown-menu:popover-open {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
       .dropdown-item {
         display: flex;
         flex-direction: row;
@@ -87,6 +105,11 @@ export class SfEditorDropdown extends SfEditorInput {
         background: var(--editor-accent-faint, rgba(0, 210, 255, 0.1));
       }
 
+      .clear-item {
+        color: var(--editor-text-secondary, rgba(224, 232, 255, 0.6));
+        font-style: italic;
+      }
+
       .dropdown-item .item-name {
         flex: 1;
         overflow: hidden;
@@ -100,7 +123,49 @@ export class SfEditorDropdown extends SfEditorInput {
     `,
   ];
 
+  override disconnectedCallback(): void {
+    clearTimeout(this._closing);
+    this._open = false;
+    this._followPage(false);
+    super.disconnectedCallback();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (changed.has('_open')) this._followPage(this._open);
+    this._placeMenu();
+  }
+
+  private _followPage(follow: boolean): void {
+    // Captured: the scroll of the dialog or panel that holds the editor does not bubble.
+    const listen = follow ? window.addEventListener : window.removeEventListener;
+    listen.call(window, 'scroll', this._placeMenu, true);
+    listen.call(window, 'resize', this._placeMenu);
+  }
+
+  /** Under the field, or above it when the window leaves more room there. */
+  private readonly _placeMenu = (): void => {
+    const menu = this.shadowRoot?.querySelector<HTMLElement>('.dropdown-menu');
+    const field = this.shadowRoot?.querySelector('.container')?.getBoundingClientRect();
+    if (!menu?.showPopover || !field) return;
+    if (!menu.matches(':popover-open')) menu.showPopover();
+    const below = window.innerHeight - field.bottom - 2 * MENU_GAP_PX;
+    const above = field.top - 2 * MENU_GAP_PX;
+    const up = below < Math.min(menu.scrollHeight, MENU_MAX_PX) && above > below;
+    menu.style.left = `${field.left}px`;
+    menu.style.width = `${field.width}px`;
+    menu.style.top = up ? 'auto' : `${field.bottom + MENU_GAP_PX}px`;
+    menu.style.bottom = up ? `${window.innerHeight - field.top + MENU_GAP_PX}px` : 'auto';
+    menu.style.maxHeight = `${Math.max(0, Math.min(MENU_MAX_PX, up ? above : below))}px`;
+  };
+
+  /** The field keeps the focus after a choice: a click is what opens the menu again. */
+  protected _onClick(): void {
+    if (!this._open && !this.disabled) this._onFocus();
+  }
+
   protected _onFocus(): void {
+    clearTimeout(this._closing);
     this._open = true;
     this._filterQuery = '';
     this._updateFilter();
@@ -108,7 +173,7 @@ export class SfEditorDropdown extends SfEditorInput {
 
   protected _onBlur(): void {
     // Delay to allow click events inside the dropdown to fire first
-    setTimeout(() => {
+    this._closing = setTimeout(() => {
       this._open = false;
     }, 150);
   }
@@ -162,25 +227,40 @@ export class SfEditorDropdown extends SfEditorInput {
     if (!this._open) return nothing;
     this._updateFilter();
     return html`
-      <div class="dropdown-menu ${this._open ? 'open' : ''}">
+      <div class="dropdown-menu ${this._open ? 'open' : ''}" popover="manual">
+        ${this.value && !this.required && !this._filterQuery ? this._renderClear() : nothing}
         ${this._filteredItems.map((item, i) => this._renderItem(item, i))}
       </div>
     `;
   }
 
-  override render(): TemplateResult {
-    const hasValue = this.value !== '' && this.value !== undefined;
-    const displayValue = this._open ? this._filterQuery : this.value;
+  private _renderClear(): TemplateResult {
     return html`
-      <div class="container ${this.icon ? 'has-icon' : ''} ${hasValue ? 'has-value' : ''} ${this._open ? 'open' : ''}">
+      <div
+        class="dropdown-item clear-item"
+        @mousedown="${(e: Event) => { e.preventDefault(); this._selectItem(''); }}"
+      >${msg('Clear')}</div>
+    `;
+  }
+
+  /** The field and its menu; `shown` is the text of the input, `before` what comes ahead of it. */
+  protected _renderField(
+    shown: string,
+    has: { readonly icon: boolean; readonly value: boolean },
+    before: TemplateResult | typeof nothing = nothing
+  ): TemplateResult {
+    return html`
+      <div class="container ${has.icon ? 'has-icon' : ''} ${has.value ? 'has-value' : ''} ${this._open ? 'open' : ''}">
+        ${before}
         ${this.renderIcon()}
         <div class="input-group">
           <input
             type="text"
-            .value="${displayValue}"
+            .value="${shown}"
             placeholder=" "
             ?disabled="${this.disabled}"
             @focus="${this._onFocus}"
+            @click="${this._onClick}"
             @blur="${this._onBlur}"
             @input="${this._onInput}"
           />
@@ -189,6 +269,13 @@ export class SfEditorDropdown extends SfEditorInput {
       </div>
       ${this._renderDropdown()}
     `;
+  }
+
+  override render(): TemplateResult {
+    return this._renderField(this._open ? this._filterQuery : this.value, {
+      icon: Boolean(this.icon),
+      value: Boolean(this.value),
+    });
   }
 }
 

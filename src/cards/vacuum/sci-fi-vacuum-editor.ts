@@ -14,6 +14,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiVacuumConfig,
@@ -90,7 +91,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     const vacuums = ([...(newConfig.vacuums ?? [])].map(v => ({ ...v })) as unknown as SciFiVacuumEntry[]);
     vacuums[vacuumIndex] = ({
       ...vacuums[vacuumIndex],
-      sensors: { ...(vacuums[vacuumIndex]!.sensors ?? {}), [field]: value },
+      sensors: withKey(vacuums[vacuumIndex]!.sensors, field, value),
     } as unknown as SciFiVacuumEntry);
     (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
     this._dispatchChange(newConfig);
@@ -107,7 +108,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     const vacuum = { ...vacuums[vacuumIndex] };
     const shortcuts = { ...(vacuum.shortcuts ?? {}) };
     const descriptions = [...(shortcuts.description ?? [])].map(d => ({ ...d }));
-    descriptions[shortcutIndex] = { ...descriptions[shortcutIndex], [field]: value } as unknown as (typeof descriptions)[0];
+    descriptions[shortcutIndex] = withKey(descriptions[shortcutIndex], field, value);
     shortcuts.description = descriptions;
     vacuum.shortcuts = shortcuts;
     vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
@@ -119,7 +120,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     const newConfig = this._getNewConfig<SciFiVacuumConfig>();
     const vacuums = ([...(newConfig.vacuums ?? [])].map(v => ({ ...v })) as unknown as SciFiVacuumEntry[]);
     const vacuum = { ...vacuums[vacuumIndex] };
-    vacuum.shortcuts = { ...(vacuum.shortcuts ?? {}), [field]: value };
+    vacuum.shortcuts = withKey(vacuum.shortcuts, field, value);
     vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
     (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
     this._dispatchChange(newConfig);
@@ -308,6 +309,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
           <sf-editor-dropdown-entity
             element-id="entity"
             kind="vacuum-entity"
+            required
             label="${this.getLabel('input-vacuum-entity')}"
             .value="${vacuum.entity ?? ''}"
             .items="${this._vacuumEntities}"
@@ -319,7 +321,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
         <sf-editor-accordion title="${this.getLabel('section-title-default-actions')}" icon="mdi:play">
           ${ACTION_KEYS.map(key => html`
             <sf-toggle-switch
-              .checked="${(vacuum as unknown as Record<string, unknown>)[key] === true}"
+              .checked="${(vacuum as unknown as Record<string, unknown>)[key] !== false}"
               label="${this.getLabel(ACTION_LABELS[key])}"
               @sf-toggle-change="${(e: CustomEvent<{ checked: boolean }>) => this._updateVacuumField(vi, key, e.detail.checked)}"
             ></sf-toggle-switch>

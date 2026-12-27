@@ -1,5 +1,6 @@
 import { html, css, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type { SciFiWaterManagementConfig } from './config.js';
@@ -102,7 +103,8 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
 
         <sf-editor-dropdown-icon
           label=${this.getLabel('input-default-icon')}
-          .value=${config.default_icon ?? 'mdi:water'}
+          ?required=${!config.default_icon}
+          .value=${live(config.default_icon || 'mdi:water')}
           element-id="default_icon"
           @input-update=${this._update}
         ></sf-editor-dropdown-icon>

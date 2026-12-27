@@ -12,6 +12,7 @@ import { html, type TemplateResult } from 'lit';
 import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiVehiclesConfig,
@@ -78,7 +79,7 @@ export class SciFiVehiclesEditor extends SciFiBaseEditor {
   ): void {
     const newConfig = this._getNewConfig<SciFiVehiclesConfig>();
     const vehicles = [...(newConfig.vehicles ?? [])].map(v => ({ ...v }));
-    vehicles[index] = { ...vehicles[index], [field]: value } as unknown as SciFiVehicleEntry;
+    vehicles[index] = withKey(vehicles[index], field, value);
     (newConfig as unknown as Record<string, unknown>)['vehicles'] = vehicles;
     this._dispatchChange(newConfig);
   }
@@ -114,6 +115,7 @@ export class SciFiVehiclesEditor extends SciFiBaseEditor {
         <sf-editor-dropdown-entity
           element-id="id"
           kind="vehicle-id"
+          required
           label="${this.getLabel('section-title-vehicle')}"
           icon="mdi:selection-ellipse-arrow-inside"
           .value="${vehicle.id ?? ''}"

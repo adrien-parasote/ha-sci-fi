@@ -78,7 +78,7 @@ export class SfBridgeAccess extends LitElement {
 
   override render(): TemplateResult {
     if (!this.hass || !this.config?.items?.length) return html``;
-    const sectionIcon = this.config.icon ?? 'mdi:door-closed';
+    const sectionIcon = this.config.icon || 'mdi:door-closed';
 
     return html`
       <div class="bridge-section">
@@ -91,7 +91,7 @@ export class SfBridgeAccess extends LitElement {
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
           const state = stateObj?.state ?? 'unavailable';
           const { cls, label, iconColor } = coverStateInfo(state);
-          const entryIcon = entry.icon ?? 'mdi:garage';
+          const entryIcon = entry.icon || 'mdi:garage';
 
           const lockEntity = entry.lock;
           const lockObj = lockEntity ? this.hass.states[lockEntity] : undefined;

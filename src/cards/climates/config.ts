@@ -1,5 +1,5 @@
 /**
- * Config types for the sci-fi-climates card.
+ * Config types and defaults for the sci-fi-climates card.
  * Field names match EXACTLY the v0.9.6 config-metadata.js schemas (ADR-005).
  * Source of truth: docs/specs/05_cards.md § YAML Config Contracts.
  *
@@ -55,3 +55,16 @@ export interface SciFiClimatesConfig extends SciFiBaseConfig {
   readonly mode_icons?: SciFiModeIconsConfig;        // ADR-005: missing in v1.0.0-wip
   readonly mode_colors?: SciFiModeColorsConfig;      // ADR-005: missing in v1.0.0-wip
 }
+
+/** What a state shows when the configuration says nothing of it, on the card and in its editor. */
+export const DEFAULT_STATE_ICONS: Readonly<Record<string, string>> = {
+  auto: 'sci:radiator-auto',
+  off: 'sci:radiator-off',
+  heat: 'sci:radiator-heat',
+};
+
+export const DEFAULT_STATE_COLORS: Readonly<Record<string, string>> = {
+  auto: '#669cd2',
+  off: '#6c757d',
+  heat: '#ff7f50',
+};

@@ -144,6 +144,7 @@ export class SciFiTVEditor extends SciFiBaseEditor {
             <!-- Entity selection (Required) -->
             <sf-editor-dropdown-entity
               element-id="entity"
+              required
               kind="media-player"
               .label=${html`${this.getLabel('input-media-player-entity')} ${this.getLabel('text-required')}`}
               icon="mdi:television"

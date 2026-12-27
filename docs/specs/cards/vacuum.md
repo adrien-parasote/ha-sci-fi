@@ -15,7 +15,7 @@
 | F-VAC-D02 | Sub-header: animated icon traversing card (CLEAN/RETURNING=moveAcross, DOCKED=rotate 90°, IDLE/ALERT=centered) — icon 40px, sub-header height 40px | ✅ This spec § _renderSubHeader(v) | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1507, TC-VACUUM-U-1508, TC-VACUUM-U-1509 |
 | F-VAC-D03 | Info sensors: `current_clean_area` + `current_clean_duration` — column cards with icon + value + unit + name, centered, duration rounded to integer minutes | ✅ This spec § _renderInfo(v) | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1510, TC-VACUUM-U-1511 |
 | F-VAC-D04 | Map: full-width `<img>` with border/radius; fallback text `msg('No map defined')` — fills all remaining space between info and actions via `flex: 1` | ✅ This spec § _renderMap(v) | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1512, TC-VACUUM-U-1513 |
-| F-VAC-D05 | Actions: `.default` row (sf-button for start/pause/stop/return_to_base only — **set_fan_speed excluded**) + `.shortcuts` row — pinned to bottom | ✅ This spec § _renderActions(v) | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1514, TC-VACUUM-U-1515, TC-VACUUM-U-1516, TC-VACUUM-U-1517, TC-VACUUM-U-1518 |
+| F-VAC-D05 | Actions: `.default` row (sf-button for start/pause/stop/return_to_base only — **set_fan_speed excluded**: `false` hides the header's fan speed) + `.shortcuts` row — pinned to bottom | ✅ This spec § _renderActions(v) | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1514, TC-VACUUM-U-1515, TC-VACUUM-U-1516, TC-VACUUM-U-1517, TC-VACUUM-U-1518 |
 | F-VAC-D06 | Device navigation: bottom bar with chevron-left/right + dot indicators (hidden if single vacuum) | ✅ This spec § _renderDevices() | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1519, TC-VACUUM-U-1520, TC-VACUUM-U-1521, TC-VACUUM-U-1522 |
 | F-VAC-D07 | Toast feedback on action success/failure via `<sf-toast>` | ✅ This spec § Service calls | tests/cards/vacuum/sci-fi-vacuum.test.ts :: TC-VACUUM-U-1523, test_O3_callAction_shows_error_toast_on_callService_rejection |
 | F-VAC-D08 | Extract CSS into `styles.ts` (stove/vehicle/plugs pattern) | ✅ This spec § styles.ts | tests/cards/vacuum/sci-fi-vacuum.test.ts :: IT-VACUUM-I-1503 |
@@ -555,7 +555,7 @@ private _renderHeader(v: SciFiVacuumEntry): TemplateResult {
     <div class="header">
       <div class="name">${name}</div>
       <div class="infoH">
-        ${fanSpeed ? html`
+        ${fanSpeed && v.set_fan_speed !== false ? html`
           <sf-dropdown
             icon="mdi:fan"
             text="${fanSpeed}"

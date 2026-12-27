@@ -15,6 +15,7 @@ import { html, type TemplateResult } from 'lit';
 import { msg } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type { SciFiWeatherConfig } from './config.js';
 import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
@@ -78,14 +79,11 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
     const { id, kind, value } = e.detail;
 
     if (kind === 'alert') {
-      newConfig.alert = { ...(newConfig.alert ?? { entity_id: '' }), [id]: value };
-    } else if (kind === 'chart') {
-      (newConfig as unknown as Record<string, unknown>)['chart_first_kind_to_render'] = chartKindOf(value);
-    } else {
-      (newConfig as unknown as Record<string, unknown>)[id] = value;
+      this._dispatchChange({ ...newConfig, alert: withKey(newConfig.alert, id, value) } as SciFiWeatherConfig);
+      return;
     }
-
-    this._dispatchChange(newConfig);
+    const [key, stored] = kind === 'chart' ? ['chart_first_kind_to_render', chartKindOf(value)] : [id, value];
+    this._dispatchChange(withKey(newConfig, key, stored));
   }
 
   protected override renderEditor(): TemplateResult {
@@ -100,6 +98,7 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
             <sf-editor-dropdown-entity
               element-id="weather_entity"
               kind="weather_entity"
+              required
               label="${this.getLabel('input-weather-entity')}"
               icon="mdi:city"
               .value="${config.weather_entity ?? ''}"

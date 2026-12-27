@@ -11,6 +11,7 @@
 import { html, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import {
   STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
@@ -66,14 +67,11 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
     const { id, kind, value } = e.detail;
 
     if (kind === 'sensor') {
-      newConfig.sensors = { ...(newConfig.sensors ?? {}), [id]: value };
-    } else if (kind === 'technical') {
-      (newConfig as unknown as Record<string, unknown>)[id] = parseFloat(value);
-    } else {
-      (newConfig as unknown as Record<string, unknown>)[id] = value;
+      newConfig.sensors = withKey(newConfig.sensors, id, value);
+      this._dispatchChange(newConfig);
+      return;
     }
-
-    this._dispatchChange(newConfig);
+    this._dispatchChange(withKey(newConfig, id, kind === 'technical' ? parseFloat(value) : value));
   }
 
   protected override renderEditor(): TemplateResult {
@@ -96,6 +94,7 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
         <h1>${this.getSectionTitle('section-title-config')}</h1>
         <sf-editor-dropdown-entity
           element-id="entity"
+          required
           kind="entity"
           label="${this.getLabel('input-stove-entity')}"
           icon="mdi:store-settings-outline"

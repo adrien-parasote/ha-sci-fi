@@ -13,7 +13,10 @@ import type { HomeAssistantExt } from '../../types/ha.js';
 import { DOMAIN } from '../../types/domains.js';
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
+import { DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS } from './config.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiClimatesConfig,
@@ -74,10 +77,7 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   private _updateHeader(e: CustomEvent<InputUpdateDetail>): void {
     const newConfig = this._getNewConfig<SciFiClimatesConfig>();
-    newConfig.header = {
-      ...(newConfig.header ?? {}),
-      [e.detail.id]: e.detail.value,
-    };
+    newConfig.header = withKey(newConfig.header, e.detail.id, e.detail.value);
     this._dispatchChange(newConfig);
   }
 
@@ -107,17 +107,15 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
     if (!this._editTarget) return;
     const newConfig = this._getNewConfig<SciFiClimatesConfig>();
     const group = e.detail.kind; // 'state_icons' | 'state_colors' | 'mode_icons' | 'mode_colors'
-    (newConfig as unknown as Record<string, unknown>)[group] = {
-      ...((newConfig as unknown as Record<string, unknown>)[group] ?? {}),
-      [e.detail.id]: e.detail.value,
-    };
+    const groups = newConfig as unknown as Record<string, object | undefined>;
+    groups[group] = withKey(groups[group], e.detail.id, e.detail.value);
     this._dispatchChange(newConfig);
   }
 
   private _renderStateRow(key: string): TemplateResult {
     const config = this.config as SciFiClimatesConfig;
-    const icon = (config.state_icons as Record<string, string> | undefined)?.[key] ?? '';
-    const color = (config.state_colors as Record<string, string> | undefined)?.[key] ?? '';
+    const icon = (config.state_icons as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_ICONS[key]!;
+    const color = (config.state_colors as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_COLORS[key]!;
     return html`
       <div class="row">
         <sf-editor-dropdown-icon
@@ -160,8 +158,11 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
     const config = this.config as SciFiClimatesConfig;
     const iconGroup = kind === 'state' ? 'state_icons' : 'mode_icons';
     const colorGroup = kind === 'state' ? 'state_colors' : 'mode_colors';
-    const icon = ((config as unknown as Record<string, unknown>)[iconGroup] as Record<string, string> | undefined)?.[key] ?? '';
-    const color = ((config as unknown as Record<string, unknown>)[colorGroup] as Record<string, string> | undefined)?.[key] ?? '';
+    const [defaultIcon, defaultColor] = kind === 'state' ? [DEFAULT_STATE_ICONS[key], DEFAULT_STATE_COLORS[key]] : [];
+    const configuredIcon = ((config as unknown as Record<string, unknown>)[iconGroup] as Record<string, string> | undefined)?.[key];
+    const icon = configuredIcon || (defaultIcon ?? '');
+    const color = ((config as unknown as Record<string, unknown>)[colorGroup] as Record<string, string> | undefined)?.[key]
+      || (defaultColor ?? '');
     const titleKey = `edit-section-${kind}-${key}-title`;
     return html`
       <div class="head">
@@ -176,7 +177,8 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
         kind="${iconGroup}"
         label="${this.getLabel('input-icon-' + key)} ${this.getLabel('text-required')}"
         icon="${icon}"
-        .value="${icon}"
+        ?required="${!configuredIcon}"
+        .value="${live(icon)}"
         style="--input-icon-color:${color};"
         @input-update="${this._updateEditTarget}"
       ></sf-editor-dropdown-icon>
@@ -194,7 +196,7 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   protected override renderEditor(): TemplateResult {
     const config = this.config as SciFiClimatesConfig;
-    const headerDisplay = config.header?.display ?? true;
+    const headerDisplay = config.header?.display ?? false;
     return html`
       <div class="card">
         <div class="container ${this._edit ? 'false' : 'true'}">

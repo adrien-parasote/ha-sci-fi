@@ -91,7 +91,7 @@ mode_colors:
 
 | Name | Type | Description | Default |
 |---|---|---|---|
-| `display` | Boolean | Show the season header bar | `true` |
+| `display` | Boolean | Show the season toggle in the header | `false` when omitted |
 | `message_winter_state` | String | Text displayed in heating season | |
 | `icon_winter_state` | String | Icon in heating season | `mdi:thermometer-chevron-up` |
 | `message_summer_state` | String | Text displayed in summer | |

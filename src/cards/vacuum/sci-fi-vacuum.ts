@@ -128,7 +128,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
       <div class="header">
         <div class="name">${name}</div>
         <div class="infoH">
-          ${fanSpeed ? html`
+          ${fanSpeed && v.set_fan_speed !== false ? html`
             <sf-dropdown
               icon="mdi:fan"
               text="${fanSpeed}"
@@ -252,7 +252,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
         <div class="shortcuts">
           ${shortcuts.map((s, id) => html`
             <sf-button
-              icon="${s.icon ?? 'mdi:broom'}"
+              icon="${s.icon || 'mdi:broom'}"
               @button-click="${() => this._callShortcut(v, id)}"
             ></sf-button>
           `)}
@@ -329,7 +329,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
     void this._callService(
       domain,
       service,
-      { entity_id: v.entity, command: sc.command ?? 'app_segment_clean', params: [{ segments: desc.segments }] },
+      { entity_id: v.entity, command: sc.command || 'app_segment_clean', params: [{ segments: desc.segments }] },
       msg('done')
     );
   }

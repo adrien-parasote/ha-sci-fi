@@ -343,11 +343,11 @@ describe('bridge.md — les faits qu\'il affirme sur le code', () => {
   it('la table de l\'éditeur n\'annonce pas de champ que l\'éditeur ne rend pas', () => {
     const editor = readFileSync(EDITOR_TS, 'utf8');
     // Six sections render an icon-section field; the Actions one does not.
-    const iconFields = [...editor.matchAll(/input-icon-section/g)].length;
-    expect(iconFields, 'témoin positif : l\'éditeur rend des champs icône de section').toBeGreaterThan(4);
+    const iconFields = [...editor.matchAll(/_renderSectionIcon\('\w+'/g)].length;
+    expect(iconFields, 'témoin positif : l\'éditeur rend des champs icône de section').toBe(6);
     const actionsFn = /_renderActionsSection\(\)[\s\S]*?\n {2}\}/.exec(editor);
     expect(actionsFn, 'témoin positif : la fonction existe').not.toBeNull();
-    expect(actionsFn![0]).not.toContain('input-icon-section');
+    expect(actionsFn![0]).not.toMatch(/input-icon-section|_renderSectionIcon/);
 
     const row = specLines.find((l) => l.startsWith('| **Actions** |'));
     expect(row, 'la ligne Actions existe').toBeDefined();

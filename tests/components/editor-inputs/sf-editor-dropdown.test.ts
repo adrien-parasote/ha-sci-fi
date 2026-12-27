@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
+import { afterEach, expect, describe, it, vi } from 'vitest';
 
 import '../../../src/components/editor-inputs/sf-editor-dropdown.js';
+import '../../../src/components/editor-inputs/sf-editor-dropdown-entity.js';
+import '../../../src/components/editor-inputs/sf-editor-dropdown-icon.js';
+import '../../../src/components/editor-inputs/sf-editor-multi-entity.js';
 import type { SfEditorDropdown } from '../../../src/components/editor-inputs/sf-editor-dropdown.js';
 
 async function createElement(
@@ -169,5 +172,145 @@ describe('sf-editor-dropdown', () => {
     // Non-string items always pass filter — all should render
     const dropItems = el.shadowRoot!.querySelectorAll('.dropdown-item');
     expect(dropItems.length).toBe(2);
+  });
+});
+
+const HA_LAMP = { entity_id: 'light.lamp', attributes: { friendly_name: 'Lamp' } };
+
+async function mountTag(tag: string, props: Record<string, unknown>): Promise<any> {
+  const el = document.createElement(tag) as any;
+  Object.assign(el, props);
+  document.body.appendChild(el);
+  await el.updateComplete;
+  return el;
+}
+
+const menuOf = (el: any): HTMLElement | null => el.shadowRoot.querySelector('.dropdown-menu');
+const inputOf = (el: any): HTMLInputElement => el.shadowRoot.querySelector('input');
+const clearOf = (el: any): HTMLElement | null => el.shadowRoot.querySelector('.clear-item');
+
+describe('the dropdown menu', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    document.body.replaceChildren();
+    for (const key of ['showPopover', 'matches', 'getBoundingClientRect'] as const) Reflect.deleteProperty(HTMLDivElement.prototype, key);
+  });
+
+  it.each([
+    ['sf-editor-dropdown', { items: ['a', 'b'] }],
+    ['sf-editor-dropdown-entity', { items: [HA_LAMP] }],
+    ['sf-editor-dropdown-icon', {}],
+    ['sf-editor-multi-entity', { items: [HA_LAMP] }],
+  ])('%s opens again on a click after a choice, the field having kept the focus', async (tag, props) => {
+    const el = await mountTag(tag, props);
+    inputOf(el).dispatchEvent(new FocusEvent('focus'));
+    await el.updateComplete;
+    el.shadowRoot.querySelector('.dropdown-item').dispatchEvent(new MouseEvent('mousedown'));
+    await el.updateComplete;
+    expect(menuOf(el)).toBeNull();
+    inputOf(el).click();
+    await el.updateComplete;
+    expect(menuOf(el)).not.toBeNull();
+  });
+
+  it('stays closed on the click of a disabled field', async () => {
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'], disabled: true });
+    inputOf(el).dispatchEvent(new MouseEvent('click'));
+    await el.updateComplete;
+    expect(menuOf(el)).toBeNull();
+  });
+
+  it('is not closed by the blur that came before it opened again', async () => {
+    vi.useFakeTimers();
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'] });
+    inputOf(el).dispatchEvent(new FocusEvent('focus'));
+    inputOf(el).dispatchEvent(new FocusEvent('blur'));
+    inputOf(el).dispatchEvent(new FocusEvent('focus'));
+    vi.advanceTimersByTime(200);
+    await el.updateComplete;
+    expect(menuOf(el)).not.toBeNull();
+  });
+
+  it.each([
+    ['sf-editor-dropdown', { items: ['a', 'b'], value: 'a' }],
+    ['sf-editor-dropdown-entity', { items: [HA_LAMP], value: 'light.lamp' }],
+    ['sf-editor-dropdown-icon', { value: 'mdi:home' }],
+  ])('%s clears its value from the menu', async (tag, props) => {
+    const el = await mountTag(tag, props);
+    const sent: unknown[] = [];
+    el.addEventListener('input-update', (e: CustomEvent) => sent.push(e.detail.value));
+    inputOf(el).click();
+    await el.updateComplete;
+    expect(clearOf(el)!.textContent).toBe('Clear');
+    clearOf(el)!.dispatchEvent(new MouseEvent('mousedown'));
+    await el.updateComplete;
+    expect(sent).toEqual(['']);
+    expect(inputOf(el).value).toBe('');
+    expect(menuOf(el)).toBeNull();
+  });
+
+  it('offers nothing to clear without a value, on a required field, or while typing', async () => {
+    for (const props of [{ value: '' }, { value: 'a', required: true }]) {
+      const el = await mountTag('sf-editor-dropdown', { items: ['a'], ...props });
+      inputOf(el).click();
+      await el.updateComplete;
+      expect(menuOf(el)).not.toBeNull();
+      expect(clearOf(el)).toBeNull();
+    }
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'], value: 'a' });
+    inputOf(el).click();
+    inputOf(el).value = 'a';
+    inputOf(el).dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    expect(clearOf(el)).toBeNull();
+  });
+
+  /** happy-dom has no popover and no layout: both are given here. */
+  function layout(field: { top: number }): { shown: number } {
+    const calls = { shown: 0 };
+    let open = false;
+    Object.assign(HTMLDivElement.prototype, {
+      showPopover() { calls.shown++; open = true; },
+      matches(selector: string) { return selector === ':popover-open' ? open : Element.prototype.matches.call(this, selector); },
+      getBoundingClientRect: () => ({ left: 30, width: 200, top: field.top, bottom: field.top + 40 }),
+    });
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600);
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    return calls;
+  }
+
+  it('is drawn in the top layer, under the field, and follows it on scroll', async () => {
+    const field = { top: 100 };
+    const calls = layout(field);
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'] });
+    inputOf(el).click();
+    await el.updateComplete;
+    const menu = menuOf(el)!;
+    expect(menu.getAttribute('popover')).toBe('manual');
+    expect(calls.shown).toBe(1);
+    expect([menu.style.left, menu.style.width, menu.style.top, menu.style.maxHeight]).toEqual(['30px', '200px', '144px', '240px']);
+    field.top = 60;
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(menu.style.top).toBe('104px');
+    expect(calls.shown).toBe(1);
+  });
+
+  it('opens above a field at the bottom of the window', async () => {
+    layout({ top: 540 });
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'] });
+    inputOf(el).click();
+    await el.updateComplete;
+    expect([menuOf(el)!.style.top, menuOf(el)!.style.bottom]).toEqual(['auto', '64px']);
+  });
+
+  it('stops following the page once closed or removed', async () => {
+    const off = vi.spyOn(window, 'removeEventListener');
+    const el = await mountTag('sf-editor-dropdown', { items: ['a'] });
+    inputOf(el).click();
+    await el.updateComplete;
+    off.mockClear();
+    el.remove();
+    expect(off.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(['scroll', 'resize']));
   });
 });

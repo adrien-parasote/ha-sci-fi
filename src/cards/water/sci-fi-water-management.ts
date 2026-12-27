@@ -476,7 +476,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   private _renderHeader(): TemplateResult {
-    const label = this.config.header_message ?? msg('Water Management');
+    const label = this.config.header_message || msg('Water Management');
     return html`
       <div class="header">
         <div class="info">

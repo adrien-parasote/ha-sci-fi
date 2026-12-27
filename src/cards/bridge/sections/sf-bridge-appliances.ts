@@ -41,7 +41,7 @@ export class SfBridgeAppliances extends LitElement {
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
-    const sectionIcon = this.config.icon ?? 'mdi:washing-machine';
+    const sectionIcon = this.config.icon || 'mdi:washing-machine';
 
     return html`
       <div class="bridge-section">

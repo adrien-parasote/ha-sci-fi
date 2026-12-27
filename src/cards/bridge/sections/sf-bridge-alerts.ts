@@ -44,7 +44,7 @@ export class SfBridgeAlerts extends LitElement {
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
-    const sectionIcon = this.config.icon ?? 'mdi:shield-alert';
+    const sectionIcon = this.config.icon || 'mdi:shield-alert';
 
     return html`
       <div class="bridge-section">
@@ -70,7 +70,7 @@ export class SfBridgeAlerts extends LitElement {
           const unusable = isUnusable(stateObj?.state);
           const isActive = stateObj?.state === 'on';
           // Use smoke-detector-variant icons (user spec)
-          const icon = entry.icon ?? (isActive
+          const icon = entry.icon || (isActive
             ? 'mdi:smoke-detector-variant-alert'
             : 'mdi:smoke-detector-variant');
 
@@ -123,7 +123,7 @@ export class SfBridgeAlerts extends LitElement {
           const state: string | undefined = stateObj?.state;
           const unusable = isUnusable(state);
           const isOn = state === 'on' || state === 'enabled';
-          const icon = entry.icon ?? toggleDefaultIcon(entry.entity);
+          const icon = entry.icon || toggleDefaultIcon(entry.entity);
           return html`
             <div class="toggle-row">
               <!-- Icon colored to match state -->

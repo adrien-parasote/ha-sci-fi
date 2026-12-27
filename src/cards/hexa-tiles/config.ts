@@ -29,7 +29,7 @@ export interface SciFiHexaTileStateStyle {
 export interface SciFiHexaTileConfig {
   readonly standalone?: boolean;
   readonly entity?: string;                  // ADR-005: was entity_id in v1.0.0-wip
-  readonly entity_kind?: string;             // domain type: light, climate, vacuum...
+  readonly entity_kind?: string;             // HA domain: light, cover, lock, vacuum...
   readonly entities_to_exclude?: readonly string[];
   readonly active_icon?: string;             // ADR-005: was icon in v1.0.0-wip
   readonly inactive_icon?: string;           // ADR-005: missing in v1.0.0-wip

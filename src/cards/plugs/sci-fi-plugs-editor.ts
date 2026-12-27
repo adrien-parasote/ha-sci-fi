@@ -17,10 +17,12 @@ import { html, type TemplateResult } from 'lit';
 import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
   SciFiPlugsConfig,
   SciFiPlugDevice,
+  SciFiPlugSensorEntry,
 } from './config.js';
 import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
 import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
@@ -90,7 +92,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
   private _updateDeviceField(index: number, field: string, value: string): void {
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
     const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
-    devices[index] = { ...devices[index], [field]: value } as unknown as SciFiPlugDevice;
+    devices[index] = withKey(devices[index], field, value);
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
   }
@@ -98,24 +100,18 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
   private _updateSensor(index: number, isPower: boolean, entityId: string): void {
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
     const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
-    const device = { ...devices[index] };
-    // Build new sensors record: remove existing power/energy entry, add new one
-    const existingSensors = { ...(device.sensors ?? {}) };
-    // Remove existing entry with same role
-    for (const [key, entry] of Object.entries(existingSensors)) {
-      if ((entry).power === isPower) {
-        delete existingSensors[key];
-      }
-    }
-    if (entityId) {
-      existingSensors[entityId] = {
-        show: true,
-        name: [msg('Energy'), msg('Power')][isPower ? 1 : 0],
-        power: isPower,
-      };
-    }
-    device.sensors = Object.keys(existingSensors).length > 0 ? existingSensors : undefined;
-    devices[index] = device as unknown as SciFiPlugDevice;
+    const device = { ...devices[index]! };
+    // Only the sensor the field shows is replaced, in its place: the field shows the first of its kind.
+    const shown = isPower ? this._getPowerSensorEntityId(device) : this._getEnergySensorEntityId(device);
+    if (shown === entityId) return;
+    const others = Object.entries(device.sensors ?? {}).filter(([id]) => id === shown || id !== entityId);
+    const chosen = { show: true, name: isPower ? msg('Power') : msg('Energy'), power: isPower };
+    const added: [string, SciFiPlugSensorEntry][] = entityId ? [[entityId, chosen]] : [];
+    const sensors = shown
+      ? others.flatMap(entry => (entry[0] === shown ? added : [entry]))
+      : [...others, ...added];
+    device.sensors = sensors.length > 0 ? Object.fromEntries(sensors) : undefined;
+    devices[index] = device;
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
   }
@@ -149,6 +145,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
         <sf-editor-dropdown-entity
           element-id="entity_id"
           kind="plug-switch"
+          required
           label="${this.getLabel('input-switch-entity')}"
           icon="mdi:devices"
           .value="${device.entity_id ?? ''}"

@@ -5,6 +5,8 @@ import { sciFiCommonStyles } from '../../styles/common.js';
 import '../../components/sf-wheel.js';
 import '../../components/buttons/sf-button-card-select.js';
 import { RADIATOR_SVG } from './radiator-svg.js';
+import { DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS } from './config.js';
+import { ownValue } from '../../components/sf-icon/icon-names.js';
 import { temperatureChoices } from './temperature-wheel.js';
 
 const STATE_CLIMATE_HEAT = 'heat';
@@ -23,9 +25,6 @@ const HASS_CLIMATE_PRESET_MODE_NONE = 'none';
 const HASS_CLIMATE_PRESET_MODE_EXTERNAL = 'external';
 const HASS_CLIMATE_PRESET_MODE_PROG = 'prog';
 const HASS_CLIMATE_PRESET_MODE_AUTO = 'auto';
-
-const FALLBACK_ICON = 'mdi:information-off-outline';
-const FALLBACK_COLOR = 'var(--sf-primary)';
 
 /**
  * Home Assistant reports preset modes with underscores (`comfort_1`), while the
@@ -69,6 +68,16 @@ function lookupModeStyle(
     if (Object.prototype.hasOwnProperty.call(map, key) && map[key]) return map[key];
   }
   return undefined;
+}
+
+/** The configured value of a state, its default, else those of `off`. */
+function stateStyle(
+  configured: Readonly<Record<string, string>> | undefined,
+  defaults: Readonly<Record<string, string>>,
+  state: string
+): string {
+  const own = (key: string) => ownValue(configured ?? {}, key) || ownValue(defaults, key);
+  return own(state) || own(STATE_CLIMATE_OFF)!;
 }
 
 @customElement('sf-radiator')
@@ -314,39 +323,23 @@ export class SciFiRadiator extends LitElement {
 
   /**
    * 05_cards.md §8 and climates.md TC-CLIMATES-U-005: a mode absent from `mode_icons` /
-   * `state_icons` falls back to the `off` STATE icon and colour — not to a
-   * generic placeholder, which is what the code did for every unmapped mode.
+   * `mode_colors`, like a state with neither value nor default, shows the `off` STATE icon
+   * and colour — not a generic placeholder.
    */
   private __modeIcon(mode: string): string {
-    return (
-      lookupModeStyle(this.cardStyles?.mode?.icons, mode) ??
-      this.cardStyles?.state?.icons?.[STATE_CLIMATE_OFF] ??
-      FALLBACK_ICON
-    );
+    return lookupModeStyle(this.cardStyles?.mode?.icons, mode) ?? this.__stateIcon(STATE_CLIMATE_OFF);
   }
 
   private __modeColor(mode: string): string {
-    return (
-      lookupModeStyle(this.cardStyles?.mode?.colors, mode) ??
-      this.cardStyles?.state?.colors?.[STATE_CLIMATE_OFF] ??
-      FALLBACK_COLOR
-    );
+    return lookupModeStyle(this.cardStyles?.mode?.colors, mode) ?? this.__stateColor(STATE_CLIMATE_OFF);
   }
 
   private __stateIcon(state: string): string {
-    return (
-      this.cardStyles?.state?.icons?.[state] ??
-      this.cardStyles?.state?.icons?.[STATE_CLIMATE_OFF] ??
-      FALLBACK_ICON
-    );
+    return stateStyle(this.cardStyles?.state?.icons, DEFAULT_STATE_ICONS, state);
   }
 
   private __stateColor(state: string): string {
-    return (
-      this.cardStyles?.state?.colors?.[state] ??
-      this.cardStyles?.state?.colors?.[STATE_CLIMATE_OFF] ??
-      FALLBACK_COLOR
-    );
+    return stateStyle(this.cardStyles?.state?.colors, DEFAULT_STATE_COLORS, state);
   }
 
   private __displayRight(): TemplateResult {

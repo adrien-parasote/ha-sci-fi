@@ -57,7 +57,7 @@ export class SfBridgeAutomations extends LitElement {
 
   override render(): TemplateResult {
     if (!this.hass || !this.config?.items?.length) return html``;
-    const sectionIcon = this.config.icon ?? 'mdi:robot';
+    const sectionIcon = this.config.icon || 'mdi:robot';
 
     return html`
       <div class="bridge-section">
@@ -80,7 +80,7 @@ export class SfBridgeAutomations extends LitElement {
     const state: string | undefined = stateObj?.state;
     const unusable = isUnusable(state);
     const isOn = state === 'on' || state === 'enabled';
-    const icon = entry.icon ?? autoDefaultIcon(entry.entity);
+    const icon = entry.icon || autoDefaultIcon(entry.entity);
 
     return html`
       <div class="auto-row">
@@ -105,7 +105,7 @@ export class SfBridgeAutomations extends LitElement {
     // The value being set shows at once; an unusable entity shows none
     const value = unusable ? hassValue : this._localValues.get(entry.entity) ?? hassValue;
     const unit = entry.unit ?? '';
-    const icon = entry.icon ?? autoDefaultIcon(entry.entity);
+    const icon = entry.icon || autoDefaultIcon(entry.entity);
 
     return html`
       <div class="slider-row">

@@ -83,7 +83,7 @@ describe('SfEditorSourceList', () => {
     expect(received[0]!.detail.value[0].name).toBe('Novo');
   });
 
-  it('_updateSourceName converts string source to object with new name', async () => {
+  it('keeps a source written as text a text when it is renamed', async () => {
     const el = await createElement({
       elementId: 'sl4',
       values: ['StringSource'],
@@ -93,7 +93,7 @@ describe('SfEditorSourceList', () => {
 
     (el as any)._updateSourceName(0, 'Novo');
 
-    expect(received[0]!.detail.value[0]).toEqual({ name: 'Novo', action: 'none' });
+    expect(received[0]!.detail.value[0]).toBe('Novo');
   });
 
   it('_updateSourceAction updates action fields and preserves name', async () => {

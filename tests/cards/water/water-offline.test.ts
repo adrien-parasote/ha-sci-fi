@@ -232,13 +232,13 @@ describe('water history offline display', () => {
     expect(el._offlineRetryTimer).toBeNull();
   });
 
-  it('TC-WO-U-09: the sandbox never goes offline', async () => {
+  it('TC-WO-U-09: without hass nothing is loaded, waited for or offline', async () => {
     const el = document.createElement('sci-fi-water-management') as any;
     el.setConfig({ type: 'custom:sci-fi-water-management', filter_label: 'water' });
-    const p = el._fetchHistoryLogs();
-    await flush(600);
-    await p;
-    expect(el._historyOffline).toBe(false);
+    el.entityIds = ['switch.valve_1'];
+    await el._fetchHistoryLogs();
+    expect(vi.getTimerCount()).toBe(0);
+    expect([el._rawLogs, el._historyLogsLoading, el._historyOffline]).toEqual([[], false, false]);
   });
 
   it('TC-WO-U-10: the card specs state the offline behaviour', () => {

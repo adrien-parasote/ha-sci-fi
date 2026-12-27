@@ -83,7 +83,7 @@ export class SfBridgeAccess extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="${sectionIcon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Access')}
         </div>
         ${this.config.items.map(entry => {
@@ -117,7 +117,6 @@ export class SfBridgeAccess extends LitElement {
                   <sf-icon
                     icon="${entryIcon}"
                     style="--icon-color: ${iconColor};"
-                    .connection="${this.hass.connection}"
                   ></sf-icon>
                 </div>
                 <div class="access-info">
@@ -135,7 +134,7 @@ export class SfBridgeAccess extends LitElement {
                   title="${msg('Open')}"
                   @click="${() => this._openCover(entry.entity, entry.name)}"
                 >
-                  <sf-icon icon="mdi:arrow-up" .connection="${this.hass.connection}"></sf-icon>
+                  <sf-icon icon="mdi:arrow-up"></sf-icon>
                 </button>
 
                 <!-- Close button -->
@@ -145,7 +144,7 @@ export class SfBridgeAccess extends LitElement {
                   title="${msg('Close')}"
                   @click="${() => this._closeCover(entry.entity, entry.name)}"
                 >
-                  <sf-icon icon="mdi:arrow-down" .connection="${this.hass.connection}"></sf-icon>
+                  <sf-icon icon="mdi:arrow-down"></sf-icon>
                 </button>
 
                 <!-- Lock button: one click, no confirmation -->
@@ -161,7 +160,6 @@ export class SfBridgeAccess extends LitElement {
                     <sf-icon
                       icon="${lockIcon(lockState)}"
                       class="${lockCls}"
-                      .connection="${this.hass.connection}"
                     ></sf-icon>
                   </button>
                 ` : nothing}

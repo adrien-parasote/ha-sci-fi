@@ -62,7 +62,7 @@ export class SfBridgeAutomations extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="${sectionIcon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Automations')}
         </div>
         ${this.config.items.map(entry =>
@@ -88,7 +88,6 @@ export class SfBridgeAutomations extends LitElement {
         <sf-icon
           icon="${icon}"
           style="--icon-color: ${isOn ? 'var(--sf-accent-on, #00ff9d)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'}"
-          .connection="${this.hass.connection}"
         ></sf-icon>
         <span class="auto-name ${unusable ? 'toggle-unknown' : isOn ? 'toggle-on' : 'toggle-off'}">${entry.name}</span>
         ${renderSfToggle(unusable, isOn, () => this._toggle(entry.entity, isOn, entry.name))}
@@ -110,7 +109,7 @@ export class SfBridgeAutomations extends LitElement {
     return html`
       <div class="slider-row">
         <div class="slider-header">
-          <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${icon}"></sf-icon>
           <span class="auto-name">${entry.name}</span>
           <span class="slider-value">${unusable ? '--' : `${value}${unit ? `\u00a0${unit}` : ''}`}</span>
         </div>

@@ -24,10 +24,9 @@ All cards register as standard web components and are bound in `src/sci-fi.ts`.
 
 ## Components Hierarchy
 - **Icons (`sf-icon/`)**
-  - `sf-icon` → Renders MDI SVGs and custom sci-fi icons (internal element, used by built-in cards)
+  - `sf-icon` → Renders custom sci-fi icons, and `<ha-icon>` for an `mdi:` name (internal element, used by built-in cards)
   - `sci-icon` → Public-facing `<sci-icon>` element — same API as `sf-icon`, usable in any HA component (`sci:`, `sf:`, `mdi:` prefixes; CSS props: `--icon-width`, `--icon-height`, `--icon-color`)
   - `sf-iconset` → Registers `sci:` namespace via `window.customIconsets` (`<ha-icon>`) + `window.customIcons.sci` with `getIconList()`/`getIcon()` (`<ha-icon-picker>` search integration)
-  - `icon-cache` → LRU in-memory + IndexedDB fallback + HA native WebSocket bridge
 - **Inputs (`editor-inputs/`)**
   - `sf-editor-input` → Text/Number fields
   - `sf-editor-dropdown` / `sf-editor-dropdown-entity` / `sf-editor-dropdown-icon` → Selectors

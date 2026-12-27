@@ -327,7 +327,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
             }
           </div>
           <div class="status-badge">
-            <sf-icon .icon="${zoneIcon}" .connection="${this.hass.connection}"></sf-icon>
+            <sf-icon .icon="${zoneIcon}"></sf-icon>
           </div>
         </div>
         <div class="header-info">
@@ -441,7 +441,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
         <polygon class="hexa-border" points="66,4 128,43 128,121 66,160 4,121 4,43" />
       </svg>
       <span class="hexa-content">
-        <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon .icon="${icon}"></sf-icon>
         <span class="tile-label">${name}</span>
       </span>
     `;
@@ -546,8 +546,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
           <polygon class="hexa-border" points="66,4 128,43 128,121 66,160 4,121 4,43" />
         </svg>
         <div class="hexa-content">
-          ${mark ? html`<sf-icon class="tile-mark" .icon="${mark}" .connection="${this.hass.connection}"></sf-icon>` : nothing}
-          <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+          ${mark ? html`<sf-icon class="tile-mark" .icon="${mark}"></sf-icon>` : nothing}
+          <sf-icon .icon="${icon}"></sf-icon>
           <span class="tile-label">${name}</span>
           ${view.subtitle ? html`<span class="tile-subtitle" title="${view.subtitle}">${view.subtitle}</span>` : nothing}
         </div>

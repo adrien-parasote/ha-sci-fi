@@ -2,13 +2,10 @@
 import { nothing, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderNavHexa, type NavHexa } from '../../src/components/nav-hexa.js';
-import { makeMockHass } from '../fixtures/mock-hass.js';
 import { press } from '../helpers/keyboard.js';
 
-const { connection } = makeMockHass();
-
 function draw(props: Partial<NavHexa> = {}): HTMLButtonElement {
-  const hexa = { className: 'floor-hexa', name: 'Ground', icon: 'mdi:home', isSelected: false, isActive: false, connection, onSelect: vi.fn(), ...props };
+  const hexa = { className: 'floor-hexa', name: 'Ground', icon: 'mdi:home', isSelected: false, isActive: false, onSelect: vi.fn(), ...props };
   render(renderNavHexa(hexa), document.body);
   return document.body.querySelector('button')!;
 }
@@ -22,7 +19,7 @@ describe('a hexagon of the floor navigation', () => {
     const button = draw();
     expect([...button.classList]).toEqual(['floor-hexa', 'bare']);
     expect(['type', 'aria-label', 'title'].map((name) => button.getAttribute(name))).toEqual(['button', 'Ground', 'Ground']);
-    expect(button.querySelector('sf-icon')).toMatchObject({ icon: 'mdi:home', connection });
+    expect(button.querySelector('sf-icon')).toMatchObject({ icon: 'mdi:home' });
   });
 
   it.each([

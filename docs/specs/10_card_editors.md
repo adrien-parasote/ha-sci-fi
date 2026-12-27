@@ -935,7 +935,7 @@ Chaque section rend un `<sf-editor-dropdown-icon>` pour son icône, sauf
 | # | Anti-Pattern | Violation | Correct Behavior |
 |---|---|---|---|
 | 1 | Mutating `this.config` directly | `this.config.weather_entity = 'weather.home'` | Call `this._getNewConfig()` → modify clone → call `this._dispatchChange(clone)` |
-| 2 | Using `_dispatchConfigChanged(patch)` (base class) in editors | Partial patch loses other fields | Always use `_dispatchChange(completeNewConfig)` with the full config object |
+| 2 | Dispatching `config-changed` with a partial patch | Partial patch loses other fields | Always use `_dispatchChange(completeNewConfig)` with the full config object |
 | 3 | Listening to `toggle-change` event (main branch name) | `@toggle-change="${_onToggle}"` | Listen to `sf-toggle-change` and read `e.detail.checked` (not `e.detail.value`) |
 | 4 | Attribute binding for dynamic properties | `value="${expression}"` on `sf-editor-*` | Use property binding `.value="${expression}"` for all dynamic values (L016) |
 | 5 | Doing DOM manipulation in constructor | `this.style.setProperty(...)` in `constructor()` | Move to `firstUpdated()` or `willUpdate()` (L033) |

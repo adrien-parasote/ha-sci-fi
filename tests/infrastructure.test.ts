@@ -12,6 +12,7 @@
 import { expect, describe, it } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import { spawnSync } from 'node:child_process';
 import { blankComments } from './helpers/blank-comments.js';
 import { listSourceFiles } from './i18n/french-literals.js';
 
@@ -22,6 +23,13 @@ const decoratedNames = (source: string): string[] =>
   [...source.matchAll(
     /@(?:state|property|query\w*)\((?:[^()]|\([^()]*\))*\)\s+(?:(?:private|protected|public|override|readonly|accessor)\s+)*(\w+)/g
   )].map((m) => m[1]!);
+const filesUnder = (dir: string, extension: string): string[] =>
+  fs.readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(extension))
+    .map((file) => path.join(dir, file));
+/** The test file a stored snapshot file belongs to. */
+const testFileOf = (snap: string): string =>
+  path.join(root, path.dirname(snap), '..', path.basename(snap, '.snap'));
 const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
 
 describe('build pipeline', () => {
@@ -77,5 +85,35 @@ describe('continuous integration', () => {
     for (const step of ['npm ci', 'npm run typecheck', 'npm run lint', 'npm test', 'npm run build']) {
       expect(ci, `ci.yml must still run "${step}"`).toContain(step);
     }
+  });
+
+  it('fails a local run on a stored snapshot entry that no test asserts, as CI does', () => {
+    expect(blankComments(read('vitest.config.ts'))).toContain("update: 'none'");
+  });
+
+  // Run apart, and without CI: Vitest tells an entry nobody asserts by failing the file, never a test.
+  it('asserts each stored snapshot entry in a local run', () => {
+    const testFiles = filesUnder('tests', '.snap').map(testFileOf);
+    expect(testFiles).not.toHaveLength(0);
+    const run = spawnSync('npx', ['--no', '--', 'vitest', 'run', '--testTimeout=60000', ...testFiles], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, CI: '' },
+    });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+  }, 60_000);
+
+  // Vitest reads a snapshot file only through its test file: once that one is gone, nothing tells.
+  it('keeps no stored snapshot file whose test file is gone', () => {
+    const stored = filesUnder('tests', '.snap');
+    expect(stored).not.toHaveLength(0);
+    expect(stored.filter((snap) => !fs.existsSync(testFileOf(snap)))).toEqual([]);
+  });
+
+  it('names in the specs only snapshot files that are stored', () => {
+    const named = filesUnder('docs/specs', '.md').flatMap((spec) =>
+      [...read(spec).matchAll(/tests\/[\w./-]+\.snap\b/g)].map(([snap]) => ({ spec, snap })));
+    expect(named).not.toHaveLength(0);
+    expect(named.filter(({ snap }) => !fs.existsSync(path.join(root, snap)))).toEqual([]);
   });
 });

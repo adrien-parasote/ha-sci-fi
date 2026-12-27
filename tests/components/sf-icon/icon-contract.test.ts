@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 /**
  * Icon contract — docs/specs/icon-contract/spec.md.
- * TC-ICC-U-01 to 03, 05, 06, 09 and IT-ICC-I-01 to 03.
- * `ha-icon` is deliberately never defined in this file: sf-icon reads its
- * presence at render time, so mdi: icons take the cache path (IT-ICC-I-03).
+ * TC-ICC-U-01 to 03, 05, 06, 09 and IT-ICC-I-01 and 02.
+ * `ha-icon` is deliberately never defined in this file: an mdi: name is handed
+ * to it whether the page registered it or not (TC-ICC-U-06).
  */
-import { expect, describe, it, vi, beforeEach, afterEach } from 'vitest';
+import { expect, describe, it, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { html } from 'lit';
@@ -18,7 +18,6 @@ import { SfIcon } from '../../../src/components/sf-icon/sf-icon.js';
 import { SciIcon } from '../../../src/components/sf-icon/sci-icon.js';
 import { STATIC_ICON_NAMES } from '../../../src/components/sf-icon/icon-names.js';
 import WEATHER_ICONS from '../../../src/components/sf-icon/data/sf-weather-icons.js';
-import { clearMemCache, resolveIcon, ICON_NOT_FOUND } from '../../../src/components/sf-icon/icon-cache.js';
 
 const src = (p: string): string => readFileSync(join(process.cwd(), 'src/components', p), 'utf8');
 const WEATHER_KEYS = Object.keys(WEATHER_ICONS);
@@ -115,9 +114,7 @@ describe('TC-ICC-U-03 FR-3 SciIcon shape', () => {
   });
 });
 
-describe('TC-ICC-U-05 FR-3 class, loading state and warnings', () => {
-  beforeEach(() => clearMemCache());
-
+describe('TC-ICC-U-05 FR-3 class and warnings', () => {
   it('TC-ICC-U-05: both elements render their own svg class', async () => {
     const a = await mount<SfIcon>('sf-icon', 'sci:stove');
     const b = await mount<SciIcon>('sci-icon', 'sci:stove');
@@ -125,18 +122,6 @@ describe('TC-ICC-U-05 FR-3 class, loading state and warnings', () => {
     expect(a.querySelector('svg.sci-icon')).toBeNull();
     expect(b.querySelector('svg.sci-icon')).not.toBeNull();
     expect(b.querySelector('svg.sf-icon')).toBeNull();
-  });
-
-  it.each([
-    ['sf-icon', 'sf-icon'],
-    ['sci-icon', 'sci-icon'],
-  ])('TC-ICC-U-05: %s renders its loading class while the MDI fetch is pending', async (tag, cls) => {
-    const el = document.createElement(tag) as SfIcon;
-    el.icon = 'mdi:pending-one';
-    el.connection = { sendMessagePromise: () => new Promise(() => {}) };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    expect(el.querySelector(`svg.${cls}.${cls}--loading`)).not.toBeNull();
   });
 
   it.each([
@@ -150,33 +135,16 @@ describe('TC-ICC-U-05 FR-3 class, loading state and warnings', () => {
   });
 });
 
-describe('TC-ICC-U-06 FR-6 one registry request per connection', () => {
-  beforeEach(() => clearMemCache());
-
-  it('TC-ICC-U-06: icon-cache.ts header no longer claims a rate limiter', () => {
-    const header = src('sf-icon/icon-cache.ts').split('*/')[0]!;
-    expect(header.toLowerCase()).not.toContain('rate limiter');
-  });
-
-  it('TC-ICC-U-06: 10 concurrent lookups issue exactly one request', async () => {
-    const names = Array.from({ length: 10 }, (_, i) => `n${i}`);
-    const sendMessagePromise = vi.fn(async () => ({ resources: Object.fromEntries(names.map((n) => [n, `M${n}`])) }));
-    const connection = { sendMessagePromise } as any;
-    const out = await Promise.all(names.map((n) => resolveIcon(connection, `mdi:${n}`, n)));
-    expect(sendMessagePromise).toHaveBeenCalledTimes(1);
-    expect(out).toEqual(names.map((n) => `M${n}`));
-  });
-
-  it('TC-ICC-U-06: a rejected request is retried by the next call', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const sendMessagePromise = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('down'))
-      .mockResolvedValueOnce({ resources: { later: 'M1' } });
-    const connection = { sendMessagePromise } as any;
-    expect(await resolveIcon(connection, 'mdi:later', 'later')).toBe(ICON_NOT_FOUND);
-    expect(await resolveIcon(connection, 'mdi:later', 'later')).toBe('M1');
-    expect(sendMessagePromise).toHaveBeenCalledTimes(2);
+describe('TC-ICC-U-06 FR-6 an mdi: name goes to ha-icon', () => {
+  it.each(['sf-icon', 'sci-icon'])('TC-ICC-U-06: %s hands it over from the first draw, without a registered ha-icon', async (tag) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(customElements.get('ha-icon')).toBeUndefined();
+    const el = document.createElement(tag) as SfIcon;
+    el.icon = 'mdi:home';
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect([...el.children].map((child) => [child.localName, (child as SfIcon).icon])).toEqual([['ha-icon', 'mdi:home']]);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 
@@ -203,15 +171,6 @@ describe('TC-ICC-U-09 FR-1.1 foreign window.customIcons objects are never render
     el.remove();
   });
 
-  it('TC-ICC-U-01: the mdi registry read is by own string key (constructor, __proto__)', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    clearMemCache();
-    const connection = { sendMessagePromise: vi.fn(async () => ({ resources: { real: 'M1' } })) } as any;
-    expect(await resolveIcon(connection, 'mdi:constructor', 'constructor')).toBe(ICON_NOT_FOUND);
-    expect(await resolveIcon(connection, 'mdi:__proto__', '__proto__')).toBe(ICON_NOT_FOUND);
-    expect(await resolveIcon(connection, 'mdi:real', 'real')).toBe('M1');
-  });
-
   it('TC-ICC-U-09: a prefix holding a string (not an object) falls back', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     (window as any).customIcons.xstr = 'abc';
@@ -219,14 +178,6 @@ describe('TC-ICC-U-09 FR-1.1 foreign window.customIcons objects are never render
     expect(el.querySelector('path')!.getAttribute('d')).toContain(FALLBACK_D);
     el.remove();
     delete (window as any).customIcons.xstr;
-  });
-
-  it('TC-ICC-U-01: an empty or non-string registry value is not an icon', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    clearMemCache();
-    const connection = { sendMessagePromise: vi.fn(async () => ({ resources: { empty: '', obj: {} } })) } as any;
-    expect(await resolveIcon(connection, 'mdi:empty', 'empty')).toBe(ICON_NOT_FOUND);
-    expect(await resolveIcon(connection, 'mdi:obj', 'obj')).toBe(ICON_NOT_FOUND);
   });
 
   it('TC-ICC-U-09: the real weather icon still renders animated', async () => {
@@ -260,26 +211,5 @@ describe('IT-ICC-I-02 picker path as HA drives it', () => {
     await dd.updateComplete;
     const sci = (dd.items as string[]).filter((i) => i.startsWith('sci:'));
     expect([...sci].sort()).toEqual(STATIC_ICON_NAMES.map((n) => `sci:${n}`).sort());
-  });
-});
-
-describe('IT-ICC-I-03 shared registry request through the elements', () => {
-  beforeEach(() => clearMemCache());
-
-  it('IT-ICC-I-03: two sf-icon mdi elements on one connection send one request and render paths', async () => {
-    const sendMessagePromise = vi.fn(async () => ({ resources: { alpha: 'MA', beta: 'MB' } }));
-    const connection = { sendMessagePromise } as any;
-    const mk = async (name: string): Promise<SfIcon> => {
-      const el = document.createElement('sf-icon') as SfIcon;
-      el.icon = `mdi:${name}`;
-      el.connection = connection;
-      document.body.appendChild(el);
-      return el;
-    };
-    const els = await Promise.all([mk('alpha'), mk('beta')]);
-    await new Promise((r) => setTimeout(r, 30));
-    await Promise.all(els.map((e) => e.updateComplete));
-    expect(sendMessagePromise).toHaveBeenCalledTimes(1);
-    expect(els.map((e) => e.querySelector('path')!.getAttribute('d'))).toEqual(['MA', 'MB']);
   });
 });

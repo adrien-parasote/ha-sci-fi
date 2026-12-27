@@ -324,7 +324,7 @@ export class SciFiTVCard extends SciFiBaseCard {
         <!-- Mute button row -->
         <div class="mute-row">
           <button class="mute-btn" data-key="volume_mute" ?disabled="${!vm.isOn}" @click="${() => this._handleMuteClick()}">
-            <sf-icon icon="mdi:volume-off" .connection="${this.hass.connection}"></sf-icon>
+            <sf-icon icon="mdi:volume-off"></sf-icon>
           </button>
         </div>
       </div>
@@ -344,7 +344,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       ] as const
     ).map(([key, cls, icon]) => html`
       <button class="dpad-btn ${cls}" data-key="${key}" ?disabled="${!vm.isOn}" @click="${() => this._handleDpadClick(key)}">
-        <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}"></sf-icon>
       </button>
     `);
 

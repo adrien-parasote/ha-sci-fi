@@ -138,7 +138,7 @@ describe('base-editor', () => {
 
   // ── _dispatchChange ───────────────────────────────────────────────────────
 
-  it('TC-1004: _dispatchChange dispatches config-changed and syncs local config', () => {
+  it('TC-305, TC-1004: _dispatchChange dispatches config-changed and syncs local config', () => {
     const el = makeEl();
     el.setConfig({ type: 'custom:mock' });
     const received: CustomEvent[] = [];
@@ -159,35 +159,6 @@ describe('base-editor', () => {
     document.body.addEventListener('config-changed', () => { fired = true; });
     (el as any)._dispatchChange({ type: 'custom:mock' });
     expect(fired).toBe(true);
-  });
-
-  // ── _dispatchConfigChanged (deprecated compat) ─────────────────────────────
-
-  it('TC-305: _dispatchConfigChanged dispatches config-changed event', () => {
-    const el = makeEl();
-    el.setConfig({ type: 'custom:mock' });
-    let eventFired = false;
-    let detailConfig: any = null;
-    el.addEventListener('config-changed', (e: any) => {
-      eventFired = true;
-      detailConfig = e.detail.config;
-    });
-    (el as any)._dispatchConfigChanged({ type: 'custom:mock', title: 'New' });
-    expect(eventFired).to.be.true;
-    expect(detailConfig.title).to.equal('New');
-  });
-
-  it('_dispatchConfigChanged merges patch with existing config', () => {
-    const el = makeEl();
-    el.setConfig({ type: 'custom:mock', title: 'Base' } as unknown as SciFiBaseConfig);
-    const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-
-    (el as any)._dispatchConfigChanged({ extra: 'field' });
-
-    expect(received[0]!.detail.config.type).toBe('custom:mock');
-    expect(received[0]!.detail.config.title).toBe('Base');
-    expect(received[0]!.detail.config.extra).toBe('field');
   });
 
   // ── _getNewConfig ─────────────────────────────────────────────────────────

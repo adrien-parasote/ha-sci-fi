@@ -7,7 +7,6 @@
  */
 
 import { html, nothing, type TemplateResult } from 'lit';
-import type { HomeAssistantExt } from '../types/ha.js';
 import { preventHeldEnter } from './buttons/sf-button.js';
 
 export { floorNavStyles } from '../styles/floor-nav.js';
@@ -24,7 +23,6 @@ export interface NavHexa {
   readonly icon: string;
   readonly isSelected: boolean;
   readonly isActive: boolean;
-  readonly connection: HomeAssistantExt['connection'];
   readonly onSelect: () => void;
 }
 
@@ -46,7 +44,7 @@ export function renderNavHexa(hexa: NavHexa): TemplateResult {
         <polygon class="hexa-border" points="${HEXA_BORDER}" />
       </svg>
       <span class="hexa-content">
-        <sf-icon .icon="${hexa.icon}" .connection="${hexa.connection}"></sf-icon>
+        <sf-icon .icon="${hexa.icon}"></sf-icon>
       </span>
     </button>
   `;

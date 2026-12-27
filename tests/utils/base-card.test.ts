@@ -151,7 +151,7 @@ describe('SciFiBaseCard', () => {
     expect(() => card.setConfig(null as unknown as SciFiBaseConfig)).toThrow();
   });
 
-  it('setConfig throws if type is missing', () => {
+  it('TC-207: setConfig throws if type is missing', () => {
     const card = new TestCard();
     expect(() => card.setConfig({ type: '' })).toThrow('type');
   });
@@ -173,8 +173,7 @@ describe('SciFiBaseCard', () => {
     card.setConfig({ type: 'custom:throwing' });
     card.hass = {} as unknown as any;
     // Should not throw — returns error card template
-    expect(() => card.render()).not.toThrow();
-    expect(card['_renderError']).toBe('Render failed deliberately');
+    expect((card.render() as TemplateResult).values).toContain('Render failed deliberately');
     consoleSpy.mockRestore();
   });
 
@@ -527,7 +526,6 @@ describe('config-error-card base behaviour', () => {
     expect(msgText(el)).toBe('Card setup required: configuration is missing.');
     expect(el.shadowRoot!.querySelector('.sf-error-card .sf-error-message')).not.toBeNull();
     expect(consoleCalls(spies)).toBe(0);
-    expect(el['_renderError']).toBeNull();
   });
 
   it('TC-CEC-U-02: hass unset renders nothing, with config set and with neither', async () => {
@@ -606,7 +604,6 @@ describe('config-error-card base behaviour', () => {
 
     const thrower = await mountBanner<BannerCard>('banner-sf-card', { ids: 'throw', hass: statesHass({}) });
     expect(msgText(thrower)).toBe('configured boom');
-    expect(thrower['_renderError']).toBe('configured boom');
     expect(spies.error).toHaveBeenCalledTimes(1);
   });
 

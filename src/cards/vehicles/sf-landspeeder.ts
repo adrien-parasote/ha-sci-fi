@@ -326,7 +326,7 @@ export class SciFiLandspeeder extends LitElement {
     return html`
       <div class="top">
         <div class="component">
-          <sf-icon icon="mdi:map-marker" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="mdi:map-marker"></sf-icon>
           <div class="location">
             <div>${this._getLabel(location)}</div>
             ${locationGps?.latitude !== null && locationGps?.latitude !== undefined ? html`
@@ -342,7 +342,7 @@ export class SciFiLandspeeder extends LitElement {
           ` : nothing}
         </div>
         <div class="component">
-          <sf-icon icon="mdi:counter" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="mdi:counter"></sf-icon>
           ${mileage && !isNaN(Number(mileage)) ? html`<div>${Number(mileage).toLocaleString()} ${mileageUnit}</div>` : nothing}
         </div>
       </div>
@@ -388,7 +388,7 @@ export class SciFiLandspeeder extends LitElement {
     return html`
       <div class="lock">
         <div class="${isLocked ? '' : 'orange'}">
-          <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${icon}"></sf-icon>
           <div class="h-path"></div>
           <div class="circle"></div>
         </div>
@@ -416,12 +416,12 @@ export class SciFiLandspeeder extends LitElement {
           <div class="components">
             ${fuelAutonomy === null ? nothing : html`
             <div class="component">
-              <sf-icon icon="mdi:gas-station" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="mdi:gas-station"></sf-icon>
               <div>${fuelAutonomy}</div>
             </div>`}
             ${fuelQty === null ? nothing : html`
             <div class="component">
-              <sf-icon icon="mdi:fuel" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="mdi:fuel"></sf-icon>
               <div>${fuelQty}</div>
             </div>`}
           </div>
@@ -459,11 +459,11 @@ export class SciFiLandspeeder extends LitElement {
           <div class="h-path"></div>
           <div class="components">
             <div class="component">
-              <sf-icon icon="mdi:ev-station" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="mdi:ev-station"></sf-icon>
               <div>${batteryAutonomy ?? '--'}</div>
             </div>
             <div class="component">
-              <sf-icon icon="${batteryIcon}" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="${batteryIcon}"></sf-icon>
               <div>${rawBattery}%</div>
             </div>
           </div>
@@ -510,16 +510,16 @@ export class SciFiLandspeeder extends LitElement {
           <div class="h-path"></div>
           <div class="components">
             <div class="component">
-              <sf-icon icon="${chargeIcon}" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="${chargeIcon}"></sf-icon>
               <div>${chargeState ? this._getLabel(chargeState) : VEHICLE_CHARGE_STATES_UNAVAILABLE}</div>
             </div>
             <div class="component">
-              <sf-icon icon="${plugIcon}" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="${plugIcon}"></sf-icon>
               <div>${plugState ? this._getLabel(plugState) : '--'}</div>
             </div>
             ${isCharging && chargingTimeState ? html`
               <div class="component">
-                <sf-icon icon="mdi:update" .connection="${this.hass.connection}"></sf-icon>
+                <sf-icon icon="mdi:update"></sf-icon>
                 <div>${chargingTimeState.state} ${chargingTimeState.attributes?.unit_of_measurement ?? 'min'}</div>
               </div>
             ` : nothing}

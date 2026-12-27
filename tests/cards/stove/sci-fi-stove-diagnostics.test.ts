@@ -11,6 +11,7 @@ import '../../../src/components/sf-toast.js';
 import '../../../src/cards/stove/sci-fi-stove.js';
 import type { SciFiStoveCard } from '../../../src/cards/stove/sci-fi-stove.js';
 import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+import { withoutMdiDrawings } from '../../helpers/icon-markup.js';
 import { setLocale } from '../../../src/locales/localization.js';
 
 const CLIMATE = 'climate.poele';
@@ -69,15 +70,9 @@ async function mount(
 }
 
 const root = (el: SciFiStoveCard): ShadowRoot => el.shadowRoot!;
-const content = (el: SciFiStoveCard): string => normalize(root(el).querySelector('.content')!.innerHTML);
-const snapshotFile = path.join(__dirname, '__snapshots__', 'sci-fi-stove-diagnostics.test.ts.snap');
-/** FR-0: the pre-lot content, read from the committed snapshot (never rewritten). */
-function preLot(): string {
-  const snap = fs.readFileSync(snapshotFile, 'utf8');
-  const m = snap.match(/pre-lot content 1`\] = `"([\s\S]*)"`;/);
-  if (!m) throw new Error('pre-lot snapshot missing');
-  return m[1]!.replace(/\\`/g, '`').replace(/\\\\/g, '\\');
-}
+const content = (el: SciFiStoveCard): string => withoutMdiDrawings(normalize(root(el).querySelector('.content')!.innerHTML));
+/** FR-0: the content of the card before the diagnostics existed. */
+const preLot = (): string => withoutMdiDrawings(read('tests/fixtures/stove/content-without-diagnostics.html').trim());
 const noDiagnostics = (el: SciFiStoveCard) => {
   expect(root(el).querySelector('.diagnostics')).toBeNull();
   expect(root(el).querySelector('.diagnostic')).toBeNull();
@@ -116,7 +111,7 @@ describe('sci-fi-stove — diagnostics', () => {
 
   it('TC-SDG-U-00: pre-lot content', async () => {
     const el = await mount({}, baseStates());
-    expect(content(el)).toMatchSnapshot('pre-lot content');
+    expect(content(el)).toBe(preLot());
   });
 
   it('TC-SDG-U-01: the number-wheel mechanism lives in number-wheel.ts', async () => {
@@ -302,8 +297,6 @@ describe('sci-fi-stove — diagnostics', () => {
   it('TC-SDG-U-12: an unexpected domain is ignored', async () => {
     const warn = vi.spyOn(console, 'warn');
     const err = vi.spyOn(console, 'error');
-    // The card's own sf-icons warn about the mock connection; any other call counts.
-    const other = (spy: typeof warn) => spy.mock.calls.filter((c) => !String(c[0]).startsWith('[sf-icon]'));
     const el = await mount(
       { sensor_door: 'sensor.stove_door', sensor_alert: 'binary_sensor.stove_alert', sensor_error: 'switch.stove_error' },
       {
@@ -315,8 +308,8 @@ describe('sci-fi-stove — diagnostics', () => {
       IMPOSSIBLE,
     );
     noDiagnostics(el);
-    expect(other(warn)).toEqual([]);
-    expect(other(err)).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(err).not.toHaveBeenCalled();
   });
 
   it('TC-SDG-U-13: long texts are capped in title', async () => {

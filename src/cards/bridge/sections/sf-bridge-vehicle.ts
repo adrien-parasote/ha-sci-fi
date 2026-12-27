@@ -70,7 +70,6 @@ export class SfBridgeVehicle extends LitElement {
         <div class="bridge-section-title">
           <sf-icon
             icon="${this.config.icon || 'sci:landspeeder'}"
-            .connection="${this.hass.connection}"
           ></sf-icon>
           ${msg('Vehicle')}
         </div>
@@ -80,7 +79,6 @@ export class SfBridgeVehicle extends LitElement {
           <sf-icon
             icon="${vehicleIcon}"
             style="--icon-color: ${iconColor}; --icon-width: 48px; --icon-height: 48px;"
-            .connection="${this.hass.connection}"
           ></sf-icon>
 
           <!-- Right: power + status + name -->

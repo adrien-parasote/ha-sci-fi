@@ -89,7 +89,6 @@ N/A — No third-party APIs. Internal `hass` property only:
 - `this.hass.states[entity]` — sensor state reads
 - `this.hass.config?.unit_system?.temperature` — temperature unit (°C default)
 - `this.hass.config?.unit_system?.pressure` — pressure unit (Pa default)
-- `this.hass.connection` — passed to `sf-icon` for icon loading
 
  ### Tracked Concepts
 
@@ -371,7 +370,7 @@ private _renderStatus(text: string, status: string | undefined): TemplateResult 
   const label = STATUS_LABELS[resolved] ?? resolved.replaceAll('_', ' ');
   return html`
     <div class="status ${meta.color}">
-      <sf-icon icon="${meta.icon}" .connection="${this.hass.connection}"></sf-icon>
+      <sf-icon icon="${meta.icon}"></sf-icon>
       <div class="label">${text}:</div>
       <div class="stove-status">${label}</div>
     </div>

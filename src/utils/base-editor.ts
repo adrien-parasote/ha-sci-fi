@@ -151,15 +151,6 @@ export abstract class SciFiBaseEditor extends LitElement {
     );
   }
 
-  /**
-   * @deprecated Use _dispatchChange(completeNewConfig) instead.
-   * Kept for backward compatibility during migration.
-   */
-  protected _dispatchConfigChanged(patch: Partial<SciFiBaseConfig>): void {
-    const newConfig: SciFiBaseConfig = { ...this.config, ...patch };
-    this._dispatchChange(newConfig);
-  }
-
   // ─── Label lookup (Spec 10 — i18n; ADR-017 — per-card dictionaries) ─────────
 
   /**

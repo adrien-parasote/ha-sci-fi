@@ -488,7 +488,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
   private _renderIcon(iconName: string) {
     if (isWeatherIcon(iconName)) return weatherIcon(iconName);
-    return html`<sf-icon .icon=${'mdi:' + iconName} .connection=${this.hass?.connection}></sf-icon>`;
+    return html`<sf-icon .icon=${'mdi:' + iconName}></sf-icon>`;
   }
 
   private _renderChartSection(weatherEntity: any) {

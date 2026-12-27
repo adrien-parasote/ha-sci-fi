@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, rmSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, rmSync, mkdirSync, symlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, sep } from 'node:path';
@@ -475,6 +475,10 @@ describe('editor-inputs-theme — integration', () => {
       const tar = join(dir, 'src.tar');
       git('archive', '--format=tar', '-o', tar, baseCommit, 'src');
       execFileSync('tar', ['-xf', tar, '-C', dir]);
+      // No sheet compared here comes from the icons, and their old sources import a package the project no longer has.
+      const icons = join('src', 'components', 'sf-icon');
+      rmSync(join(dir, icons), { recursive: true });
+      symlinkSync(join(ROOT, icons), join(dir, icons));
       for (const [name, cls] of Object.entries(COMPONENTS)) {
         const mod = (await import(join(dir, 'src', 'components', 'editor-inputs', `${name}.ts`))) as Record<string, { styles?: unknown }>;
         const base = mod[(cls as { name: string }).name]!;

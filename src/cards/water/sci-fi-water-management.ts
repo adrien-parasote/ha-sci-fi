@@ -133,17 +133,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     // (water-offline FR-1). A retry pending from an earlier failure is dropped.
     this._clearOfflineRetry();
 
-    if (!this.hass) {
-      await this._loadSandboxLogs(currentFetchId);
-      return;
-    }
-
     // Every exit after this point goes through the finally below, which alone
     // clears the loading flag for the current fetch. ha-sci-fi-p5a
     this._historyLogsLoading = true;
 
     try {
-      if (!this.entityIds || this.entityIds.length === 0) {
+      if (!this.hass || !this.entityIds || this.entityIds.length === 0) {
         this._resetHistoryCache();
         return;
       }
@@ -201,21 +196,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     if (this._cachedAt === null) return `[ ${msg('OFFLINE')} ]`;
     const time = new Date(this._cachedAt).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit', hour12: false });
     return `[ ${msg('OFFLINE')} · ${time} ]`;
-  }
-
-  /** Local development sandbox: no hass, so serve a fixture after a fake latency. */
-  private async _loadSandboxLogs(fetchId: number): Promise<void> {
-    this._historyLogsLoading = true;
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulated network latency
-    if (this._fetchId !== fetchId) return; // superseded while waiting
-
-    this._rawLogs = [
-      { name: 'Arrosage Jardin', entity_id: ENTITY_ID.DEMO_IRRIGATION_TERRACE, state: 'off', when: new Date(Date.now() - 15 * 60 * 1000).toISOString() },
-      { name: 'Fuite Cuisine', entity_id: ENTITY_ID.DEMO_LEAK_KITCHEN, state: 'on', when: new Date(Date.now() - 45 * 60 * 1000).toISOString(), device_class: 'moisture' },
-      { name: 'Vanne Principale', entity_id: ENTITY_ID.DEMO_IRRIGATION_HEDGE, state: 'unavailable', when: new Date(Date.now() - 2 * 3600 * 1000).toISOString() },
-      { name: 'Remplissage Cuve', entity_id: ENTITY_ID.DEMO_IRRIGATION_TERRACE, state: 'on', when: new Date(Date.now() - 4 * 3600 * 1000).toISOString() }
-    ];
-    this._historyLogsLoading = false;
   }
 
   /**
@@ -505,7 +485,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       icon: floor.icon ?? DEFAULT_FLOOR_ICON,
       isSelected,
       isActive,
-      connection: this.hass.connection,
       onSelect: () => { this._activeFloorId = floor.floor_id; },
     });
   }
@@ -523,7 +502,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
           title="${msg('Refresh logs')}"
           @click="${() => this._syncLogs()}"
         >
-          <sf-icon class="sync-icon" icon="mdi:refresh" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon class="sync-icon" icon="mdi:refresh"></sf-icon>
         </button>
       </div>
     `;
@@ -593,7 +572,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         <div class="entity-info">
           ${stateObj
             ? html`<ha-state-icon .hass="${this.hass}" .stateObj="${stateObj}"></ha-state-icon>`
-            : html`<sf-icon .icon="${this.config.default_icon || 'mdi:water'}" .connection="${this.hass.connection}"></sf-icon>`
+            : html`<sf-icon .icon="${this.config.default_icon || 'mdi:water'}"></sf-icon>`
           }
           <div class="entity-text">
             <span class="entity-name">${name}</span>

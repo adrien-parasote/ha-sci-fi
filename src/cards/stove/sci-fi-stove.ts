@@ -225,14 +225,14 @@ export class SciFiStoveCard extends SciFiBaseCard {
     const showWear = this._wearOpen && rows.length > 0;
     const toggle = renderWearToggle(rows, showWear, (open) => {
       this._wearOpen = open;
-    }, this.hass.connection);
+    });
 
     return html`
       <ha-card>
         <div class="container">
           ${this._renderHeader(stoveState.attributes.friendly_name ?? msg('Stove'), toggle)}
           ${showWear
-            ? renderWearView(rows, this.hass.connection)
+            ? renderWearView(rows)
             : html`${this._renderContent(stoveState)}${this._renderBottom(stoveState)}`}
         </div>
         <sf-toast></sf-toast>
@@ -325,7 +325,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     const amount = formatPelletCost(value, st?.attributes?.unit_of_measurement, language);
     return html`
       <div class="pellet-cost">
-        <sf-icon icon="mdi:cash" aria-hidden="true" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="mdi:cash" aria-hidden="true"></sf-icon>
         <div class="text"><span class="label">${msg('Cost')}</span><span class="amount">${amount}</span></div>
       </div>
     `;
@@ -395,7 +395,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
       <div class="diagnostics" role="status" aria-live="polite">
         ${lines.map((l) => html`
           <div class="diagnostic ${l.kind}">
-            <sf-icon icon="${DIAGNOSTIC_ICONS[l.kind]}" aria-hidden="true" .connection="${this.hass.connection}"></sf-icon>
+            <sf-icon icon="${DIAGNOSTIC_ICONS[l.kind]}" aria-hidden="true"></sf-icon>
             <div class="diagnostic-text" title="${l.capped}">${l.text}</div>
           </div>
         `)}
@@ -409,7 +409,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     const state = h <= 240 ? 'high' : h <= 480 ? 'medium' : null;
     return html`
       <div class="temperature ${state ?? ''}">
-        <sf-icon icon="mdi:timeline-clock-outline" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="mdi:timeline-clock-outline"></sf-icon>
         <div class="label">${msg('Time to Service')}:</div>
         <div>${h}${unit}</div>
       </div>
@@ -422,7 +422,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     const label = STATUS_LABELS[resolved] ?? resolved.replaceAll('_', ' ');
     return html`
       <div class="status ${meta.color}">
-        <sf-icon icon="${meta.icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${meta.icon}"></sf-icon>
         <div class="label">${text}:</div>
         <div class="stove-status">${label}</div>
       </div>
@@ -434,8 +434,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
       return html`
         <div class="temperature off">
           <div class="no-temp">
-            <sf-icon icon="mdi:thermometer" .connection="${this.hass.connection}"></sf-icon>
-            <sf-icon icon="mdi:help" .connection="${this.hass.connection}"></sf-icon>
+            <sf-icon icon="mdi:thermometer"></sf-icon>
+            <sf-icon icon="mdi:help"></sf-icon>
           </div>
           <div class="label">${text}:</div>
           <div>N/A</div>
@@ -449,7 +449,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     else { icon = 'mdi:thermometer-low'; state = 'low'; }
     return html`
       <div class="temperature ${state}">
-        <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}"></sf-icon>
         <div class="label">${text}:</div>
         <div>${temp}${unit}</div>
       </div>
@@ -460,7 +460,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     if (readNumber(pressure) === undefined) return nothing;
     return html`
       <div class="temperature ${pressure === '0' ? 'off' : ''}">
-        <sf-icon icon="mdi:gauge" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="mdi:gauge"></sf-icon>
         <div class="label">${text}:</div>
         <div>${pressure}${unit}</div>
       </div>
@@ -493,7 +493,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     const display = readNumber(value) === undefined ? 'N/A' : value;
     return html`
       <div class="power">
-        <sf-icon icon="mdi:lightning-bolt" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="mdi:lightning-bolt"></sf-icon>
         <div class="label">${text}</div>
         <div class="${display === 'N/A' ? 'nothing' : ''}">${display} ${display === 'N/A' ? '' : unit ?? ''}</div>
       </div>
@@ -504,7 +504,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     if (readNumber(value) === undefined) return nothing;
     return html`
       <div class="power">
-        <sf-icon icon="mdi:speedometer" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="mdi:speedometer"></sf-icon>
         <div class="label">${text}</div>
         <div>${value} ${unit ?? ''}</div>
       </div>

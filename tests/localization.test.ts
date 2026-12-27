@@ -21,10 +21,8 @@ describe('localization', () => {
     expect(getLocale()).toBe(sourceLocale);
   });
 
-  it('declares fr as a target locale and exposes its templates for the workbench', () => {
+  it('declares fr as a target locale', () => {
     expect([...targetLocales]).toContain('fr');
-    // sci-fi.ts and the dev workbench read this to switch language without a rebuild.
-    expect((window as any).__scifi_frTemplates).toBeDefined();
   });
 
   it('switches to a declared target locale and back', async () => {

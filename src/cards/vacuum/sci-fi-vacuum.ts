@@ -145,7 +145,6 @@ export class SciFiVacuumCard extends SciFiBaseCard {
           ${mopState ? html`
             <sf-icon
               icon="${(mopState.attributes as any).icon ?? 'mdi:water-opacity'}"
-              .connection="${this.hass.connection}"
             ></sf-icon>
             <div>${mopState.state}</div>
           ` : nothing}
@@ -154,7 +153,6 @@ export class SciFiVacuumCard extends SciFiBaseCard {
             <sf-icon
               class="${batteryClass}"
               icon="${(batteryState.attributes as any).icon ?? 'mdi:battery'}"
-              .connection="${this.hass.connection}"
             ></sf-icon>
             <div class="${batteryClass}">${batteryState.state}${(batteryState.attributes as any).unit_of_measurement ?? ''}</div>
           ` : nothing}
@@ -172,7 +170,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
 
     return html`
       <div class="sub-header">
-        <sf-icon icon="${icon}" class="${activity}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}" class="${activity}"></sf-icon>
       </div>
     `;
   }
@@ -203,7 +201,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
         ${entries.map((e) => html`
           <div class="sensor">
             <div class="data">
-              <sf-icon icon="${e.icon}" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="${e.icon}"></sf-icon>
               <div class="value">${this._formatSensorValue(e.state.state, e.isDuration)}</div>
               <div class="unit">${(e.state.attributes as any).unit_of_measurement ?? ''}</div>
             </div>

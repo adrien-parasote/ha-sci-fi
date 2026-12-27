@@ -566,12 +566,12 @@ private _renderHeader(v: SciFiVacuumEntry): TemplateResult {
         ` : nothing}
         <div class="spacer"></div>
         ${mopState ? html`
-          <sf-icon icon="${(mopState.attributes as any).icon ?? 'mdi:water-opacity'}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${(mopState.attributes as any).icon ?? 'mdi:water-opacity'}"></sf-icon>
           <div>${mopState.state}</div>
         ` : nothing}
         <div class="spacer"></div>
         ${batteryState ? html`
-          <sf-icon class="${batteryClass}" icon="${(batteryState.attributes as any).icon ?? 'mdi:battery'}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon class="${batteryClass}" icon="${(batteryState.attributes as any).icon ?? 'mdi:battery'}"></sf-icon>
           <div class="${batteryClass}">${batteryState.state}${(batteryState.attributes as any).unit_of_measurement ?? ''}</div>
         ` : nothing}
       </div>
@@ -602,7 +602,7 @@ private _renderSubHeader(v: SciFiVacuumEntry): TemplateResult {
 
   return html`
     <div class="sub-header">
-      <sf-icon icon="${icon}" class="${activity}" .connection="${this.hass.connection}"></sf-icon>
+      <sf-icon icon="${icon}" class="${activity}"></sf-icon>
     </div>
   `;
 }
@@ -646,7 +646,7 @@ private _renderInfo(v: SciFiVacuumEntry): TemplateResult {
         return html`
         <div class="sensor">
           <div class="data">
-            <sf-icon icon="${s.icon}" .connection="${this.hass.connection}"></sf-icon>
+            <sf-icon icon="${s.icon}"></sf-icon>
             <div class="value">${displayValue}</div>
             <div class="unit">${(s.state!.attributes as any).unit_of_measurement ?? ''}</div>
           </div>

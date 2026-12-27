@@ -11,7 +11,7 @@
 | Selectors | `src/selectors/` | Pure HA state extraction helpers — no mutations |
 | Utils | `src/utils/` | `base-card.ts`, `base-editor.ts`, `action.ts`, `toast.ts` — Lit lifecycle base classes |
 | Locales | `src/locales/` | `@lit/localize` runtime i18n — `localization.ts` (setLocale/getLocale) + `locales/fr.js` (FR translations) |
-| Types | `src/types/` | `config.ts` — config **kernel** only (`SciFiBaseConfig`, `ActionConfig`, type-guards); `ha.ts` — HA entity types. Per-card config: `cards/<card>/config.ts` |
+| Types | `src/types/` | `config.ts` — config **kernel** only (`SciFiBaseConfig`, `ActionConfig`); `ha.ts` — HA entity types. Per-card config: `cards/<card>/config.ts` |
 | Styles | `src/styles/` | `common.ts` — shared CSS custom properties (`--sf-*` tokens). `editor-common.ts` — shared editor layout. `floor-nav.ts` — hexagonal floor-navigation shell shared by lights + water |
 | Entry | `src/sci-fi.ts` | Bundle entry — registers all 11 `customCards` + `customElements` (HMR-safe define guard). Reported as a "god file" by sentrux (fan-out 28); that is intrinsic to a barrel + registry, not a defect |
 | Dev Workbench | `dev/` | Local UI test environment — modular ES modules, mock + live HA data |
@@ -27,8 +27,7 @@
 | `src/cards/<card>/labels.ts` | That card's editor label dictionary + section icons (ADR-017) |
 | `src/styles/floor-nav.ts` | Floor-navigation shell shared by lights + water — must be listed BEFORE the card sheet in `static styles` |
 | `tests/styles/card-css-baseline.test.ts` | Locks all 11 cards' resolved CSS against a baseline; the only mechanical guard the stylesheets have. Regenerate with `UPDATE_CSS_BASELINE=1` only for an intended visual change |
-| `src/components/sf-icon/sf-icon.ts` | MDI icon renderer — `willUpdate()` + 3-tier cache (mem→idb→HA) |
-| `src/components/sf-icon/icon-cache.ts` | `resolveIcon()` — memory Map + idb-keyval + HA native registry |
+| `src/components/sf-icon/sf-icon.ts` | Icon renderer — `mdi:` names go to Home Assistant's `<ha-icon>`, any other is looked up in the package, then in `window.customIcons` |
 | `src/cards/bridge/sci-fi-bridge.ts` | Bridge Overview card — 8 optional sections, responsive CSS Grid (1→2 col) |
 | `src/cards/bridge/sci-fi-bridge-editor.ts` | Bridge editor — sf-editor-* components (icon picker, accordion, entity dropdown) |
 | `src/cards/weather/sci-fi-weather.ts` | Weather card — Chart.js bundled, `@query` canvas ref |
@@ -105,10 +104,10 @@ window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: fa
 Dynamic icon values **require** Lit property binding (`.icon=`), not attribute binding (`icon=`):
 ```html
 <!-- ✅ correct — updates dynamically -->
-<sf-icon .icon="${isCharging ? 'mdi:ev-station' : 'mdi:car-electric'}" .connection="${...}"></sf-icon>
+<sf-icon .icon="${isCharging ? 'mdi:ev-station' : 'mdi:car-electric'}"></sf-icon>
 
 <!-- ❌ wrong — does NOT update after first render -->
-<sf-icon icon="${expression}" .connection="${...}"></sf-icon>
+<sf-icon icon="${expression}"></sf-icon>
 ```
 
 ## Test Coverage

@@ -102,29 +102,6 @@ describe('sci-icon', () => {
     }
   });
 
-  it('renders mdi: icon without throwing when no connection is provided', async () => {
-    // ha-icon may already be registered from a prior test in the same environment.
-    // If so, sci-icon delegates to ha-icon (live HA mode) — which is the correct behaviour.
-    // If not registered, it falls back to the mdi:help-circle placeholder path.
-    // Either outcome is valid — we only verify no unhandled exception is thrown.
-    const originalWarn = console.warn;
-    console.warn = () => {};
-    try {
-      const el = document.createElement('sci-icon') as SciIcon;
-      el.icon = 'mdi:lightbulb';
-      document.body.appendChild(el);
-      await new Promise(r => setTimeout(r, 10));
-      await el.updateComplete;
-
-      const haIcon = el.querySelector('ha-icon');
-      const path = el.querySelector('path');
-      // One or the other must be present — no blank render and no thrown exception
-      expect(haIcon !== null || path !== null).to.be.true;
-    } finally {
-      console.warn = originalWarn;
-    }
-  });
-
   it('accepts icon as an attribute (HTML usage)', async () => {
     const el = document.createElement('sci-icon') as SciIcon;
     el.setAttribute('icon', 'sci:stove');

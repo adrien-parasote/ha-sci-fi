@@ -168,6 +168,7 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
       <div class="head">
         <sf-button
           icon="mdi:chevron-left"
+          label="${this.getLabel('action-back')}"
           @button-click="${this._endEdit}"
         ></sf-button>
         <span>${this.getLabel(titleKey) || `${this.getLabel('edit-section-title')} \u2014 ${key}`}</span>

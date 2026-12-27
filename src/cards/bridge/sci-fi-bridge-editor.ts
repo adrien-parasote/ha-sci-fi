@@ -292,6 +292,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                     <div class="person-name">${person.friendlyName}</div>
                     <sf-button
                       icon="${active ? 'mdi:account-check' : 'mdi:account-off-outline'}"
+                      label="${this.toggleLabel(person.friendlyName, active)}"
                       style="--btn-icon-color: ${active ? 'var(--secondary-light-color, rgb(102,156,210))' : 'rgba(224,232,255,0.25)'};"
                       @button-click="${() => this._togglePerson(person.entityId)}"
                     ></sf-button>

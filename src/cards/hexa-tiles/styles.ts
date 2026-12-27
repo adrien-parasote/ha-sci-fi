@@ -247,6 +247,17 @@ export const hexaTilesStyles = css`
     stroke-width: 2.5px;
     filter: drop-shadow(0 0 8px var(--sf-error));
   }
+
+  /* The colour yields to the alert rules above; the width outweighs them. */
+  .weather-tile:focus-visible {
+    outline: none;
+  }
+  .weather-tile:focus-visible .hexa-border {
+    stroke: var(--sf-primary, #00d2ff);
+  }
+  .hexa-tile.weather-tile:focus-visible .hexa-border {
+    stroke-width: 5px;
+  }
   .hexa-tile.weather-tile[data-alert-level="yellow"] .hexa-content sf-icon {
     --icon-color: var(--sf-warning, #ffd60a);
     filter: drop-shadow(0 0 4px var(--sf-warning, #ffd60a));

@@ -12,7 +12,7 @@
 
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { withKey } from '../../utils/with-key.js';
@@ -637,11 +637,16 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
         <sf-button
           class="state-remove"
           icon="mdi:delete-outline"
-          title="${this.getLabel('action-remove-state')}"
+          label="${this.getLabel('action-remove-state')}"
           @button-click="${() => this._removeState(index, tile, at)}"
         ></sf-button>
       </div>
     `;
+  }
+
+  /** An empty list shows the tile to everyone: the button says what it does to the list. */
+  private _viewerLabel(name: string, listed: boolean): string {
+    return listed ? msg(str`Remove ${name} from the viewers`) : msg(str`Add ${name} to the viewers`);
   }
 
   private _renderVisibility(tile: SciFiHexaTileConfig, index: number): TemplateResult {
@@ -667,6 +672,7 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
                 <div class="person-name">${person.friendlyName}</div>
                 <sf-button
                   icon="${active ? 'mdi:eye-outline' : 'mdi:eye-off-outline'}"
+                  label="${this._viewerLabel(person.friendlyName, active)}"
                   style="--btn-icon-color: ${active ? 'var(--secondary-light-color, rgb(102,156,210))' : 'rgba(224,232,255,0.3)'};"
                   @button-click="${() => this._toggleVisibility(index, person.entityId)}"
                 ></sf-button>

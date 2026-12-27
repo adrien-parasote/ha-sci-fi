@@ -243,6 +243,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
         <div class="head">
           <sf-button
             icon="mdi:chevron-left"
+            label="${this.getLabel('action-back')}"
             @button-click="${() => { this._edit = false; this._shortcutId = null; }}"
           ></sf-button>
           <span>${this.getLabel('action-edit-shortcut')} — ${sc.name || this._shortcutId}</span>
@@ -276,6 +277,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
             <div class="delete-btn">
               <sf-button
                 icon="mdi:delete-outline"
+                label="${this.getLabel('action-delete')}"
                 style="--btn-icon-size: 20px;"
                 @button-click="${() => this._removeShortcutSegment(vi, this._shortcutId!, si)}"
               ></sf-button>
@@ -288,6 +290,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
         <div class="delete-btn" style="width:100%;">
           <sf-button
             icon="mdi:delete-outline"
+            label="${this.getLabel('action-delete-shortcut')}"
             style="--btn-icon-size: 20px;"
             @button-click="${() => this._deleteShortcut(vi, this._shortcutId!)}"
           ></sf-button>
@@ -364,6 +367,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
               <div class="delete-btn">
                 <sf-button
                   icon="mdi:delete-outline"
+                  label="${this.getLabel('action-delete-shortcut')}"
                   style="--btn-icon-size: 20px;"
                   @button-click="${() => this._deleteShortcut(vi, si)}"
                 ></sf-button>
@@ -378,6 +382,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
         <div class="delete-btn" style="width:100%;">
           <sf-button
             icon="mdi:delete-outline"
+            label="${this.getLabel('action-delete-vacuum')}"
             style="--btn-icon-size: 20px;"
             @button-click="${() => this._removeVacuum(vi)}"
           ></sf-button>

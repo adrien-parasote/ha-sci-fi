@@ -443,6 +443,13 @@ export const tvStyles = css`
     stroke: var(--sf-glow-cyan, hsl(190, 100%, 50%));
   }
 
+  .source-hexa:focus-visible { outline: none; }
+
+  .source-hexa:focus-visible .hexa-border {
+    stroke: var(--sf-glow-cyan, hsl(190, 100%, 50%));
+    stroke-width: 4px;
+  }
+
   .source-hexa .hexa-content {
     position: absolute;
     inset: 0;

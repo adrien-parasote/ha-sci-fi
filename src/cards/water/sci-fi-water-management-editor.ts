@@ -151,6 +151,7 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
                           </div>
                           <sf-button
                             icon="${active ? 'mdi:eye-outline' : 'mdi:eye-off-outline'}"
+                            label="${this.toggleLabel(name, active)}"
                             style="--btn-icon-color: ${active ? 'var(--secondary-light-color, rgb(102,156,210))' : 'rgba(224,232,255,0.3)'};"
                             @button-click="${() => this._toggleEntityVisibility(entityId, isHidden)}"
                           ></sf-button>

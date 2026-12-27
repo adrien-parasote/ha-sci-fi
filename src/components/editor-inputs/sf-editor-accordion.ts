@@ -9,6 +9,7 @@
  * Spec 10 § sf-editor-accordion
  */
 
+import { localized, msg } from '@lit/localize';
 import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { InputUpdateDetail } from './sf-editor-input.js';
@@ -16,6 +17,7 @@ import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
+@localized()
 @customElement('sf-editor-accordion')
 export class SfEditorAccordion extends LitElement {
   @property({ type: String }) override title = '';
@@ -75,6 +77,13 @@ export class SfEditorAccordion extends LitElement {
 
     .tab input:checked ~ .content {
       max-height: 9999px; /* large enough; fit-content not animatable */
+    }
+
+    /* A closed panel is out of reach of Tab and screen readers. Never "visible" when open:
+       that would show an open panel inside a closed one. */
+    .tab input:not(:checked) ~ .content {
+      visibility: hidden;
+      transition: max-height 0.35s ease, visibility 0.35s;
     }
 
     /* ── Label (clickable header) ────────────────────────────────────────── */
@@ -216,6 +225,7 @@ export class SfEditorAccordion extends LitElement {
             <div class="delete">
               <sf-button
                 icon="mdi:delete-outline"
+                label=${msg('Delete')}
                 style="--btn-icon-size: 22px;"
                 @button-click="${this._onDelete}"
               ></sf-button>

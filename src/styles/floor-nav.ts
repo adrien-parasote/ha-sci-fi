@@ -12,13 +12,19 @@
  * is placed BEFORE the card sheet in `static styles`, a card can still override
  * any rule below without touching this file.
  *
+ * The hexagons are native buttons, drawn by `src/components/nav-hexa.ts`: the reset they
+ * need comes first in the sheet, so that every rule below outranks it.
+ *
  * Guarded by tests/styles/card-css-baseline.test.ts: both cards must resolve to
  * exactly the CSS they resolved to before the hoist.
  */
 
 import { css } from 'lit';
+import { bareButtonStyles } from './bare-button.js';
 
 export const floorNavStyles = css`
+  ${bareButtonStyles}
+
   ha-card {
     background: rgba(39, 40, 43, 0.3) !important;
     border: none !important;
@@ -112,6 +118,13 @@ export const floorNavStyles = css`
   .floor-hexa:hover .hexa-border {
     stroke: var(--sf-primary, #00d2ff);
     filter: drop-shadow(0 0 5px var(--sf-primary, #00d2ff));
+  }
+
+  .floor-hexa:focus-visible { outline: none; }
+
+  .floor-hexa:focus-visible .hexa-border {
+    stroke: var(--sf-primary, #00d2ff);
+    stroke-width: 5px;
   }
 
   .floor-hexa .hexa-content {

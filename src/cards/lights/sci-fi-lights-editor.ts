@@ -239,6 +239,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
         <div class="delete-btn">
           <sf-button
             icon="mdi:delete-outline"
+            label="${this.getLabel('action-delete')}"
             style="--btn-icon-size: 20px;"
             @button-click="${() => this._deleteCustomEntity(entityId)}"
           ></sf-button>
@@ -257,6 +258,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
         <div class="head">
           <sf-button
             icon="mdi:chevron-left"
+            label="${this.getLabel('action-back')}"
             @button-click="${this._endEdit}"
           ></sf-button>
           <span>${this.getLabel('edit-section-title')} — ${this._editTarget}</span>

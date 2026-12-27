@@ -118,11 +118,11 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
     return html`
       <div class="header">
         <div class="${multiple ? '' : 'hide'}">
-          <sf-button icon="mdi:chevron-left" @button-click="${this._prev}"></sf-button>
+          <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
         </div>
         <div class="title">${v.name}</div>
         <div class="${multiple ? '' : 'hide'}">
-          <sf-button icon="mdi:chevron-right" @button-click="${this._next}"></sf-button>
+          <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
         </div>
       </div>
     `;

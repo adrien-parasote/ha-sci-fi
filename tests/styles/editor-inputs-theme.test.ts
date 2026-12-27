@@ -228,10 +228,11 @@ export function resolveVars(
 
 export function foldComponent(cls: { styles?: unknown }, mode: 'declared' | 'fallback' | 'locals', declared?: Record<string, string>): FoldedCss {
   const folded = foldCss(resolveVars(flattenStyles(cls.styles), mode, declared));
-  // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), and the
-  // dropdown's menu in the top layer with its clear row.
+  // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), the
+  // dropdown's menu in the top layer with its clear row, and the content of a closed accordion taken out of the Tab order.
   const added = (rule: string) =>
-    rule.startsWith('@media (prefers-reduced-motion') || rule === '.clear-item' || rule === '.dropdown-menu:popover-open';
+    rule.startsWith('@media (prefers-reduced-motion') ||
+    ['.clear-item', '.dropdown-menu:popover-open', '.tab input:not(:checked) ~ .content'].includes(rule);
   return Object.fromEntries(Object.entries(folded).filter(([rule]) => !added(rule)));
 }
 

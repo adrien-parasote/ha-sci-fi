@@ -8,7 +8,7 @@
 
 import { html, nothing, type TemplateResult, type PropertyValues } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
@@ -23,7 +23,11 @@ import {
   VACUUM_ACTIVITY_STATE,
   VACUUM_ACTIONS_ICONS,
   VACUUM_ACTION_KEYS,
+  VACUUM_ACTION_PAUSE,
+  VACUUM_ACTION_RETURN_TO_BASE,
   VACUUM_ACTION_SET_FAN_SPEED,
+  VACUUM_ACTION_START,
+  VACUUM_ACTION_STOP,
 } from './vacuum_const.js';
 
 import '../../components/sf-icon/sf-icon.js';
@@ -230,6 +234,17 @@ export class SciFiVacuumCard extends SciFiBaseCard {
 
   // ── Actions: default action buttons + shortcut buttons ───────────────────
 
+  /** Looked up at each render, to follow a change of language. */
+  private _actionLabel(action: string): string {
+    const labels: Record<string, string> = {
+      [VACUUM_ACTION_START]: msg('Start'),
+      [VACUUM_ACTION_PAUSE]: msg('Pause'),
+      [VACUUM_ACTION_STOP]: msg('Stop'),
+      [VACUUM_ACTION_RETURN_TO_BASE]: msg('Return to base'),
+    };
+    return labels[action] ?? action;
+  }
+
   private _renderActions(v: SciFiVacuumEntry): TemplateResult {
     // set_fan_speed is toggled via the fan icon in the header, not the action bar
     const BAR_ACTIONS = VACUUM_ACTION_KEYS.filter((k) => k !== VACUUM_ACTION_SET_FAN_SPEED);
@@ -245,15 +260,17 @@ export class SciFiVacuumCard extends SciFiBaseCard {
           ${enabledActions.map((a) => html`
             <sf-button
               icon="${a.icon}"
+              label="${this._actionLabel(a.key)}"
               @button-click="${() => this._callAction(v.entity, a.key)}"
             ></sf-button>
           `)}
         </div>
         <div class="shortcuts">
-          ${shortcuts.map((s, id) => html`
+          ${shortcuts.map((s, si) => html`
             <sf-button
               icon="${s.icon || 'mdi:broom'}"
-              @button-click="${() => this._callShortcut(v, id)}"
+              label="${s.name || msg(str`Shortcut ${si + 1}`)}"
+              @button-click="${() => this._callShortcut(v, si)}"
             ></sf-button>
           `)}
         </div>
@@ -268,13 +285,13 @@ export class SciFiVacuumCard extends SciFiBaseCard {
 
     return html`
       <div class="devices">
-        <sf-button icon="mdi:chevron-left" @button-click="${this._prev}"></sf-button>
+        <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
         <div class="number">
           ${this.config.vacuums.map((_, id) => html`
             <div class="${id === this._vacuum_selected_id ? 'active' : ''}"></div>
           `)}
         </div>
-        <sf-button icon="mdi:chevron-right" @button-click="${this._next}"></sf-button>
+        <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
       </div>
     `;
   }

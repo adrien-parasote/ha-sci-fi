@@ -204,7 +204,7 @@ When the weather tile is active (`data-active="true"`) and a non-green alert is 
 | `red` | `#ff4d6d` | `8px` (more intense) |
 | `green` (default) | `var(--sf-primary, #00d2ff)` | standard |
 
-The `data-alert-level` attribute is set on the weather tile `<div>` by `_renderWeatherTile()` via `_getAlertLevel()`. The icon color also updates to match.
+The `data-alert-level` attribute is set on the weather tile (a `<button>` when `weather.link` is set, a `<div>` otherwise) by `_renderWeatherTile()` via `_getAlertLevel()`. The icon color also updates to match.
 
 **Rule of Divergence:** `_getAlertLevel()` is a single shared helper used by both `_renderWeatherTile()` and `_renderWeatherAlert()` — do not duplicate the level detection logic.
 

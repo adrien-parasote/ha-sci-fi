@@ -3,10 +3,12 @@
  * Futuristic TV remote control with orbital volume dial and bridge D-pad.
  */
 
-import { html, svg, type TemplateResult } from 'lit';
+import { html, nothing, svg, type TemplateResult } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
 import { msg, str } from '@lit/localize';
 import { SciFiBaseCard } from '../../utils/base-card.js';
+import { preventHeldEnter } from '../../components/buttons/sf-button.js';
+import { bareButtonStyles } from '../../styles/bare-button.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { tvStyles } from './style.js';
 import { fireHassAction } from '../../utils/action.js';
@@ -95,6 +97,7 @@ function computeDialGeometry(displayVolume: number, isOn: boolean): DialGeometry
 export class SciFiTVCard extends SciFiBaseCard {
   static override styles = [
     sciFiCommonStyles,
+    bareButtonStyles,
     tvStyles,
   ];
 
@@ -379,19 +382,23 @@ export class SciFiTVCard extends SciFiBaseCard {
         ${sources.map((src, index) => {
           const srcName = nameOf(src) ?? msg(str`Source ${index + 1}`);
           return html`
-            <div
-              class="source-hexa"
+            <button
+              type="button"
+              class="source-hexa bare"
               data-active="${index === activeSourceIndex}"
               data-disabled="${!vm.isOn}"
+              ?disabled=${!vm.isOn}
+              aria-current=${index === activeSourceIndex ? 'true' : nothing}
               title="${msg('Select Source')}: ${srcName}"
-              @click="${() => { if (vm.isOn) this._selectSource(src); }}"
+              @click="${() => this._selectSource(src)}"
+              @keydown=${preventHeldEnter}
             >
               <svg viewBox="0 0 44 51">
                 <polygon class="hexa-bg" points="${HEXA_BG}"/>
                 <polygon class="hexa-border" points="${HEXA_BORDER}"/>
               </svg>
-              <div class="hexa-content">${srcName}</div>
-            </div>
+              <span class="hexa-content">${srcName}</span>
+            </button>
           `;
         })}
       </div>

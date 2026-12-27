@@ -273,7 +273,7 @@ protected override get cardLabels(): Record<string, string> {
 `labels.ts`. A key consumed by two or more cards, or built dynamically at
 runtime, stays in `sharedEditorLabels()` in `base-editor.ts` — the kernel is
 the lookup fallback, so kernel placement is always safe. Current split:
-**145 card-owned keys, 32 shared** (177 distinctes) ; section icons : **15 card-owned, 13 shared**.
+**145 card-owned keys, 34 shared** (179 distinctes) ; section icons : **15 card-owned, 13 shared**.
 
 A key with no live consumer must be deleted, not parked in the kernel: the
 fallback that makes kernel placement safe is also what hides an orphan, since
@@ -281,7 +281,7 @@ fallback that makes kernel placement safe is also what hides an orphan, since
 
 **What the label guards cover, and what they do not.** TC-1017 (shared kernel)
 and TC-1018 (the 11 card dictionaries) together read every key both own —
-210 at the time of writing (32 in the shared kernel, 178 distinct across the
+212 at the time of writing (34 in the shared kernel, 178 distinct across the
 eleven dictionaries — the hexa-tiles quick-actions lot added its Actions
 vocabulary), a count the tests derive from the dictionaries themselves
 rather than from this number — through
@@ -502,24 +502,35 @@ This is the single unified event for all inputs, text fields, sliders, multi-ent
 | `title` | `string` | `title` | `''` |
 | `icon` | `string` | `icon` | `''` |
 | `open` | `boolean` | `open` | `false` |
-| `elementId` | `string` | `element-id` | `''` |
+| `elementId` | `string` | `element-id` | `'ac'` |
+| `deletable` | `boolean` | `deletable` | `false` |
 
 **Render:**
 ```html
-<div class="accordion">
-  <div class="tab-header" @click="${_toggle}">
-    <sf-icon .icon="${icon}"></sf-icon>
-    <span>${title}</span>
-    <span class="chevron">${open ? '▲' : '▼'}</span>
-  </div>
-  <div class="tab-content" ?hidden="${!open}">
-    <slot></slot>
+<div class="row">
+  <section class="accordion">
+    <div class="tab">
+      <input type="checkbox" id="accordion-${elementId}" ?checked="${open}" @change="${…}" />
+      <label class="label" for="accordion-${elementId}">
+        <div class="label-left"><!-- sf-icon if icon set --><div>${title}</div></div>
+      </label>
+      <div class="content"><div><slot></slot></div></div>
+    </div>
+  </section>
+  <!-- if deletable -->
+  <div class="delete">
+    <sf-button icon="mdi:delete-outline" label="${msg('Delete')}" @button-click="${_onDelete}"></sf-button>
   </div>
 </div>
 ```
 
+The checkbox is invisible but keeps the focus: Space opens and closes the panel. A closed
+`.content` is `visibility: hidden`, so neither Tab nor a screen reader reaches the fields inside.
+Never set `visibility: visible` on an open one: it would show an open panel inside a closed one.
+
 **Events dispatched:**
-- `input-update` on delete button click (if delete-able): `{ id: elementId, type: 'remove' }`
+- `sf-accordion-toggle` when the panel opens or closes: `{ open }`
+- `input-update` on delete button click (if `deletable`): `{ id: elementId, kind: 'accordion', value: elementId, type: 'remove' }`
 
 ---
 

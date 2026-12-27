@@ -264,6 +264,7 @@ export class SciFiRadiator extends LitElement {
           <div class="h-path"></div>
         </div>
         <sf-wheel
+          label=${msg('Temperature')}
           .items=${this.__getTemperatureItems(choices)}
           selected-id="${String(Number(this.climateEntity.attributes.temperature))}"
           @wheel-change="${this.__select}"

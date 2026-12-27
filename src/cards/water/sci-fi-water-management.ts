@@ -5,7 +5,7 @@ import { msg } from '@lit/localize';
 import { getLocale } from '../../locales/localization.js';
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
-import { floorNavStyles } from '../../styles/floor-nav.js';
+import { floorNavStyles, renderNavHexa } from '../../components/nav-hexa.js';
 import type { SciFiWaterManagementConfig } from './config.js';
 import type { HassFloor, HassDeviceEntry, HassEntityEntry } from '../../types/ha.js';
 import { fireHassAction } from '../../utils/action.js';
@@ -19,9 +19,6 @@ import { callWS } from '../../utils/ws.js';
 import { ENTITY_ID } from '../../types/entity-ids.js';
 const TAG = 'sci-fi-water-management';
 
-// SVG hexagon points (pointy-top, portrait orientation)
-const HEXA_BG = '66,2 130,42 130,122 66,162 2,122 2,42';
-const HEXA_BORDER = '66,4 128,43 128,121 66,160 4,121 4,43';
 const DEFAULT_FLOOR_ICON = 'mdi:floor-plan';
 
 @customElement(TAG)
@@ -501,25 +498,16 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       const stateObj = this.hass.states[e.entity_id];
       return isEntityActive(e.entity_id, stateObj?.state);
     });
-    const icon = floor.icon ?? DEFAULT_FLOOR_ICON;
 
-    return html`
-      <div
-        class="floor-hexa"
-        data-selected="${isSelected}"
-        data-active="${isActive}"
-        title="${floor.name}"
-        @click="${() => { this._activeFloorId = floor.floor_id; }}"
-      >
-        <svg viewBox="0 0 132 164">
-          <polygon class="hexa-bg" points="${HEXA_BG}" />
-          <polygon class="hexa-border" points="${HEXA_BORDER}" />
-        </svg>
-        <div class="hexa-content">
-          <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
-        </div>
-      </div>
-    `;
+    return renderNavHexa({
+      className: 'floor-hexa',
+      name: floor.name,
+      icon: floor.icon ?? DEFAULT_FLOOR_ICON,
+      isSelected,
+      isActive,
+      connection: this.hass.connection,
+      onSelect: () => { this._activeFloorId = floor.floor_id; },
+    });
   }
 
   private _renderFloorInfo(floor: HassFloor): TemplateResult {

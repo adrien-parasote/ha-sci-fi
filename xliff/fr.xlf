@@ -1580,6 +1580,58 @@
 <trans-unit id="s2d49108b2d507c89">
   <source>This editor cannot show the configuration. Use the code editor.</source>
 <target>Cet éditeur ne peut pas afficher la configuration. Utilisez l'éditeur de code.</target></trans-unit>
+<trans-unit id="s0382d73823585617">
+  <source><x id="0" equiv-text="${label}"/>: <x id="1" equiv-text="${text}"/></source>
+  <target><x id="0" equiv-text="${label}"/> : <x id="1" equiv-text="${text}"/></target>
+</trans-unit>
+<trans-unit id="sdc673e73b5c13aea">
+  <source>Delete</source>
+  <target>Supprimer</target>
+</trans-unit>
+<trans-unit id="sa738fafcacd44aad">
+  <source>Increase</source>
+  <target>Augmenter</target>
+</trans-unit>
+<trans-unit id="sd1b7ed1497c93961">
+  <source>Decrease</source>
+  <target>Diminuer</target>
+</trans-unit>
+<trans-unit id="sdf216b369f9cb0f9">
+  <source>Remove <x id="0" equiv-text="${name}"/> from the viewers</source>
+  <target>Retirer <x id="0" equiv-text="${name}"/> de la liste des personnes</target>
+</trans-unit>
+<trans-unit id="s1c71f4a946237077">
+  <source>Add <x id="0" equiv-text="${name}"/> to the viewers</source>
+  <target>Ajouter <x id="0" equiv-text="${name}"/> à la liste des personnes</target>
+</trans-unit>
+<trans-unit id="sf3ff78cc329d3528">
+  <source>Previous</source>
+  <target>Précédent</target>
+</trans-unit>
+<trans-unit id="s0fbf6dc6a1966408">
+  <source>Next</source>
+  <target>Suivant</target>
+</trans-unit>
+<trans-unit id="s061cc20e3432dead">
+  <source>Pause</source>
+  <target>Pause</target>
+</trans-unit>
+<trans-unit id="scb20a3903fbbfe21">
+  <source>Return to base</source>
+  <target>Retour à la base</target>
+</trans-unit>
+<trans-unit id="s9018549233bf06d7">
+  <source>Open in maps</source>
+  <target>Ouvrir dans les cartes</target>
+</trans-unit>
+<trans-unit id="s9027f0f301703c8b">
+  <source>Hide <x id="0" equiv-text="${name}"/></source>
+  <target>Masquer <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="s7c08c2107990421e">
+  <source>Show <x id="0" equiv-text="${name}"/></source>
+  <target>Afficher <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
 </body>
 </file>
 </xliff>

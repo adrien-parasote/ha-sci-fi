@@ -1,11 +1,29 @@
-import { LitElement, css, html, type TemplateResult, type CSSResultGroup } from 'lit';
+import { msg, str } from '@lit/localize';
+import { LitElement, css, html, nothing, type TemplateResult, type CSSResultGroup } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { bareButtonStyles } from '../../styles/bare-button.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
+
+/** « label: text », or the one that is not empty. */
+export function joinLabel(label: string, text: string): string {
+  return label && text ? msg(str`${label}: ${text}`) : label || text;
+}
+
+/** A browser clicks a native button at each repeat of a held Enter: only the first press counts. */
+export function preventHeldEnter(e: KeyboardEvent): void {
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
+}
 
 @customElement('sf-button')
 export class SciFiButton extends LitElement {
+  static override shadowRootOptions: ShadowRootInit = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
+
   static override styles: CSSResultGroup = [
     sciFiCommonStyles,
+    bareButtonStyles,
     css`
       :host {
         display: block; /* needed for margin:auto centering to work in flex parents */
@@ -13,7 +31,13 @@ export class SciFiButton extends LitElement {
         --btn-icon-size: var(--btn-size, var(--sf-icon-size-md, 24px));
         --btn-icon-disabled-color: var(--sf-disabled-icon-color, var(--sf-primary-dim));
       }
+      /* Three widths, since a native button shrinks to its content, and 100% would overflow
+         by the padding and the border. */
       .btn {
+        display: block;
+        width: -webkit-fill-available;
+        width: -moz-available;
+        width: stretch;
         background-color: transparent;
         border: none;
         margin: auto;
@@ -60,6 +84,14 @@ export class SciFiButton extends LitElement {
   @property({ type: String })
   icon = '';
 
+  /** Name of the button for a screen reader, and its tooltip. Not drawn. */
+  @property({ type: String })
+  label = '';
+
+  /** Marks the button of the element shown, among a set. */
+  @property({ type: Boolean })
+  current = false;
+
   @property({ type: Boolean })
   disabled = false;
 
@@ -71,16 +103,45 @@ export class SciFiButton extends LitElement {
   }
 
   displayBtn(): TemplateResult {
+    return this.renderBtn(
+      `${this.hasBorder ? 'btn-border' : ''} ${this.rounded ? 'btn-rounded' : ''} ${this.disabled ? 'disabled' : ''}`
+    );
+  }
+
+  /** The native button of every shared button: its icon, then what the component adds. */
+  protected renderBtn(classes: string, content: TemplateResult | typeof nothing = nothing): TemplateResult {
+    const expanded = this.menuExpanded();
     return html`
-      <div
-        class="btn ${this.hasBorder ? 'btn-border' : ''} ${this.rounded
-          ? 'btn-rounded'
-          : ''} ${this.disabled ? 'disabled' : ''}"
-        @click="${this.clickBtn}"
+      <button
+        type="button"
+        class="btn bare ${classes}"
+        aria-label=${this.accessibleName() || nothing}
+        title=${this.label || nothing}
+        aria-current=${this.current ? 'true' : nothing}
+        aria-haspopup=${expanded === null ? nothing : 'menu'}
+        aria-expanded=${expanded === null ? nothing : String(expanded)}
+        ?disabled=${this.disabled}
+        @click=${this.clickBtn}
+        @keydown=${this.onBtnKeydown}
       >
-        <sf-icon .icon=${this.icon}></sf-icon>
-      </div>
+        <sf-icon aria-hidden="true" .icon=${this.icon}></sf-icon>
+        ${content}
+      </button>
     `;
+  }
+
+  /** Empty when the content names the button. */
+  protected accessibleName(): string {
+    return this.label;
+  }
+
+  /** Whether the menu the button opens is shown, null when it opens none. */
+  protected menuExpanded(): boolean | null {
+    return null;
+  }
+
+  protected onBtnKeydown(e: KeyboardEvent): void {
+    preventHeldEnter(e);
   }
 
   clickBtn(e: Event): void {

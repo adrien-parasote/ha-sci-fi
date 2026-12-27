@@ -7,7 +7,6 @@ import { sourceLocale, targetLocales } from './locale-codes.js';
 import { templates as frTemplates } from './locales/fr.js';
 
 const localizedTemplates = new Map([['fr', { templates: frTemplates }]]);
-(window as any).__scifi_frTemplates = frTemplates;
 
 export const { getLocale, setLocale } = configureLocalization({
   sourceLocale,

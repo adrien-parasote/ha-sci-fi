@@ -46,6 +46,24 @@ function outline(node: Node, depth = 0): string[] {
 
 const drawn = (el: Element): string => outline(el).join('\n').replace(/\d+/g, '#');
 
+/** The lines of `lines` that `others` does not hold, a line drawn twice counting twice. */
+function linesMissingFrom(others: readonly string[], lines: readonly string[]): string[] {
+  const left = new Map<string, number>();
+  for (const line of others) left.set(line, (left.get(line) ?? 0) + 1);
+  return lines.filter((line) => {
+    const count = left.get(line) ?? 0;
+    left.set(line, count - 1);
+    return count <= 0;
+  });
+}
+
+/** What a scenario draws, told against the first one: `-` a line it loses, `+` a line it gains. */
+function changes(first: readonly string[], lines: readonly string[]): string {
+  const lost = linesMissingFrom(lines, first).map((line) => `- ${line}`);
+  const gained = linesMissingFrom(first, lines).map((line) => `+ ${line}`);
+  return [...lost, ...gained].join('\n') || 'the same lines as the first scenario';
+}
+
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(30);
 };
@@ -85,13 +103,13 @@ describe('what the cards draw', () => {
     expect(cards).toHaveLength(11);
   });
 
-  // The first scenario is kept whole, each other one by the lines it adds to the first.
+  // The first scenario is kept whole, each other one by the lines it loses and gains against the first.
   it.each(cards)('%s', async (_id, card) => {
-    let first: ReadonlySet<string> | undefined;
+    let first: readonly string[] | undefined;
     for (const [name, scenario] of Object.entries(card.scenarios)) {
       const lines = drawn(await mount(card, scenario)).split('\n');
-      expect(lines.filter((line) => !first?.has(line)).join('\n')).toMatchSnapshot(name);
-      first ??= new Set(lines);
+      expect(first ? changes(first, lines) : lines.join('\n')).toMatchSnapshot(name);
+      first ??= lines;
       document.body.replaceChildren();
     }
   });

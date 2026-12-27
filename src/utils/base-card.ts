@@ -54,9 +54,6 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
   @state()
   protected config!: SciFiBaseConfig;
 
-  @state()
-  protected _renderError: string | null = null;
-
   constructor() {
     super();
     updateWhenLocaleChanges(this);
@@ -128,10 +125,8 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
       }
       return this.renderCard();
     } catch (err) {
-      const message = errorMessage(err);
       console.error(`[${this.tagName}] Render error:`, err);
-      this._renderError = message;
-      return this._renderErrorCard(message);
+      return this._renderErrorCard(errorMessage(err));
     }
   }
 

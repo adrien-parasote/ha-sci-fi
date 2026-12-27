@@ -534,7 +534,7 @@ private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): Temp
           <div class="circle"></div>
           <div class="circle"></div>
         </div>
-        <sf-icon icon="${icon}" class="${isOn ? 'on' : 'off'}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}" class="${isOn ? 'on' : 'off'}"></sf-icon>
       </div>
       <div class="cirle-container ${isOn ? 'on' : 'off'}">
         <div class="circle"></div>
@@ -573,7 +573,7 @@ private _renderSensors(visibleSensors: [string, SciFiPlugSensorEntry][]): Templa
           const icon = entry.icon ?? 'mdi:information-outline';
           return html`
             <div class="sensor">
-              <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+              <sf-icon icon="${icon}"></sf-icon>
               <div class="name">${label}</div>
               <div class="value">${val}${unit ? ` ${unit}` : ''}</div>
             </div>

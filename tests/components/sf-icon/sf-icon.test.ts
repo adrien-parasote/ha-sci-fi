@@ -9,7 +9,7 @@ describe('sf-icon', () => {
     document.body.replaceChildren();
   });
 
-  it('renders a fallback icon for unknown namespaces', async () => {
+  it('TC-403: renders a fallback icon for unknown namespaces', async () => {
     const originalWarn = console.warn;
     console.warn = () => {};
     try {
@@ -24,7 +24,7 @@ describe('sf-icon', () => {
     }
   });
 
-  it('renders custom icon if present in window.customIcons', async () => {
+  it('TC-401: renders custom icon if present in window.customIcons', async () => {
     window.customIcons = window.customIcons || {};
     window.customIcons.sf = {
       ...window.customIcons.sf,
@@ -61,71 +61,7 @@ describe('sf-icon', () => {
     }
   });
 
-  it('renders fallback when mdi is requested but no connection is provided', async () => {
-    const originalWarn = console.warn;
-    console.warn = () => {};
-    try {
-      const el = document.createElement('sf-icon') as SfIcon;
-      el.icon = 'mdi:home';
-      document.body.appendChild(el);
-      await new Promise(r => setTimeout(r, 10));
-      await el.updateComplete;
-      const path = el.querySelector('path')!;
-      expect(path.getAttribute('d')).to.include('M11.5,2C6.81,2');
-    } finally {
-      console.warn = originalWarn;
-    }
-  });
-
-  it('TC-402: renders loading state then actual icon via HA connection', async () => {
-    const el = document.createElement('sf-icon') as SfIcon;
-    
-    // Create a connection that resolves slowly so we can see the loading state
-    let resolveMessage: any;
-    const promise = new Promise(r => { resolveMessage = r; });
-    
-    el.connection = {
-      sendMessagePromise: () => promise
-    } as unknown as any;
-    
-    el.icon = 'mdi:lightbulb';
-    document.body.appendChild(el);
-    
-    // Wait for lit to start update cycle
-    await new Promise(r => setTimeout(r, 0));
-    
-    // Should be in loading state
-    const svgLoading = el.querySelector('svg');
-    expect(svgLoading?.classList.contains('sf-icon--loading')).to.be.true;
-
-    // Resolve the HA connection
-    resolveMessage({ resources: { 'lightbulb': 'M-lightbulb-path' } });
-    
-    // Wait for the async _resolveIcon to finish
-    await new Promise(r => setTimeout(r, 10));
-    await el.updateComplete;
-
-    const path = el.querySelector('path')!;
-    expect(path.getAttribute('d')).to.equal('M-lightbulb-path');
-  });
-
-  it('renders fallback when HA connection returns ICON_NOT_FOUND', async () => {
-    const el = document.createElement('sf-icon') as SfIcon;
-    el.connection = {
-      sendMessagePromise: () => Promise.resolve({ resources: {} }) // Not found
-    } as unknown as any;
-    
-    el.icon = 'mdi:missing';
-    document.body.appendChild(el);
-    
-    await new Promise(r => setTimeout(r, 10));
-    await el.updateComplete;
-
-    const path = el.querySelector('path')!;
-    expect(path.getAttribute('d')).to.include('M11.5,2C6.81,2');
-  });
-
-  it('renders native ha-icon if ha-icon is registered as a custom element', async () => {
+  it('TC-402: renders native ha-icon if ha-icon is registered as a custom element', async () => {
     // Define ha-icon custom element for this test if not already defined
     if (!customElements.get('ha-icon')) {
       customElements.define('ha-icon', class extends HTMLElement {

@@ -10,8 +10,6 @@ const BG_HEXA_ACTIVE_BORDER =
   'M 66.037 7 L 126.032 44.5 L 126.032 119.509 L 66.037 157 L 6 119.509 L 6 44.5 L 66.037 7 Z';
 const BG_HEXA_ACTIVE_BACKGROUND =
   'M 66.019 13 L 121 47.366 L 121 116.106 L 66.019 150.463 L 11 116.106 L 11 47.366 L 66.019 13 Z';
-const BG_HEXA_HR = 'M 2 2 L 65.979 41.989 L 65.979 121.978 L 2 161.958 L 2 2 Z';
-const BG_HEXA_HL = 'M 66.021 161.958 L 2 121.978 L 2 41.989 L 66.021 2 Z';
 
 @customElement('sf-hexa-tile')
 export class SciFiHexaTile extends LitElement {
@@ -113,48 +111,8 @@ export class SciFiHexaTile extends LitElement {
   }
 }
 
-@customElement('sf-half-hexa-tile')
-export class SciFiHexaHalfTile extends LitElement {
-  static override styles = [
-    sciFiCommonStyles,
-    css`
-      .hexa svg .border {
-        fill: var(--sf-bg-tile, #101626);
-        stroke: var(--sf-border);
-        stroke-width: 5px;
-        stroke-linejoin: round;
-      }
-      .hexa svg .background {
-        fill: var(--sf-bg-tile, #101626);
-        stroke-width: 4px;
-        stroke: var(--sf-bg-secondary);
-        stroke-opacity: 0.8;
-        stroke-linejoin: round;
-      }
-      .half {
-        width: calc(var(--sf-hexa-width, 100px) / 2);
-      }
-    `,
-  ];
-
-  @property({ type: Boolean })
-  right = false;
-
-  protected override render(): TemplateResult {
-    const path = this.right ? BG_HEXA_HR : BG_HEXA_HL;
-    return html`
-      <div class="hexa half">
-        <svg viewBox="0 0 ${SVG_VIEWBOX_WIDTH / 2} ${SVG_VIEWBOX_HEIGHT}">
-          <path class="background" d="${path}" />
-        </svg>
-      </div>
-    `;
-  }
-}
-
 declare global {
   interface HTMLElementTagNameMap {
     'sf-hexa-tile': SciFiHexaTile;
-    'sf-half-hexa-tile': SciFiHexaHalfTile;
   }
 }

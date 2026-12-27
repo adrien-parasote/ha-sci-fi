@@ -151,8 +151,7 @@ describe('TC-ICC-U-10 FR-8 the texts say what the code does', () => {
 
   it('TC-ICC-U-10: Spec 04 rows carry the amended wording', () => {
     expect(line('| `<sci-icon>`')).toContain('subclass');
-    expect(line('| 5 | Fetch flood')).toContain('by construction');
-    expect(line('| 5 | Fetch flood')).toMatch(/per `?connection`?/);
+    expect(line('| 5 | A second source of MDI paths')).toContain('`<ha-icon>`');
     const picker = spec04.split('### HA Icon Picker API')[1]!.split('\n---')[0]!;
     expect(picker).toContain('STATIC_ICON_NAMES');
     expect(line('| TC-407')).toContain('STATIC_ICON_NAMES');

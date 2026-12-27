@@ -231,7 +231,6 @@ export class SciFiLightsCard extends SciFiBaseCard {
       icon: floor.icon ?? DEFAULT_FLOOR_ICON,
       isSelected,
       isActive,
-      connection: this.hass.connection,
       onSelect: () => this._selectFloor(floor.floor_id),
     });
   }
@@ -283,7 +282,6 @@ export class SciFiLightsCard extends SciFiBaseCard {
           icon: area.icon ?? DEFAULT_AREA_ICON,
           isSelected,
           isActive,
-          connection: this.hass.connection,
           onSelect: () => this._selectArea(area.area_id),
         })}
         <!-- Connector: visible=selected, bright=active -->
@@ -357,7 +355,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
         title="${name}"
         @click="${() => this._toggleLight(light.entity_id, isOn)}"
       >
-        <sf-icon .icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon .icon="${icon}"></sf-icon>
         <span class="light-label">${name}</span>
       </button>
     `;

@@ -10,10 +10,10 @@
 
 | Feature ID | Description | Covered here | Covers |
 |---|---|---|---|
-| F-COMP-01 | `sf-icon` — cache encapsulé | ✅ `sf-icon.ts` + `icon-cache.ts` | tests/components/icon-cache.test.ts :: TC-401, TC-403, IT-401 |
+| F-COMP-01 | `sf-icon` — one element for every icon name | ✅ `sf-icon.ts` | tests/components/sf-icon/sf-icon.test.ts :: TC-401, TC-402 |
 | F-COMP-02 | `sf-radiator` — one card-private Lit element | ✅ `src/cards/climates/sf-radiator.ts` — a single `@customElement`, deliberately kept whole (see [§ `sf-radiator` — one element on purpose](#sf-radiator--one-element-on-purpose)). Relocated out of `src/components/` by ADR-017 (single consumer). | tests/cards/climates/sf-radiator.test.ts :: TC-404, IT-402 |
 | F-COMP-03 | Shared components migrated TypeScript | ✅ `sf-toggle-switch` (`src/components/sf-toggle-switch/`) et `sf-editor-accordion` (`src/components/editor-inputs/`). ⬜ Aucun composant `sf-tabs` n'existe : le mot n'apparaît dans `src/` que comme classes CSS (`sci-fi-vacuum-editor.ts`, `styles/editor-common.ts`). | tests/components/sf-toggle-switch/sf-toggle-switch.test.ts :: TC-405 |
-| F-COMP-04 | Iconset custom fallback | ✅ `sf-icon.ts` fallback | tests/components/sf-icon/sf-icon.test.ts :: TC-402 · tests/components/sf-icon/sci-icon.test.ts :: TC-406 |
+| F-COMP-04 | Iconset custom fallback | ✅ `sf-icon.ts` fallback | tests/components/sf-icon/sf-icon.test.ts :: TC-403 · tests/components/sf-icon/sci-icon.test.ts :: TC-406 |
 | F-COMP-05 | `sci-icon` public element | ✅ `sci-icon.ts` — global `<sci-icon>` usable in any HA card | tests/components/sf-icon/sci-icon.test.ts :: TC-406 |
 | F-COMP-06 | HA icon-picker integration | ✅ `sf-iconset.ts` — `window.customIcons.sci.getIconList()` + `getIcon()` | tests/components/sf-icon/sf-iconset.test.ts :: TC-407, TC-408 |
 
@@ -34,7 +34,6 @@ src/
     │   ├── sci-icon.ts             Public-facing <sci-icon> element (usable in any HA card)
     │   ├── sf-iconset.ts           Registers sci: namespace via window.customIconsets (ha-icon)
     │   │                           + window.customIcons.sci with getIconList()/getIcon() (ha-icon-picker)
-    │   ├── icon-cache.ts           idb-keyval icon cache (in-memory + IndexedDB)
     │   └── data/
     │       ├── sf-icons.ts         Custom static SVG path strings
     │       └── sf-weather-icons.ts Animated weather SVG TemplateResults
@@ -106,7 +105,7 @@ deferred work, it is a rejected option.
 
 | ID | Assumption | Risk | Validation |
 |---|---|---|---|
-| 1 | `idb-keyval` is supported in browser local databases | Low | → Run IndexDB inspection inside active browser developer tools |
+| 1 | The page registers `<ha-icon>`: Home Assistant does, the dev workbench registers its own. Elsewhere an `mdi:` name draws nothing | Low | → TC-402; `dev/modules/ha-icon.js` |
 | 2 | `window.customIcons['sf']` is registered before render | Medium | → Run console log verification check for customIcons during load |
 | 3 | Shadow DOM prevents CSS leaks into shared components — **except `sf-icon` and `sci-icon`**, which render in the light DOM on purpose (`createRenderRoot` returns `this`, defined once in `SfIcon`); their only outside styling surface is the host tag and `--icon-width/-height/-color` ([icon-contract FR-4](./icon-contract/spec.md)) | Medium | → TC-ICC-U-04 pins the set of light-DOM components to `sf-icon.ts` |
 
@@ -129,7 +128,7 @@ deferred work, it is a rejected option.
  ### Public Interface
 | Element | Consumed by | Description |
 |---|---|---|
-| `<sf-icon>` | Lovelace Cards (internal) | Resolves and displays SVGs from package or MDI |
+| `<sf-icon>` | Lovelace Cards (internal) | Displays an SVG of the package, or hands an `mdi:` name to `<ha-icon>` |
 | `<sci-icon>` | Any HA component or card | Public-facing icon element — a subclass of `<sf-icon>` that only changes the tag name, the svg class (`sci-icon`) and the console warning prefix (`[sci-icon]`); stable public tag name. Supports `sci:`, `sf:`, `mdi:` prefixes and `--icon-width`, `--icon-height`, `--icon-color` CSS custom properties |
 | `<sf-toggle-switch>` | Card Editors | Toggles switch boolean configurations |
 
@@ -185,11 +184,11 @@ in their shadow root (`delegatesFocus`), reset by `src/styles/bare-button.ts`. F
 
 | # | Anti-Pattern | Violation | Correct Behavior |
 |---|---|---|---|
-| 1 | Heavy SVG requests | Fetch MDI icon from external CDN on every render | Query `icon-cache.ts` module-level Map first; in live HA environment (if `<ha-icon>` custom element is registered), directly bypass the deprecated `'mdi'` WebSocket registry call and render `<ha-icon .icon="${this.icon}"></ha-icon>` natively — **never unpkg/jsdelivr CDN** (breaks offline HA) |
-| 2 | Hardcoded CDN URL | `fetch('https://unpkg.com/@mdi/svg/...')` | Use HA native registry or local HACS file path 'hacsfiles/ha-sci-fi/icons/' — see CRITICAL-01 |
+| 1 | Heavy SVG requests | Fetch MDI icon from external CDN on every render | Render `<ha-icon .icon="${this.icon}"></ha-icon>` for every `mdi:` name: Home Assistant holds the paths and their cache — **never unpkg/jsdelivr CDN** (breaks offline HA) |
+| 2 | Hardcoded CDN URL | `fetch('https://unpkg.com/@mdi/svg/...')` | Use `<ha-icon>` or local HACS file path 'hacsfiles/ha-sci-fi/icons/' — see CRITICAL-01 |
 | 3 | Component styles leak | Global stylesheet inclusion | Define elements within scoped Lit Shadow DOM — declared exception: `sf-icon` / `sci-icon` render in the light DOM (see Assumption 3, TC-ICC-U-04) |
 | 4 | Manual event dispatching | Mutating card config values | Dispatch standard custom element events with `composed: true` |
-| 5 | Fetch flood in incognito | IndexedDB blocks in private window — fetching on every render with no rate limit | Use in-memory `Map` as volatile fallback cache; concurrent fetches are bounded by construction (all MDI lookups of one connection share ONE `frontend/get_icons` request, so ≤ 1 in flight ≤ 5). Caveats: the bound is per `connection` object, concerns only the path where no `ha-icon` is registered, and a failed request deletes its cached promise so the next render retries — TC-ICC-U-06, see MEDIUM-03 |
+| 5 | A second source of MDI paths | A cache or a registry request beside `<ha-icon>`, and a connection handed to every icon for it | `<sf-icon>` takes a name and nothing else; it asks no server and stores nothing |
 | 6 | `window.customIcons` overwrite | `window.customIcons.sf = sfIconset` (direct assignment) | Merge defensively: `window.customIcons.sf = { ...window.customIcons.sf, ...sfIconset }` |
 | 7 | Attribute binding for dynamic icons | `icon="${expression}"` (HTML attribute) for a dynamic value | Use `.icon="${expression}"` (property binding) — Lit attribute binding does NOT reflect updates after first render. Dynamic values (ternary expressions, variables) MUST use property binding `.icon=` to trigger `willUpdate()` on change |
 | 8 | **Missing `:host { display: block }`** | Omitting `display: block` on `:host` in any LitElement component | All `sf-*` custom elements have `display: inline` by default (HTML spec). `margin: auto` and flex/grid centering silently fail. Add `:host { display: block; }` as the FIRST rule in every component's `styles.ts`. (L059) |
@@ -201,14 +200,13 @@ in their shadow root (`delegatesFocus`), reset by `src/styles/bare-button.ts`. F
 | Test ID | Type | Description | Input | Expected Output |
 |---|---|---|---|---|
 | TC-401 | Unit | sf-icon checks customIcons first | Custom icon request | Renders custom path from window |
-| TC-402 | Unit | sf-icon checks native MDI next | MDI icon request | Renders native path from database |
-| TC-403 | Unit | icon-cache saves icons successfully | Fetch and cache request | Stores SVG in idb-keyval cache |
+| TC-402 | Unit | sf-icon hands an MDI name to Home Assistant | MDI icon request, `<ha-icon>` registered or not | Renders `<ha-icon>` with that name |
+| TC-403 | Unit | sf-icon falls back on a name it cannot draw | `unknown:icon` | Renders the `mdi:help-circle` path and warns |
 | TC-404 | Unit | sf-radiator compiles correctly | Active climate configuration | Renders the radiator SVG, one `sf-wheel` and the two `sf-button-card-select` — **moved to Spec 05 § Climates** (component relocated by ADR-017); test lives in `tests/cards/climates/sf-radiator.test.ts` |
 | TC-405 | Unit | sf-toggle-switch dispatch events | Click active element | Dispatches custom change event |
 | TC-406 | Unit | sci-icon mirrors sf-icon API | sci: / sf: / mdi: icon | Renders correctly for each prefix |
 | TC-407 | Unit | getIconList() returns all static sci: icons | Call getIconList() | Returns exactly the 28 names of `STATIC_ICON_NAMES`, none of the 46 weather names (TC-ICC-U-02) |
 | TC-408 | Unit | getIcon() returns path+viewBox | Call getIcon('stove') | Returns `{ path: string (non-empty), viewBox: '0 0 24 24' }`; a weather name returns the unknown-icon result (TC-ICC-U-01) |
-| IT-401 | Integration | Icon cache hit avoids server queries | Load cached icon again | Loads from DB without fetch requests |
 | IT-402 | Integration | Radiator buttons update HA states | Click radiator buttons | Dispatches climate service call event |
 | IT-403 | Integration | Components render on state update | Modify entity state | Component updates view immediately |
 
@@ -218,8 +216,6 @@ in their shadow root (`delegatesFocus`), reset by `src/styles/bare-button.ts`. F
 
 | Error | Detection | Response | Fallback |
 |---|---|---|---|
-| Icon not in HA registry | `<ha-icon>` fail or `resolveIcon` returns `ICON_NOT_FOUND` | Log warning, render nothing | Render `mdi:help-circle` placeholder icon |
-| IndexedDB blocked (incognito) | `idb-keyval` `get()`/`set()` throws `DOMException` | Catch, log warning: `[sf-icon] IndexedDB unavailable, using in-memory fallback` | Use module-level `Map` as volatile fallback cache |
-| Icon fetch fails entirely | Network error or 404 | Catch, warn | `nothing` rendered — no crash |
+| Unknown icon name | No built-in icon and no string path in `window.customIcons` for it | Log warning (none for half a name, `sci:` or `stove`) | Render the `mdi:help-circle` path |
 | Weather name asked of the `ha-icon` picker-form route (`window.customIcons.sci.getIcon`) | Name is not a static icon | Returns `{ path: '', viewBox: '0 0 24 24' }`, no log; `customIconsets.sci` returns `''` and logs `[sf-iconset] Icon "sci:<name>" not available` | `<sf-icon>` still renders the animation (icon-contract FR-1, FR-1.1, TC-ICC-U-01) |
 | Event dispatch error | Event bubbling fails | Let browser log stack trace | Prevent default, execute safe error boundary catch |

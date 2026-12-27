@@ -90,7 +90,9 @@ describe('fix lot water', () => {
   it('test_O5_template_carries_no_inline_style', async () => {
     const el = await mount({ tap_action: { action: 'more-info' } });
     expect(el.shadowRoot.querySelectorAll('sf-editor-accordion').length).toBe(2);
-    expect(el.shadowRoot.querySelectorAll('[style]').length).toBe(0);
+    // sf-icon draws in the light DOM, so the ha-icon it sizes is found here: that style is not the card's.
+    const styled: Element[] = [...el.shadowRoot.querySelectorAll('[style]')];
+    expect(styled.filter((node) => node.localName !== 'ha-icon')).toEqual([]);
     expect(el.shadowRoot.querySelector('.header-text.clickable')).not.toBeNull();
   });
 

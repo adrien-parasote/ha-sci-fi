@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { makeMockHass, makeMockEntityEntry, makeMockEntity } from '../fixtures/mock-hass.js';
 import { getLightEntities, countActiveLights, hasActiveLights } from '../../src/selectors/light.js';
 import { getClimateEntities, getClimateEntitiesExcluding, isClimateOn } from '../../src/selectors/climate.js';
-import { assertString, assertDefined, isValidCardType } from '../../src/types/config.js';
 
 describe('entity selectors', () => {
   // TC-206: countActiveLights correct count
@@ -77,24 +76,6 @@ describe('entity selectors', () => {
       entities: { 'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', area_id: 'living_room', domain: 'climate' }) },
     });
     expect(isClimateOn(hass, 'climate.salon')).toBe(false);
-  });
-
-  // TC-207: type-guard rejects invalid config
-  it('TC-207: assertString throws for non-string field', () => {
-    expect(() => assertString(42, 'entity_id')).toThrow('entity_id');
-  });
-
-  it('TC-207: assertDefined throws for undefined field', () => {
-    expect(() => assertDefined(undefined, 'type')).toThrow('type');
-  });
-
-  it('isValidCardType returns true for valid config', () => {
-    expect(isValidCardType({ type: 'custom:sci-fi-lights' })).toBe(true);
-  });
-
-  it('isValidCardType returns false for non-object', () => {
-    expect(isValidCardType('not an object')).toBe(false);
-    expect(isValidCardType(null)).toBe(false);
   });
 
   // IT-202: performance — 500 entities

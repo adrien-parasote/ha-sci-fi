@@ -46,7 +46,7 @@ export class SfBridgeAppliances extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="${sectionIcon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Appliances')}
         </div>
         ${this._renderCycles()}
@@ -70,7 +70,6 @@ export class SfBridgeAppliances extends LitElement {
                 <sf-icon
                   icon="${entry.icon}"
                   style="color: ${running ? 'var(--sf-primary, #00d2ff)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'}"
-                  .connection="${this.hass.connection}"
                 ></sf-icon>
               </div>
               <div class="cycle-name">${entry.name}</div>

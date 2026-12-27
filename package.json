@@ -21,7 +21,6 @@
     "@lit/localize": "^0.12.2",
     "chart.js": "^4.5.1",
     "home-assistant-js-websocket": "^9.6.0",
-    "idb-keyval": "^6.2.5",
     "lit": "^3.3.3"
   },
   "devDependencies": {
@@ -42,5 +41,10 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@lit/localize-tools": {
+      "parse5": "^8.1.1"
+    }
   }
 }

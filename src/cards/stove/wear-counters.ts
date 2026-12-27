@@ -99,24 +99,23 @@ export function renderWearToggle(
   rows: readonly WearCounterRow[],
   open: boolean,
   onToggle: (open: boolean) => void,
-  connection: HomeAssistantExt['connection'],
 ): TemplateResult | typeof nothing {
   if (rows.length === 0) return nothing;
   return html`
     <button class="wear-toggle" type="button" aria-label="${msg('Wear')}" aria-expanded="${open}" @click=${() => onToggle(!open)}>
-      <sf-icon icon="${open ? 'mdi:close' : 'mdi:wrench-clock'}" aria-hidden="true" .connection="${connection}"></sf-icon>
+      <sf-icon icon="${open ? 'mdi:close' : 'mdi:wrench-clock'}" aria-hidden="true"></sf-icon>
     </button>
   `;
 }
 
 /** FR-6: the stats view that replaces the card body while open. */
-export function renderWearView(rows: readonly WearCounterRow[], connection: HomeAssistantExt['connection']): TemplateResult {
+export function renderWearView(rows: readonly WearCounterRow[]): TemplateResult {
   return html`
     <div class="wear-view" role="region" aria-label="${msg('Wear')}">
       ${rows.map(
         (r) => html`
           <div class="wear-counter ${r.key.replace(/^sensor_/, '')}">
-            <sf-icon icon="${r.icon}" aria-hidden="true" .connection="${connection}"></sf-icon>
+            <sf-icon icon="${r.icon}" aria-hidden="true"></sf-icon>
             <span class="wear-label" title="${r.label}">${r.label}</span>
             <span class="wear-value" title="${r.fullValue}">${r.value}</span>
           </div>

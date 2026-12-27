@@ -262,7 +262,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
 
     return html`
       <div class="header">
-        <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}"></sf-icon>
         <div class="info">
           <div class="title ${isOn ? 'on' : ''}">${name}</div>
           ${isUnavailable
@@ -340,7 +340,6 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           <sf-icon
             icon="${icon}"
             class="${isOn ? 'on' : 'off'}"
-            .connection="${this.hass.connection}"
           ></sf-icon>
         </div>
         <div class="cirle-container ${cableClass}">
@@ -430,7 +429,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const isOn = sensorState.state === 'on';
     return html`
       <div class="sensor ${isUnavailable ? 'inert' : ''}">
-        <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}"></sf-icon>
         <div class="name">${label}</div>
         <div class="value">
           <sf-button-card
@@ -460,7 +459,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const icon = entry.icon || 'mdi:information-outline';
     return html`
       <div class="sensor">
-        <sf-icon icon="${icon}" .connection="${this.hass.connection}"></sf-icon>
+        <sf-icon icon="${icon}"></sf-icon>
         <div class="name">${label}</div>
         <div class="value">${val}${unit ? ` ${unit}` : ''}</div>
       </div>

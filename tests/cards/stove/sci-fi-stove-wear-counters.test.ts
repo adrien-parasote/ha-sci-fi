@@ -11,6 +11,7 @@ import '../../../src/components/sf-toast.js';
 import '../../../src/cards/stove/sci-fi-stove.js';
 import type { SciFiStoveCard } from '../../../src/cards/stove/sci-fi-stove.js';
 import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+import { withoutMdiDrawings } from '../../helpers/icon-markup.js';
 import { setLocale } from '../../../src/locales/localization.js';
 import { SciFiStoveCard as CardClass } from '../../../src/cards/stove/sci-fi-stove.js';
 import { formattedState, rawState, stateLabel } from '../../../src/cards/stove/state-label.js';
@@ -69,16 +70,10 @@ const tap = async (el: SciFiStoveCard): Promise<void> => {
   toggleOf(el)!.click();
   await settle(el);
 };
-const container = (el: SciFiStoveCard): string => normalize(el.shadowRoot!.querySelector('.container')!.innerHTML);
+const container = (el: SciFiStoveCard): string => withoutMdiDrawings(normalize(el.shadowRoot!.querySelector('.container')!.innerHTML));
 
-const snapshotFile = path.join(__dirname, '__snapshots__', 'sci-fi-stove-wear-counters.test.ts.snap');
-/** FR-0: the pre-lot container, read from the committed snapshot (never rewritten). */
-function preLotContainer(): string {
-  if (!fs.existsSync(snapshotFile)) throw new Error('pre-lot snapshot missing');
-  const m = fs.readFileSync(snapshotFile, 'utf8').match(/pre-lot container 1`\] = `"([\s\S]*)"`;/);
-  if (!m) throw new Error('pre-lot snapshot missing');
-  return m[1]!.replace(/\\`/g, '`').replace(/\\\\/g, '\\');
-}
+/** FR-0: the container of the card before the wear counters existed. */
+const preLotContainer = (): string => withoutMdiDrawings(read('tests/fixtures/stove/container-without-wear-counters.html').trim());
 
 describe('sci-fi-stove — wear counters', () => {
   beforeEach(async () => {
@@ -89,7 +84,6 @@ describe('sci-fi-stove — wear counters', () => {
   it('TC-SWC-U-00: pre-lot container', async () => {
     const el = await mount({}, baseStates());
     const normalized = container(el);
-    expect(normalized).toMatchSnapshot('pre-lot container');
     expect(preLotContainer()).not.toBe('');
     expect(preLotContainer()).toBe(normalized);
   });
@@ -261,9 +255,7 @@ describe('sci-fi-stove — wear counters', () => {
     expect(wearEntityIds(sensors)).toEqual(['sensor.x', 'binary_sensor.x', 'switch.x']);
     expect(wearRows({ states } as any, sensors).map((r) => r.fullValue)).toEqual(['5', WEAR_MISSING, WEAR_MISSING, WEAR_MISSING, WEAR_MISSING]);
     expect(WEAR_COUNTERS.map((c) => c.key)).toEqual(Object.keys(IDS));
-    // sf-icon's own missing-connection warning (card icons outside the lot, the toggle icon) is not the lot's logging.
-    const ours = warns.mock.calls.filter((c) => !String(c[0]).startsWith('[sf-icon]'));
-    expect(ours).toEqual([]);
+    expect(warns).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
   });
 

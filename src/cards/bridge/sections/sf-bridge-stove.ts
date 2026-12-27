@@ -74,7 +74,7 @@ export class SfBridgeStove extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="${sectionIcon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Stove')}
         </div>
 
@@ -83,7 +83,6 @@ export class SfBridgeStove extends LitElement {
           <sf-icon
             icon="${isOn ? 'sci:stove-heat' : 'sci:stove-off'}"
             style="--icon-color: ${isOn ? 'var(--sf-warning, #ffd60a)' : 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))'};"
-            .connection="${this.hass.connection}"
           ></sf-icon>
           <span class="stove-status-chip ${isOn ? 'stove-on' : 'stove-off'} ${statusUnusable ? 'stove-unknown' : ''}">
             ${statusUnusable ? '--' : isOn ? msg('Active') : msg('Inactive')}

@@ -640,7 +640,6 @@ describe('climates floor/area fallback', () => {
       build({ ...a, floors: { ghost: undefined, ...a.floors } as any, areas: { ghost: undefined, ...a.areas } as any })
     );
     expect(errors).not.toHaveBeenCalled();
-    expect(el._renderError).to.equal(null);
     expect(el._active_floor_id).to.equal('ground');
     expect(el._active_area_id).to.equal(null);
     expect(el.shadowRoot.querySelector('.area-content')).to.equal(null);
@@ -661,7 +660,6 @@ describe('climates floor/area fallback', () => {
       build({ ...a, floors: { ghost: null, ...a.floors } as any, areas: { ghost: null, ...a.areas } as any })
     );
     expect(errors).not.toHaveBeenCalled();
-    expect(nullFloor._renderError).to.equal(null);
     expect(nullFloor._active_floor_id).to.equal('ground');
   });
 
@@ -760,7 +758,6 @@ describe('climates behavioural gaps', () => {
       })
     );
     expect(errors).not.toHaveBeenCalled();
-    expect(el._renderError).to.equal(null);
     expect(el.shadowRoot.querySelector('ha-card')).to.not.equal(null);
     expect(el.shadowRoot.querySelectorAll('sf-radiator').length).to.equal(1);
     errors.mockRestore();

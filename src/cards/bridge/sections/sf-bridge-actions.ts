@@ -54,7 +54,7 @@ export class SfBridgeActions extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="${sectionIcon}" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Actions')}
         </div>
 
@@ -85,7 +85,6 @@ export class SfBridgeActions extends LitElement {
           icon="${loading ? 'mdi:loading' : icon}"
           class="${loading ? 'spin' : ''}"
           style="--icon-color: ${color};"
-          .connection="${this.hass.connection}"
         ></sf-icon>
         <span class="action-label">${label}</span>
       </button>

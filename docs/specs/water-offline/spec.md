@@ -36,7 +36,7 @@ Bead `ha-sci-fi-8fn3` (escalated from fix lot `water`, observation of `ha-sci-fi
   | `disconnectedCallback` | kept | kept | kept | cleared |
   | `connectedCallback` while `_historyOffline` and `this.hass` set | kept | kept | kept | — ; starts `_fetchHistoryLogs()` |
 
-- **FR-7**: the sandbox path (`this.hass` undefined) is unchanged and never sets `_historyOffline`.
+- **FR-7**: without `this.hass` the card asks for nothing: no row, no loading state, no offline badge, no retry. It waits for `hass`.
 - **FR-8**: [water_history.md](../cards/water_history.md) and [water.md](../cards/water.md) state this behaviour: the Error Handling rows "HA API timeout / offline" and "Active floor changes", the Known Gaps D12 line marked resolved by this lot, water.md's "API Failure" row naming the history log, and water_history.md's IT-WATER-HISTORY-I-008 row restated as "a fetch keeps the old logs while it runs".
 - **FR-9**: two user-visible source strings are added, `OFFLINE` (French `HORS LIGNE`) and `History unavailable` (French `Historique indisponible`), with their `xliff/fr.xlf` units and `src/locales/locales/fr.js` rebuilt (`npm run localize-extract`, `npm run localize-build`); the id parity test stays green.
 - **FR-10**: the badge text is `[ ${msg('OFFLINE')} · HH:MM ]`, `HH:MM` being `_cachedAt` formatted with `toLocaleTimeString(<current locale>, { hour: '2-digit', minute: '2-digit' })`; with `_cachedAt` null (no success on this floor) it is `[ ${msg('OFFLINE')} ]`.
@@ -78,7 +78,7 @@ Tests live in `tests/cards/water/water-offline.test.ts` and cite these ids in th
 | TC-WO-U-06 | offline, the retry fails again, 60 s elapse, then a sync click that fails, then 5000 ms | FR-4 | no `callWS` between the retry and the click; after the click's failure exactly one retry fires at 5000 ms |
 | TC-WO-U-07 | offline with a retry pending, then (a) floor change, (b) element removed | FR-6 | no `callWS` from the timer in either case; (a) `_historyOffline` false, `_rawLogs` `[]`, `_cachedAt` null |
 | TC-WO-U-08 | a fetch for floor A rejects after a floor switch to B started a new fetch | FR-6 | `_historyOffline` false and `_offlineRetryTimer` null after A's rejection settles |
-| TC-WO-U-09 | no `hass` (sandbox) | FR-7 | `_historyOffline` stays false |
+| TC-WO-U-09 | no `hass` | FR-7 | `_rawLogs` stays empty, `_historyLogsLoading` and `_historyOffline` stay false, no timer is armed |
 | TC-WO-U-10 | read the two card specs | FR-8 | water_history.md has `[ OFFLINE` in its "HA API timeout / offline" row, D12 marked resolved by `water-offline` and the I-008 row restated; water.md "API Failure" row names the history log |
 | TC-WO-U-11 | read `xliff/fr.xlf` and `src/locales/locales/fr.js`; scan `msg(` sources of the card | FR-9 | `msg('OFFLINE')` and `msg('History unavailable')` present in the card; a `fr.xlf` unit and a `fr.js` entry exist for each id, French `HORS LIGNE` and `Historique indisponible` |
 | TC-WO-U-12 | offline with 2 cached rows and `_cachedAt` set, then `entityIds` set to `[]` and a fetch runs; separately, `entityIds` set to `['light.x']` only | FR-13, FR-6 | both cases: `_rawLogs` `[]`, `_historyOffline` false, `_cachedAt` null, `_offlineRetryTimer` null, no `.log-offline` |

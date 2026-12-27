@@ -2,8 +2,8 @@
  * <sci-icon> — public-facing sci-fi icon element.
  *
  * A subclass of <sf-icon> under the stable public tag name `sci-icon`; it only
- * changes the svg class and the log prefix, so every behaviour (lookup, loading
- * state, light DOM) lives in SfIcon.
+ * changes the svg class and the log prefix, so every behaviour (lookup, light DOM)
+ * lives in SfIcon.
  *
  *   <sci-icon icon="sci:stove"></sci-icon>
  *   <sci-icon icon="mdi:home"></sci-icon>

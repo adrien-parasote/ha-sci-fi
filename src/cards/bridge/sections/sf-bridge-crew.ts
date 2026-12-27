@@ -77,7 +77,7 @@ export class SfBridgeCrew extends LitElement {
     return html`
       <div class="bridge-section">
         <div class="bridge-section-title">
-          <sf-icon icon="mdi:account-group" .connection="${this.hass.connection}"></sf-icon>
+          <sf-icon icon="mdi:account-group"></sf-icon>
           ${msg('Crew')}
         </div>
         <div class="crew-row">
@@ -111,7 +111,6 @@ export class SfBridgeCrew extends LitElement {
               : html`<sf-icon
                   icon="mdi:account"
                   style="--icon-color:${color};--icon-width:28px;--icon-height:28px;"
-                  .connection="${this.hass.connection}"
                 ></sf-icon>`
             }
           </div>
@@ -120,7 +119,6 @@ export class SfBridgeCrew extends LitElement {
             <sf-icon
               icon="${zIcon}"
               style="--icon-width:22px;--icon-height:22px;--icon-color:${color};"
-              .connection="${this.hass.connection}"
             ></sf-icon>
           </div>
         </div>

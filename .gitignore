@@ -6,9 +6,10 @@ temp
 .vscode
 .sc-*
 .tdd_lock
-package-lock.json
 .specconformance
 coverage/
+# Written by the development build only
+dist/*.map
 
 # Local secrets — never commit
 .env

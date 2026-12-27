@@ -36,6 +36,3 @@ src/cards/bridge/config-metadata.ts
 # which a single suite spanning three modules cannot satisfy.
 # dev/cards/*.js are fixture configs, dev/modules/mock-data.js is a data dictionary.
 dev/**
-
-# One-shot maintenance script for the xliff translation files, run by hand.
-translate_xlf.py

@@ -9,7 +9,7 @@
 | Cards | `src/cards/` | 11 Lovelace custom cards — extend `SciFiBaseCard` (bridge, climates, hexa-tiles, lights, plugs, stove, tv, vacuum, vehicles, water, weather). Since ADR-017 a card also owns its config types, its editor labels, and any component only it consumes |
 | Components | `src/components/` | Reusable UI elements (`sf-icon`, `sf-toggle-switch`, `sf-button*`, `sf-wheel`, `editor-inputs/`). **Two or more consumers required** — single-consumer components belong to their card |
 | Selectors | `src/selectors/` | Pure HA state extraction helpers — no mutations |
-| Utils | `src/utils/` | `base-card.ts`, `base-editor.ts`, `action.ts`, `toast.ts` — Lit lifecycle base classes |
+| Utils | `src/utils/` | `base-card.ts`, `base-editor.ts` — Lit lifecycle base classes; `action.ts` — Home Assistant action events (tap, hold, double tap); `entity-state.ts`, `error-message.ts`, `pellet.ts`, `with-key.ts`, `ws.ts` — small shared helpers |
 | Locales | `src/locales/` | `@lit/localize` runtime i18n — `localization.ts` (setLocale/getLocale) + `locales/fr.js` (FR translations) |
 | Types | `src/types/` | `config.ts` — config **kernel** only (`SciFiBaseConfig`, `ActionConfig`); `ha.ts` — HA entity types. Per-card config: `cards/<card>/config.ts` |
 | Styles | `src/styles/` | `common.ts` — shared CSS custom properties (`--sf-*` tokens). `editor-common.ts` — shared editor layout. `floor-nav.ts` — hexagonal floor-navigation shell shared by lights + water |

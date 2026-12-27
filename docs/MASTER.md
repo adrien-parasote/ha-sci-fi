@@ -1,8 +1,8 @@
-# ha-sci-fi v1.3.x — Master Spec Index
+# ha-sci-fi v1.4.x — Master Spec Index
 
 > Document Type: Strategic
 > Stream Coding · SPEC Stage · Revised 2026-06-02
-> Current stable: `v1.3.2` on `main`
+> Current stable: `1.4.2` on `main`
 
 ---
 

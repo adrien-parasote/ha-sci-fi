@@ -60,7 +60,7 @@ git add package.json CHANGELOG.md
 cat > /tmp/commit_msg.txt << 'EOF'
 chore(release): bump version to X.Y.Z
 EOF
-./ha-sci-fi/scripts/sc-commit.sh -F /tmp/commit_msg.txt && rm /tmp/commit_msg.txt
+git commit -F /tmp/commit_msg.txt && rm /tmp/commit_msg.txt
 git tag X.Y.Z
 git push origin main
 git push origin X.Y.Z
@@ -75,6 +75,6 @@ git add Release-plan.md
 cat > /tmp/commit_msg.txt << 'EOF'
 docs(wiki): check X.Y.Z as launched in release plan
 EOF
-../ha-sci-fi/scripts/sc-commit.sh -F /tmp/commit_msg.txt && rm /tmp/commit_msg.txt
+git commit -F /tmp/commit_msg.txt && rm /tmp/commit_msg.txt
 git push origin master
 ```

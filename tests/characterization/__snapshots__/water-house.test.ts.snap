@@ -1,0 +1,255 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the events of the water card > reads the logbook the same way when the history fails 1`] = `
+{
+  "log": [
+    "running [15/06 11:59] RUN Named -> ON",
+    "running [15/06 11:59] RUN Pump -> ON",
+    "running [15/06 11:59] RUN binary_sensor.drip -> ON",
+    "warning [15/06 11:59] WARN Leak -> ON",
+    "warning [15/06 11:59] WARN Wet -> ON",
+  ],
+  "questions": [
+    {
+      "days": 7,
+      "entity_ids": [
+        "switch.pump",
+        "sensor.leak",
+        "binary_sensor.drip",
+        "binary_sensor.door",
+      ],
+      "minimal_response": true,
+      "no_attributes": true,
+      "significant_changes_only": true,
+      "type": "history/history_during_period",
+    },
+    {
+      "days": 7,
+      "entity_ids": [
+        "switch.pump",
+        "sensor.leak",
+        "binary_sensor.drip",
+        "binary_sensor.door",
+      ],
+      "type": "logbook/get_events",
+    },
+  ],
+  "warned": [
+    [
+      "[SciWater] ignored 6 logbook row(s) without entity, state or time",
+    ],
+  ],
+}
+`;
+
+exports[`the events of the water card > reads the short rows and the long ones, and leaves out those without a state or a time 1`] = `
+{
+  "active": [
+    false,
+    true,
+  ],
+  "alerts": [
+    "warning [15/06 11:59] WARN Door -> PROBLEM",
+    "warning [15/06 11:59] WARN Leak -> ON",
+    "warning [15/06 11:56] WARN Pump -> UNAVAILABLE",
+  ],
+  "everything": [
+    "running [15/06 11:59] RUN Door -> ON",
+    "running [15/06 11:59] RUN Door -> OPEN",
+    "warning [15/06 11:59] WARN Door -> PROBLEM",
+    "running [15/06 11:59] RUN binary_sensor.drip -> ON",
+    "warning [15/06 11:59] WARN Leak -> ON",
+    "success [15/06 11:59] OK Leak -> OFF",
+    "success [15/06 11:59] OK Pump -> OFF",
+    "running [15/06 11:58] RUN Pump -> ON",
+    "running [15/06 11:57] RUN Pump -> ACTIVE",
+    "warning [15/06 11:56] WARN Pump -> UNAVAILABLE",
+  ],
+  "warned": [
+    [
+      "[SciWater] ignored 4 history row(s) without state or time",
+    ],
+  ],
+}
+`;
+
+exports[`the water card > groups the labelled entities by device, those without one last 1`] = `
+[
+  [
+    "Garden",
+    "entity-row | Pump SWITCH | ACTIVE | true | ",
+    "entity-row row-off | Main VALVE | OFF | false | ",
+    "entity-row | Flow SENSOR | 3.5L | - | ",
+    "entity-row | Limit NUMBER | 12 | - | ",
+    "entity-row | sensor.gone SENSOR | Unknown | - | ",
+  ],
+  [
+    "Cellar",
+    "entity-row | Leak BINARY_SENSOR | ACTIVE | true | ",
+  ],
+  [
+    "Device",
+    "entity-row | Mode SELECT |  | - | eco:eco*,full:full",
+    "entity-row | Unknown mode SELECT |  | - | :Select...*,a:a",
+    "entity-row | Away mode SELECT |  | - | disabled :Unavailable",
+    "entity-row | Bare mode SELECT |  | - | :Unknown",
+    "entity-row | select.gone SELECT |  | - | disabled :Unavailable",
+  ],
+  [
+    "Automations",
+    "entity-row | Night AUTOMATION | ACTIVE | true | ",
+    "entity-row row-off | Season INPUT_SELECT | OFF | false | ",
+  ],
+]
+`;
+
+exports[`the water card > switches, opens and selects through the service of each domain 1`] = `
+[
+  [
+    "switch",
+    "turn_off",
+    {
+      "entity_id": "switch.pump",
+    },
+  ],
+  [
+    "valve",
+    "open_valve",
+    {
+      "entity_id": "valve.main",
+    },
+  ],
+  [
+    "homeassistant",
+    "turn_off",
+    {
+      "entity_id": "binary_sensor.leak",
+    },
+  ],
+  [
+    "automation",
+    "turn_off",
+    {
+      "entity_id": "automation.night",
+    },
+  ],
+  [
+    "homeassistant",
+    "turn_on",
+    {
+      "entity_id": "input_select.season",
+    },
+  ],
+  [
+    "select",
+    "select_option",
+    {
+      "entity_id": "select.mode",
+      "option": "full",
+    },
+  ],
+  [
+    "select",
+    "select_option",
+    {
+      "entity_id": "select.unknown",
+      "option": "a",
+    },
+  ],
+  [
+    "select",
+    "select_option",
+    {
+      "entity_id": "select.away",
+      "option": "",
+    },
+  ],
+  [
+    "select",
+    "select_option",
+    {
+      "entity_id": "select.bare",
+      "option": "",
+    },
+  ],
+  [
+    "select",
+    "select_option",
+    {
+      "entity_id": "select.gone",
+      "option": "",
+    },
+  ],
+]
+`;
+
+exports[`the water editor > hides an entity and shows it again 1`] = `
+[
+  [
+    "switch.pump",
+  ],
+]
+`;
+
+exports[`the water editor > hides an entity and shows it again 2`] = `
+[
+  [
+    "x.y",
+  ],
+]
+`;
+
+exports[`the water editor > lists the labelled entities by device, in the order of their names 1`] = `
+[
+  "Automations / No device mdi:robot",
+  "  D Disabled SWITCH • switch.off Hide Disabled",
+  "  N Night AUTOMATION • automation.night Hide Night",
+  "  S Season INPUT_SELECT • input_select.season Hide Season",
+  "Garden mdi:devices",
+  "  F Flow SENSOR • sensor.flow Hide Flow",
+  "  L Limit NUMBER • number.limit Hide Limit",
+  "  M Main VALVE • valve.main Hide Main",
+  "  P Pump SWITCH • switch.pump Show Pump",
+  "  S sensor.gone SENSOR • sensor.gone Hide sensor.gone",
+  "Cellar mdi:devices",
+  "  L Leak BINARY_SENSOR • binary_sensor.leak Hide Leak",
+  "nameless mdi:devices",
+  "  A Away mode SELECT • select.away Hide Away mode",
+  "  B Bare mode SELECT • select.bare Hide Bare mode",
+  "  M Mode SELECT • select.mode Hide Mode",
+  "  S select.gone SELECT • select.gone Hide select.gone",
+  "  U Unknown mode SELECT • select.unknown Hide Unknown mode",
+]
+`;
+
+exports[`the water editor > lists the labelled entities by device, in the order of their names 2`] = `
+[
+  {
+    "type": "config/device_registry/list",
+  },
+  {
+    "type": "config/entity_registry/list",
+  },
+]
+`;
+
+exports[`the water editor > takes a registry of one device and one entity 1`] = `
+[
+  "Yard mdi:devices",
+  "  M Main VALVE • valve.main Hide Main",
+]
+`;
+
+exports[`the water editor > takes the registries Home Assistant answers with, before those of hass 1`] = `
+[
+  "loft mdi:devices",
+  "  S switch.alpha SWITCH • switch.alpha Hide switch.alpha",
+  "  S switch.zeta SWITCH • switch.zeta Hide switch.zeta",
+  "Yard mdi:devices",
+  "  M Main VALVE • valve.main Hide Main",
+  "Automations / No device mdi:robot",
+  "  V valve.lone VALVE • valve.lone Hide valve.lone",
+  "Automations / No device mdi:robot",
+  "  V valve.lost VALVE • valve.lost Hide valve.lost",
+]
+`;

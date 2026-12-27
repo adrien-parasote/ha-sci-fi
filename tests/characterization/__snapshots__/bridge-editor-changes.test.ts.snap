@@ -1,0 +1,465 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what the bridge editor writes > on a config that holds only its type 1`] = `
+"== opened
+sf-editor-accordion icon=mdi:account-group title=Crew
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:shield-alert title=Alerts
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:door-closed title=Access
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:robot title=Automations
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:washing-machine title=Appliances
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=sci:stove title=Stove
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=sci:landspeeder title=Vehicle
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:lightning-bolt title=Actions
+button class=btn-add "▶ Enable section" value=""
+press 0: nothing sent
+press 1: persons: undefined → [], other fields
+press 2: nothing sent
+press 3: alerts: undefined → {}, other fields
+press 4: nothing sent
+press 5: access: undefined → {"items":[]}, other fields
+press 6: nothing sent
+press 7: automations: undefined → {"items":[]}, other fields
+press 8: nothing sent
+press 9: appliances: undefined → {"cycles":[]}, other fields
+press 10: nothing sent
+press 11: stove: undefined → {"pellet_quantity":"","pellet_stock":"","status":""}, other fields
+press 12: nothing sent
+press 13: vehicle: undefined → {"power_sensor":""}, other fields
+press 14: nothing sent
+press 15: actions: undefined → {"items":[]}, other fields"
+`;
+
+exports[`what the bridge editor writes > on the fields the workbench config leaves out 1`] = `
+"== opened
+sf-editor-accordion icon=mdi:account-group title=Crew
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:shield-alert title=Alerts
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:door-closed title=Access
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:robot title=Automations open
+sf-editor-dropdown-icon required "Section icon" value="mdi:robot" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Entity id" value="input_number.a" items=21:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Bare"
+sf-editor-dropdown-icon "Icon (opt.)" value="" items=141:"sci:stove"
+sf-editor-dropdown required disabled-filter "Type" value="slider" items=2:"toggle"
+sf-editor-input type=number "Min" value="0"
+sf-editor-input type=number "Max" value="100"
+sf-editor-input type=number "Step" value="1"
+sf-editor-input "Unit" value=""
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity id" value="input_number.b" items=21:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Bounded"
+sf-editor-dropdown-icon "Icon (opt.)" value="" items=141:"sci:stove"
+sf-editor-dropdown required disabled-filter "Type" value="slider" items=2:"toggle"
+sf-editor-input type=number "Min" value="5"
+sf-editor-input type=number "Max" value="50"
+sf-editor-input type=number "Step" value="3"
+sf-editor-input "Unit" value="min"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Automations" value=""
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:washing-machine title=Appliances open
+sf-editor-dropdown-icon required "Section icon" value="mdi:washing-machine" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Entity id" value="sensor.washer" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input "Name" value="Washer"
+sf-editor-dropdown-icon required "Icon" value="" items=141:"sci:stove"
+sf-editor-input "Running states (comma-separated)" value="Running, Rinsing"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity id" value="sensor.dryer" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input "Name" value="Dryer"
+sf-editor-dropdown-icon required "Icon" value="" items=141:"sci:stove"
+sf-editor-input "Running states (comma-separated)" value="Running"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Appliance" value=""
+button class=btn-add "+ Consumable" value=""
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=sci:stove title=Stove open
+sf-editor-dropdown-icon required "Section icon" value="sci:stove" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Pellet quantity sensor" value="sensor.q" items=46:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-dropdown-entity required "Bag stock counter" value="counter.s" items=1:{"entity_id":"counter.pellet_stock","state":"18","attributes":{"friendly_name":"Stock sacs","minimum":0,"maximum":20}}
+sf-editor-dropdown-entity required "Stove status sensor" value="sensor.st" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input type=number "Pellet low threshold (0.0–1.0)" value="0.3"
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=sci:landspeeder title=Vehicle
+button class=btn-add "▶ Enable section" value=""
+sf-editor-accordion icon=mdi:lightning-bolt title=Actions
+button class=btn-add "▶ Enable section" value=""
+field 0 <- "7": automations.icon: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": automations.items.0.entity: "input_number.a" → "7"
+field 1 <- "": automations.items.0.entity: "input_number.a" → ""
+field 2 <- "7": automations.items.0.name: "Bare" → "7"
+field 2 <- "": automations.items.0.name: "Bare" → ""
+field 3 <- "7": automations.items.0.icon: undefined → "7"
+field 3 <- "": the same config
+field 4 <- "7": automations.items.0.type: "slider" → "7"
+field 4 <- "": automations.items.0.type: "slider" → ""
+field 5 <- "7": automations.items.0.min: undefined → 7
+field 5 <- "": automations.items.0.min: undefined → null
+field 6 <- "7": automations.items.0.max: undefined → 7
+field 6 <- "": automations.items.0.max: undefined → null
+field 7 <- "7": automations.items.0.step: undefined → 7
+field 7 <- "": automations.items.0.step: undefined → null
+field 8 <- "7": automations.items.0.unit: undefined → "7"
+field 8 <- "": the same config
+field 9 <- "7": automations.items.1.entity: "input_number.b" → "7"
+field 9 <- "": automations.items.1.entity: "input_number.b" → ""
+field 10 <- "7": automations.items.1.name: "Bounded" → "7"
+field 10 <- "": automations.items.1.name: "Bounded" → ""
+field 11 <- "7": automations.items.1.icon: undefined → "7"
+field 11 <- "": the same config
+field 12 <- "7": automations.items.1.type: "slider" → "7"
+field 12 <- "": automations.items.1.type: "slider" → ""
+field 13 <- "7": automations.items.1.min: 5 → 7
+field 13 <- "": automations.items.1.min: 5 → null
+field 14 <- "7": automations.items.1.max: 50 → 7
+field 14 <- "": automations.items.1.max: 50 → null
+field 15 <- "7": automations.items.1.step: 3 → 7
+field 15 <- "": automations.items.1.step: 3 → null
+field 16 <- "7": automations.items.1.unit: "min" → "7"
+field 16 <- "": automations.items.1.unit: "min" → undefined
+field 17 <- "7": appliances.icon: undefined → "7"
+field 17 <- "": the same config
+field 18 <- "7": appliances.cycles.0.entity: "sensor.washer" → "7"; appliances.cycles.0.running_states: ["Running","Rinsing"] → undefined
+field 18 <- "": appliances.cycles.0.entity: "sensor.washer" → ""; appliances.cycles.0.running_states: ["Running","Rinsing"] → undefined
+field 19 <- "7": appliances.cycles.0.name: "Washer" → "7"
+field 19 <- "": appliances.cycles.0.name: "Washer" → ""
+field 20 <- "7": appliances.cycles.0.icon: undefined → "7"
+field 20 <- "": appliances.cycles.0.icon: undefined → ""
+field 21 <- "7": appliances.cycles.0.running_states.0: "Running" → "7"; appliances.cycles.0.running_states.1: "Rinsing" → undefined
+field 21 <- "": appliances.cycles.0.running_states: ["Running","Rinsing"] → undefined
+field 22 <- "7": appliances.cycles.1.entity: "sensor.dryer" → "7"; appliances.cycles.1.running_states: "Running" → undefined
+field 22 <- "": appliances.cycles.1.entity: "sensor.dryer" → ""; appliances.cycles.1.running_states: "Running" → undefined
+field 23 <- "7": appliances.cycles.1.name: "Dryer" → "7"
+field 23 <- "": appliances.cycles.1.name: "Dryer" → ""
+field 24 <- "7": appliances.cycles.1.icon: undefined → "7"
+field 24 <- "": appliances.cycles.1.icon: undefined → ""
+field 25 <- "7": appliances.cycles.1.running_states: "Running" → ["7"]
+field 25 <- "": appliances.cycles.1.running_states: "Running" → undefined
+field 26 <- "7": stove.icon: undefined → "7"
+field 26 <- "": the same config
+field 27 <- "7": stove.pellet_quantity: "sensor.q" → "7"
+field 27 <- "": stove.pellet_quantity: "sensor.q" → ""
+field 28 <- "7": stove.pellet_stock: "counter.s" → "7"
+field 28 <- "": stove.pellet_stock: "counter.s" → ""
+field 29 <- "7": stove.status: "sensor.st" → "7"
+field 29 <- "": stove.status: "sensor.st" → ""
+field 30 <- "7": stove.low_threshold: undefined → 7
+field 30 <- "": stove.low_threshold: undefined → null
+press 0: nothing sent
+press 1: persons: undefined → [], other fields
+press 2: nothing sent
+press 3: alerts: undefined → {}, other fields
+press 4: nothing sent
+press 5: access: undefined → {"items":[]}, other fields
+press 6: nothing sent
+press 7: automations.items.0.entity: "input_number.a" → "input_number.b"; automations.items.0.name: "Bare" → "Bounded"; automations.items.0.min: undefined → 5; automations.items.0.max: undefined → 50; automations.items.0.step: undefined → 3; automations.items.0.unit: undefined → "min"; automations.items.1: {"entity":"input_number.b","name":"Bounded","type":"slider","min":5,"max":50,"step":3,"unit":"min"} → undefined, other fields
+press 8: automations.items.1: {"entity":"input_number.b","name":"Bounded","type":"slider","min":5,"max":50,"step":3,"unit":"min"} → undefined, other fields
+press 9: automations.items.2: undefined → {"entity":"","name":"","type":"toggle"}, other fields
+press 10: automations: {"items":[{"entity":"input_number.a","name":"Bare","type":"slider"},{"entity":"input_number.b","name":"Bounded","type":"… (169) → undefined, other fields
+press 11: nothing sent
+press 12: appliances.cycles.0.entity: "sensor.washer" → "sensor.dryer"; appliances.cycles.0.name: "Washer" → "Dryer"; appliances.cycles.0.running_states: ["Running","Rinsing"] → "Running"; appliances.cycles.1: {"entity":"sensor.dryer","name":"Dryer","running_states":"Running"} → undefined, other fields
+press 13: appliances.cycles.1: {"entity":"sensor.dryer","name":"Dryer","running_states":"Running"} → undefined, other fields
+press 14: appliances.cycles.2: undefined → {"entity":"","name":"","icon":"mdi:washing-machine"}, other fields
+press 15: appliances.consumables: undefined → [{"entity":"","name":"","ok_when":"off"}], other fields
+press 16: appliances: {"cycles":[{"entity":"sensor.washer","name":"Washer","running_states":["Running","Rinsing"]},{"entity":"sensor.dryer","n… (162) → undefined, other fields
+press 17: nothing sent
+press 18: stove: {"pellet_quantity":"sensor.q","pellet_stock":"counter.s","status":"sensor.st"} → undefined, other fields
+press 19: nothing sent
+press 20: vehicle: undefined → {"power_sensor":""}, other fields
+press 21: nothing sent
+press 22: actions: undefined → {"items":[]}, other fields"
+`;
+
+exports[`what the bridge editor writes > on the workbench config 1`] = `
+"== opened
+sf-editor-accordion icon=mdi:account-group title=Crew open
+sf-button icon=mdi:account-check "Hide Adrien"
+sf-button icon=mdi:account-check "Hide Virginie"
+sf-button icon=mdi:account-off-outline "Show root"
+sf-button icon=mdi:account-off-outline "Show mttq_adm"
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:shield-alert title=Alerts open
+sf-editor-dropdown-icon required "Section icon" value="mdi:shield-alert" items=141:"sci:stove"
+sf-editor-dropdown-entity required "binary_sensor entity" value="binary_sensor.frient_smoke_detector_salon_smoke" items=12:{"entity_id":"binary_sensor.salon_clou_porte","state":"off","attributes":{"friendly_name":"Porte"}}
+sf-editor-input "Name" value="Salon"
+sf-editor-dropdown-icon "Icon (opt.)" value="" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "binary_sensor entity" value="binary_sensor.frient_smoke_detector_garage_smoke" items=12:{"entity_id":"binary_sensor.salon_clou_porte","state":"off","attributes":{"friendly_name":"Porte"}}
+sf-editor-input "Name" value="Stockage"
+sf-editor-dropdown-icon "Icon (opt.)" value="" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Smoke" value=""
+sf-editor-dropdown-entity "Siren switch (optional)" value="switch.smoke_detector_switch" items=18:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-dropdown-entity required "Entity id" value="automation.alerte_intrusion" items=18:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Intrusion"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:motion-sensor" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity id" value="input_boolean.holidays" items=18:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Vacances"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:beach" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Toggle" value=""
+sf-editor-dropdown-entity "Occupancy entity (opt.)" value="binary_sensor.people_at_home" items=12:{"entity_id":"binary_sensor.salon_clou_porte","state":"off","attributes":{"friendly_name":"Porte"}}
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:door-closed title=Access open
+sf-editor-dropdown-icon required "Section icon" value="mdi:door-closed" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Cover entity" value="cover.nodon_porte_garage" items=2:{"entity_id":"cover.portail","state":"closed","attributes":{"friendly_name":"Portail","device_class":"gate","supported_features":3}}
+sf-editor-input "Name" value="Porte Garage"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:garage" items=141:"sci:stove"
+sf-editor-dropdown-entity "Lock (optional)" value="lock.zbmini_lock_porte_garage" items=1:{"state":"locked","entity_id":"lock.zbmini_lock_porte_garage","attributes":{}}
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Access" value=""
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:robot title=Automations open
+sf-editor-dropdown-icon required "Section icon" value="mdi:robot" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Entity id" value="automation.nuit_extinction_lumieres_etage" items=21:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Nuit extinction"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:lightbulb-night" items=141:"sci:stove"
+sf-editor-dropdown required disabled-filter "Type" value="toggle" items=2:"toggle"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity id" value="automation.gestion_lumieres_etage" items=21:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
+sf-editor-input "Name" value="Gestion lumières"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:lightbulb-auto" items=141:"sci:stove"
+sf-editor-dropdown required disabled-filter "Type" value="toggle" items=2:"toggle"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Automations" value=""
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:washing-machine title=Appliances open
+sf-editor-dropdown-icon required "Section icon" value="mdi:washing-machine" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Entity id" value="binary_sensor.cycle_lave_linge" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input "Name" value="Lave-linge"
+sf-editor-dropdown-icon required "Icon" value="mdi:washing-machine" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity id" value="binary_sensor.cycle_seche_linge" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input "Name" value="Sèche-linge"
+sf-editor-dropdown-icon required "Icon" value="mdi:tumble-dryer" items=141:"sci:stove"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Appliance" value=""
+sf-editor-dropdown-entity required "binary_sensor entity" value="binary_sensor.rinse_aid" items=12:{"entity_id":"binary_sensor.salon_clou_porte","state":"off","attributes":{"friendly_name":"Porte"}}
+sf-editor-input "Name" value="Liquide"
+sf-editor-dropdown required disabled-filter "OK when" value="off" items=2:"off"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "binary_sensor entity" value="binary_sensor.salt_missing" items=12:{"entity_id":"binary_sensor.salon_clou_porte","state":"off","attributes":{"friendly_name":"Porte"}}
+sf-editor-input "Name" value="Sel"
+sf-editor-dropdown required disabled-filter "OK when" value="off" items=2:"off"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Consumable" value=""
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=sci:stove title=Stove open
+sf-editor-dropdown-icon required "Section icon" value="sci:stove" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Pellet quantity sensor" value="sensor.clou_pellet_quantity" items=46:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-dropdown-entity required "Bag stock counter" value="counter.pellet_stock" items=1:{"entity_id":"counter.pellet_stock","state":"18","attributes":{"friendly_name":"Stock sacs","minimum":0,"maximum":20}}
+sf-editor-dropdown-entity required "Stove status sensor" value="sensor.clou_detailed_stove_status" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+sf-editor-input type=number "Pellet low threshold (0.0–1.0)" value="0.3"
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=sci:landspeeder title=Vehicle open
+sf-editor-dropdown-icon required "Section icon" value="sci:landspeeder" items=141:"sci:stove"
+sf-editor-dropdown-entity required "Power sensor (W)" value="sensor.mureva_evlink_power" items=46:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
+button class=btn-action "✕ Disable" value=""
+sf-editor-accordion icon=mdi:lightning-bolt title=Actions open
+sf-editor-dropdown-entity required "Entity (input_button / script / automation)" value="input_button.call_kids" items=7:{"state":"unknown","entity_id":"input_button.call_kids","attributes":{}}
+sf-editor-input "Name" value="Appeler enfants"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:bullhorn" items=141:"sci:stove"
+sf-editor-input "Color (opt.)" value="var(--sf-primary, #00d2ff)"
+button class=btn-delete "✕ Remove" value=""
+sf-editor-dropdown-entity required "Entity (input_button / script / automation)" value="input_button.action_wifi_guest" items=7:{"state":"unknown","entity_id":"input_button.call_kids","attributes":{}}
+sf-editor-input "Name" value="WiFi Invité"
+sf-editor-dropdown-icon "Icon (opt.)" value="mdi:wifi-plus" items=141:"sci:stove"
+sf-editor-input "Color (opt.)" value="var(--sf-accent-on, #00ff9d)"
+button class=btn-delete "✕ Remove" value=""
+button class=btn-add "+ Action" value=""
+button class=btn-action "✕ Disable" value=""
+field 0 <- "7": alerts.icon: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": alerts.smoke.0.entity: "binary_sensor.frient_smoke_detector_salon_smoke" → "7"
+field 1 <- "": alerts.smoke.0.entity: "binary_sensor.frient_smoke_detector_salon_smoke" → ""
+field 2 <- "7": alerts.smoke.0.name: "Salon" → "7"
+field 2 <- "": alerts.smoke.0.name: "Salon" → ""
+field 3 <- "7": alerts.smoke.0.icon: undefined → "7"
+field 3 <- "": the same config
+field 4 <- "7": alerts.smoke.1.entity: "binary_sensor.frient_smoke_detector_garage_smoke" → "7"
+field 4 <- "": alerts.smoke.1.entity: "binary_sensor.frient_smoke_detector_garage_smoke" → ""
+field 5 <- "7": alerts.smoke.1.name: "Stockage" → "7"
+field 5 <- "": alerts.smoke.1.name: "Stockage" → ""
+field 6 <- "7": alerts.smoke.1.icon: undefined → "7"
+field 6 <- "": the same config
+field 7 <- "7": alerts.smoke_switch: "switch.smoke_detector_switch" → "7"
+field 7 <- "": alerts.smoke_switch: "switch.smoke_detector_switch" → undefined
+field 8 <- "7": alerts.toggles.0.entity: "automation.alerte_intrusion" → "7"
+field 8 <- "": alerts.toggles.0.entity: "automation.alerte_intrusion" → ""
+field 9 <- "7": alerts.toggles.0.name: "Intrusion" → "7"
+field 9 <- "": alerts.toggles.0.name: "Intrusion" → ""
+field 10 <- "7": alerts.toggles.0.icon: "mdi:motion-sensor" → "7"
+field 10 <- "": alerts.toggles.0.icon: "mdi:motion-sensor" → undefined
+field 11 <- "7": alerts.toggles.1.entity: "input_boolean.holidays" → "7"
+field 11 <- "": alerts.toggles.1.entity: "input_boolean.holidays" → ""
+field 12 <- "7": alerts.toggles.1.name: "Vacances" → "7"
+field 12 <- "": alerts.toggles.1.name: "Vacances" → ""
+field 13 <- "7": alerts.toggles.1.icon: "mdi:beach" → "7"
+field 13 <- "": alerts.toggles.1.icon: "mdi:beach" → undefined
+field 14 <- "7": alerts.occupancy: "binary_sensor.people_at_home" → "7"
+field 14 <- "": alerts.occupancy: "binary_sensor.people_at_home" → undefined
+field 15 <- "7": access.icon: undefined → "7"
+field 15 <- "": the same config
+field 16 <- "7": access.items.0.entity: "cover.nodon_porte_garage" → "7"
+field 16 <- "": access.items.0.entity: "cover.nodon_porte_garage" → ""
+field 17 <- "7": access.items.0.name: "Porte Garage" → "7"
+field 17 <- "": access.items.0.name: "Porte Garage" → ""
+field 18 <- "7": access.items.0.icon: "mdi:garage" → "7"
+field 18 <- "": access.items.0.icon: "mdi:garage" → undefined
+field 19 <- "7": access.items.0.lock: "lock.zbmini_lock_porte_garage" → "7"
+field 19 <- "": access.items.0.lock: "lock.zbmini_lock_porte_garage" → undefined
+field 20 <- "7": automations.icon: undefined → "7"
+field 20 <- "": the same config
+field 21 <- "7": automations.items.0.entity: "automation.nuit_extinction_lumieres_etage" → "7"
+field 21 <- "": automations.items.0.entity: "automation.nuit_extinction_lumieres_etage" → ""
+field 22 <- "7": automations.items.0.name: "Nuit extinction" → "7"
+field 22 <- "": automations.items.0.name: "Nuit extinction" → ""
+field 23 <- "7": automations.items.0.icon: "mdi:lightbulb-night" → "7"
+field 23 <- "": automations.items.0.icon: "mdi:lightbulb-night" → undefined
+field 24 <- "7": automations.items.0.type: "toggle" → "7"
+field 24 <- "": automations.items.0.type: "toggle" → ""
+field 25 <- "7": automations.items.1.entity: "automation.gestion_lumieres_etage" → "7"
+field 25 <- "": automations.items.1.entity: "automation.gestion_lumieres_etage" → ""
+field 26 <- "7": automations.items.1.name: "Gestion lumières" → "7"
+field 26 <- "": automations.items.1.name: "Gestion lumières" → ""
+field 27 <- "7": automations.items.1.icon: "mdi:lightbulb-auto" → "7"
+field 27 <- "": automations.items.1.icon: "mdi:lightbulb-auto" → undefined
+field 28 <- "7": automations.items.1.type: "toggle" → "7"
+field 28 <- "": automations.items.1.type: "toggle" → ""
+field 29 <- "7": appliances.icon: undefined → "7"
+field 29 <- "": the same config
+field 30 <- "7": appliances.cycles.0.entity: "binary_sensor.cycle_lave_linge" → "7"
+field 30 <- "": appliances.cycles.0.entity: "binary_sensor.cycle_lave_linge" → ""
+field 31 <- "7": appliances.cycles.0.name: "Lave-linge" → "7"
+field 31 <- "": appliances.cycles.0.name: "Lave-linge" → ""
+field 32 <- "7": appliances.cycles.0.icon: "mdi:washing-machine" → "7"
+field 32 <- "": appliances.cycles.0.icon: "mdi:washing-machine" → ""
+field 33 <- "7": appliances.cycles.1.entity: "binary_sensor.cycle_seche_linge" → "7"
+field 33 <- "": appliances.cycles.1.entity: "binary_sensor.cycle_seche_linge" → ""
+field 34 <- "7": appliances.cycles.1.name: "Sèche-linge" → "7"
+field 34 <- "": appliances.cycles.1.name: "Sèche-linge" → ""
+field 35 <- "7": appliances.cycles.1.icon: "mdi:tumble-dryer" → "7"
+field 35 <- "": appliances.cycles.1.icon: "mdi:tumble-dryer" → ""
+field 36 <- "7": appliances.consumables.0.entity: "binary_sensor.rinse_aid" → "7"
+field 36 <- "": appliances.consumables.0.entity: "binary_sensor.rinse_aid" → ""
+field 37 <- "7": appliances.consumables.0.name: "Liquide" → "7"
+field 37 <- "": appliances.consumables.0.name: "Liquide" → ""
+field 38 <- "7": appliances.consumables.0.ok_when: "off" → "7"
+field 38 <- "": appliances.consumables.0.ok_when: "off" → ""
+field 39 <- "7": appliances.consumables.1.entity: "binary_sensor.salt_missing" → "7"
+field 39 <- "": appliances.consumables.1.entity: "binary_sensor.salt_missing" → ""
+field 40 <- "7": appliances.consumables.1.name: "Sel" → "7"
+field 40 <- "": appliances.consumables.1.name: "Sel" → ""
+field 41 <- "7": appliances.consumables.1.ok_when: "off" → "7"
+field 41 <- "": appliances.consumables.1.ok_when: "off" → ""
+field 42 <- "7": stove.icon: undefined → "7"
+field 42 <- "": the same config
+field 43 <- "7": stove.pellet_quantity: "sensor.clou_pellet_quantity" → "7"
+field 43 <- "": stove.pellet_quantity: "sensor.clou_pellet_quantity" → ""
+field 44 <- "7": stove.pellet_stock: "counter.pellet_stock" → "7"
+field 44 <- "": stove.pellet_stock: "counter.pellet_stock" → ""
+field 45 <- "7": stove.status: "sensor.clou_detailed_stove_status" → "7"
+field 45 <- "": stove.status: "sensor.clou_detailed_stove_status" → ""
+field 46 <- "7": stove.low_threshold: 0.3 → 7
+field 46 <- "": stove.low_threshold: 0.3 → null
+field 47 <- "7": vehicle.icon: undefined → "7"
+field 47 <- "": the same config
+field 48 <- "7": vehicle.power_sensor: "sensor.mureva_evlink_power" → "7"
+field 48 <- "": vehicle.power_sensor: "sensor.mureva_evlink_power" → ""
+field 49 <- "7": actions.items.0.entity: "input_button.call_kids" → "7"
+field 49 <- "": actions.items.0.entity: "input_button.call_kids" → ""
+field 50 <- "7": actions.items.0.name: "Appeler enfants" → "7"
+field 50 <- "": actions.items.0.name: "Appeler enfants" → undefined
+field 51 <- "7": actions.items.0.icon: "mdi:bullhorn" → "7"
+field 51 <- "": actions.items.0.icon: "mdi:bullhorn" → undefined
+field 52 <- "7": actions.items.0.color: "var(--sf-primary, #00d2ff)" → "7"
+field 52 <- "": actions.items.0.color: "var(--sf-primary, #00d2ff)" → undefined
+field 53 <- "7": actions.items.1.entity: "input_button.action_wifi_guest" → "7"
+field 53 <- "": actions.items.1.entity: "input_button.action_wifi_guest" → ""
+field 54 <- "7": actions.items.1.name: "WiFi Invité" → "7"
+field 54 <- "": actions.items.1.name: "WiFi Invité" → undefined
+field 55 <- "7": actions.items.1.icon: "mdi:wifi-plus" → "7"
+field 55 <- "": actions.items.1.icon: "mdi:wifi-plus" → undefined
+field 56 <- "7": actions.items.1.color: "var(--sf-accent-on, #00ff9d)" → "7"
+field 56 <- "": actions.items.1.color: "var(--sf-accent-on, #00ff9d)" → undefined
+press 0: nothing sent
+press 1: persons.0.entity: "person.adrien" → "person.virginie"; persons.1: {"entity":"person.virginie"} → undefined, other fields
+press 2: persons.1: {"entity":"person.virginie"} → undefined, other fields
+press 3: persons.2: undefined → {"entity":"person.root"}, other fields
+press 4: persons.2: undefined → {"entity":"person.mttq_adm"}, other fields
+press 5: persons: [{"entity":"person.adrien"},{"entity":"person.virginie"}] → undefined, other fields
+press 6: nothing sent
+press 7: alerts.smoke.0.entity: "binary_sensor.frient_smoke_detector_salon_smoke" → "binary_sensor.frient_smoke_detector_garage_smoke"; alerts.smoke.0.name: "Salon" → "Stockage"; alerts.smoke.1: {"entity":"binary_sensor.frient_smoke_detector_garage_smoke","name":"Stockage"} → undefined, other fields
+press 8: alerts.smoke.1: {"entity":"binary_sensor.frient_smoke_detector_garage_smoke","name":"Stockage"} → undefined, other fields
+press 9: alerts.smoke.2: undefined → {"entity":"","name":""}, other fields
+press 10: alerts.toggles.0.entity: "automation.alerte_intrusion" → "input_boolean.holidays"; alerts.toggles.0.name: "Intrusion" → "Vacances"; alerts.toggles.0.icon: "mdi:motion-sensor" → "mdi:beach"; alerts.toggles.1: {"entity":"input_boolean.holidays","name":"Vacances","icon":"mdi:beach"} → undefined, other fields
+press 11: alerts.toggles.1: {"entity":"input_boolean.holidays","name":"Vacances","icon":"mdi:beach"} → undefined, other fields
+press 12: alerts.toggles.2: undefined → {"entity":"","name":""}, other fields
+press 13: alerts: {"smoke":[{"entity":"binary_sensor.frient_smoke_detector_salon_smoke","name":"Salon"},{"entity":"binary_sensor.frient_sm… (428) → undefined, other fields
+press 14: nothing sent
+press 15: access.items.0: {"entity":"cover.nodon_porte_garage","name":"Porte Garage","icon":"mdi:garage","lock":"lock.zbmini_lock_porte_garage"} → undefined, other fields
+press 16: access.items.1: undefined → {"entity":"","name":""}, other fields
+press 17: access: {"items":[{"entity":"cover.nodon_porte_garage","name":"Porte Garage","icon":"mdi:garage","lock":"lock.zbmini_lock_porte_garage"}]} → undefined, other fields
+press 18: nothing sent
+press 19: automations.items.0.entity: "automation.nuit_extinction_lumieres_etage" → "automation.gestion_lumieres_etage"; automations.items.0.name: "Nuit extinction" → "Gestion lumières"; automations.items.0.icon: "mdi:lightbulb-night" → "mdi:lightbulb-auto"; automations.items.1: {"entity":"automation.gestion_lumieres_etage","name":"Gestion lumières","type":"toggle","icon":"mdi:lightbulb-auto"} → undefined, other fields
+press 20: automations.items.1: {"entity":"automation.gestion_lumieres_etage","name":"Gestion lumières","type":"toggle","icon":"mdi:lightbulb-auto"} → undefined, other fields
+press 21: automations.items.2: undefined → {"entity":"","name":"","type":"toggle"}, other fields
+press 22: automations: {"items":[{"entity":"automation.nuit_extinction_lumieres_etage","name":"Nuit extinction","type":"toggle","icon":"mdi:lig… (253) → undefined, other fields
+press 23: nothing sent
+press 24: appliances.cycles.0.entity: "binary_sensor.cycle_lave_linge" → "binary_sensor.cycle_seche_linge"; appliances.cycles.0.name: "Lave-linge" → "Sèche-linge"; appliances.cycles.0.icon: "mdi:washing-machine" → "mdi:tumble-dryer"; appliances.cycles.1: {"entity":"binary_sensor.cycle_seche_linge","name":"Sèche-linge","icon":"mdi:tumble-dryer"} → undefined, other fields
+press 25: appliances.cycles.1: {"entity":"binary_sensor.cycle_seche_linge","name":"Sèche-linge","icon":"mdi:tumble-dryer"} → undefined, other fields
+press 26: appliances.cycles.2: undefined → {"entity":"","name":"","icon":"mdi:washing-machine"}, other fields
+press 27: appliances.consumables.0.entity: "binary_sensor.rinse_aid" → "binary_sensor.salt_missing"; appliances.consumables.0.name: "Liquide" → "Sel"; appliances.consumables.1: {"entity":"binary_sensor.salt_missing","name":"Sel","ok_when":"off"} → undefined, other fields
+press 28: appliances.consumables.1: {"entity":"binary_sensor.salt_missing","name":"Sel","ok_when":"off"} → undefined, other fields
+press 29: appliances.consumables.2: undefined → {"entity":"","name":"","ok_when":"off"}, other fields
+press 30: appliances: {"cycles":[{"entity":"binary_sensor.cycle_lave_linge","name":"Lave-linge","icon":"mdi:washing-machine"},{"entity":"binar… (352) → undefined, other fields
+press 31: nothing sent
+press 32: stove: {"pellet_quantity":"sensor.clou_pellet_quantity","pellet_stock":"counter.pellet_stock","status":"sensor.clou_detailed_stove_status","low_threshold":0.3} → undefined, other fields
+press 33: nothing sent
+press 34: vehicle: {"power_sensor":"sensor.mureva_evlink_power"} → undefined, other fields
+press 35: nothing sent
+press 36: actions.items.0.entity: "input_button.call_kids" → "input_button.action_wifi_guest"; actions.items.0.name: "Appeler enfants" → "WiFi Invité"; actions.items.0.icon: "mdi:bullhorn" → "mdi:wifi-plus"; actions.items.0.color: "var(--sf-primary, #00d2ff)" → "var(--sf-accent-on, #00ff9d)"; actions.items.1: {"entity":"input_button.action_wifi_guest","name":"WiFi Invité","icon":"mdi:wifi-plus","color":"var(--sf-accent-on, #00ff9d)"} → undefined, other fields
+press 37: actions.items.1: {"entity":"input_button.action_wifi_guest","name":"WiFi Invité","icon":"mdi:wifi-plus","color":"var(--sf-accent-on, #00ff9d)"} → undefined, other fields
+press 38: actions.items.2: undefined → {"entity":""}, other fields
+press 39: actions: {"items":[{"entity":"input_button.call_kids","name":"Appeler enfants","icon":"mdi:bullhorn","color":"var(--sf-primary, #… (258) → undefined, other fields"
+`;
+
+exports[`what the bridge editor writes > the entities offered in each list, by domain 1`] = `
+[
+  "binary_sensor entity: binary_sensor",
+  "binary_sensor entity: binary_sensor",
+  "Siren switch (optional): automation, input_boolean, switch",
+  "Entity id: automation, input_boolean, switch",
+  "Entity id: automation, input_boolean, switch",
+  "Occupancy entity (opt.): binary_sensor",
+  "Cover entity: cover",
+  "Lock (optional): lock",
+  "Entity id: automation, input_boolean, input_number, number, switch",
+  "Entity id: automation, input_boolean, input_number, number, switch",
+  "Entity id: automation, input_boolean, input_number, number, switch",
+  "Entity id: automation, input_boolean, input_number, number, switch",
+  "Entity id: automation, input_boolean, input_number, number, switch",
+  "Entity id: binary_sensor, sensor",
+  "Entity id: binary_sensor, sensor",
+  "Entity id: binary_sensor, sensor",
+  "binary_sensor entity: binary_sensor",
+  "binary_sensor entity: binary_sensor",
+  "Pellet quantity sensor: sensor",
+  "Bag stock counter: counter",
+  "Stove status sensor: binary_sensor, sensor",
+  "Power sensor (W): sensor",
+  "Entity (input_button / script / automation): automation, input_button, script",
+  "Entity (input_button / script / automation): automation, input_button, script",
+  "Entity (input_button / script / automation): automation, input_button, script",
+]
+`;

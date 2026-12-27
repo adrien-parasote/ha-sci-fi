@@ -1,0 +1,959 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what the buttons of the cards do > bridge 1`] = `
+"press 0 ""
+  switch.turn_off {"entity_id":"switch.smoke_detector_switch"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Sirens off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 1 ""
+  automation.turn_on {"entity_id":"automation.alerte_intrusion"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Intrusion activated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 2 ""
+  input_boolean.turn_on {"entity_id":"input_boolean.holidays"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Vacances activated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 3 ""
+  automation.turn_off {"entity_id":"automation.nuit_extinction_lumieres_etage"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Nuit extinction — deactivated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 4 ""
+  automation.turn_off {"entity_id":"automation.gestion_lumieres_etage"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Gestion lumières — deactivated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 ""
+  automation.turn_on {"entity_id":"automation.maison_vide"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Maison vide — activated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 6 ""
+  switch.turn_on {"entity_id":"switch.ouvreunlivre_guest"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "WiFi Invité — activated"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 7 "Open"
+  cover.open_cover {"entity_id":"cover.nodon_porte_garage"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Porte Garage — Opening…"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 8 "Close"
+  cover.close_cover {"entity_id":"cover.nodon_porte_garage"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Porte Garage — Closing…"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 9 "Unlock"
+  lock.unlock {"entity_id":"lock.zbmini_lock_porte_garage"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Door unlocked"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 10 "Appeler enfants"
+  input_button.press {"entity_id":"input_button.call_kids"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "📣 Appeler enfants"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 11 "WiFi Invité"
+  input_button.press {"entity_id":"input_button.action_wifi_guest"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "📣 WiFi Invité"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 12 "Redémarrer box"
+  input_button.press {"entity_id":"input_button.action_reboot_box"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "📣 Redémarrer box"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > climates 1`] = `
+"press 0 "RDC"
+press 1 "R+1"
+  - <button type="button" class="cell bare" aria-label="RDC" title="RDC" aria-current="true">
+  - <button type="button" class="cell bare" aria-label="R+#" title="R+#">
+  - "RDC"
+  - <button type="button" class="cell bare" aria-label="Salon" title="Salon" aria-current="true">
+  - <ha-icon icon="mdi:sofa-outline">
+  - <button type="button" class="cell bare" aria-label="Cuisine" title="Cuisine">
+  - <sf-hexa-tile active-tile state="off" class>
+  - <div class="hexa item item-off">
+  - <ha-icon icon="mdi:silverware-fork-knife">
+  - <button type="button" class="cell bare" aria-label="Bureau" title="Bureau">
+  - <sf-hexa-tile active-tile state="off" class>
+  - <div class="hexa item item-off">
+  - <ha-icon icon="mdi:desk-lamp">
+  - "Salon"
+  - <sf-radiator id="climate.radiateur_salon">
+  - "Salon"
+  - <sf-wheel in-line no-wrap label="Temperature" selected-id="#">
+  - <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+  - <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+  - <div class="slider-item hide">
+  - <div class="slider-item show">
+  - <div class="slider-item hide">
+  - <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+  - <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+  … 58 lines
+press 2 "Salon"
+press 3 "Cuisine"
+  - <button type="button" class="cell bare" aria-label="Salon" title="Salon" aria-current="true">
+  - <button type="button" class="cell bare" aria-label="Cuisine" title="Cuisine">
+  - "Salon"
+  - <sf-radiator id="climate.radiateur_salon">
+  - "Salon"
+  - <sf-wheel in-line no-wrap label="Temperature" selected-id="#">
+  - <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+  - <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+  - <div class="slider-item hide">
+  - <div class="slider-item show">
+  - <div class="slider-item hide">
+  - <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+  - <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+  - <sf-button-card-select position="bottom" title="Preset" text="comfort">
+  - <ha-icon icon="mdi:sun-thermometer-outline">
+  - "comfort"
+  - <ha-icon icon="mdi:leaf">
+  - <sf-button-card-select position="bottom" title="Mode" text="heat">
+  - <ha-icon icon="mdi:fire">
+  - <sf-radiator id="climate.radiateur_salon_#">
+  - "Salon #"
+  - "--"
+  - <sf-button-card-select position="bottom" title="Preset" text="none">
+  - <ha-icon icon="mdi:thermostat">
+  … 41 lines
+press 4 "Bureau"
+  - <button type="button" class="cell bare" aria-label="Salon" title="Salon" aria-current="true">
+  - <button type="button" class="cell bare" aria-label="Bureau" title="Bureau">
+  - "Salon"
+  - <sf-radiator id="climate.radiateur_salon">
+  - "Salon"
+  - <sf-button-card-select position="bottom" title="Preset" text="comfort">
+  - "comfort"
+  - <sf-radiator id="climate.radiateur_salon_#">
+  - "Salon #"
+  - <sf-wheel in-line no-wrap label="Temperature" selected-id="#" disabled>
+  - <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase" disabled>
+  - <button type="button" class="btn bare disabled" aria-label="Temperature: Increase" title="Temperature: Increase" disabled>
+  - <div class="slider-item show disabled">
+  - "--"
+  - <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease" disabled>
+  - <button type="button" class="btn bare disabled" aria-label="Temperature: Decrease" title="Temperature: Decrease" disabled>
+  - <sf-button-card-select position="bottom" title="Preset" text="none">
+  - <ha-icon icon="mdi:thermostat">
+  - "none"
+  - <sf-button-card-select position="bottom" title="Mode" text="off">
+  - <ha-icon icon="mdi:thermostat">
+  - "off"
+  + <button type="button" class="cell bare" aria-label="Salon" title="Salon">
+  + <button type="button" class="cell bare" aria-label="Bureau" title="Bureau" aria-current="true">
+  … 29 lines
+press 5 "Temperature: Increase"
+  climate.set_temperature {"entity_id":"climate.radiateur_salon","temperature":22}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Temperature changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 6 "Temperature: Decrease"
+  climate.set_temperature {"entity_id":"climate.radiateur_salon","temperature":20}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Temperature changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 7 ""
+  + <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items bottom" aria-label="Preset">
+press 8 ""
+  climate.set_preset_mode {"entity_id":"climate.radiateur_salon","preset_mode":"eco"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Preset changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 9 ""
+  + <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items bottom" aria-label="Mode">
+press 10 ""
+press 11 ""
+  climate.set_hvac_mode {"entity_id":"climate.radiateur_salon","hvac_mode":"cool"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 12 "Temperature: Increase"
+press 13 "Temperature: Decrease"
+press 14 ""
+  + <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items bottom" aria-label="Preset">
+press 15 ""
+  climate.set_preset_mode {"entity_id":"climate.radiateur_salon_2","preset_mode":"eco"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Preset changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 16 ""
+  + <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items bottom" aria-label="Mode">
+press 17 ""
+  climate.set_hvac_mode {"entity_id":"climate.radiateur_salon_2","hvac_mode":"heat"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 18 ""
+  climate.set_hvac_mode {"entity_id":"climate.radiateur_salon_2","hvac_mode":"cool"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > hexa 1`] = `
+"press 0 "La Chapelle-sur-Erdre"
+press 1 "Lumières"
+press 2 "Poêle"
+press 3 "Dobby"
+press 4 "Télévision"
+press 5 "Chauffage"
+press 6 "Cars"
+press 7 "Eau"
+press 8 "Plug"
+press 9 "Portail, Pending"
+  hass-action {"config":{"standalone":true,"entity":"cover.portail","name":"Portail","tap_action":{"action":"toggle"},"states":{"closed":{"color":"var(--sf-accent-on)","icon":"mdi:gate","label":"Fermé"},"open":{"color":"var(--sf-error)","icon":"mdi:gate-open","label":"Ouvert"}}},"action":"tap"}
+  - <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
+  + <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-state-color="true" aria-label="Portail, Pending" data-pending="true" aria-busy="true">
+press 10 "Lumière, Pending"
+  hass-action {"config":{"standalone":true,"entity":"light.zbmini_l_dressing_parent","name":"Lumière","subtitle":"Chambre parents","tap_action":{"action":"toggle"},"states":{"on":{"color":"var(--sf-warning)","icon":"mdi:lightbulb-on"},"off":{"icon":"mdi:lightbulb-outline"}}},"action":"tap"}
+  - <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Lumière, off">
+  + <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Lumière, Pending" data-pending="true" aria-busy="true">
+press 11 "Charge, Pending"
+  hass-action {"config":{"standalone":true,"entity":"switch.mureva_evlink","name":"Charge","subtitle":"Voiture","tap_action":{"action":"toggle"},"states":{"on":{"color":"var(--sf-accent-on)","icon":"mdi:ev-station","label":"En charge"},"off":{"icon":"mdi:ev-plug-type2","label":"Charge terminée"}}},"action":"tap"}
+  - <div class="hexa-tile" role="button" tabindex="#" data-active="true" data-state-color="true" aria-label="Charge, En charge">
+  + <div class="hexa-tile" role="button" tabindex="#" data-active="true" data-state-color="true" aria-label="Charge, Pending" data-pending="true" aria-busy="true">
+press 12 "Maison, Unavailable"
+  + <div class="toast error">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:alert-circle">
+  + <ha-icon icon="mdi:alert-circle">
+  + <div class="toast-body">
+  + "Maison : Unavailable"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > lights 1`] = `
+"press 0 "Turn all off"
+  light.turn_off {"entity_id":["light.zbmini_l_salon","light.nous_salon","light.zbmini_l_lampe_salon","light.zbmini_l_cuisine","light.zbmini_l_bureau","light.zbmini_l_parent","light.zbmini_l_charlotte","light.zbmini_l_leonard","light.zbmini_l_mezzanine"]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "All turned off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 1 "RDC"
+press 2 "Extérieur"
+  - <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="RDC" aria-current="true" title="RDC">
+  - <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="Extérieur" title="Extérieur">
+  - <div class="floor-info">
+  - "RDC"
+  - <button class="power-btn" title="Turn this floor off">
+  - <div class>
+  - <div class>
+  - <div class>
+  - <div class="dot-off">
+  - <div class="dot-off">
+  - <div class="area-list">
+  - <div class="area-row">
+  - <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Salon" aria-current="true" title="Salon">
+  - <span class="hexa-content">
+  - <sf-icon>
+  - <ha-icon icon="mdi:sofa-outline">
+  - <div class="h-separator show">
+  - <div class="sep-circle active">
+  - <div class="sep-line active">
+  - <div class="sep-circle active">
+  - <div class="area-row row-odd">
+  - <button type="button" class="area-hexa bare" data-selected="false" data-active="false" aria-label="Cuisine" title="Cuisine">
+  - <span class="hexa-content">
+  - <sf-icon>
+  … 65 lines
+press 3 "R+1"
+  - <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="RDC" aria-current="true" title="RDC">
+  - <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="R+#" title="R+#">
+  - "RDC"
+  - <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Salon" aria-current="true" title="Salon">
+  - <ha-icon icon="mdi:sofa-outline">
+  - <button type="button" class="area-hexa bare" data-selected="false" data-active="false" aria-label="Cuisine" title="Cuisine">
+  - <ha-icon icon="mdi:silverware-fork-knife">
+  - <button type="button" class="area-hexa bare" data-selected="false" data-active="true" aria-label="Bureau" title="Bureau">
+  - <ha-icon icon="mdi:desk-lamp">
+  - <div class="area-content">
+  - "Salon"
+  - <button class="power-btn" title="Turn the room off">
+  - <button class="light-btn" title="Plafond">
+  - <ha-icon icon="mdi:ceiling-light-outline">
+  - <button class="light-btn" title="Étoile">
+  - <ha-icon icon="mdi:star">
+  - "Étoile"
+  - <button class="light-btn light-off" title="Lampe">
+  - <ha-icon icon="mdi:desk-lamp">
+  - "Lampe"
+  + <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="RDC" title="RDC">
+  + <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="R+#" title="R+#" aria-current="true">
+  + "R+#"
+  + <button type="button" class="area-hexa bare" data-selected="true" data-active="false" aria-label="Chambre parents" aria-current="true" title="Chambre parents">
+  … 36 lines
+press 4 "Turn this floor off"
+  light.turn_off {"entity_id":["light.zbmini_l_salon","light.nous_salon","light.zbmini_l_lampe_salon","light.zbmini_l_cuisine","light.zbmini_l_bureau"]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Floor turned off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 "Salon"
+press 6 "Cuisine"
+  - <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Salon" aria-current="true" title="Salon">
+  - <button type="button" class="area-hexa bare" data-selected="false" data-active="false" aria-label="Cuisine" title="Cuisine">
+  - <div class="area-content">
+  - "Salon"
+  - <button class="power-btn" title="Turn the room off">
+  - <button class="light-btn" title="Plafond">
+  - <ha-icon icon="mdi:ceiling-light-outline">
+  - <button class="light-btn" title="Étoile">
+  - <ha-icon icon="mdi:star">
+  - "Étoile"
+  - <button class="light-btn light-off" title="Lampe">
+  - <ha-icon icon="mdi:desk-lamp">
+  - "Lampe"
+  + <button type="button" class="area-hexa bare" data-selected="false" data-active="true" aria-label="Salon" title="Salon">
+  + <button type="button" class="area-hexa bare" data-selected="true" data-active="false" aria-label="Cuisine" title="Cuisine" aria-current="true">
+  + <div class="area-content area-off">
+  + "Cuisine"
+  + <button class="power-btn is-off" title="Turn the room on">
+  + <button class="light-btn light-off" title="Plafond">
+  + <ha-icon icon="mdi:ceiling-light">
+press 7 "Bureau"
+  - <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Salon" aria-current="true" title="Salon">
+  - <button type="button" class="area-hexa bare" data-selected="false" data-active="true" aria-label="Bureau" title="Bureau">
+  - "Salon"
+  - <button class="light-btn" title="Étoile">
+  - <ha-icon icon="mdi:star">
+  - "Étoile"
+  - <button class="light-btn light-off" title="Lampe">
+  - <ha-icon icon="mdi:desk-lamp">
+  - "Lampe"
+  + <button type="button" class="area-hexa bare" data-selected="false" data-active="true" aria-label="Salon" title="Salon">
+  + <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Bureau" title="Bureau" aria-current="true">
+  + "Bureau"
+press 8 "Turn the room off"
+  light.turn_off {"entity_id":["light.zbmini_l_salon","light.nous_salon","light.zbmini_l_lampe_salon"]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Room turned off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 9 "Plafond"
+  light.turn_off {"entity_id":"light.zbmini_l_salon"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Light turned off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 10 "Étoile"
+  light.turn_off {"entity_id":"light.nous_salon"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Light turned off"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 11 "Lampe"
+  light.turn_on {"entity_id":"light.zbmini_l_lampe_salon"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Light turned on"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > plugs 1`] = `
+"press 0 "Power outage memory: Power On"
+  - <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="false">
+  - <div role="menu" class="items hide top" aria-label="Power outage memory">
+  + <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items top" aria-label="Power outage memory">
+press 1 ""
+  select.select_option {"entity_id":"select.nous_ventilateur_leonard_power_outage_memory","option":"Power On"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 2 ""
+  select.select_option {"entity_id":"select.nous_ventilateur_leonard_power_outage_memory","option":"Power Off"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 3 ""
+  select.select_option {"entity_id":"select.nous_ventilateur_leonard_power_outage_memory","option":"Last State"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 4 "Child lock: OFF"
+  switch.turn_on {"entity_id":"switch.nous_ventilateur_leonard_child_lock"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 "Previous"
+  - <sf-icon icon="mdi:robot-toy" class="on">
+  - <ha-icon icon="mdi:robot-toy">
+  - "Ventilateur Léonard"
+  - <sf-icon icon="mdi:fan" class="on">
+  - <sf-icon icon="mdi:ray-vertex">
+  - <ha-icon icon="mdi:ray-vertex">
+  - "Countdown"
+  - "#"
+  - "min"
+  - <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
+  - <ha-icon icon="mdi:format-list-bulleted">
+  - "Énergie"
+  - <sf-button icon="mdi:fan" label="Ventilateur Léonard" current class="active">
+  - <button type="button" class="btn bare" aria-label="Ventilateur Léonard" title="Ventilateur Léonard" aria-current="true">
+  - <sf-button icon="mdi:lava-lamp" label="Paillette Charlotte" class>
+  - <button type="button" class="btn bare" aria-label="Paillette Charlotte" title="Paillette Charlotte">
+  + <sf-icon icon="mdi:lava-lamp" class="on">
+  + <ha-icon icon="mdi:lava-lamp">
+  + "Paillette Charlotte"
+  + <sf-icon icon="mdi:lava-lamp" class="on">
+  + <sf-button-card-select position="top" icon="mdi:power-settings" label="Power outage memory" text="Power On">
+  + <ha-icon icon="mdi:power-settings">
+  + "Energy"
+  + <sf-button icon="mdi:fan" label="Ventilateur Léonard" class>
+  … 27 lines
+press 6 "Ventilateur Léonard"
+press 7 "EvLink"
+  - <sf-icon icon="mdi:robot-toy" class="on">
+  - <ha-icon icon="mdi:robot-toy">
+  - "Ventilateur Léonard"
+  - "A#T by Nous"
+  - <sf-icon icon="mdi:fan" class="on">
+  - <sf-icon icon="mdi:ray-vertex">
+  - <ha-icon icon="mdi:ray-vertex">
+  - "Countdown"
+  - "min"
+  - <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
+  - <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="false">
+  - <ha-icon icon="mdi:format-list-bulleted">
+  - <div role="menu" class="items hide top" aria-label="Power outage memory">
+  - "Énergie"
+  - <sf-icon icon="mdi:account-lock">
+  - <ha-icon icon="mdi:account-lock">
+  - "Child lock"
+  - <sf-button-card no-title label="Child lock" text="OFF">
+  - <button type="button" class="btn bare col" aria-label="Child lock: OFF" title="Child lock">
+  - <span class="label label-alone">
+  - "OFF"
+  - <sf-button icon="mdi:fan" label="Ventilateur Léonard" current class="active">
+  - <button type="button" class="btn bare" aria-label="Ventilateur Léonard" title="Ventilateur Léonard" aria-current="true">
+  - <sf-button icon="sci:landspeeder-plugged" label="EvLink" class>
+  … 47 lines
+press 8 "Paillette Charlotte"
+  - <sf-icon icon="mdi:robot-toy" class="on">
+  - <ha-icon icon="mdi:robot-toy">
+  - "Ventilateur Léonard"
+  - <sf-icon icon="mdi:fan" class="on">
+  - <sf-icon icon="mdi:ray-vertex">
+  - <ha-icon icon="mdi:ray-vertex">
+  - "Countdown"
+  - "#"
+  - "min"
+  - <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
+  - <ha-icon icon="mdi:format-list-bulleted">
+  - "Énergie"
+  - <sf-button icon="mdi:fan" label="Ventilateur Léonard" current class="active">
+  - <button type="button" class="btn bare" aria-label="Ventilateur Léonard" title="Ventilateur Léonard" aria-current="true">
+  - <sf-button icon="mdi:lava-lamp" label="Paillette Charlotte" class>
+  - <button type="button" class="btn bare" aria-label="Paillette Charlotte" title="Paillette Charlotte">
+  + <sf-icon icon="mdi:lava-lamp" class="on">
+  + <ha-icon icon="mdi:lava-lamp">
+  + "Paillette Charlotte"
+  + <sf-icon icon="mdi:lava-lamp" class="on">
+  + <sf-button-card-select position="top" icon="mdi:power-settings" label="Power outage memory" text="Power On">
+  + <ha-icon icon="mdi:power-settings">
+  + "Energy"
+  + <sf-button icon="mdi:fan" label="Ventilateur Léonard" class>
+  … 27 lines
+press 9 "Next"
+  - <sf-icon icon="mdi:robot-toy" class="on">
+  - <ha-icon icon="mdi:robot-toy">
+  - "Ventilateur Léonard"
+  - "A#T by Nous"
+  - <sf-icon icon="mdi:fan" class="on">
+  - <sf-icon icon="mdi:ray-vertex">
+  - <ha-icon icon="mdi:ray-vertex">
+  - "Countdown"
+  - "min"
+  - <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
+  - <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="false">
+  - <ha-icon icon="mdi:format-list-bulleted">
+  - <div role="menu" class="items hide top" aria-label="Power outage memory">
+  - "Énergie"
+  - <sf-icon icon="mdi:account-lock">
+  - <ha-icon icon="mdi:account-lock">
+  - "Child lock"
+  - <sf-button-card no-title label="Child lock" text="OFF">
+  - <button type="button" class="btn bare col" aria-label="Child lock: OFF" title="Child lock">
+  - <span class="label label-alone">
+  - "OFF"
+  - <sf-button icon="mdi:fan" label="Ventilateur Léonard" current class="active">
+  - <button type="button" class="btn bare" aria-label="Ventilateur Léonard" title="Ventilateur Léonard" aria-current="true">
+  - <sf-button icon="sci:landspeeder-plugged" label="EvLink" class>
+  … 47 lines"
+`;
+
+exports[`what the buttons of the cards do > stove 1`] = `
+"press 0 "Wear"
+  - <button class="wear-toggle" type="button" aria-label="Wear" aria-expanded="false">
+  - <sf-icon aria-hidden="true" icon="mdi:wrench-clock">
+  - <ha-icon icon="mdi:wrench-clock">
+  - <div class="content">
+  - <sf-stove-image state="heat">
+  - <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #">
+  - <div class="info">
+  - <div class="e bottom-path">
+  - <div class="display">
+  - <div class="circle">
+  - <div class="h-path">
+  - <div class="d-path">
+  - <div class="quantities">
+  - <sf-circle-progress-bar text="Fuel quantity">
+  - <div class="container">
+  - <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+  - <div class="text">
+  - "Fuel quantity"
+  - <sf-stack-bar text="Stock">
+  - <div class="container">
+  - <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #">
+  - <div class="text">
+  - "Stock"
+  - "("
+  … 262 lines
+press 1 ""
+  - <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+  - <div role="menu" class="items hide bottom" aria-label="Mode">
+  + <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
+  + <div role="menu" class="items bottom" aria-label="Mode">
+press 2 ""
+  climate.set_hvac_mode {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","hvac_mode":"off"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 3 ""
+  climate.set_hvac_mode {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","hvac_mode":"heat"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 4 ""
+  climate.set_hvac_mode {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","hvac_mode":"cool"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "HVAC mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 "Temperature: Increase"
+  climate.set_temperature {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","temperature":23}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Temperature changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 6 "Temperature: Decrease"
+  climate.set_temperature {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","temperature":21}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Temperature changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 7 "Power: Increase"
+press 8 "Power: Decrease"
+press 9 ""
+  switch.toggle {"entity_id":"switch.salon_clou_mode_eco"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "Eco mode changed"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > tv 1`] = `
+"press 0 "Turn On"
+  media_player.turn_on {"entity_id":"media_player.bravia_4k_vh22"}
+press 1 ""
+press 2 ""
+press 3 ""
+press 4 ""
+press 5 ""
+press 6 ""
+press 7 ""
+press 8 ""
+press 9 ""
+press 10 "Select Source: Netflix"
+press 11 "Select Source: YouTube"
+press 12 "Select Source: Prime Video"
+press 13 "Select Source: Disney+"
+press 14 "Select Source: HDMI 1""
+`;
+
+exports[`what the buttons of the cards do > vacuum 1`] = `
+"press 0 "Start"
+  vacuum.start {"entity_id":"vacuum.dobby"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 1 "Pause"
+  vacuum.pause {"entity_id":"vacuum.dobby"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 2 "Stop"
+  vacuum.stop {"entity_id":"vacuum.dobby"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 3 "Return to base"
+  vacuum.return_to_base {"entity_id":"vacuum.dobby"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 4 "Bureau"
+  vacuum.send_command {"entity_id":"vacuum.dobby","command":"app_segment_clean","params":[{"segments":[16]}]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 "Charlotte"
+  vacuum.send_command {"entity_id":"vacuum.dobby","command":"app_segment_clean","params":[{"segments":[18]}]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 6 "Mezzanine"
+  vacuum.send_command {"entity_id":"vacuum.dobby","command":"app_segment_clean","params":[{"segments":[17]}]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 7 "Léonard"
+  vacuum.send_command {"entity_id":"vacuum.dobby","command":"app_segment_clean","params":[{"segments":[19]}]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 8 "SdB"
+  vacuum.send_command {"entity_id":"vacuum.dobby","command":"app_segment_clean","params":[{"segments":[20]}]}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > vehicles 1`] = `
+"press 0 "Previous"
+press 1 "Next"
+press 2 "Temperature: Increase"
+press 3 "Temperature: Decrease"
+press 4 ""
+  renault.ac_start {"vehicle":"b35bbd24dc8783e010d0d9da45678554","temperature":18}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">
+press 5 ""
+  renault.ac_cancel {"vehicle":"b35bbd24dc8783e010d0d9da45678554"}
+  + <div class="toast success">
+  + <div class="toast-icon">
+  + <sf-icon icon="mdi:check-circle">
+  + <ha-icon icon="mdi:check-circle">
+  + <div class="toast-body">
+  + "done"
+  + <div class="toast-close">
+  + <sf-icon icon="mdi:close">
+  + <ha-icon icon="mdi:close">"
+`;
+
+exports[`what the buttons of the cards do > water 1`] = `
+"press 0 "RDC"
+  - <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="RDC" title="RDC">
+  - <button type="button" class="floor-hexa bare" data-selected="true" data-active="false" aria-label="Extérieur" aria-current="true" title="Extérieur">
+  - "Extérieur"
+  - <sf-editor-accordion class="device-accordion" title="Giex Valve">
+  - "Giex Valve"
+  - "Water Valve"
+  - "SWITCH"
+  - "Battery"
+  - "#%"
+  - "Arrosage Terrasse"
+  - "SWITCH"
+  - "Arrosage Haie"
+  - "SWITCH"
+  - "Batterie Arrosage"
+  - "#%"
+  + <button type="button" class="floor-hexa bare" data-selected="true" data-active="false" aria-label="RDC" title="RDC" aria-current="true">
+  + <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="Extérieur" title="Extérieur">
+  + "RDC"
+  + <sf-editor-accordion class="device-accordion" title="NodOn Chauffe Eau">
+  + "NodOn Chauffe Eau"
+  + "Switch Type"
+  + "SELECT"
+  + <select class="sf-select">
+  + <option value="off">
+  … 37 lines
+press 1 "Extérieur"
+press 2 "Refresh logs""
+`;
+
+exports[`what the buttons of the cards do > weather 1`] = `
+"press 0 ""
+  - <div class="dropdown-content">
+  + <div class="dropdown-content show">"
+`;

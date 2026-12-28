@@ -10,6 +10,8 @@ import { customElement, state } from 'lit/decorators.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type { SciFiTVConfig, SciFiTVCustomActions } from './config.js';
+import type { ActionConfig } from '../../types/config.js';
+import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
 import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
@@ -74,30 +76,30 @@ export class SciFiTVEditor extends SciFiBaseEditor {
       }));
   }
 
-  private _handleDropdownUpdate(e: CustomEvent): void {
+  private _handleDropdownUpdate(e: CustomEvent<InputUpdateDetail>): void {
     const field = e.detail.id;
     const val = e.detail.value;
     const newConfig = this._getNewConfig<SciFiTVConfig>();
-    (newConfig as any)[field] = val || undefined;
+    (newConfig as Record<string, unknown>)[field] = val || undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleInputUpdate(e: CustomEvent): void {
+  private _handleInputUpdate(e: CustomEvent<InputUpdateDetail>): void {
     const field = e.detail.id;
     const val = e.detail.value;
     const newConfig = this._getNewConfig<SciFiTVConfig>();
-    (newConfig as any)[field] = val || undefined;
+    (newConfig as Record<string, unknown>)[field] = val || undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleSourceListUpdate(e: CustomEvent): void {
+  private _handleSourceListUpdate(e: CustomEvent<InputUpdateDetail<SciFiTVConfig['sources']>>): void {
     const newConfig = this._getNewConfig<SciFiTVConfig>();
     const sources = e.detail.value; // It receives the whole array from sf-editor-source-list
-    (newConfig as any)['sources'] = sources && sources.length > 0 ? sources : undefined;
+    (newConfig as Record<string, unknown>)['sources'] = sources && sources.length > 0 ? sources : undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleActionUpdate(e: CustomEvent): void {
+  private _handleActionUpdate(e: CustomEvent<InputUpdateDetail<ActionConfig | undefined>>): void {
     const newConfig = this._getNewConfig<SciFiTVConfig>();
     const actionId = e.detail.id; // 'home', 'menu', etc.
     const actionConfig = e.detail.value;

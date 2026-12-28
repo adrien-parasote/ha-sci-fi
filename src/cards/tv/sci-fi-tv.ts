@@ -372,7 +372,7 @@ export class SciFiTVCard extends SciFiBaseCard {
     const nameOf = (src: TvSource) => asText(typeof src === 'string' ? src : src.name);
 
     const activeSourceIndex = sources.findIndex(src => {
-      const mediaId = typeof src === 'object' && ((src as any).data?.media_content_id || (src as any).service_data?.media_content_id);
+      const mediaId = typeof src === 'object' && (src.data?.media_content_id || src.service_data?.media_content_id);
       const names = [nameOf(src), asText(mediaId || undefined)].map(v => v?.toLowerCase());
       return activeLabels.some(val => names.includes(val));
     });
@@ -548,7 +548,7 @@ export class SciFiTVCard extends SciFiBaseCard {
     });
   }
 
-  private _selectSource(source: string | Record<string, any>): void {
+  private _selectSource(source: TvSource): void {
     if (typeof source === 'string') {
       const targetEntityId = this.config.volume_entity || this.config.entity;
       void this._callService(DOMAIN.MEDIA_PLAYER, 'select_source', {
@@ -570,7 +570,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       }
       
       // Fallback for other actions (navigate, url, etc.)
-      fireHassAction(this, { tap_action: source as any }, 'tap');
+      fireHassAction(this, { tap_action: source }, 'tap');
     }
   }
 

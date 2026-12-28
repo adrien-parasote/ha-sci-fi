@@ -24,4 +24,8 @@ export interface ActionConfig {
   readonly navigation_path?: string;
   readonly service?: string;
   readonly service_data?: Record<string, unknown>;
+  /** What Home Assistant now writes for `service`, `service_data` and the entities they act on. */
+  readonly perform_action?: string;
+  readonly data?: Record<string, unknown>;
+  readonly target?: Record<string, unknown>;
 }

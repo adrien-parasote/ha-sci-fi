@@ -2,12 +2,18 @@ import { LitElement, html, css, type CSSResultGroup, type TemplateResult } from 
 import { msg, updateWhenLocaleChanges } from '@lit/localize';
 import { customElement, property } from 'lit/decorators.js';
 import { editorPanelStyles } from '../../styles/editor-inputs-shared.js';
+import type { ActionConfig } from '../../types/config.js';
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { InputUpdateDetail } from './sf-editor-input.js';
 import '../sf-icon/sf-icon.js';
 import './sf-editor-input.js';
 import './sf-editor-action.js';
 import { reducedMotionStyles } from '../../styles/reduced-motion.js';
+
+/** A source that runs an action, under the name it shows. */
+type ActionSource = ActionConfig & { readonly name?: string };
+/** A source as the configuration writes it. */
+type SourceEntry = string | ActionSource;
 
 /** The name of a source written as text (a number counts as one), or undefined for an action object. */
 function textSource(source: unknown): string | undefined {
@@ -18,7 +24,7 @@ function textSource(source: unknown): string | undefined {
 export class SfEditorSourceList extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantExt;
   @property({ type: String }) label = '';
-  @property({ type: Array }) values: any[] = [];
+  @property({ type: Array }) values: SourceEntry[] = [];
   @property({ attribute: 'element-id', type: String }) elementId = '';
 
   static override styles: CSSResultGroup = [editorPanelStyles, css`
@@ -90,13 +96,13 @@ export class SfEditorSourceList extends LitElement {
   }
 
   private _dispatch(): void {
-    const detail: InputUpdateDetail = {
+    const detail: InputUpdateDetail<SourceEntry[]> = {
       id: this.elementId,
       kind: 'source-list',
-      value: this.values as any,
+      value: this.values,
     };
     this.dispatchEvent(
-      new CustomEvent<InputUpdateDetail>('input-update', {
+      new CustomEvent<InputUpdateDetail<SourceEntry[]>>('input-update', {
         bubbles: true,
         composed: true,
         detail,
@@ -120,15 +126,15 @@ export class SfEditorSourceList extends LitElement {
     const source = this.values[index];
     const newValues = [...this.values];
     // The TV selects a source written as text by that very text.
-    newValues[index] = textSource(source) === undefined ? { ...source, name: newName } : newName;
+    newValues[index] = textSource(source) === undefined ? { ...(source as ActionSource), name: newName } : newName;
     this.values = newValues;
     this._dispatch();
   }
 
-  private _updateSourceAction(index: number, newAction: any): void {
+  private _updateSourceAction(index: number, newAction: ActionConfig): void {
     const source = this.values[index];
     const newValues = [...this.values];
-    newValues[index] = { ...newAction, name: textSource(source) ?? source.name };
+    newValues[index] = { ...newAction, name: textSource(source) ?? (source as ActionSource).name };
     this.values = newValues;
     this._dispatch();
   }
@@ -140,8 +146,8 @@ export class SfEditorSourceList extends LitElement {
         
         ${(this.values || []).map((src, index) => {
           const text = textSource(src);
-          const name = text ?? (src.name || '');
-          const actionConfig = text === undefined ? { ...src } : null;
+          const name = text ?? ((src as ActionSource).name || '');
+          const actionConfig = text === undefined ? { ...(src as ActionSource) } : null;
           // Remove name from action config for the ha-selector
           if (actionConfig) delete actionConfig.name;
 
@@ -151,7 +157,7 @@ export class SfEditorSourceList extends LitElement {
                 <sf-editor-input
                   label=${msg('Source name')}
                   .value=${name}
-                  @input-update=${(e: CustomEvent) => {
+                  @input-update=${(e: CustomEvent<InputUpdateDetail>) => {
                     e.stopPropagation();
                     this._updateSourceName(index, e.detail.value);
                   }}
@@ -166,7 +172,7 @@ export class SfEditorSourceList extends LitElement {
                 label=${msg('Action')}
                 .hass=${this.hass}
                 .value=${actionConfig}
-                @input-update=${(e: CustomEvent) => {
+                @input-update=${(e: CustomEvent<InputUpdateDetail<ActionConfig>>) => {
                   e.stopPropagation();
                   this._updateSourceAction(index, e.detail.value);
                 }}

@@ -62,7 +62,7 @@ async function getIconList(): Promise<{ name: string; keywords?: string[] }[]> {
 if (typeof window !== 'undefined') {
   // 1. customIconsets — for <ha-icon> resolution
   window.customIconsets = window.customIconsets ?? {};
-  (window.customIconsets as Record<string, unknown>)['sci'] = getIconForIconsets;
+  window.customIconsets['sci'] = getIconForIconsets;
 
   // 2. customIcons — for ha-icon-picker grid
   // sf-icon.ts already set window.customIcons['sci'] to a flat {name: path} map.
@@ -90,7 +90,6 @@ if (typeof window !== 'undefined') {
 
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    customIconsets?: Record<string, any>;
+    customIconsets?: Record<string, unknown>;
   }
 }

@@ -7,6 +7,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../styles/common.js';
+import type { HassEntityAttributes, HomeAssistantExt } from '../../types/ha.js';
 import type { SciFiVehicleEntry } from './config.js';
 import {
   CHARGE_STATE_ICONS,
@@ -22,6 +23,12 @@ import { LANDSPEEDER_SVG } from './landspeeder-svg.js';
 import { isUnusable } from '../../utils/entity-state.js';
 
 const TAG = 'sf-landspeeder';
+
+/** The attributes of a tracked place: a zone or a tracker without GPS gives no position. */
+type LocationAttributes = HassEntityAttributes & {
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
+};
 
 @customElement(TAG)
 export class SciFiLandspeeder extends LitElement {
@@ -271,7 +278,7 @@ export class SciFiLandspeeder extends LitElement {
   ];
 
   @property({ type: Object }) vehicle: SciFiVehicleEntry | null = null;
-  @property({ type: Object }) hass: any = null;
+  @property({ type: Object }) hass: Pick<HomeAssistantExt, 'states'> = null as unknown as HomeAssistantExt;
 
   protected override render(): TemplateResult | typeof nothing {
     if (!this.vehicle || !this.hass) return nothing;
@@ -317,7 +324,7 @@ export class SciFiLandspeeder extends LitElement {
   private _renderTop(): TemplateResult {
     const v = this.vehicle!;
     const location = this.hass.states[v.location ?? '']?.state ?? VEHICLE_CHARGE_STATES_UNAVAILABLE;
-    const locationGps = this.hass.states[v.location ?? '']?.attributes;
+    const locationGps: LocationAttributes | undefined = this.hass.states[v.location ?? '']?.attributes;
     const lastActivity = this.hass.states[v.location_last_activity ?? '']?.state;
     const mileageState = this.hass.states[v.mileage ?? ''];
     const mileage = mileageState?.state;
@@ -349,7 +356,7 @@ export class SciFiLandspeeder extends LitElement {
     `;
   }
 
-  private _openLocation(latitude: number, longitude: number): void {
+  private _openLocation(latitude: number | null | undefined, longitude: number | null | undefined): void {
     if (latitude === null || latitude === undefined) return;
     const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
     const url = isApple

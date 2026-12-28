@@ -32,6 +32,7 @@ import {
 
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
+import type { DropdownItem } from '../../components/sf-dropdown.js';
 import '../../components/sf-dropdown.js';
 import '../../components/sf-toast.js';
 import { DOMAIN } from '../../types/domains.js';
@@ -111,7 +112,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
   private _renderHeader(v: SciFiVacuumEntry): TemplateResult {
     const entityState = this.hass.states[v.entity];
     const name = entityState?.attributes.friendly_name ?? v.entity;
-    const fanSpeed = (entityState?.attributes as any)?.fan_speed as string | undefined;
+    const fanSpeed = entityState?.attributes?.fan_speed as string | undefined;
 
     const batteryState = v.sensors?.battery
       ? this.hass.states[v.sensors.battery]
@@ -137,14 +138,14 @@ export class SciFiVacuumCard extends SciFiBaseCard {
               icon="mdi:fan"
               text="${fanSpeed}"
               .items="${this._getFanSpeedItems(v.entity, fanSpeed)}"
-              @dropdown-select="${(e: CustomEvent) => this._setFanSpeed(v.entity, e.detail.id)}"
+              @dropdown-select="${(e: CustomEvent<DropdownItem>) => this._setFanSpeed(v.entity, e.detail.id)}"
               class="fan-select"
             ></sf-dropdown>
           ` : nothing}
           <div class="spacer"></div>
           ${mopState ? html`
             <sf-icon
-              icon="${(mopState.attributes as any).icon ?? 'mdi:water-opacity'}"
+              icon="${mopState.attributes.icon ?? 'mdi:water-opacity'}"
             ></sf-icon>
             <div>${mopState.state}</div>
           ` : nothing}
@@ -152,9 +153,9 @@ export class SciFiVacuumCard extends SciFiBaseCard {
           ${batteryState ? html`
             <sf-icon
               class="${batteryClass}"
-              icon="${(batteryState.attributes as any).icon ?? 'mdi:battery'}"
+              icon="${batteryState.attributes.icon ?? 'mdi:battery'}"
             ></sf-icon>
-            <div class="${batteryClass}">${batteryState.state}${(batteryState.attributes as any).unit_of_measurement ?? ''}</div>
+            <div class="${batteryClass}">${batteryState.state}${batteryState.attributes.unit_of_measurement ?? ''}</div>
           ` : nothing}
         </div>
       </div>
@@ -203,9 +204,9 @@ export class SciFiVacuumCard extends SciFiBaseCard {
             <div class="data">
               <sf-icon icon="${e.icon}"></sf-icon>
               <div class="value">${this._formatSensorValue(e.state.state, e.isDuration)}</div>
-              <div class="unit">${(e.state.attributes as any).unit_of_measurement ?? ''}</div>
+              <div class="unit">${e.state.attributes.unit_of_measurement ?? ''}</div>
             </div>
-            <div class="name">${(e.state.attributes as any).friendly_name ?? e.label}</div>
+            <div class="name">${e.state.attributes.friendly_name ?? e.label}</div>
           </div>
         `)}
       </div>
@@ -247,7 +248,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
     // set_fan_speed is toggled via the fan icon in the header, not the action bar
     const BAR_ACTIONS = VACUUM_ACTION_KEYS.filter((k) => k !== VACUUM_ACTION_SET_FAN_SPEED);
     const enabledActions = BAR_ACTIONS
-      .filter((k) => (v as any)[k] !== false)
+      .filter((k) => v[k] !== false)
       .map((k) => ({ key: k, icon: VACUUM_ACTIONS_ICONS[k] ?? 'mdi:cog' }));
 
     const shortcuts = v.shortcuts?.description ?? [];
@@ -312,7 +313,7 @@ export class SciFiVacuumCard extends SciFiBaseCard {
 
   private _getFanSpeedItems(entityId: string, currentFanSpeed: string | undefined) {
     const state = this.hass.states[entityId];
-    const speeds = ((state?.attributes as any)?.fan_speed_list as string[] | undefined)
+    const speeds = (state?.attributes?.fan_speed_list as string[] | undefined)
       ?? ['quiet', 'standard', 'strong', 'max'];
     return speeds.map(speed => ({
       id: speed,

@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing, type CSSResultGroup, type TemplateResul
 import { msg, updateWhenLocaleChanges } from '@lit/localize';
 import { customElement, property, state } from 'lit/decorators.js';
 import { editorPanelStyles } from '../../styles/editor-inputs-shared.js';
+import type { ActionConfig } from '../../types/config.js';
 import type { HomeAssistantExt } from '../../types/ha.js';
 import { InputUpdateDetail } from './sf-editor-input.js';
 
@@ -9,7 +10,7 @@ import { InputUpdateDetail } from './sf-editor-input.js';
 export class SfEditorAction extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantExt;
   @property({ type: String }) label = '';
-  @property({ type: Object }) value?: any;
+  @property({ type: Object }) value?: ActionConfig;
   @property({ attribute: 'element-id', type: String }) elementId = '';
   
   @state() private _fallbackError = '';
@@ -50,13 +51,13 @@ export class SfEditorAction extends LitElement {
     updateWhenLocaleChanges(this);
   }
 
-  private _onSelectorChanged(e: CustomEvent): void {
+  private _onSelectorChanged(e: CustomEvent<{ value: ActionConfig | undefined }>): void {
     e.stopPropagation();
     this._dispatch(e.detail.value);
   }
 
   private _updateFallbackField(field: string, val: string): void {
-    const newVal = { ...(this.value || {}) };
+    const newVal: { -readonly [K in keyof ActionConfig]?: ActionConfig[K] } = { ...(this.value || {}) };
     
     if (field === 'action') {
       newVal.action = val || 'none';
@@ -69,17 +70,17 @@ export class SfEditorAction extends LitElement {
       newVal.data.entity_id = val;
     }
     
-    this._dispatch(newVal);
+    this._dispatch(newVal as ActionConfig);
   }
 
-  private _dispatch(value: any): void {
-    const detail: InputUpdateDetail = {
+  private _dispatch(value: ActionConfig | undefined): void {
+    const detail: InputUpdateDetail<ActionConfig | undefined> = {
       id: this.elementId,
       kind: 'action',
       value,
     };
     this.dispatchEvent(
-      new CustomEvent<InputUpdateDetail>('input-update', {
+      new CustomEvent<InputUpdateDetail<ActionConfig | undefined>>('input-update', {
         bubbles: true,
         composed: true,
         detail,
@@ -107,19 +108,19 @@ export class SfEditorAction extends LitElement {
                 <sf-editor-input
                   label=${msg('Action type (e.g. call-service, navigate, none)')}
                   .value=${this.value?.action || ''}
-                  @input-update=${(e: CustomEvent) => this._updateFallbackField('action', e.detail.value)}
+                  @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('action', e.detail.value)}
                 ></sf-editor-input>
                 
                 ${this.value?.action === 'call-service' ? html`
                   <sf-editor-input
                     label=${msg('Service (e.g. media_player.play_media)')}
                     .value=${this.value?.service || ''}
-                    @input-update=${(e: CustomEvent) => this._updateFallbackField('service', e.detail.value)}
+                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('service', e.detail.value)}
                   ></sf-editor-input>
                   <sf-editor-input
                     label=${msg('Entity ID (data.entity_id)')}
                     .value=${this.value?.data?.entity_id || ''}
-                    @input-update=${(e: CustomEvent) => this._updateFallbackField('data.entity_id', e.detail.value)}
+                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('data.entity_id', e.detail.value)}
                   ></sf-editor-input>
                 ` : nothing}
                 
@@ -127,7 +128,7 @@ export class SfEditorAction extends LitElement {
                   <sf-editor-input
                     label=${msg('Navigation path')}
                     .value=${this.value?.navigation_path || ''}
-                    @input-update=${(e: CustomEvent) => this._updateFallbackField('navigation_path', e.detail.value)}
+                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('navigation_path', e.detail.value)}
                   ></sf-editor-input>
                 ` : nothing}
               </div>

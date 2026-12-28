@@ -336,14 +336,14 @@ describe('shared editor components (FR-7)', () => {
 
   async function mountAction(value: unknown) {
     const el = document.createElement('sf-editor-action') as SfEditorAction;
-    el.value = value;
+    el.value = value as SfEditorAction['value'];
     document.body.appendChild(el);
     await el.updateComplete;
     return el;
   }
   async function mountList(values: unknown[]) {
     const el = document.createElement('sf-editor-source-list') as SfEditorSourceList;
-    el.values = values;
+    el.values = values as SfEditorSourceList['values'];
     document.body.appendChild(el);
     await el.updateComplete;
     return el;

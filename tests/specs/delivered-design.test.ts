@@ -252,43 +252,43 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
   });
 });
 
-describe('Les zones de stove.md sont épinglées sur la classe que leur méthode rend', () => {
+describe('Les zones de stove.md sont épinglées sur la classe que leur fonction rend', () => {
   /**
    * La règle ci-dessus refuse un nom inexistant, mais pas un nom existant
    * attribué à la mauvaise zone — et c'est l'erreur que la première rédaction
    * de la spec a commise, en inversant `.e.top-path` et `.e.bottom-path`.
    * Ce cas lit l'association dans le code, puis l'exige dans l'arbre.
    */
-  it('chaque méthode de zone est documentée avec la classe qu’elle rend', () => {
+  it('chaque fonction de zone est documentée avec la classe qu’elle rend', () => {
     const src = stoveCardSource();
     const spec = read('docs/specs/cards/stove.md');
 
     const zones = [
       ...src.matchAll(
-        /(?:private|function) (_?render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g
+        /function (render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g
       ),
-    ].map((m) => ({methode: m[1]!, classe: m[2]!}));
+    ].map((m) => ({fonction: m[1]!, classe: m[2]!}));
     // Témoin dérivé : le module porte bien plusieurs zones.
     expect(zones.length).toBeGreaterThan(2);
 
     const faux: string[] = [];
-    for (const {methode, classe} of zones) {
-      // La ligne de l'arbre qui nomme cette méthode doit nommer SA classe.
+    for (const {fonction, classe} of zones) {
+      // La ligne de l'arbre qui nomme cette fonction doit nommer SA classe.
       const ligne = spec
         .split('\n')
         .find(
           (l) =>
-            (l.includes(methode) && l.includes('├──')) ||
-            (l.includes(methode) && l.includes('└──'))
+            (l.includes(fonction) && l.includes('├──')) ||
+            (l.includes(fonction) && l.includes('└──'))
         );
       if (ligne === undefined) {
-        faux.push(`${methode} n’apparaît dans aucune ligne de l’arbre`);
+        faux.push(`${fonction} n’apparaît dans aucune ligne de l’arbre`);
         continue;
       }
       const attendue = classe.split(' ').pop()!;
       if (!ligne.includes(attendue))
         faux.push(
-          `${methode} documenté sur « ${ligne.trim()} », rend .${attendue}`
+          `${fonction} documenté sur « ${ligne.trim()} », rend .${attendue}`
         );
     }
     expect(faux).toEqual([]);
@@ -298,9 +298,7 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
     const src = stoveCardSource();
     const zone = src.slice(src.indexOf('<div class="temperatures">'));
     const appels = [
-      ...zone
-        .slice(0, zone.indexOf('</div>'))
-        .matchAll(/\$\{(?:this\.)?(_?render\w+)\(/g),
+      ...zone.slice(0, zone.indexOf('</div>')).matchAll(/\$\{(render\w+)\(/g),
     ].map((m) => m[1]!);
     // stove-diagnostics: .diagnostics joins the five lines (FR-6).
     expect(appels.length).toBe(6);
@@ -315,7 +313,7 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
     const fin = arbre.indexOf('```');
     expect(fin).toBeGreaterThan(-1);
     const bloc = arbre.slice(0, fin);
-    const cites = [...bloc.matchAll(/\b_?render\w+/g)].map((m) => m[0]!);
+    const cites = [...bloc.matchAll(/\brender\w+/g)].map((m) => m[0]!);
     for (const a of new Set(appels)) {
       expect(cites, `${a} ne figure pas dans l’arbre`).toContain(a);
     }

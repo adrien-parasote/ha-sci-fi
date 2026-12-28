@@ -103,7 +103,7 @@ Tests dans `tests/cards/stove/sci-fi-stove-wear-counters.test.ts` (carte et modu
 | ID | Scenario | Covers | Expected |
 |----|----------|--------|----------|
 | TC-SWC-U-00 | config sans les cinq champs ; `.container` normalisé et `preLotContainer()` | FR-0 | `preLotContainer()` rend le contenu de `tests/fixtures/stove/container-without-wear-counters.html`, une chaîne non vide égale au `.container` normalisé courant ; référence amendée le 2026-12-28 : les listes de la barre portent `position="above"` |
-| TC-SWC-U-01 | importer `state-label.ts` ; lire la source de `sci-fi-stove.ts` ; `formatEntityState` → `'Low fuel'`, puis qui lève, puis → `42`, puis `'  '`, puis absent, état `'low_fuel'` | FR-1 | `formattedState` → `'Low fuel'`, puis `undefined` ×4 ; `stateLabel` → `'Low fuel'` puis `'low fuel'` ×4 ; `formatEntityState` appelé avec le seul objet d'état ; aucune exception, aucun `console.error` ; `sci-fi-stove.ts` ne contient ni `_stateLabel` ni `formatEntityState` et contient `from './state-label` |
+| TC-SWC-U-01 | importer `state-label.ts` ; lire la source de la carte (`sci-fi-stove.ts` et ses modules de zone) ; `formatEntityState` → `'Low fuel'`, puis qui lève, puis → `42`, puis `'  '`, puis absent, état `'low_fuel'` | FR-1 | `formattedState` → `'Low fuel'`, puis `undefined` ×4 ; `stateLabel` → `'Low fuel'` puis `'low fuel'` ×4 ; `formatEntityState` appelé avec le seul objet d'état ; aucune exception, aucun `console.error` ; la source de la carte ne contient ni `_stateLabel` ni `formatEntityState`, et `stove-readings.ts` contient `from './state-label` |
 | TC-SWC-U-02 | config sans les cinq champs ; puis `sensor_heating_time: 42`, `sensor_fuel_used: ['x']`, `sensor_misfires: '  '` ; `.container` normalisé et `getRelevantEntities()` | FR-2, FR-4, FR-6 | égal au snapshot FR-0 dans les deux cas ; aucun `button.wear-toggle` ni `div.wear-view` ; `getRelevantEntities()` sans `42` ni id de compteur |
 | TC-SWC-U-03 | les cinq champs (`' sensor.stove_heating_time '` avec espaces pour le premier) ; `getRelevantEntities()` ; puis tous `'unavailable'`, `'UNKNOWN'`, `''`, `'   '`, absents de `hass`, ou présents seulement sur le prototype de `hass.states` ; vue ouverte | FR-2, FR-4, FR-5, FR-6 | `getRelevantEntities()` contient les cinq ids `trim()`és ; dans chaque cas d'état, `div.wear-view` rendu avec 5 `.wear-counter` dans l'ordre de FR-3, chaque `.wear-value` de texte `—` et de `title` `—` ; aucune exception |
 | TC-SWC-U-04 | cinq compteurs valides, états `'104.483333'` (unité `h`), `'56.7'` (`kg`), `'890'`, `'12'`, `'3'` ; vue ouverte ; puis `fuel_used` `'unavailable'` ; puis seul `sensor_misfires` configuré | FR-3, FR-5, FR-6, FR-7 | `button.wear-toggle` dans `.header`, `aria-label` `Wear`, `aria-expanded` `true`, icône `mdi:close` ; `div.wear-view` à la place de `.content` et `.bottom` ; 5 `.wear-counter` dans l'ordre `heating_time`, `fuel_used`, `igniter_starts`, `misfires`, `overheatings`, libellés `Heating time`…`Overheatings` (`title` des `.wear-label` identiques), `.wear-value` `104.5 h`, `56.7 kg`, `890`, `12`, `3`, `sf-icon` `aria-hidden` `true` aux icônes de FR-3 ; puis 5 lignes, `.wear-counter.fuel_used .wear-value` `—` ; puis une seule ligne `misfires`, vue rendue |
@@ -146,9 +146,9 @@ Tests dans `tests/cards/stove/sci-fi-stove-wear-counters.test.ts` (carte et modu
 
 | FR | carried by | production consumer |
 |----|-----------|---------------------|
-| `FR-1` | code — `state-label.ts` | `SciFiStoveCard`, `wear-counters.ts` |
+| `FR-1` | code — `state-label.ts` | `stove-readings.ts`, `wear-counters.ts` |
 | `FR-2` | code — `SciFiStoveSensors` | configs YAML Lovelace |
-| `FR-3` | code — `wear-counters.ts` | `SciFiStoveCard._renderContent`/`renderCard` |
+| `FR-3` | code — `wear-counters.ts` | `SciFiStoveCard.renderCard` |
 | `FR-10` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 
 ## References

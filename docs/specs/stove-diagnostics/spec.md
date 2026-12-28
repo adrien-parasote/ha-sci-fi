@@ -3,6 +3,7 @@ spec: docs/specs/stove-diagnostics/spec.md
 sources:
   - src/cards/stove/config.ts
   - src/cards/stove/sci-fi-stove.ts
+  - src/cards/stove/stove-readings.ts
   - src/cards/stove/sci-fi-stove-editor.ts
   - src/cards/stove/labels.ts
   - src/cards/stove/styles.ts
@@ -145,7 +146,7 @@ Questions d'un builder à froid, tranchées par l'agent (aucune n'est une décis
 |----|-----------|---------------------|
 | `FR-1` | code — `number-wheel.ts` | `SciFiStoveCard` |
 | `FR-3` | code — `SciFiStoveSensors` | configs YAML des dashboards Lovelace |
-| `FR-5` | code — normalisation `none` / `unavailable` / `unknown`, garde de domaine | `SciFiStoveCard._renderMiddleZone`, `_renderContent` |
+| `FR-5` | code — normalisation `none` / `unavailable` / `unknown`, garde de domaine | `renderReadingsZone` (`stove-readings.ts`) |
 | `FR-10` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 
 ## References

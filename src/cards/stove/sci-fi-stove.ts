@@ -18,8 +18,7 @@ import {customElement, state} from 'lit/decorators.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import type {SciFiBaseConfig} from '../../types/config.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
-import {readNumber, readWholeNumber} from '../../utils/entity-state.js';
-import {type SciFiStoveConfig, type SciFiStoveSensors} from './config.js';
+import type {SciFiStoveConfig} from './config.js';
 import {stoveStyles} from './styles.js';
 
 import './sf-stove-image.js';
@@ -31,19 +30,6 @@ import '../../components/buttons/sf-button-card-select.js';
 import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
 import type {ClimateEntity, HomeAssistantExt} from '../../types/ha.js';
-import {
-  DIAGNOSTIC_DOMAINS,
-  DIAGNOSTIC_ICONS,
-  type DiagnosticLine,
-  capErrorText,
-  capText,
-  configuredId,
-  errorCode,
-  errorText,
-  isDoorOpen,
-  isReported,
-  readDiagnostic,
-} from './diagnostics.js';
 import {
   NUMBER_DEBOUNCE_MS,
   NUMBER_DOMAINS,
@@ -58,10 +44,9 @@ import {
   numberGrid,
   numberValue,
 } from './number-wheel.js';
-import {stateLabel} from './state-label.js';
 import {renderFuelZone} from './stove-fuel.js';
 import {renderPowersZone} from './stove-powers.js';
-import {renderStatus} from './stove-status.js';
+import {diagnosticIds, renderReadingsZone} from './stove-readings.js';
 import {
   renderWearToggle,
   renderWearView,
@@ -155,10 +140,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
       if (s.sensor_fan_speed) entities.add(s.sensor_fan_speed);
       if (s.sensor_pressure) entities.add(s.sensor_pressure);
       if (s.sensor_time_to_service) entities.add(s.sensor_time_to_service);
-      for (const raw of [s.sensor_door, s.sensor_alert, s.sensor_error]) {
-        const id = configuredId(raw);
-        if (id) entities.add(id);
-      }
+      for (const id of diagnosticIds(s)) entities.add(id);
       for (const id of wearEntityIds(s)) entities.add(id);
     }
 
@@ -224,186 +206,14 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   private _renderContent(stoveState: ClimateEntity): TemplateResult {
     const s = this.config.sensors ?? {};
-    const diagnostics = this._diagnosticLines(s);
     return html`
       <div class="content">
         <sf-stove-image state=${stoveState.state}></sf-stove-image>
         <div class="info">
           ${renderFuelZone(this.hass, this.config)}
-          ${this._renderMiddleZone(stoveState, s, diagnostics)}
+          ${renderReadingsZone(this.hass, s)}
           ${renderPowersZone(this.hass, s)}
         </div>
-      </div>
-    `;
-  }
-
-  /** MIDDLE zone: status list with border-left line */
-  private _renderMiddleZone(
-    stoveState: ClimateEntity,
-    s: SciFiStoveSensors,
-    diagnostics: readonly DiagnosticLine[]
-  ): TemplateResult {
-    const tempUnit = this.hass.config?.unit_system?.temperature ?? '°C';
-    const pressureUnit = this.hass.config?.unit_system?.pressure ?? 'Pa';
-    const status = s.sensor_status
-      ? this.hass.states[s.sensor_status]?.state
-      : undefined;
-    const insideTemp = s.sensor_inside_temperature
-      ? this.hass.states[s.sensor_inside_temperature]?.state
-      : undefined;
-    const combustionTemp = s.sensor_combustion_chamber_temperature
-      ? this.hass.states[s.sensor_combustion_chamber_temperature]?.state
-      : undefined;
-    const pressure = s.sensor_pressure
-      ? this.hass.states[s.sensor_pressure]?.state
-      : undefined;
-    const timeToService = s.sensor_time_to_service
-      ? this.hass.states[s.sensor_time_to_service]?.state
-      : undefined;
-    const timeUnit: string = s.sensor_time_to_service
-      ? String(
-          this.hass.states[s.sensor_time_to_service]?.attributes
-            ?.unit_of_measurement ?? 'h'
-        )
-      : 'h';
-
-    return html`
-      <div class="m">
-        <div class="display">
-          <div class="circle"></div>
-          <div class="h-path"></div>
-        </div>
-        <div class="temperatures">
-          ${this._renderTimeToService(timeToService, timeUnit)}
-          ${renderStatus(msg('Status'), status)}
-          ${this._renderDiagnostics(diagnostics)}
-          ${this._renderTemperature(msg('External'), readNumber(insideTemp), tempUnit)}
-          ${this._renderTemperature(msg('Internal'), readNumber(combustionTemp), tempUnit)}
-          ${this._renderPressure(msg('Pressure'), pressure, pressureUnit)}
-        </div>
-      </div>
-    `;
-  }
-
-  // ── DIAGNOSTICS (spec docs/specs/stove-diagnostics) ────────────────────────
-
-  /** FR-5, FR-7, FR-13: the lines to render, in the order door, alert, error. */
-  private _diagnosticLines(s: SciFiStoveSensors): DiagnosticLine[] {
-    const read = (raw: unknown, prefix: string) =>
-      readDiagnostic(this.hass.states, configuredId(raw), prefix);
-    const door = read(s.sensor_door, DIAGNOSTIC_DOMAINS.door);
-    const alert = read(s.sensor_alert, DIAGNOSTIC_DOMAINS.alert);
-    const error = read(s.sensor_error, DIAGNOSTIC_DOMAINS.error);
-    const alertOn = alert !== undefined && isReported(alert);
-    const lines: DiagnosticLine[] = [];
-    if (
-      door &&
-      isDoorOpen(door) &&
-      !(alertOn && alert.state.trim().toLowerCase() === 'door_open')
-    ) {
-      const text = msg('Door open');
-      lines.push({kind: 'door', text, capped: capText(text)});
-    }
-    if (alertOn) {
-      const label = stateLabel(this.hass, alert);
-      lines.push({kind: 'alert', text: label, capped: capText(label)});
-    }
-    if (error && isReported(error)) {
-      const label = stateLabel(this.hass, error);
-      const code = errorCode(error.attributes?.['code']);
-      lines.push({
-        kind: 'error',
-        text: errorText(label, code),
-        capped: capErrorText(label, code),
-      });
-    }
-    return lines;
-  }
-
-  /** FR-6: the live zone, only when there is a line to render. */
-  private _renderDiagnostics(
-    lines: readonly DiagnosticLine[]
-  ): TemplateResult | typeof nothing {
-    if (lines.length === 0) return nothing;
-    return html`
-      <div class="diagnostics" role="status" aria-live="polite">
-        ${lines.map(
-          (l) => html`
-          <div class="diagnostic ${l.kind}">
-            <sf-icon icon="${DIAGNOSTIC_ICONS[l.kind]}" aria-hidden="true"></sf-icon>
-            <div class="diagnostic-text" title="${l.capped}">${l.text}</div>
-          </div>
-        `
-        )}
-      </div>
-    `;
-  }
-
-  private _renderTimeToService(
-    hours: string | undefined,
-    unit: string
-  ): TemplateResult | typeof nothing {
-    const h = readWholeNumber(hours);
-    if (h === undefined) return nothing;
-    const state = h <= 240 ? 'high' : h <= 480 ? 'medium' : null;
-    return html`
-      <div class="temperature ${state ?? ''}">
-        <sf-icon icon="mdi:timeline-clock-outline"></sf-icon>
-        <div class="label">${msg('Time to Service')}:</div>
-        <div>${h}${unit}</div>
-      </div>
-    `;
-  }
-
-  private _renderTemperature(
-    text: string,
-    temp: number | undefined,
-    unit: string
-  ): TemplateResult {
-    if (temp === undefined || temp === null) {
-      return html`
-        <div class="temperature off">
-          <div class="no-temp">
-            <sf-icon icon="mdi:thermometer"></sf-icon>
-            <sf-icon icon="mdi:help"></sf-icon>
-          </div>
-          <div class="label">${text}:</div>
-          <div>N/A</div>
-        </div>
-      `;
-    }
-    let icon = 'mdi:thermometer-off';
-    let state = 'off';
-    if (temp >= 25) {
-      icon = 'mdi:thermometer-high';
-      state = 'high';
-    } else if (temp >= 16) {
-      icon = 'mdi:thermometer';
-      state = 'medium';
-    } else {
-      icon = 'mdi:thermometer-low';
-      state = 'low';
-    }
-    return html`
-      <div class="temperature ${state}">
-        <sf-icon icon="${icon}"></sf-icon>
-        <div class="label">${text}:</div>
-        <div>${temp}${unit}</div>
-      </div>
-    `;
-  }
-
-  private _renderPressure(
-    text: string,
-    pressure: string | undefined,
-    unit: string
-  ): TemplateResult | typeof nothing {
-    if (readNumber(pressure) === undefined) return nothing;
-    return html`
-      <div class="temperature ${pressure === '0' ? 'off' : ''}">
-        <sf-icon icon="mdi:gauge"></sf-icon>
-        <div class="label">${text}:</div>
-        <div>${pressure}${unit}</div>
       </div>
     `;
   }

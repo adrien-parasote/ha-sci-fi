@@ -46,9 +46,9 @@ décrivaient encore ont été réécrites le 2026-11-01 (lot fix
 | `.header-icon` | L'en-tête ne porte que le nom (`_renderHeader`, lignes 143 à 145). L'icône vit dans la ligne de statut |
 | `.stove-name` | Même cause : il n'y a pas de sous-structure dans l'en-tête, le nom est son contenu direct |
 | `stoveStylesPart2` | La feuille n'a qu'un export, `stoveStyles`. Le second était un découpage du brouillon de conception |
-| `_buildSensorTiles` | Méthode du design abandonné. Les capteurs sont lus par `renderFuelZone`, `_renderMiddleZone` et `renderPowersZone` |
+| `_buildSensorTiles` | Méthode du design abandonné. Les capteurs sont lus par `renderFuelZone`, `renderReadingsZone` et `renderPowersZone` |
 | `_renderSensorTile` | Idem — aucune tuile n'est rendue |
-| `_renderPelletBar` | La jauge de granulés est `_renderPelletQuantity`, qui rend `sf-circle-progress-bar` |
+| `_renderPelletBar` | La jauge de granulés est `renderPelletQuantity`, qui rend `sf-circle-progress-bar` |
 | `_renderStorageCounter` | Le stock est `renderPelletStock`, qui rend `sf-stack-bar` |
 
 ## docs/specs/cards/bridge.md

@@ -498,15 +498,15 @@ ha-card
 │   │       │       ├── sf-circle-progress-bar   — renderPelletQuantity
 │   │       │       ├── sf-stack-bar             — renderPelletStock
 │   │       │       └── .pellet-cost             — renderPelletCost, seulement si le coût est lisible
-│   │       ├── .m                   — _renderMiddleZone
+│   │       ├── .m                   — renderReadingsZone (`stove-readings.ts`)
 │   │       │   ├── .display         — .circle, .h-path
 │   │       │   └── .temperatures    — six lignes, dans cet ordre
-│   │       │       ├── .temperature         — _renderTimeToService
+│   │       │       ├── .temperature         — renderTimeToService
 │   │       │       ├── .status.<couleur>    — renderStatus (§ Header et ligne de statut)
-│   │       │       ├── .diagnostics         — _renderDiagnostics, seulement si un diagnostic est actif (§ Diagnostics)
-│   │       │       ├── .temperature         — _renderTemperature, externe
-│   │       │       ├── .temperature         — _renderTemperature, interne
-│   │       │       └── .temperature         — _renderPressure
+│   │       │       ├── .diagnostics         — renderDiagnostics, seulement si un diagnostic est actif (§ Diagnostics)
+│   │       │       ├── .temperature         — renderTemperature, externe
+│   │       │       ├── .temperature         — renderTemperature, interne
+│   │       │       └── .temperature         — renderPressure
 │   │       └── .e.top-path          — renderPowersZone (`stove-powers.ts`)
 │   │           ├── .display         — .circle, .h-path, .d-path
 │   │           └── .powers          — renderPower ×2, puis renderFan
@@ -522,8 +522,8 @@ ha-card
 > existe pour supprimer. Un cas épingle désormais chaque zone sur la classe que
 > sa fonction rend.
 
-Un capteur absent n'est pas rendu : chaque méthode de zone garde son
-`this.hass.states[...]` et retombe sur `.nothing` / `.no-temp` plutôt que sur
+Un capteur absent n'est pas rendu : chaque fonction de zone garde son
+`hass.states[...]` et retombe sur `.nothing` / `.no-temp` plutôt que sur
 une tuile masquée.
 
 ---
@@ -668,7 +668,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 |---|---|---|---|
 | Config without `entity` (key absent, or not a non-empty string) | `validateConfig()` override, called by `setConfig()` | Throws `Error('You need to define an entity')` — the standard HA refusal; Lovelace renders its own configuration-error card | None — user must fix config. Amended 2026-11-04 (user decision, fix lot stove-bridge O2, bead ha-sci-fi-bnf): the card no longer accepts the config to fail at render with « … : undefined » |
 | Entity not found (`this.hass.states[this.config.entity]` undefined) | Guard at top of `renderCard()` | Return error `<ha-card>` with a localized message — « Entité poêle non trouvée : <entity> » under `fr`, `Stove entity not found: <entity>` in the source locale | None — user must fix config |
-| Capteur absent de `hass` | Garde dans la fonction de zone qui le lit (`renderFuelZone`, `_renderMiddleZone`, `renderPowersZone`) | La cellule rend son repli — `.nothing` pour une quantité, `.no-temp` pour une température | Rien de trompeur : l'absence se voit |
+| Capteur absent de `hass` | Garde dans la fonction de zone qui le lit (`renderFuelZone`, `renderReadingsZone`, `renderPowersZone`) | La cellule rend son repli — `.nothing` pour une quantité, `.no-temp` pour une température | Rien de trompeur : l'absence se voit |
 | Capteur présent mais `unavailable`, `unknown` ou non numérique | `readNumber` / `readWholeNumber` / `isUnusable` (`src/utils/entity-state.ts`) | Comme un capteur absent : températures et puissances `N/A`, stock, entretien, pression et ventilation non rendus | Jamais `NaN`, ni une barre de stock pleine |
 | État du capteur de granulés non numérique | Garde `Number.isFinite` dans `renderPelletQuantity` | La jauge `sf-circle-progress-bar` n'est pas rendue | Zone vide plutôt qu'une jauge à `NaN%` |
 | Capteur de granulés publié en ratio (0–1) | `normalizePelletPct` (`src/utils/pellet.ts`), partagé avec `sf-bridge-stove` | Une valeur ≤ 1 est un ratio (×100), au-delà un pourcentage ; bornée à 0–100 et arrondie | Amendé le 2026-11-04 (décision utilisateur, lot fix stove-bridge O1, bead ha-sci-fi-15v) : la carte et le bridge lisent la même entité de la même façon |

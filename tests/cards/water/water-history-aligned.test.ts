@@ -15,7 +15,7 @@ const ROOT = resolve(__dirname, '../../..');
 const DOC_REL = 'docs/specs/cards/water_history.md';
 /** Where each gap cites its lines. */
 const SRC_REL = {
-  D12: 'src/cards/water/sci-fi-water-management.ts',
+  D12: 'src/cards/water/water-history.ts',
   D14: 'src/cards/water/water-log.ts',
 } as const;
 type Sources = Record<keyof typeof SRC_REL, string[]>;
@@ -217,7 +217,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<'D12', [string, string[]]> = {
-  D12: ['_historyOffline = true', ['245']],
+  D12: ['offline: true', ['150']],
 };
 
 const checkU04 = (doc: string, src: Sources): Fails => {
@@ -493,10 +493,10 @@ describe('water_history.md aligned on water.md and the code', () => {
       }
     }
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:999`)'), SRC).length
+      checkU04(mutant(DOC, '(`:150`)', '(`:999`)'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:2450`)'), SRC).length
+      checkU04(mutant(DOC, '(`:150`)', '(`:1500`)'), SRC).length
     ).toBeGreaterThan(0);
     // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
     expect(
@@ -508,9 +508,9 @@ describe('water_history.md aligned on water.md and the code', () => {
     expect(
       checkU04(mutant(DOC, '`:130`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, ':65`', ':999`'), SRC).length).toBeGreaterThan(
-      0
-    );
+    expect(
+      checkU04(mutant(DOC, 'water-log.ts:65`', 'water-log.ts:999`'), SRC).length
+    ).toBeGreaterThan(0);
     expect(
       checkU04(
         mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'),

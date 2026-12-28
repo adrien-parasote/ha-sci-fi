@@ -13,13 +13,11 @@ import type {SciFiWaterManagementConfig} from './config.js';
 
 import '../../components/editor-inputs/sf-editor-accordion.js';
 
-import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
-import {callWS} from '../../utils/ws.js';
 import {waterStyles} from './styles.js';
 import {isEntityActive} from './water-control.js';
 import {type ServiceRequest, renderEntityRow} from './water-entity-row.js';
-import type {RuntimeLog} from './water-history.js';
+import {type HistoryState, NO_HISTORY, WaterHistory} from './water-history.js';
 import {type LogFilter, renderWaterLog} from './water-log.js';
 import {
   findWaterEntities,
@@ -29,26 +27,6 @@ import {
 } from './water-selection.js';
 
 const TAG = 'sci-fi-water-management';
-
-/** A recorded state as Home Assistant sends it: `s` and `lu` in the short form, the long names otherwise. */
-interface HistoryRow {
-  readonly s?: unknown;
-  readonly state?: unknown;
-  /** Seconds since 1970. */
-  readonly lu?: number;
-  readonly last_changed?: unknown;
-  readonly last_updated?: unknown;
-}
-
-/** A logbook event that names an entity, a state and a time: the ones without are skipped. */
-interface LogbookEvent {
-  readonly entity_id: string;
-  readonly state: string;
-  readonly when: string;
-  readonly name?: string;
-  readonly device_class?: string;
-}
-
 const DEFAULT_FLOOR_ICON = 'mdi:floor-plan';
 
 @customElement(TAG)
@@ -58,39 +36,26 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   static override styles = [sciFiCommonStyles, floorNavStyles, waterStyles];
 
   @state() private _activeFloorId: string | null = null;
-  @state() private _rawLogs: RuntimeLog[] = [];
-  @state() private _historyLogsLoading: boolean = false;
   @state() private _activeFilter: LogFilter = 'all';
   @state() private _expandedMap: Map<string, boolean> = new Map();
-  /** Both history sources rejected for the current fetch (water-offline FR-2). */
-  @state() private _historyOffline: boolean = false;
-  /** Time of the last successful fetch on this floor, null when none. */
-  @state() private _cachedAt: number | null = null;
-  private _offlineRetryTimer: number | null = null;
 
   declare config: SciFiWaterManagementConfig;
   /** Water entities of the active floor. */
   @state() entityIds: string[] = [];
   /** Every entity that carries the label, listed once per update. */
   private _waterEntities: readonly HassEntityEntry[] = [];
-  private _fetchId: number = 0;
+  /** What `_waterHistory` last read, for the log and the sync button. */
+  @state() history: HistoryState = NO_HISTORY;
+  private readonly _waterHistory = new WaterHistory(this);
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // A card reattached while offline re-fetches once (water-offline FR-6).
-    if (this._historyOffline && this.hass) void this._fetchHistoryLogs();
+    this._waterHistory.resume();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this._clearOfflineRetry();
-  }
-
-  private _clearOfflineRetry(): void {
-    if (this._offlineRetryTimer !== null) {
-      clearTimeout(this._offlineRetryTimer);
-      this._offlineRetryTimer = null;
-    }
+    this._waterHistory.suspend();
   }
 
   override setConfig(config: SciFiWaterManagementConfig): void {
@@ -121,24 +86,16 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         );
       if (changedProperties.has('_activeFloorId')) {
         // Floor changed: drop the cache of the previous floor and reset accordion states
-        this._resetHistoryCache();
+        this._waterHistory.reset();
         this._expandedMap = new Map();
       }
       const newEntityIds = this._activeFloorEntities().map((e) => e.entity_id);
       if (JSON.stringify(this.entityIds) !== JSON.stringify(newEntityIds)) {
         this.entityIds = newEntityIds;
         // Another entity set must never show the previous set's rows (water-offline FR-6)
-        this._resetHistoryCache();
+        this._waterHistory.reset();
       }
     }
-  }
-
-  /** Empty cache, online, no retry pending (water-offline FR-6, FR-13). */
-  private _resetHistoryCache(): void {
-    this._rawLogs = [];
-    this._historyOffline = false;
-    this._cachedAt = null;
-    this._clearOfflineRetry();
   }
 
   protected override updated(
@@ -152,210 +109,18 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       changedProperties.has('_activeFloorId') ||
       changedProperties.has('entityIds')
     ) {
-      void this._fetchHistoryLogs();
+      this._syncLogs();
     }
   }
 
   private _syncLogs(): void {
-    void this._fetchHistoryLogs();
-  }
-
-  /**
-   * Domains that produce meaningful execution events for water management.
-   * sensor IS included: when switch/automation are excluded from recorder (a
-   * common config), power/energy sensors are the best proxy for device activity
-   * (e.g. water heater on/off).
-   */
-  private static readonly MEANINGFUL_DOMAINS = new Set<string>([
-    DOMAIN.SWITCH,
-    DOMAIN.VALVE,
-    DOMAIN.AUTOMATION,
-    DOMAIN.BINARY_SENSOR,
-    DOMAIN.INPUT_BOOLEAN,
-    DOMAIN.SENSOR,
-  ]);
-
-  async _fetchHistoryLogs(isRetry = false): Promise<void> {
-    // Every call supersedes the one in flight, early returns included, so a
-    // late response for the previous floor never lands. ha-sci-fi-p5a
-    this._fetchId += 1;
-    const currentFetchId = this._fetchId;
-    // The previous rows stay while the fetch runs: they are the offline cache
-    // (water-offline FR-1). A retry pending from an earlier failure is dropped.
-    this._clearOfflineRetry();
-
-    // Every exit after this point goes through the finally below, which alone
-    // clears the loading flag for the current fetch. ha-sci-fi-p5a
-    this._historyLogsLoading = true;
-
-    try {
-      if (!this.hass || !this.entityIds || this.entityIds.length === 0) {
-        this._resetHistoryCache();
-        return;
-      }
-
-      const startTime = new Date(
-        Date.now() - 7 * 24 * 60 * 60 * 1000
-      ).toISOString();
-
-      // Query only the domains that carry meaningful events.
-      const queryIds = this.entityIds.filter((id) =>
-        SciFiWaterManagementCard.MEANINGFUL_DOMAINS.has(
-          id.split('.')[0] as string
-        )
-      );
-
-      if (queryIds.length === 0) {
-        this._resetHistoryCache();
-        return;
-      }
-
-      let logs: RuntimeLog[];
-      try {
-        logs = await this._queryHistory(startTime, queryIds);
-      } catch (histErr) {
-        console.warn(
-          '[SciWater] history API failed, falling back to logbook:',
-          histErr
-        );
-        logs = await this._queryLogbook(startTime, queryIds);
-      }
-
-      if (this._fetchId !== currentFetchId) return; // Discard superseded response
-      this._rawLogs = logs.sort(
-        (a, b) => new Date(b.when).getTime() - new Date(a.when).getTime()
-      );
-      this._historyOffline = false;
-      this._cachedAt = Date.now();
-    } catch (err) {
-      console.warn('Sci-Fi Water: Failed to fetch history', err);
-      if (this._fetchId === currentFetchId) this._markOffline(isRetry);
-    } finally {
-      if (this._fetchId === currentFetchId) {
-        this._historyLogsLoading = false;
-      }
-    }
-  }
-
-  /**
-   * Both sources rejected: keep the cache, show it offline, and arm the single
-   * automatic retry unless this fetch was that retry (water-offline FR-2, FR-4).
-   */
-  private _markOffline(isRetry: boolean): void {
-    this._historyOffline = true;
-    if (isRetry) return;
-    this._offlineRetryTimer = window.setTimeout(() => {
-      this._offlineRetryTimer = null;
-      if (this.isConnected) void this._fetchHistoryLogs(true);
-    }, 5000);
-  }
-
-  /**
-   * Primary source: history/history_during_period (recorder DB — records all
-   * state changes). significant_changes_only avoids sensor noise: only
-   * meaningful threshold crossings come back (e.g. water heater power:
-   * 5W standby -> 2000W heating).
-   */
-  private async _queryHistory(
-    startTime: string,
-    queryIds: string[]
-  ): Promise<RuntimeLog[]> {
-    const result = await callWS<Record<string, HistoryRow[]>>(this.hass, {
-      type: 'history/history_during_period',
-      start_time: startTime,
-      entity_ids: queryIds,
-      no_attributes: true,
-      minimal_response: true,
-      significant_changes_only: true,
-    });
-
-    const logs: RuntimeLog[] = [];
-    let skipped = 0;
-    for (const [entityId, states] of Object.entries(result)) {
-      if (!Array.isArray(states)) continue;
-      const stateObj = this.hass.states[entityId];
-      const name = stateObj?.attributes?.friendly_name || entityId;
-      const deviceClass = stateObj?.attributes?.device_class;
-      for (const entry of states) {
-        // minimal_response uses 's' for state, 'lu' for last_updated (Unix float)
-        const state = entry.s ?? entry.state ?? '';
-        const when = entry.lu
-          ? new Date(entry.lu * 1000).toISOString()
-          : entry.last_changed || entry.last_updated || '';
-        if (
-          typeof state === 'string' &&
-          state &&
-          typeof when === 'string' &&
-          when
-        ) {
-          logs.push({
-            entity_id: entityId,
-            state,
-            when,
-            name,
-            device_class: deviceClass,
-          });
-        } else {
-          skipped += 1;
-        }
-      }
-    }
-    if (skipped > 0)
-      console.warn(
-        `[SciWater] ignored ${skipped} history row(s) without state or time`
-      );
-    return logs;
-  }
-
-  /** Fallback for older HA, or when the history API is unavailable. */
-  private async _queryLogbook(
-    startTime: string,
-    queryIds: string[]
-  ): Promise<RuntimeLog[]> {
-    const events = await callWS<unknown>(this.hass, {
-      type: 'logbook/get_events',
-      start_time: startTime,
-      entity_ids: queryIds,
-    });
-    if (!Array.isArray(events)) return [];
-    // Logbook entries of automations and scripts carry no state: a row is kept
-    // only when it names an entity, a state and a time. ha-sci-fi-5aw
-    const valid = (events as (Partial<LogbookEvent> | null)[]).filter(
-      (e): e is LogbookEvent =>
-        typeof e?.entity_id === 'string' &&
-        typeof e.state === 'string' &&
-        e.state !== '' &&
-        typeof e.when === 'string' &&
-        e.when !== ''
-    );
-    if (valid.length < events.length) {
-      console.warn(
-        `[SciWater] ignored ${events.length - valid.length} logbook row(s) without entity, state or time`
-      );
-    }
-    return valid.map((e) => ({
-      entity_id: e.entity_id,
-      state: e.state,
-      when: e.when,
-      name:
-        e.name ||
-        this.hass.states[e.entity_id]?.attributes?.friendly_name ||
-        e.entity_id,
-      device_class:
-        e.device_class ||
-        this.hass.states[e.entity_id]?.attributes?.device_class,
-    }));
+    void this._waterHistory.fetch();
   }
 
   private _renderHistoryLogs(entityIds: readonly string[]): TemplateResult {
     return renderWaterLog({
       hass: this.hass,
-      history: {
-        logs: this._rawLogs,
-        loading: this._historyLogsLoading,
-        offline: this._historyOffline,
-        cachedAt: this._cachedAt,
-      },
+      history: this.history,
       entityIds,
       filter: this._activeFilter,
       onFilter: (filter) => {
@@ -476,7 +241,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
           </div>
         </div>
         <button
-          class="floor-sync-btn ${this._historyLogsLoading ? 'syncing' : ''}"
+          class="floor-sync-btn ${this.history.loading ? 'syncing' : ''}"
           title="${msg('Refresh logs')}"
           @click="${() => this._syncLogs()}"
         >

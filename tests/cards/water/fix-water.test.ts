@@ -7,7 +7,11 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import '../../../src/cards/water/sci-fi-water-management.js';
 
 import {waterStyles} from '../../../src/cards/water/styles.js';
-import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
+import {
+  NO_HISTORY,
+  WaterHistory,
+  type WaterHistoryHost,
+} from '../../../src/cards/water/water-history.js';
 import {visibleLogs} from '../../../src/cards/water/water-log.js';
 import {callWS} from '../../../src/utils/ws.js';
 import {
@@ -91,6 +95,14 @@ const mount = async (config: Record<string, unknown> = {}): Promise<any> => {
   return el;
 };
 
+/** What the history reads and writes, without a card around it. */
+const hostOf = (callWS: unknown, entityIds: string[]): WaterHistoryHost => ({
+  hass: {states: {}, callWS} as any,
+  entityIds,
+  isConnected: true,
+  history: NO_HISTORY,
+});
+
 describe('fix lot water', () => {
   afterEach(() => {
     document.body.replaceChildren();
@@ -99,11 +111,8 @@ describe('fix lot water', () => {
 
   it('test_O2_logbook_rows_without_state_are_dropped_with_a_warning', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const el = document.createElement('sci-fi-water-management') as any;
-    el.entityIds = ['automation.watering'];
-    el.hass = {
-      states: {},
-      callWS: (p: any) =>
+    const host = hostOf(
+      (p: any) =>
         p.type === 'history/history_during_period'
           ? Promise.reject(new Error('no recorder'))
           : Promise.resolve([
@@ -120,10 +129,11 @@ describe('fix lot water', () => {
                 name: 'Watering',
               },
             ]),
-    };
-    await el._fetchHistoryLogs();
-    expect(el._rawLogs).toHaveLength(1);
-    expect(el._rawLogs[0].state).toBe('on');
+      ['automation.watering']
+    );
+    await new WaterHistory(host).fetch();
+    expect(host.history.logs).toHaveLength(1);
+    expect(host.history.logs[0]!.state).toBe('on');
     expect(
       warn.mock.calls.some((c) =>
         String(c[0]).includes('ignored 1 logbook row')
@@ -201,43 +211,40 @@ describe('fix lot water', () => {
       type: 'custom:sci-fi-water-management',
       filter_label: 'water',
     });
-    el.hass = makeMockHass({});
+    const callWS = vi.fn(() => Promise.resolve({}));
+    el.hass = {...makeMockHass({}), callWS};
     el.expanded = false;
     el.entityIds = ['switch.valve_1'];
-    let count = 0;
-    el._fetchHistoryLogs = () => {
-      count++;
-    };
     document.body.appendChild(el);
     await el.updateComplete;
-    count = 0;
+    callWS.mockClear();
     el.entityIds = ['switch.valve_2'];
     await el.updateComplete;
-    expect(count).toBe(1);
-    count = 0;
+    expect(callWS).toHaveBeenCalledTimes(1);
+    callWS.mockClear();
     el.expanded = true;
     el.requestUpdate('expanded', false);
     await el.updateComplete;
-    expect(count).toBe(0);
+    expect(callWS).not.toHaveBeenCalled();
   });
 
   it('test_O8_switch_to_a_floor_without_entities_discards_the_fetch_in_flight', async () => {
-    const el = document.createElement('sci-fi-water-management') as any;
     let release: (v: unknown) => void = () => {};
-    el.hass = {
-      states: {},
-      callWS: () =>
+    const entityIds = ['switch.valve_1'];
+    const host = hostOf(
+      () =>
         new Promise((r) => {
           release = r;
         }),
-    };
-    el.entityIds = ['switch.valve_1'];
-    const first = el._fetchHistoryLogs();
-    el.entityIds = [];
-    await el._fetchHistoryLogs();
+      entityIds
+    );
+    const history = new WaterHistory(host);
+    const first = history.fetch();
+    entityIds.length = 0;
+    await history.fetch();
     release({'switch.valve_1': [{s: 'on', lu: 1780000000}]});
     await first;
-    expect(el._rawLogs).toEqual([]);
+    expect(host.history.logs).toEqual([]);
   });
 
   it('test_O9_callWS_is_typed_and_falls_back_to_the_connection', async () => {
@@ -257,14 +264,12 @@ describe('fix lot water', () => {
   });
 
   it('test_O8_every_early_exit_clears_the_loading_flag', async () => {
-    const el = document.createElement('sci-fi-water-management') as any;
-    el.hass = {states: {}, callWS: () => Promise.resolve({})};
-    el.entityIds = [];
-    await el._fetchHistoryLogs();
-    expect(el._historyLogsLoading).toBe(false);
-    el.entityIds = ['light.not_meaningful'];
-    await el._fetchHistoryLogs();
-    expect(el._historyLogsLoading).toBe(false);
+    const nothing = hostOf(() => Promise.resolve({}), []);
+    await new WaterHistory(nothing).fetch();
+    expect(nothing.history.loading).toBe(false);
+    const other = hostOf(() => Promise.resolve({}), ['light.not_meaningful']);
+    await new WaterHistory(other).fetch();
+    expect(other.history.loading).toBe(false);
   });
 
   it('test_O9_editor_falls_back_to_hass_entities_when_the_registry_fetch_fails', async () => {
@@ -298,17 +303,15 @@ describe('fix lot water', () => {
         .split('\n')
         .find((l) => l.includes('Only queries meaningful domains')) ?? '';
     expect(line).toContain('`input_boolean`');
-    const el = document.createElement('sci-fi-water-management') as any;
     let payload: any = null;
-    el.hass = {
-      states: {},
-      callWS: (p: any) => {
+    const host = hostOf(
+      (p: any) => {
         payload = p;
         return Promise.resolve({});
       },
-    };
-    el.entityIds = ['input_boolean.arrosage', 'light.ignored'];
-    await el._fetchHistoryLogs();
+      ['input_boolean.arrosage', 'light.ignored']
+    );
+    await new WaterHistory(host).fetch();
     expect(payload.entity_ids).toEqual(['input_boolean.arrosage']);
   });
 });

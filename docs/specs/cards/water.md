@@ -71,16 +71,15 @@ For entities to appear automatically in the card, they must:
 |----------|------|-------------|
 | `_activeFloorId` | `string \| null` | Currently selected floor |
 | `_expandedMap` | `Map<string, boolean>` | Expanded state per accordion key (device_id or `no_device`) |
-| `_rawLogs` | `RuntimeLog[]` | All history entries for current floor (unfiltered) |
-| `_historyLogsLoading` | `boolean` | True while history fetch is in progress |
+| `history` | `HistoryState` | What was last read for the current floor: every history entry (unfiltered), whether a fetch is in progress, whether both sources failed, and when the last success was. `WaterHistory` (`water-history.ts`) publishes it whole |
 | `_activeFilter` | `'all' \| 'alerts'` | Log filter toggle |
 | `entityIds` | `string[]` | All water entity IDs for current floor |
 
 ### Key Methods
 | Method | Description |
 |--------|-------------|
-| `_fetchHistoryLogs()` | Fetches 7-day history via `history/history_during_period`, falls back to logbook |
-| `_syncLogs()` | Manual refresh trigger |
+| `WaterHistory.fetch()` (`water-history.ts`) | Fetches 7-day history via `history/history_during_period`, falls back to logbook; discards a superseded response, keeps the rows and retries once after 5 s when both fail |
+| `_syncLogs()` | Starts a fetch: on a floor load, and on the sync button |
 | `_renderHistoryLogs(entityIds: string[])` | Hands the history, the active filter and the entity IDs of one accordion to `renderWaterLog` (`water-log.ts`), which renders the log console |
 | `renderEntityRow(view)` (`water-entity-row.ts`) | Renders one entity: its value, its list or its toggle. A control hands the service it asks for (`toggleRequest`, `selectRequest`) to the card, which calls it and shows how it ended |
 | `_renderFloorInfo(floor)` | Renders floor name bar + sync button |
@@ -161,8 +160,8 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 | TC-WATER-U-004 ⬜ | Unit | Dynamic labels filter correctly |
 | TC-WATER-U-005 ⬜ | Unit | Sensor values display correctly with units |
 | TC-WATER-U-006 | Unit | `_expandedMap` tracks each accordion independently |
-| TC-WATER-U-007 ⬜ | Unit | `_renderHistoryLogs` filters rawLogs by provided entity IDs (no test of the card's suite calls it; the render filter is asserted under TC-WATER-HISTORY-U-003 and `-008` of [water_history.md](./water_history.md)) |
-| TC-WATER-U-008 | Unit | Sync button triggers `_fetchHistoryLogs` |
+| TC-WATER-U-007 ⬜ | Unit | `_renderHistoryLogs` filters the history by provided entity IDs (no test of the card's suite calls it; the render filter is asserted under TC-WATER-HISTORY-U-003 and `-008` of [water_history.md](./water_history.md)) |
+| TC-WATER-U-008 | Unit | Sync button fetches the history |
 | TC-WATER-U-009 | Unit | `getCardSize()` returns 7 once `setConfig` has received the stub config |
 | TC-WATER-U-010 | Unit | `stateLabel(true)` and `stateLabel(false)` each return a non-empty string, and the two differ |
 | TC-WATER-U-011 | Unit | `toggleRequest` on a `sensor` entity (a domain with no turn_on/turn_off service of its own) asks for the service `homeassistant.turn_on` with `{ entity_id }` |

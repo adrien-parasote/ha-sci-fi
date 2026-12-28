@@ -4,7 +4,6 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/sci-fi.js';
 
-import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
 import {
   renderWaterLog,
   visibleLogs,
@@ -114,16 +113,16 @@ describe('sci-fi-water-management', () => {
   it('orders the history once, newest first, when it arrives', async () => {
     const el = await mount();
     const hours = () =>
-      el._rawLogs.map((l: {when: string}) => l.when.slice(11, 13));
+      el.history.logs.map((l: {when: string}) => l.when.slice(11, 13));
     expect(hours()).toEqual(['11', '09', '08']);
     expect(
       visibleLogs({
         hass: el.hass,
-        history: {...NO_HISTORY, logs: el._rawLogs},
+        history: el.history,
         entityIds: ['switch.f0'],
         filter: 'all',
       })
-    ).toEqual(el._rawLogs);
+    ).toEqual(el.history.logs);
   });
 
   it('asks for the history once when it is displayed', async () => {

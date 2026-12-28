@@ -665,11 +665,10 @@ describe('sci-fi-water-management', () => {
     );
   });
 
-  it('TC-WATER-U-008: the floor sync button triggers _fetchHistoryLogs', async () => {
+  it('TC-WATER-U-008: the floor sync button fetches the history', async () => {
     const el = await mountWithTwoDevices();
-    const spy = vi
-      .spyOn(el as any, '_fetchHistoryLogs')
-      .mockResolvedValue(undefined);
+    const callWS = vi.fn(() => Promise.resolve({}));
+    el.hass.callWS = callWS as any;
 
     const syncBtn = el.shadowRoot!.querySelector(
       '.floor-sync-btn'
@@ -677,7 +676,6 @@ describe('sci-fi-water-management', () => {
     expect(syncBtn, 'the floor header must carry a sync button').not.toBeNull();
     syncBtn.dispatchEvent(new MouseEvent('click'));
 
-    expect(spy).toHaveBeenCalledTimes(1);
-    spy.mockRestore();
+    expect(callWS).toHaveBeenCalledTimes(1);
   });
 });

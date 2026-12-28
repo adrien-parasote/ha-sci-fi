@@ -13,6 +13,7 @@ import {
 
 import '../../../src/cards/water/sci-fi-water-management.js';
 
+import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {
   makeMockArea,
@@ -200,18 +201,18 @@ describe('water history offline display', () => {
   it('TC-WO-U-01: a pending fetch keeps the previous rows', async () => {
     const ctl = newCtl('ok', 2);
     const el = await mount(ctl);
-    expect(el._rawLogs.length).toBe(2);
+    expect(el.history.logs.length).toBe(2);
     ctl.mode = 'pending';
-    void el._fetchHistoryLogs();
-    expect(el._rawLogs.length).toBe(2);
+    q(el, '.floor-sync-btn').click();
+    expect(el.history.logs.length).toBe(2);
   });
 
   it('TC-WO-U-02: both sources reject -> offline, cache kept and rendered', async () => {
     const ctl = newCtl('ok', 2);
     const el = await mount(ctl);
     await goOffline(el, ctl);
-    expect(el._historyOffline).toBe(true);
-    expect(el._rawLogs.length).toBe(2);
+    expect(el.history.offline).toBe(true);
+    expect(el.history.logs.length).toBe(2);
     const badge = q(el, '.log-offline');
     expect(badge).not.toBeNull();
     expect(badge.getAttribute('role')).toBe('status');
@@ -254,7 +255,7 @@ describe('water history offline display', () => {
     await flush(1);
     await el.updateComplete;
     expect(histCalls(ctl)).toBe(before + 1);
-    expect(el._historyOffline).toBe(false);
+    expect(el.history.offline).toBe(false);
     expect(q(el, '.log-offline')).toBeNull();
     expect(q(el, '.empty-log').textContent.trim()).toBe('No events recorded.');
   });
@@ -284,9 +285,9 @@ describe('water history offline display', () => {
     ctl.mode = 'pending';
     el._activeFloorId = 'first';
     await el.updateComplete;
-    expect(el._historyOffline).toBe(false);
-    expect(el._rawLogs).toEqual([]);
-    expect(el._cachedAt).toBeNull();
+    expect(el.history.offline).toBe(false);
+    expect(el.history.logs).toEqual([]);
+    expect(el.history.cachedAt).toBeNull();
     const calls = allHistoryCalls(ctl);
     await flush(10000);
     expect(allHistoryCalls(ctl)).toBe(calls);
@@ -317,8 +318,8 @@ describe('water history offline display', () => {
     ctl.mode = 'fail';
     rejectA(new Error('late'));
     await flush();
-    expect(el._historyOffline).toBe(false);
-    expect(el._offlineRetryTimer).toBeNull();
+    expect(el.history.offline).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('TC-WO-U-09: without hass nothing is loaded, waited for or offline', async () => {
@@ -328,13 +329,11 @@ describe('water history offline display', () => {
       filter_label: 'water',
     });
     el.entityIds = ['switch.valve_1'];
-    await el._fetchHistoryLogs();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await flush();
     expect(vi.getTimerCount()).toBe(0);
-    expect([el._rawLogs, el._historyLogsLoading, el._historyOffline]).toEqual([
-      [],
-      false,
-      false,
-    ]);
+    expect(el.history).toEqual(NO_HISTORY);
   });
 
   it('TC-WO-U-10: the card specs state the offline behaviour', () => {
@@ -386,14 +385,15 @@ describe('water history offline display', () => {
       const ctl = newCtl('ok', 2);
       const el = await mount(ctl);
       await goOffline(el, ctl);
-      expect(el._cachedAt).not.toBeNull();
+      expect(el.history.cachedAt).not.toBeNull();
       el.entityIds = ids;
-      await el._fetchHistoryLogs();
+      q(el, '.floor-sync-btn').click();
+      await flush();
       await el.updateComplete;
-      expect(el._rawLogs).toEqual([]);
-      expect(el._historyOffline).toBe(false);
-      expect(el._cachedAt).toBeNull();
-      expect(el._offlineRetryTimer).toBeNull();
+      expect(el.history.logs).toEqual([]);
+      expect(el.history.offline).toBe(false);
+      expect(el.history.cachedAt).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
       expect(q(el, '.log-offline')).toBeNull();
       el.remove();
     }
@@ -402,9 +402,9 @@ describe('water history offline display', () => {
   it('TC-WO-U-13: recorder down, logbook up is online', async () => {
     const ctl = newCtl('logbook-only');
     const el = await mount(ctl);
-    expect(el._historyOffline).toBe(false);
-    expect(el._rawLogs.length).toBe(1);
-    expect(el._offlineRetryTimer).toBeNull();
+    expect(el.history.offline).toBe(false);
+    expect(el.history.logs.length).toBe(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('TC-WO-U-14: the badge carries the cache time', async () => {

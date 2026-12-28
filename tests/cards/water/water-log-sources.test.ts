@@ -3,6 +3,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 
 import '../../../src/cards/water/sci-fi-water-management.js';
 
+import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockHass} from '../../fixtures/mock-hass.js';
 
@@ -18,8 +19,7 @@ describe('water log panel strings', () => {
     el.hass = makeMockHass({});
     document.body.appendChild(el);
     await el.updateComplete;
-    el._rawLogs = [];
-    el._historyLogsLoading = false;
+    el.history = NO_HISTORY;
 
     const {render} = await import('lit');
     const draw = async (): Promise<string> => {

@@ -317,7 +317,7 @@ describe('water ids declared', () => {
       [hi(5), ['history/history_during_period']],
       [hi(6), ['counter']],
       [hi(7), ['floor_2']],
-      [hi(8), ['_rawLogs']],
+      [hi(8), ['history.logs']],
       [hi(9), ['switch.pump']],
       [wid(3), ['turn_off', 'turn_on', 'not read back']],
       [wid(9), ['getCardSize', 'stub config']],

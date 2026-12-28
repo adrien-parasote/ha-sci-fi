@@ -122,14 +122,6 @@
     "src/cards/vacuum/sci-fi-vacuum.ts": {
       "VACUUM": 2
     },
-    "src/cards/water/sci-fi-water-management.ts": {
-      "AUTOMATION": 1,
-      "BINARY_SENSOR": 1,
-      "INPUT_BOOLEAN": 1,
-      "SENSOR": 1,
-      "SWITCH": 1,
-      "VALVE": 1
-    },
     "src/cards/water/water-control.ts": {
       "VALVE": 2
     },
@@ -140,6 +132,14 @@
       "INPUT_SELECT": 2,
       "NUMBER": 1,
       "SELECT": 2,
+      "SENSOR": 1,
+      "SWITCH": 1,
+      "VALVE": 1
+    },
+    "src/cards/water/water-history.ts": {
+      "AUTOMATION": 1,
+      "BINARY_SENSOR": 1,
+      "INPUT_BOOLEAN": 1,
       "SENSOR": 1,
       "SWITCH": 1,
       "VALVE": 1

@@ -54,22 +54,12 @@ export class SfEditorMultiEntity extends SfEditorDropdownEntity {
     this._dispatch(entityId, 'add');
   }
 
-  private _removeChip(index: number): void {
-    this._dispatch(String(index), 'remove');
-  }
-
   private _renderChips(): TemplateResult[] {
     return this.values.map(
       (entityId, i) => html`
       <div class="chip">
         <span class="chip-text">${entityId}</span>
-        <button
-          class="chip-delete"
-          @click="${(e: Event) => {
-            e.stopPropagation();
-            this._removeChip(i);
-          }}"
-        >✕</button>
+        ${this.renderChipDelete(i)}
       </div>
     `
     );

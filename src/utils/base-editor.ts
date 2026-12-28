@@ -186,6 +186,24 @@ export abstract class SciFiBaseEditor extends LitElement {
     return shown ? msg(str`Hide ${name}`) : msg(str`Show ${name}`);
   }
 
+  /** Who a row of a list of persons is about: the picture, or the initial without one, and the name. */
+  protected renderPerson(person: {
+    readonly friendlyName: string;
+    readonly entityPicture: string | null;
+  }): TemplateResult {
+    const initial = person.friendlyName.charAt(0).toUpperCase();
+    return html`
+      <div class="avatar">
+        ${
+          person.entityPicture
+            ? html`<img src="${person.entityPicture}" alt="${person.friendlyName}" />`
+            : html`<span class="avatar-initial">${initial}</span>`
+        }
+      </div>
+      <div class="person-name">${person.friendlyName}</div>
+    `;
+  }
+
   /**
    * Section icon + label for use inside <h1>. Falls back to a neutral icon for
    * a key neither the kernel nor the card declares.

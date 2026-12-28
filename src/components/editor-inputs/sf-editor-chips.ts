@@ -41,10 +41,6 @@ export class SfEditorChips extends SfEditorInput {
     }
   }
 
-  private _removeChip(index: number): void {
-    this._dispatch(String(index), 'remove');
-  }
-
   override render(): TemplateResult {
     return html`
       <div class="container ${this.values.length > 0 ? 'has-value' : ''}">
@@ -56,13 +52,7 @@ export class SfEditorChips extends SfEditorInput {
                 (v, i) => html`
                 <div class="chip">
                   <span>${v}</span>
-                  <button
-                    class="chip-delete"
-                    @click="${(e: Event) => {
-                      e.stopPropagation();
-                      this._removeChip(i);
-                    }}"
-                  >✕</button>
+                  ${this.renderChipDelete(i)}
                 </div>
               `
               )}

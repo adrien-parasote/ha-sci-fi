@@ -304,17 +304,9 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
             <div class="people">
               ${allPersons.map((person) => {
                 const active = selectedIds.includes(person.entityId);
-                const initial = person.friendlyName.charAt(0).toUpperCase();
                 return html`
                   <div class="people-row">
-                    <div class="avatar">
-                      ${
-                        person.entityPicture
-                          ? html`<img src="${person.entityPicture}" alt="${person.friendlyName}" />`
-                          : html`<span class="avatar-initial">${initial}</span>`
-                      }
-                    </div>
-                    <div class="person-name">${person.friendlyName}</div>
+                    ${this.renderPerson(person)}
                     <sf-button
                       icon="${active ? 'mdi:account-check' : 'mdi:account-off-outline'}"
                       label="${this.toggleLabel(person.friendlyName, active)}"

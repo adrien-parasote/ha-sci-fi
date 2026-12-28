@@ -792,17 +792,9 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
         <div class="people">
           ${this._people.map((person) => {
             const active = tile.visibility?.includes(person.entityId) ?? false;
-            const initial = person.friendlyName.charAt(0).toUpperCase();
             return html`
               <div class="people-row">
-                <div class="avatar">
-                  ${
-                    person.entityPicture
-                      ? html`<img src="${person.entityPicture}" alt="${person.friendlyName}" />`
-                      : html`<span class="avatar-initial">${initial}</span>`
-                  }
-                </div>
-                <div class="person-name">${person.friendlyName}</div>
+                ${this.renderPerson(person)}
                 <sf-button
                   icon="${active ? 'mdi:eye-outline' : 'mdi:eye-off-outline'}"
                   label="${this._viewerLabel(person.friendlyName, active)}"

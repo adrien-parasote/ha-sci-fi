@@ -162,6 +162,17 @@ export class SfEditorInput extends LitElement {
     );
   }
 
+  /** The button that takes the chip at `index` away, for the inputs that hold several values. */
+  protected renderChipDelete(index: number): TemplateResult {
+    return html`<button
+      class="chip-delete"
+      @click="${(e: Event) => {
+        e.stopPropagation();
+        this._dispatch(String(index), 'remove');
+      }}"
+    >✕</button>`;
+  }
+
   protected renderIcon(): TemplateResult | typeof nothing {
     if (!this.icon) return nothing;
     return html`

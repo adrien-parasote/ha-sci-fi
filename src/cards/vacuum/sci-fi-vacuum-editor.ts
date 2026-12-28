@@ -22,6 +22,7 @@ import type {
   SciFiVacuumConfig,
   SciFiVacuumEntry,
   SciFiVacuumShortcutDescription,
+  SciFiVacuumShortcuts,
 } from './config.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
@@ -51,6 +52,13 @@ const ACTION_LABELS: Record<ActionKey, string> = {
   return_to_base: 'text-switch-action-return-to-base',
   set_fan_speed: 'text-switch-action-set-fan-speed',
 };
+
+/** A copy of `items` where the place `index` holds `item`. */
+function replaceAt<T>(items: readonly T[], index: number, item: T): T[] {
+  const next = [...items];
+  next[index] = item;
+  return next;
+}
 
 @customElement('sci-fi-vacuum-editor')
 export class SciFiVacuumEditor extends SciFiBaseEditor {
@@ -82,21 +90,65 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
       }));
   }
 
+  /** Saves the configuration with the vacuums `change` returns. */
+  private _updateVacuums(
+    change: (vacuums: readonly SciFiVacuumEntry[]) => SciFiVacuumEntry[]
+  ): void {
+    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
+    newConfig.vacuums = change(newConfig.vacuums ?? []);
+    this._dispatchChange(newConfig);
+  }
+
+  private _updateShortcuts(
+    vacuumIndex: number,
+    change: (shortcuts: SciFiVacuumShortcuts) => SciFiVacuumShortcuts
+  ): void {
+    this._updateVacuums((vacuums) => {
+      const vacuum = vacuums[vacuumIndex];
+      return replaceAt(vacuums, vacuumIndex, {
+        ...vacuum,
+        shortcuts: change(vacuum?.shortcuts ?? {}),
+      } as SciFiVacuumEntry);
+    });
+  }
+
+  private _updateDescriptions(
+    vacuumIndex: number,
+    change: (
+      descriptions: readonly SciFiVacuumShortcutDescription[]
+    ) => SciFiVacuumShortcutDescription[]
+  ): void {
+    this._updateShortcuts(vacuumIndex, (shortcuts) => ({
+      ...shortcuts,
+      description: change(shortcuts.description ?? []),
+    }));
+  }
+
+  private _updateSegments(
+    vacuumIndex: number,
+    shortcutIndex: number,
+    change: (segments: readonly number[]) => number[]
+  ): void {
+    this._updateDescriptions(vacuumIndex, (descriptions) => {
+      const shortcut = descriptions[shortcutIndex];
+      return replaceAt(descriptions, shortcutIndex, {
+        ...shortcut,
+        segments: change(shortcut?.segments ?? []),
+      } as SciFiVacuumShortcutDescription);
+    });
+  }
+
   private _updateVacuumField(
     vacuumIndex: number,
     field: string,
     value: string | boolean
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    vacuums[vacuumIndex] = {
-      ...vacuums[vacuumIndex],
-      [field]: value,
-    } as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateVacuums((vacuums) =>
+      replaceAt(vacuums, vacuumIndex, {
+        ...vacuums[vacuumIndex],
+        [field]: value,
+      } as SciFiVacuumEntry)
+    );
   }
 
   private _updateSensor(
@@ -104,16 +156,13 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     field: string,
     value: string
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    vacuums[vacuumIndex] = {
-      ...vacuums[vacuumIndex],
-      sensors: withKey(vacuums[vacuumIndex]!.sensors, field, value),
-    } as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateVacuums((vacuums) => {
+      const vacuum = vacuums[vacuumIndex]!;
+      return replaceAt(vacuums, vacuumIndex, {
+        ...vacuum,
+        sensors: withKey(vacuum.sensors, field, value),
+      });
+    });
   }
 
   private _updateShortcutField(
@@ -122,25 +171,13 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     field: string,
     value: string
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])].map((d) => ({
-      ...d,
-    }));
-    descriptions[shortcutIndex] = withKey(
-      descriptions[shortcutIndex],
-      field,
-      value
+    this._updateDescriptions(vacuumIndex, (descriptions) =>
+      replaceAt(
+        descriptions,
+        shortcutIndex,
+        withKey(descriptions[shortcutIndex], field, value)
+      )
     );
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
   }
 
   private _updateShortcutsTop(
@@ -148,41 +185,19 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     field: string,
     value: string
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    vacuum.shortcuts = withKey(vacuum.shortcuts, field, value);
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateShortcuts(vacuumIndex, (shortcuts) =>
+      withKey(shortcuts, field, value)
+    );
   }
 
   private _addShortcutSegment(
     vacuumIndex: number,
     shortcutIndex: number
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])].map((d) => ({
-      ...d,
-    }));
-    const sc = {...descriptions[shortcutIndex]};
-    const segs = [...(sc.segments ?? []), 0];
-    descriptions[shortcutIndex] = {
-      ...sc,
-      segments: segs,
-    } as unknown as (typeof descriptions)[0];
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateSegments(vacuumIndex, shortcutIndex, (segments) => [
+      ...segments,
+      0,
+    ]);
   }
 
   private _removeShortcutSegment(
@@ -190,27 +205,9 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     shortcutIndex: number,
     segIndex: number
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])].map((d) => ({
-      ...d,
-    }));
-    const sc = {...descriptions[shortcutIndex]};
-    const segs = [...(sc.segments ?? [])];
-    segs.splice(segIndex, 1);
-    descriptions[shortcutIndex] = {
-      ...sc,
-      segments: segs,
-    } as unknown as (typeof descriptions)[0];
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateSegments(vacuumIndex, shortcutIndex, (segments) =>
+      segments.filter((_, i) => i !== segIndex)
+    );
   }
 
   private _updateShortcutSegment(
@@ -219,74 +216,32 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     segIndex: number,
     value: string
   ): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])].map((d) => ({
-      ...d,
-    }));
-    const sc = {...descriptions[shortcutIndex]};
-    const segs = [...(sc.segments ?? [])];
-    segs[segIndex] = parseInt(value, 10) || 0;
-    descriptions[shortcutIndex] = {
-      ...sc,
-      segments: segs,
-    } as unknown as (typeof descriptions)[0];
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._dispatchChange(newConfig);
+    this._updateSegments(vacuumIndex, shortcutIndex, (segments) =>
+      replaceAt(segments, segIndex, parseInt(value, 10) || 0)
+    );
   }
 
   private _addShortcut(vacuumIndex: number): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])];
-    descriptions.push({name: '', segments: []});
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._shortcutId = descriptions.length - 1;
-    this._edit = true;
-    this._dispatchChange(newConfig);
+    this._updateDescriptions(vacuumIndex, (descriptions) => {
+      this._shortcutId = descriptions.length;
+      this._edit = true;
+      return [...descriptions, {name: '', segments: []}];
+    });
   }
 
   private _deleteShortcut(vacuumIndex: number, shortcutIndex: number): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    const vacuum = {...vacuums[vacuumIndex]};
-    const shortcuts = {...(vacuum.shortcuts ?? {})};
-    const descriptions = [...(shortcuts.description ?? [])];
-    descriptions.splice(shortcutIndex, 1);
-    shortcuts.description = descriptions;
-    vacuum.shortcuts = shortcuts;
-    vacuums[vacuumIndex] = vacuum as unknown as SciFiVacuumEntry;
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
     this._edit = false;
     this._shortcutId = null;
-    this._dispatchChange(newConfig);
+    this._updateDescriptions(vacuumIndex, (descriptions) =>
+      descriptions.filter((_, i) => i !== shortcutIndex)
+    );
   }
 
   private _addVacuum(): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = [...(newConfig.vacuums ?? [])].map((v) => ({
-      ...v,
-    })) as unknown as SciFiVacuumEntry[];
-    vacuums.push({entity: ''});
-    (newConfig as unknown as Record<string, unknown>)['vacuums'] = vacuums;
-    this._activeVacuum = vacuums.length - 1;
-    this._dispatchChange(newConfig);
+    this._updateVacuums((vacuums) => {
+      this._activeVacuum = vacuums.length;
+      return [...vacuums, {entity: ''}];
+    });
   }
 
   /** The tab that takes its place stays open: the next vacuum, else the previous one. */

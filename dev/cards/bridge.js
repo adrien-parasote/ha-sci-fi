@@ -132,6 +132,30 @@ const scenarioDisconnected = {
   'input_button.action_reboot_box': {state: '2024-01-01T00:00:00Z'},
 };
 
+/** The three buttons of the card, in its default config and in the partial one. */
+const QUICK_ACTIONS = {
+  items: [
+    {
+      entity: 'input_button.call_kids',
+      name: 'Appeler enfants',
+      icon: 'mdi:bullhorn',
+      color: 'var(--sf-primary, #00d2ff)',
+    },
+    {
+      entity: 'input_button.action_wifi_guest',
+      name: 'WiFi Invité',
+      icon: 'mdi:wifi-plus',
+      color: 'var(--sf-accent-on, #00ff9d)',
+    },
+    {
+      entity: 'input_button.action_reboot_box',
+      name: 'Redémarrer box',
+      icon: 'mdi:restart',
+      color: 'var(--sf-warning, #ffd60a)',
+    },
+  ],
+};
+
 const scenarioMinimal = {
   ...BASE_ENTITIES,
   // _config overrides the full card config for this scenario only
@@ -139,28 +163,7 @@ const scenarioMinimal = {
     type: 'custom:sci-fi-bridge',
     title: 'Config Partielle',
     persons: [{entity: 'person.adrien'}, {entity: 'person.virginie'}],
-    actions: {
-      items: [
-        {
-          entity: 'input_button.call_kids',
-          name: 'Appeler enfants',
-          icon: 'mdi:bullhorn',
-          color: 'var(--sf-primary, #00d2ff)',
-        },
-        {
-          entity: 'input_button.action_wifi_guest',
-          name: 'WiFi Invité',
-          icon: 'mdi:wifi-plus',
-          color: 'var(--sf-accent-on, #00ff9d)',
-        },
-        {
-          entity: 'input_button.action_reboot_box',
-          name: 'Redémarrer box',
-          icon: 'mdi:restart',
-          color: 'var(--sf-warning, #ffd60a)',
-        },
-      ],
-    },
+    actions: QUICK_ACTIONS,
   },
 };
 
@@ -275,28 +278,7 @@ export default {
     vehicle: {
       power_sensor: 'sensor.mureva_evlink_power',
     },
-    actions: {
-      items: [
-        {
-          entity: 'input_button.call_kids',
-          name: 'Appeler enfants',
-          icon: 'mdi:bullhorn',
-          color: 'var(--sf-primary, #00d2ff)',
-        },
-        {
-          entity: 'input_button.action_wifi_guest',
-          name: 'WiFi Invité',
-          icon: 'mdi:wifi-plus',
-          color: 'var(--sf-accent-on, #00ff9d)',
-        },
-        {
-          entity: 'input_button.action_reboot_box',
-          name: 'Redémarrer box',
-          icon: 'mdi:restart',
-          color: 'var(--sf-warning, #ffd60a)',
-        },
-      ],
-    },
+    actions: QUICK_ACTIONS,
   },
   scenarios: {
     'Normal (tout OK)': scenarioNormal,

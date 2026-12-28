@@ -24,7 +24,7 @@ import {cards, setUpPage} from './workbench-page.js';
 
 /**
  * The bridge editor has a file of its own. Those of lights and climates repeat one field per entity of
- * the house: their own tests hold them.
+ * the house: the tests of `tests/cards/` hold them, the place of the entity taken out included.
  */
 const editors = cards.filter(
   ([id]) => id !== 'bridge' && id !== 'lights' && id !== 'climates'

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/lights/sci-fi-lights-editor.js';
 
@@ -391,6 +391,30 @@ describe('sci-fi-lights-editor', () => {
     expect(received[0]!.detail.config.ignored_entities).toContain(
       'light.other'
     );
+  });
+
+  it('takes out the ignored entity of the place told, not the first one', async () => {
+    const el = await createElement();
+    el.setConfig(
+      makeConfig({
+        ignored_entities: ['light.avoid', 'light.other', 'light.kept'],
+      })
+    );
+    await el.updateComplete;
+    const sent = vi.fn();
+    el.addEventListener('config-changed', sent);
+
+    el.shadowRoot!.querySelector('sf-editor-multi-entity')!.dispatchEvent(
+      new CustomEvent('input-update', {
+        detail: {id: 'ignored_entities', value: '1', type: 'remove'},
+      })
+    );
+
+    expect(sent).toHaveBeenCalledOnce();
+    expect(sent.mock.calls[0]![0].detail.config.ignored_entities).toEqual([
+      'light.avoid',
+      'light.kept',
+    ]);
   });
 
   it('TC-1014: dispatches config-changed when floor dropdown changes', async () => {

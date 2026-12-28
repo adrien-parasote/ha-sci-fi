@@ -24,17 +24,13 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../fixtures/mock-hass.js';
+import {type Card, all, text} from './workbench-page.js';
 
 const HISTORY = 'history/history_during_period';
 const NOW = new Date(2026, 10, 5, 14, 32, 0);
 
 type Message = {type: string; entity_ids: string[]; start_time: string};
 type Answer = (message: Message) => Promise<unknown>;
-type Card = HTMLElement & {
-  hass: unknown;
-  updateComplete: Promise<unknown>;
-  setConfig(config: unknown): void;
-};
 
 let history: Mock<Answer>;
 let logbook: Mock<Answer>;
@@ -116,20 +112,22 @@ async function mount(hass: unknown = hassWith([[...VALVE]])): Promise<Card> {
   return el;
 }
 
-const text = (el: Element | null | undefined): string | undefined =>
-  el?.textContent?.replace(/\s+/g, ' ').trim();
 const find = (el: Card, selector: string): HTMLElement | null =>
   el.shadowRoot!.querySelector(selector);
-const log = (el: Card): (string | undefined)[] =>
-  [...el.shadowRoot!.querySelectorAll('.log-entry')].map((row) => text(row));
+/** The text at a selector, null where the card draws nothing there. */
+const textAt = (el: Card, selector: string): string | null => {
+  const found = find(el, selector);
+  return found && text(found);
+};
+const log = (el: Card): string[] => all(el, '.log-entry').map(text);
 const refresh = (el: Card): void => find(el, '.floor-sync-btn')!.click();
 /** What stands for the log: its badge, the scan under way, the sentence of an empty log. */
 const state = (el: Card): unknown => ({
-  badge: text(find(el, '.log-offline')) ?? null,
+  badge: textAt(el, '.log-offline'),
   scanning:
     find(el, '.log-scanner') !== null &&
     find(el, '.floor-sync-btn.syncing') !== null,
-  empty: text(find(el, '.empty-log')) ?? null,
+  empty: textAt(el, '.empty-log'),
 });
 
 const IDLE = {badge: null, scanning: false, empty: null};

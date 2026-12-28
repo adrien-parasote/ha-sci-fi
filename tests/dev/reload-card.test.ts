@@ -8,7 +8,7 @@
  */
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 
 import {CARDS as REGISTRY} from '../../dev/cards/_registry.js';
 import {
@@ -344,5 +344,98 @@ describe('workbench — O1 reload card, the real workbench-app.js', () => {
     ).toBeUndefined();
     const saved = clickReloadCard();
     expect(saved).toEqual({card: 'icons', scenario: null, config: null});
+  });
+});
+
+/** A card or an editor of the bundle, reduced to what the workbench hands it. */
+class DrawnStub extends HTMLElement {
+  hass: unknown;
+  readonly setConfig = vi.fn();
+}
+
+/** The element `tag` drawn in `#mount`. */
+function drawn(mount: string, tag: string): DrawnStub {
+  const found = el(mount).querySelector<DrawnStub>(tag);
+  if (!found) throw new Error(`no <${tag}> in #${mount}`);
+  return found;
+}
+
+function clickButton(selector: string, label: string): void {
+  const button = [...document.querySelectorAll<HTMLElement>(selector)].find(
+    (b) => b.textContent === label
+  );
+  if (!button) throw new Error(`no '${label}' button in ${selector}`);
+  button.click();
+}
+
+describe('workbench — the card drawn, the real workbench-app.js', () => {
+  beforeAll(() => {
+    // The bundle of these runs holds the lights card and its editor, and no other.
+    customElements.define('sci-fi-lights', class extends DrawnStub {});
+    customElements.define('sci-fi-lights-editor', class extends DrawnStub {});
+  });
+
+  afterEach(() => {
+    history.pushState = pagePushState;
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  it('a card the bundle lacks: typing in the YAML editor shows an error and leaves the previous card alone', async () => {
+    await bootWorkbench({card: 'lights'});
+    const lights = drawn('card-mount', 'sci-fi-lights');
+    expect(lights.setConfig).toHaveBeenCalledWith(registryConfig('lights'));
+    lights.setConfig.mockClear();
+
+    clickButton('.tab', registryCard('stove').label);
+    await vi.waitFor(() =>
+      expect(el('error-banner').textContent).toContain(
+        '<sci-fi-stove> non enregistré'
+      )
+    );
+    Object.assign((window as unknown as {jsyaml: object}).jsyaml, {
+      load: (text: string): unknown => JSON.parse(text),
+    });
+    expect(yamlShown()).toEqual(registryConfig('stove'));
+    expect(el('yaml-error-banner').classList.contains('visible')).toBe(false);
+    el('yaml-textarea').dispatchEvent(new Event('input'));
+
+    expect(lights.setConfig).not.toHaveBeenCalled();
+    expect(el('yaml-error-banner').classList.contains('visible')).toBe(true);
+  });
+
+  it("a scenario with a config of its own is drawn with it, the next one with the card's", async () => {
+    const [ownName, own] = Object.entries(
+      registryCard('bridge').scenarios
+    ).find(([, states]) => '_config' in (states as object))!;
+    await bootWorkbench({card: 'bridge'});
+    expect(yamlShown()).toEqual(registryConfig('bridge'));
+
+    clickButton('.scenario-btn', ownName);
+    await overlayHidden();
+    expect(yamlShown()).toEqual((own as {_config: unknown})._config);
+
+    clickButton('.scenario-btn', scenarioOf('bridge', 0));
+    await overlayHidden();
+    expect(yamlShown()).toEqual(registryConfig('bridge'));
+  });
+
+  it('edit mode mounts the graphical editor of the card, and its changes redraw the card', async () => {
+    await bootWorkbench({card: 'lights'});
+    expect(el('gui-editor-mount').childElementCount, 'view mode').toBe(0);
+
+    el('btn-work-edit').click();
+    await overlayHidden();
+    const editor = drawn('gui-editor-mount', 'sci-fi-lights-editor');
+    expect(editor.setConfig).toHaveBeenCalledExactlyOnceWith(
+      registryConfig('lights')
+    );
+    expect(editor.hass).toHaveProperty('states');
+
+    const config = {...registryConfig('lights'), header_message: 'édité'};
+    editor.dispatchEvent(new CustomEvent('config-changed', {detail: {config}}));
+    const card = drawn('edit-card-mount', 'sci-fi-lights');
+    expect(card.setConfig).toHaveBeenLastCalledWith(config);
+    expect(card.hass).toHaveProperty('states');
   });
 });

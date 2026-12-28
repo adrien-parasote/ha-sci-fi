@@ -88,8 +88,8 @@ exports[`what the cards draw > bridge > Config Partielle (CREW + ACTIONS) 1`] = 
 -               <span class="auto-name">
 -                 "Tempo lumières"
 -               <span class="slider-value">
--                 "# min"
--             <input type="range" min="#" max="#" step="#">
+-                 "10 min"
+-             <input type="range" min="0" max="60" step="5">
 -           <div class="auto-row">
 -             <sf-icon icon="mdi:wifi">
 -               <ha-icon icon="mdi:wifi">
@@ -166,42 +166,42 @@ exports[`what the cards draw > bridge > Config Partielle (CREW + ACTIONS) 1`] = 
 -         <div class="bridge-section">
 -           <div class="bridge-section-title">
 -             <sf-icon icon="sci:stove">
--               <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-               <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 -             "Stove"
 -           <div class="stove-status-row">
 -             <sf-icon icon="sci:stove-off">
--               <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-               <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 -             <span class="stove-status-chip stove-off">
 -               "Inactive"
 -           <div class="stove-graphs-row">
 -             <div class="stove-graph-wrap stove-circle-wrap">
 -               <sf-circle-progress-bar text="Fuel quantity">
 -                 <div class="container">
--                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
 -                   <div class="text">
 -                     "Fuel quantity"
 -             <div class="stove-graph-wrap stove-stack-wrap">
 -               <sf-stack-bar text="Stock">
 -                 <div class="container">
--                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #">
+-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
 -                   <div class="text">
 -                     "Stock"
 -                     "("
--                     "#"
+-                     "18"
 -                     ")"
 -       <sf-bridge-vehicle>
 -         <div class="bridge-section">
 -           <div class="bridge-section-title">
 -             <sf-icon icon="sci:landspeeder">
--               <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-               <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 -             "Vehicle"
 -           <div class="vehicle-body">
 -             <sf-icon icon="sci:landspeeder">
--               <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-               <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 -             <div class="vehicle-right">
 -               <div class="vehicle-power-row">
 -                 <span class="vehicle-power-value idle">
--                   "# W"
+-                   "0 W"
 -               <div class="vehicle-status-label">
 -                 "Not connected"
 -         <div class="bridge-section">
@@ -239,8 +239,8 @@ exports[`what the cards draw > bridge > Déconnecté (Unavailable) 1`] = `
 -             <button class="sf-toggle" data-on="true" aria-pressed="true" aria-disabled="false">
 -             <span class="auto-name toggle-off">
 -             <button class="sf-toggle" data-on="false" aria-pressed="false" aria-disabled="false">
--                 "# min"
--             <input type="range" min="#" max="#" step="#">
+-                 "10 min"
+-             <input type="range" min="0" max="60" step="5">
 -             <span class="auto-name toggle-off">
 -             <button class="sf-toggle" data-on="false" aria-pressed="false" aria-disabled="false">
 -                 <span class="access-state-tag state-closed">
@@ -263,19 +263,19 @@ exports[`what the cards draw > bridge > Déconnecté (Unavailable) 1`] = `
 -               "Inactive"
 -               <sf-circle-progress-bar text="Fuel quantity">
 -                 <div class="container">
--                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
 -                   <div class="text">
 -                     "Fuel quantity"
 -               <sf-stack-bar text="Stock">
 -                 <div class="container">
--                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #">
+-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
 -                   <div class="text">
 -                     "Stock"
 -                     "("
--                     "#"
+-                     "18"
 -                     ")"
 -             <sf-icon icon="sci:landspeeder">
--                   "# W"
+-                   "0 W"
 -                 "Not connected"
 +               <div class="crew-avatar-wrap ring-unknown">
 +                   <sf-icon icon="mdi:map-marker">
@@ -308,7 +308,7 @@ exports[`what the cards draw > bridge > Déconnecté (Unavailable) 1`] = `
 +             <span class="auto-name toggle-unknown">
 +             <button class="sf-toggle" data-on="false" aria-pressed="false" disabled aria-disabled="true">
 +                 "--"
-+             <input type="range" min="#" max="#" step="#" disabled>
++             <input type="range" min="0" max="60" step="5" disabled>
 +             <span class="auto-name toggle-unknown">
 +             <button class="sf-toggle" data-on="false" aria-pressed="false" disabled aria-disabled="true">
 +                 <span class="access-state-tag state-unavailable">
@@ -398,11 +398,11 @@ exports[`what the cards draw > bridge > Mode Alerte 1`] = `
 -             <sf-icon icon="sci:stove-off">
 -             <span class="stove-status-chip stove-off">
 -               "Inactive"
--                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
 -                   <div class="text">
 -             <sf-icon icon="sci:landspeeder">
 -                 <span class="vehicle-power-value idle">
--                   "# W"
+-                   "0 W"
 -                 "Not connected"
 +               <div class="crew-avatar-wrap ring-away">
 +                   <sf-icon icon="mdi:home-off">
@@ -432,11 +432,11 @@ exports[`what the cards draw > bridge > Mode Alerte 1`] = `
 +             <sf-icon icon="sci:stove-heat">
 +             <span class="stove-status-chip stove-on">
 +               "Active"
-+                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress warning">
++                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress warning">
 +                   <div class="text warning">
 +             <sf-icon icon="sci:landspeeder-plugged">
 +                 <span class="vehicle-power-value charging">
-+                   "#.# kW"
++                   "2.3 kW"
 +                 "Charging""
 `;
 
@@ -556,8 +556,8 @@ exports[`what the cards draw > bridge > Normal (tout OK) 1`] = `
               <span class="auto-name">
                 "Tempo lumières"
               <span class="slider-value">
-                "# min"
-            <input type="range" min="#" max="#" step="#">
+                "10 min"
+            <input type="range" min="0" max="60" step="5">
           <div class="auto-row">
             <sf-icon icon="mdi:wifi">
               <ha-icon icon="mdi:wifi">
@@ -634,42 +634,42 @@ exports[`what the cards draw > bridge > Normal (tout OK) 1`] = `
         <div class="bridge-section">
           <div class="bridge-section-title">
             <sf-icon icon="sci:stove">
-              <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
             "Stove"
           <div class="stove-status-row">
             <sf-icon icon="sci:stove-off">
-              <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
             <span class="stove-status-chip stove-off">
               "Inactive"
           <div class="stove-graphs-row">
             <div class="stove-graph-wrap stove-circle-wrap">
               <sf-circle-progress-bar text="Fuel quantity">
                 <div class="container">
-                  <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
                   <div class="text">
                     "Fuel quantity"
             <div class="stove-graph-wrap stove-stack-wrap">
               <sf-stack-bar text="Stock">
                 <div class="container">
-                  <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
                   <div class="text">
                     "Stock"
                     "("
-                    "#"
+                    "18"
                     ")"
       <sf-bridge-vehicle>
         <div class="bridge-section">
           <div class="bridge-section-title">
             <sf-icon icon="sci:landspeeder">
-              <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
             "Vehicle"
           <div class="vehicle-body">
             <sf-icon icon="sci:landspeeder">
-              <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
             <div class="vehicle-right">
               <div class="vehicle-power-row">
                 <span class="vehicle-power-value idle">
-                  "# W"
+                  "0 W"
               <div class="vehicle-status-label">
                 "Not connected"
       <sf-bridge-actions class="full-width">
@@ -707,7 +707,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
           <sf-icon icon="mdi:home-thermometer-outline">
             <ha-icon icon="mdi:home-thermometer-outline">
           <div class="text">
-            "#.#°C"
+            "19.5°C"
         <div class="actions">
         <div class="season">
       <div class="floors">
@@ -717,19 +717,19 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
               <div class="hexa item item-on">
                 <div class="item-content">
                   <slot>
-                <svg viewBox="# # # #">
+                <svg viewBox="0 0 132 164">
               <span class="item-icon on">
                 <sf-icon aria-hidden="true">
-                  <ha-icon icon="mdi:home-floor-#">
-          <button type="button" class="cell bare" aria-label="R+#" title="R+#">
+                  <ha-icon icon="mdi:home-floor-1">
+          <button type="button" class="cell bare" aria-label="R+1" title="R+1">
             <sf-hexa-tile active-tile state="off" class>
               <div class="hexa item item-off">
                 <div class="item-content">
                   <slot>
-                <svg viewBox="# # # #">
+                <svg viewBox="0 0 132 164">
               <span class="item-icon on">
                 <sf-icon aria-hidden="true">
-                  <ha-icon icon="mdi:home-floor-#">
+                  <ha-icon icon="mdi:home-floor-1">
       <div class="floor-content">
         <div class="title on">
           "RDC"
@@ -738,7 +738,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
           <sf-icon>
             <ha-icon icon="mdi:thermometer">
           <div>
-            "#.#°C"
+            "20.1°C"
       <div class="areas">
         <div class="area-list">
           <sf-hexa-row>
@@ -747,7 +747,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                 <div class="hexa item item-on">
                   <div class="item-content">
                     <slot>
-                  <svg viewBox="# # # #">
+                  <svg viewBox="0 0 132 164">
                 <span class="item-icon on">
                   <sf-icon aria-hidden="true">
                     <ha-icon icon="mdi:sofa-outline">
@@ -756,7 +756,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                 <div class="hexa item item-off">
                   <div class="item-content">
                     <slot>
-                  <svg viewBox="# # # #">
+                  <svg viewBox="0 0 132 164">
                 <span class="item-icon on">
                   <sf-icon aria-hidden="true">
                     <ha-icon icon="mdi:silverware-fork-knife">
@@ -765,7 +765,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                 <div class="hexa item item-off">
                   <div class="item-content">
                     <slot>
-                  <svg viewBox="# # # #">
+                  <svg viewBox="0 0 132 164">
                 <span class="item-icon on">
                   <sf-icon aria-hidden="true">
                     <ha-icon icon="mdi:desk-lamp">
@@ -783,14 +783,14 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                     <div class="name">
                       "Salon"
                     <div class="img">
-                      <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #" width="#px" height="#px">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 210" width="100px" height="210px">
                     <div class="content">
                       <div class="left">
                         <div class="select-temperature">
                           <div class="display">
                             <div class="circle">
                             <div class="h-path">
-                          <sf-wheel in-line no-wrap label="Temperature" selected-id="#">
+                          <sf-wheel in-line no-wrap label="Temperature" selected-id="21">
                             <div class="container">
                               <div class="core inline">
                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
@@ -800,13 +800,13 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                                 <div class="slider">
                                   <div class="slider-item hide">
                                     <div>
-                                      "#°C"
+                                      "20°C"
                                   <div class="slider-item show">
                                     <div>
-                                      "#°C"
+                                      "21°C"
                                   <div class="slider-item hide">
                                     <div>
-                                      "#°C"
+                                      "22°C"
                                 <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                                   <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                                     <sf-icon aria-hidden="true">
@@ -817,13 +817,13 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <div class="circle">
                               <div class="h-path">
                             <div class="radical">
-                              "#"
+                              "20"
                             <div class="decimal">
                               <div>
                                 "°C"
                               <div>
                                 "."
-                                "#"
+                                "5"
                       <div class="right">
                         <sf-button-card-select position="bottom" title="Preset" text="comfort">
                           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
@@ -835,7 +835,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <span>
                                 "comfort"
                           <div role="menu" class="items hide bottom" aria-label="Preset">
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:leaf">
                               <span>
@@ -850,29 +850,29 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <span>
                                 "heat"
                           <div role="menu" class="items hide bottom" aria-label="Mode">
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:fire">
                               <span>
                                 "heat"
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:thermostat">
                               <span>
                                 "cool"
                 <div class="climate">
-                  <sf-radiator id="climate.radiateur_salon_#">
+                  <sf-radiator id="climate.radiateur_salon_2">
                     <div class="name">
-                      "Salon #"
+                      "Salon 2"
                     <div class="img">
-                      <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #" width="#px" height="#px">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 210" width="100px" height="210px">
                     <div class="content">
                       <div class="left">
                         <div class="select-temperature">
                           <div class="display">
                             <div class="circle">
                             <div class="h-path">
-                          <sf-wheel in-line no-wrap label="Temperature" selected-id="#" disabled>
+                          <sf-wheel in-line no-wrap label="Temperature" selected-id="0" disabled>
                             <div class="container">
                               <div class="core inline">
                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase" disabled>
@@ -893,13 +893,13 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <div class="circle">
                               <div class="h-path">
                             <div class="radical">
-                              "#"
+                              "20"
                             <div class="decimal">
                               <div>
                                 "°C"
                               <div>
                                 "."
-                                "#"
+                                "0"
                       <div class="right">
                         <sf-button-card-select position="bottom" title="Preset" text="none">
                           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
@@ -911,7 +911,7 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <span>
                                 "none"
                           <div role="menu" class="items hide bottom" aria-label="Preset">
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:leaf">
                               <span>
@@ -926,12 +926,12 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
                               <span>
                                 "off"
                           <div role="menu" class="items hide bottom" aria-label="Mode">
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:fire">
                               <span>
                                 "heat"
-                            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                            <button type="button" role="menuitem" tabindex="-1" class="item bare">
                               <sf-icon aria-hidden="true">
                                 <ha-icon icon="mdi:thermostat">
                               <span>
@@ -942,10 +942,18 @@ exports[`what the cards draw > climates > Hiver — chauffage actif 1`] = `
 
 exports[`what the cards draw > climates > Mode boost (salon) 1`] = `
 "-               <span class="item-icon on">
+-                           <sf-wheel in-line no-wrap label="Temperature" selected-id="21">
+-                                       "20°C"
+-                                       "21°C"
+-                                       "22°C"
 -                         <sf-button-card-select position="bottom" title="Preset" text="comfort">
 -                               <ha-icon icon="mdi:sun-thermometer-outline">
 -                                 "comfort"
 +               <span class="item-icon off">
++                           <sf-wheel in-line no-wrap label="Temperature" selected-id="25">
++                                       "24°C"
++                                       "25°C"
++                                       "26°C"
 +                         <sf-button-card-select position="bottom" title="Preset" text="boost">
 +                               <ha-icon icon="mdi:rocket-launch-outline">
 +                                 "boost""
@@ -958,16 +966,16 @@ exports[`what the cards draw > climates > Tout hors gel 1`] = `
 -                 <span class="item-icon on">
 -                 <span class="item-icon on">
 -         <div class="area-content on">
--                           <sf-wheel in-line no-wrap label="Temperature" selected-id="#">
+-                           <sf-wheel in-line no-wrap label="Temperature" selected-id="21">
 -                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
 -                                   <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
 -                                   <div class="slider-item hide">
--                                       "#°C"
+-                                       "20°C"
 -                                   <div class="slider-item show">
--                                       "#°C"
+-                                       "21°C"
 -                                   <div class="slider-item hide">
 -                                     <div>
--                                       "#°C"
+-                                       "22°C"
 -                                 <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
 -                                   <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
 -                         <sf-button-card-select position="bottom" title="Preset" text="comfort">
@@ -988,7 +996,7 @@ exports[`what the cards draw > climates > Tout hors gel 1`] = `
 +                         <sf-button-card-select position="bottom" title="Preset" text="frost protection">
 +                               <ha-icon icon="mdi:snowflake">
 +                                 "frost protection"
-+                           <sf-wheel in-line no-wrap label="Temperature" selected-id="#" disabled>
++                           <sf-wheel in-line no-wrap label="Temperature" selected-id="0" disabled>
 +                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase" disabled>
 +                                   <button type="button" class="btn bare disabled" aria-label="Temperature: Increase" title="Temperature: Increase" disabled>
 +                                   <div class="slider-item show disabled">
@@ -1004,7 +1012,7 @@ exports[`what the cards draw > climates > Tout hors gel 1`] = `
 
 exports[`what the cards draw > climates > Tout mode éco 1`] = `
 "-               <span class="item-icon on">
--                           <sf-wheel in-line no-wrap label="Temperature" selected-id="#">
+-                           <sf-wheel in-line no-wrap label="Temperature" selected-id="21">
 -                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
 -                                   <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
 -                                   <div class="slider-item hide">
@@ -1025,14 +1033,15 @@ exports[`what the cards draw > climates > Tout mode éco 1`] = `
 -                         <sf-button-card-select position="bottom" title="Mode" text="off">
 -                               <ha-icon icon="mdi:thermostat">
 -                                 "off"
--                             <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                             <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                               <sf-icon aria-hidden="true">
 -                               <span>
 -                                 "heat"
--                             <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                             <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                               <sf-icon aria-hidden="true">
 -                               <span>
 +               <span class="item-icon off">
++                           <sf-wheel in-line no-wrap label="Temperature" selected-id="21" disabled>
 +                                   <div class="slider-item hide disabled">
 +                                   <div class="slider-item hide disabled">
 +                         <sf-button-card-select position="bottom" title="Preset" text="eco">
@@ -1040,7 +1049,6 @@ exports[`what the cards draw > climates > Tout mode éco 1`] = `
 +                         <sf-button-card-select position="bottom" title="Mode" text="auto">
 +                               <ha-icon icon="mdi:thermostat-auto">
 +                                 "auto"
-+                           <sf-wheel in-line no-wrap label="Temperature" selected-id="#" disabled>
 +                                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase" disabled>
 +                                   <button type="button" class="btn bare disabled" aria-label="Temperature: Increase" title="Temperature: Increase" disabled>
 +                                   <div class="slider-item show disabled">
@@ -1068,25 +1076,25 @@ exports[`what the cards draw > hexa > Alerte météo ROUGE 1`] = `
 `;
 
 exports[`what the cards draw > hexa > Dobby en nettoyage 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Dobby">
--                 <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Dobby">
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Dobby">
+-                 <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Dobby">
 +                 <ha-icon icon="mdi:robot-vacuum">"
 `;
 
 exports[`what the cards draw > hexa > Eau active 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Eau">
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Eau">
 -                 <ha-icon icon="mdi:water-off">
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Eau">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Eau">
 +                 <ha-icon icon="mdi:water">"
 `;
 
 exports[`what the cards draw > hexa > Indisponible 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
 -                 <ha-icon icon="mdi:gate">
 -               <span class="tile-subtitle" title="Fermé">
 -                 "Fermé"
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-error="true" aria-label="Portail, Unavailable">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-error="true" aria-label="Portail, Unavailable">
 +                 <ha-icon icon="mdi:toggle-switch">
 +               <sf-icon class="tile-mark">
 +                 <ha-icon icon="mdi:alert-octagon-outline">
@@ -1114,84 +1122,84 @@ exports[`what the cards draw > hexa > Normal 1`] = `
       <div class="hexa-grid">
         <div class="hexa-row">
           <div class="hexa-half left">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
           <button type="button" class="hexa-tile weather-tile bare" data-active="true" data-alert-level="green" aria-label="La Chapelle-sur-Erdre">
-            <svg class="hexa-svg" viewBox="# # # #">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <span class="hexa-content">
               <sf-icon>
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
               <span class="tile-label">
                 "La Chapelle-sur-Erdre"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Lumières">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Lumières">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:lightbulb-on-outline">
               <span class="tile-label">
                 "Lumières"
         <div class="hexa-row">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Poêle">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Poêle">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
-                <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
               <span class="tile-label">
                 "Poêle"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Dobby">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Dobby">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
-                <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
               <span class="tile-label">
                 "Dobby"
           <div class="hexa-half right">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
         <div class="hexa-row">
           <div class="hexa-half left">
-            <svg viewBox="# # # #">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Télévision">
-            <svg class="hexa-svg" viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Télévision">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:television">
               <span class="tile-label">
                 "Télévision"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Chauffage">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Chauffage">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
-                <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
               <span class="tile-label">
                 "Chauffage"
         <div class="hexa-row">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Cars">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Cars">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
-                <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
               <span class="tile-label">
                 "Cars"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Eau">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Eau">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:water-off">
               <span class="tile-label">
                 "Eau"
           <div class="hexa-half right">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
         <div class="hexa-row">
           <div class="hexa-half left">
-            <svg viewBox="# # # #">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Plug">
-            <svg class="hexa-svg" viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Plug">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:power-plug-outline">
               <span class="tile-label">
                 "Plug"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:gate">
@@ -1200,8 +1208,8 @@ exports[`what the cards draw > hexa > Normal 1`] = `
               <span class="tile-subtitle" title="Fermé">
                 "Fermé"
         <div class="hexa-row">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Lumière, off">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Lumière, off">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:lightbulb-outline">
@@ -1209,8 +1217,8 @@ exports[`what the cards draw > hexa > Normal 1`] = `
                 "Lumière"
               <span class="tile-subtitle" title="Chambre parents">
                 "Chambre parents"
-          <div class="hexa-tile" role="button" tabindex="#" data-active="true" data-state-color="true" aria-label="Charge, En charge">
-            <svg class="hexa-svg" viewBox="# # # #">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="true" data-state-color="true" aria-label="Charge, En charge">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon>
                 <ha-icon icon="mdi:ev-station">
@@ -1219,12 +1227,12 @@ exports[`what the cards draw > hexa > Normal 1`] = `
               <span class="tile-subtitle" title="En charge">
                 "En charge"
           <div class="hexa-half right">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
         <div class="hexa-row">
           <div class="hexa-half left">
-            <svg viewBox="# # # #">
-          <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-error="true" aria-label="Maison, Unavailable">
-            <svg class="hexa-svg" viewBox="# # # #">
+            <svg viewBox="0 0 66 164">
+          <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-error="true" aria-label="Maison, Unavailable">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
             <div class="hexa-content">
               <sf-icon class="tile-mark">
                 <ha-icon icon="mdi:alert-octagon-outline">
@@ -1235,31 +1243,31 @@ exports[`what the cards draw > hexa > Normal 1`] = `
               <span class="tile-subtitle" title="Unavailable">
                 "Unavailable"
           <div class="hexa-tile" data-active="false">
-            <svg class="hexa-svg" viewBox="# # # #">
+            <svg class="hexa-svg" viewBox="0 0 132 164">
     <span class="sf-live" role="status" aria-live="polite">
     <sf-toast>
       <div id="toast">"
 `;
 
 exports[`what the cards draw > hexa > Portail en mouvement 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-state-color="true" aria-label="Portail, Fermé">
 -                 <ha-icon icon="mdi:gate">
 -               <span class="tile-subtitle" title="Fermé">
 -                 "Fermé"
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="false" data-pending="true" aria-busy="true" aria-label="Portail, Pending">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="false" data-pending="true" aria-busy="true" aria-label="Portail, Pending">
 +                 <ha-icon icon="mdi:toggle-switch">"
 `;
 
 exports[`what the cards draw > hexa > Poêle éteint 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Poêle">
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Poêle">"
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Poêle">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Poêle">"
 `;
 
 exports[`what the cards draw > hexa > Relais muet 1`] = `"the same lines as the first scenario"`;
 
 exports[`what the cards draw > hexa > Voiture en charge 1`] = `
-"-           <div class="hexa-tile" role="button" tabindex="#" data-active="false" aria-label="Cars">
-+           <div class="hexa-tile" role="button" tabindex="#" data-active="true" aria-label="Cars">"
+"-           <div class="hexa-tile" role="button" tabindex="0" data-active="false" aria-label="Cars">
++           <div class="hexa-tile" role="button" tabindex="0" data-active="true" aria-label="Cars">"
 `;
 
 exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
@@ -1269,25 +1277,25 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
       <div class="header">
         <div class="info">
           <button class="power-btn header-power" title="Turn all off">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 24 24">
           <span class="header-text">
             "Lumières"
         <div class="weather-icon">
           <sf-icon icon="sf:sunny-day">
-            <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
       <div class="floors">
         <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="RDC" aria-current="true" title="RDC">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 132 164">
           <span class="hexa-content">
             <sf-icon>
               <ha-icon icon="mdi:floor-plan">
         <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="Extérieur" title="Extérieur">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 132 164">
           <span class="hexa-content">
             <sf-icon>
               <ha-icon icon="mdi:floor-plan">
-        <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="R+#" title="R+#">
-          <svg viewBox="# # # #">
+        <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="R+1" title="R+1">
+          <svg viewBox="0 0 132 164">
           <span class="hexa-content">
             <sf-icon>
               <ha-icon icon="mdi:floor-plan">
@@ -1296,7 +1304,7 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
           <div class="floor-title">
             "RDC"
             <button class="power-btn" title="Turn this floor off">
-              <svg viewBox="# # # #">
+              <svg viewBox="0 0 24 24">
           <div class="floor-lights">
             <div class>
             <div class>
@@ -1307,7 +1315,7 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
         <div class="area-list">
           <div class="area-row">
             <button type="button" class="area-hexa bare" data-selected="true" data-active="true" aria-label="Salon" aria-current="true" title="Salon">
-              <svg viewBox="# # # #">
+              <svg viewBox="0 0 132 164">
               <span class="hexa-content">
                 <sf-icon>
                   <ha-icon icon="mdi:sofa-outline">
@@ -1317,7 +1325,7 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
               <div class="sep-circle active">
           <div class="area-row row-odd">
             <button type="button" class="area-hexa bare" data-selected="false" data-active="false" aria-label="Cuisine" title="Cuisine">
-              <svg viewBox="# # # #">
+              <svg viewBox="0 0 132 164">
               <span class="hexa-content">
                 <sf-icon>
                   <ha-icon icon="mdi:silverware-fork-knife">
@@ -1327,7 +1335,7 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
               <div class="sep-circle">
           <div class="area-row">
             <button type="button" class="area-hexa bare" data-selected="false" data-active="true" aria-label="Bureau" title="Bureau">
-              <svg viewBox="# # # #">
+              <svg viewBox="0 0 132 164">
               <span class="hexa-content">
                 <sf-icon>
                   <ha-icon icon="mdi:desk-lamp">
@@ -1339,7 +1347,7 @@ exports[`what the cards draw > lights > Quelques lumières allumées 1`] = `
           <div class="area-title">
             "Salon"
             <button class="power-btn" title="Turn the room off">
-              <svg viewBox="# # # #">
+              <svg viewBox="0 0 24 24">
           <div class="lights-grid">
             <button class="light-btn" title="Plafond">
               <sf-icon>
@@ -1382,7 +1390,7 @@ exports[`what the cards draw > lights > Tout allumé 1`] = `
 exports[`what the cards draw > lights > Tout éteint 1`] = `
 "-           <button class="power-btn header-power" title="Turn all off">
 -         <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="RDC" aria-current="true" title="RDC">
--         <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="R+#" title="R+#">
+-         <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="R+1" title="R+1">
 -         <div class="floor-info">
 -             <button class="power-btn" title="Turn this floor off">
 -             <div class>
@@ -1404,7 +1412,7 @@ exports[`what the cards draw > lights > Tout éteint 1`] = `
 -                 <ha-icon icon="mdi:star">
 +           <button class="power-btn header-power is-off" title="Turn all on">
 +         <button type="button" class="floor-hexa bare" data-selected="true" data-active="false" aria-label="RDC" aria-current="true" title="RDC">
-+         <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="R+#" title="R+#">
++         <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="R+1" title="R+1">
 +         <div class="floor-info floor-off">
 +             <button class="power-btn is-off" title="Turn this floor on">
 +             <div class="dot-off">
@@ -1439,7 +1447,7 @@ exports[`what the cards draw > plugs > Normal 1`] = `
           <div class="title on">
             "Ventilateur Léonard"
           <div class="sub-title">
-            "A#T by Nous"
+            "A1T by Nous"
       <div class="content">
         <div class="info">
           <div class="image">
@@ -1461,7 +1469,7 @@ exports[`what the cards draw > plugs > Normal 1`] = `
               <div class="name">
                 "Countdown"
               <div class="value">
-                "#"
+                "0"
                 "min"
             <div class="sensor">
               <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
@@ -1473,17 +1481,17 @@ exports[`what the cards draw > plugs > Normal 1`] = `
                     <span>
                       "Power On"
                 <div role="menu" class="items hide top" aria-label="Power outage memory">
-                  <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                  <button type="button" role="menuitem" tabindex="-1" class="item bare">
                     <sf-icon aria-hidden="true">
                       <ha-icon icon="mdi:circle-medium">
                     <span>
                       "Power On"
-                  <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                  <button type="button" role="menuitem" tabindex="-1" class="item bare">
                     <sf-icon aria-hidden="true">
                       <ha-icon icon="mdi:circle-medium">
                     <span>
                       "Power Off"
-                  <button type="button" role="menuitem" tabindex="-#" class="item bare">
+                  <button type="button" role="menuitem" tabindex="-1" class="item bare">
                     <sf-icon aria-hidden="true">
                       <ha-icon icon="mdi:circle-medium">
                     <span>
@@ -1494,7 +1502,7 @@ exports[`what the cards draw > plugs > Normal 1`] = `
               <div class="name">
                 "Énergie"
               <div class="value">
-                "#.#"
+                "4.87"
                 "kWh"
             <div class="sensor">
               <sf-icon icon="mdi:account-lock">
@@ -1507,7 +1515,7 @@ exports[`what the cards draw > plugs > Normal 1`] = `
                     <sf-icon aria-hidden="true">
                     <span class="label label-alone">
                       "OFF"
-        <div class="chart-bottom chart-section" tabindex="-#">
+        <div class="chart-bottom chart-section" tabindex="-1">
           <div class="msg-container">
           <div class="chart-container">
             <canvas>
@@ -1525,7 +1533,7 @@ exports[`what the cards draw > plugs > Normal 1`] = `
           <sf-button icon="sci:landspeeder-plugged" label="EvLink" class>
             <button type="button" class="btn bare" aria-label="EvLink" title="EvLink">
               <sf-icon aria-hidden="true">
-                <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
           <sf-button icon="mdi:lava-lamp" label="Paillette Charlotte" class>
             <button type="button" class="btn bare" aria-label="Paillette Charlotte" title="Paillette Charlotte">
               <sf-icon aria-hidden="true">
@@ -1562,7 +1570,7 @@ exports[`what the cards draw > plugs > Ventilo etat inconnu 1`] = `
 "-         <sf-icon icon="mdi:robot-toy" class="on">
 -           <div class="title on">
 -           <div class="sub-title">
--             "A#T by Nous"
+-             "A1T by Nous"
 -           <div class="image">
 -             <div class="cirle-container">
 -               <sf-icon icon="mdi:fan" class="on">
@@ -1570,16 +1578,16 @@ exports[`what the cards draw > plugs > Ventilo etat inconnu 1`] = `
 -             <div class="cirle-container">
 -               <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
 -                 <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="false">
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
 -                       "Power On"
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                     <sf-icon aria-hidden="true">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
 -                       "Power Off"
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                     <sf-icon aria-hidden="true">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
@@ -1614,7 +1622,7 @@ exports[`what the cards draw > plugs > Ventilo injoignable 1`] = `
 "-         <sf-icon icon="mdi:robot-toy" class="on">
 -           <div class="title on">
 -           <div class="sub-title">
--             "A#T by Nous"
+-             "A1T by Nous"
 -           <div class="image">
 -             <div class="cirle-container">
 -               <sf-icon icon="mdi:fan" class="on">
@@ -1622,16 +1630,16 @@ exports[`what the cards draw > plugs > Ventilo injoignable 1`] = `
 -             <div class="cirle-container">
 -               <sf-button-card-select position="top" icon="mdi:format-list-bulleted" label="Power outage memory" text="Power On">
 -                 <button type="button" class="btn bare" aria-label="Power outage memory: Power On" title="Power outage memory" aria-haspopup="menu" aria-expanded="false">
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
 -                       "Power On"
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                     <sf-icon aria-hidden="true">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
 -                       "Power Off"
--                   <button type="button" role="menuitem" tabindex="-#" class="item bare">
+-                   <button type="button" role="menuitem" tabindex="-1" class="item bare">
 -                     <sf-icon aria-hidden="true">
 -                       <ha-icon icon="mdi:circle-medium">
 -                     <span>
@@ -1663,73 +1671,152 @@ exports[`what the cards draw > plugs > Ventilo injoignable 1`] = `
 `;
 
 exports[`what the cards draw > stove > Alerte active (pellets bas) 1`] = `
-"+               <div class="diagnostics" role="status" aria-live="polite">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="diagnostics" role="status" aria-live="polite">
 +                 <div class="diagnostic alert">
 +                   <sf-icon aria-hidden="true" icon="mdi:alert">
 +                     <ha-icon icon="mdi:alert">
 +                   <div class="diagnostic-text" title="low fuel">
-+                     "low fuel""
++                     "low fuel"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Alerte porte ouverte (fusion porte/alerte) 1`] = `
-"+               <div class="diagnostics" role="status" aria-live="polite">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="diagnostics" role="status" aria-live="polite">
 +                 <div class="diagnostic alert">
 +                   <sf-icon aria-hidden="true" icon="mdi:alert">
 +                     <ha-icon icon="mdi:alert">
 +                   <div class="diagnostic-text" title="door open">
-+                     "door open""
++                     "door open"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
-exports[`what the cards draw > stove > Compteurs d'usure indisponibles 1`] = `"the same lines as the first scenario"`;
+exports[`what the cards draw > stove > Compteurs d'usure indisponibles 1`] = `
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
+`;
 
-exports[`what the cards draw > stove > Coût indisponible 1`] = `"the same lines as the first scenario"`;
+exports[`what the cards draw > stove > Coût indisponible 1`] = `
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
+`;
 
 exports[`what the cards draw > stove > Coût saison (126,50 €) 1`] = `
-"+               <div class="pellet-cost">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="pellet-cost">
 +                 <sf-icon icon="mdi:cash" aria-hidden="true">
 +                   <ha-icon icon="mdi:cash">
 +                 <div class="text">
 +                   <span class="label">
 +                     "Cost"
 +                   <span class="amount">
-+                     "#.# €""
++                     "126.50 €"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Démarrage à froid (cold_start) 1`] = `
 "-               <div class="status red">
 -                   "combustion"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
 +               <div class="status amber">
-+                   "cold start""
++                   "cold start"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Erreur (échec d'allumage E101) 1`] = `
-"+               <div class="diagnostics" role="status" aria-live="polite">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="diagnostics" role="status" aria-live="polite">
 +                 <div class="diagnostic error">
 +                   <sf-icon aria-hidden="true" icon="mdi:alert-octagon">
 +                     <ha-icon icon="mdi:alert-octagon">
-+                   <div class="diagnostic-text" title="ignition failure (E#)">
-+                     "ignition failure (E#)""
++                   <div class="diagnostic-text" title="ignition failure (E101)">
++                     "ignition failure (E101)"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Mode éco actif 1`] = `
 "-               <div class="status red">
 -                 <sf-icon icon="sci:stove-heat">
 -                   "combustion"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
 -         <sf-button-card icon="mdi:circle-medium" title="Eco" text="Off">
 -               <ha-icon icon="mdi:circle-medium">
 -                 "Off"
 +               <div class="status green">
 +                 <sf-icon icon="sci:stove-eco">
 +                   "eco"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3"
 +         <sf-button-card icon="mdi:leaf" title="Eco" text="On">
 +               <ha-icon icon="mdi:leaf">
 +                 "On""
 `;
 
-exports[`what the cards draw > stove > Mode éco indisponible 1`] = `"the same lines as the first scenario"`;
+exports[`what the cards draw > stove > Mode éco indisponible 1`] = `
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
+`;
 
 exports[`what the cards draw > stove > Molette puissance indisponible 1`] = `
-"-         <sf-wheel class="power-level" text="Power" aria-label="Power">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
+-         <sf-wheel class="power-level" text="Power" aria-label="Power">
 -               <sf-button class="up" icon="mdi:menu-up-outline" label="Power: Increase">
 -                 <button type="button" class="btn bare" aria-label="Power: Increase" title="Power: Increase">
 -                 <div class="slider-item hide">
@@ -1739,6 +1826,10 @@ exports[`what the cards draw > stove > Molette puissance indisponible 1`] = `
 -                 <div class="slider-item hide">
 -               <sf-button class="down" icon="mdi:menu-down-outline" label="Power: Decrease">
 -                 <button type="button" class="btn bare" aria-label="Power: Decrease" title="Power: Decrease">
++                   "340"
++                   "7.5"
++                   "65"
++                   "3"
 +         <sf-wheel class="power-level" text="Power" aria-label="Power" title="Power level unavailable" disabled>
 +               <sf-button class="up" icon="mdi:menu-up-outline" label="Power: Increase" disabled>
 +                 <button type="button" class="btn bare disabled" aria-label="Power: Increase" title="Power: Increase" disabled>
@@ -1752,21 +1843,41 @@ exports[`what the cards draw > stove > Molette puissance indisponible 1`] = `
 `;
 
 exports[`what the cards draw > stove > Pellets bas (25%) 1`] = `
-"-                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+"-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
 -                   <div class="text">
-+                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress warning">
-+                   <div class="text warning">"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress warning">
++                   <div class="text warning">
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Pellets critiques (8%) 1`] = `
-"-                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+"-                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
 -                   <div class="text">
-+                   <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress warning critical">
-+                   <div class="text warning critical">"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress warning critical">
++                   <div class="text warning critical">
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Porte ouverte + erreur 1`] = `
-"+               <div class="diagnostics" role="status" aria-live="polite">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="diagnostics" role="status" aria-live="polite">
 +                 <div class="diagnostic door">
 +                   <sf-icon aria-hidden="true" icon="mdi:door-open">
 +                     <ha-icon icon="mdi:door-open">
@@ -1775,17 +1886,29 @@ exports[`what the cards draw > stove > Porte ouverte + erreur 1`] = `
 +                 <div class="diagnostic error">
 +                   <sf-icon aria-hidden="true" icon="mdi:alert-octagon">
 +                     <ha-icon icon="mdi:alert-octagon">
-+                   <div class="diagnostic-text" title="ignition failure (E#)">
-+                     "ignition failure (E#)""
++                   <div class="diagnostic-text" title="ignition failure (E101)">
++                     "ignition failure (E101)"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Porte ouverte 1`] = `
-"+               <div class="diagnostics" role="status" aria-live="polite">
+"-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++               <div class="diagnostics" role="status" aria-live="polite">
 +                 <div class="diagnostic door">
 +                   <sf-icon aria-hidden="true" icon="mdi:door-open">
 +                     <ha-icon icon="mdi:door-open">
 +                   <div class="diagnostic-text" title="Door open">
-+                     "Door open""
++                     "Door open"
++                   "340"
++                   "7.5"
++                   "65"
++                   "3""
 `;
 
 exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
@@ -1799,7 +1922,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
             <ha-icon icon="mdi:wrench-clock">
       <div class="content">
         <sf-stove-image state="heat">
-          <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
         <div class="info">
           <div class="e bottom-path">
             <div class="display">
@@ -1809,16 +1932,16 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
             <div class="quantities">
               <sf-circle-progress-bar text="Fuel quantity">
                 <div class="container">
-                  <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #" class="circular-progress">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
                   <div class="text">
                     "Fuel quantity"
               <sf-stack-bar text="Stock">
                 <div class="container">
-                  <svg xmlns="http://www.w#.org/#/svg" width="#%" height="#%" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
                   <div class="text">
                     "Stock"
                     "("
-                    "#"
+                    "8"
                     ")"
           <div class="m">
             <div class="display">
@@ -1832,11 +1955,11 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                   "Time to Service"
                   ":"
                 <div>
-                  "#"
+                  "234"
                   "h"
               <div class="status red">
                 <sf-icon icon="sci:stove-heat">
-                  <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
                 <div class="label">
                   "Status"
                   ":"
@@ -1849,7 +1972,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                   "External"
                   ":"
                 <div>
-                  "#.#"
+                  "21.5"
                   "°C"
               <div class="temperature high">
                 <sf-icon icon="mdi:thermometer-high">
@@ -1858,7 +1981,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                   "Internal"
                   ":"
                 <div>
-                  "#"
+                  "380"
                   "°C"
               <div class="temperature">
                 <sf-icon icon="mdi:gauge">
@@ -1867,7 +1990,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                   "Pressure"
                   ":"
                 <div>
-                  "#.#"
+                  "1.2"
                   "Pa"
           <div class="e top-path">
             <div class="display">
@@ -1881,7 +2004,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                 <div class="label">
                   "Render"
                 <div class>
-                  "#.#"
+                  "8.5"
                   "kW"
               <div class="power">
                 <sf-icon icon="mdi:lightning-bolt">
@@ -1889,7 +2012,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                 <div class="label">
                   "Consume"
                 <div class>
-                  "#"
+                  "120"
                   "W"
               <div class="power">
                 <sf-icon icon="mdi:speedometer">
@@ -1897,7 +2020,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                 <div class="label">
                   "Fan speed"
                 <div>
-                  "#"
+                  "4"
       <div class="bottom">
         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
@@ -1909,17 +2032,17 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
               <span>
                 "Heat"
           <div role="menu" class="items hide bottom" aria-label="Mode">
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:power">
               <span>
                 "off"
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:fire">
               <span>
                 "heat"
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:snowflake">
               <span>
@@ -1934,52 +2057,52 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "15°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "16°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "17°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "18°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "19°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "20°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "21°C"
                 <div class="slider-item show">
                   <div>
-                    "#°C"
+                    "22°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "23°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "24°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "25°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "26°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "27°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "28°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "29°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "30°C"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -1996,19 +2119,19 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "#"
+                    "1"
                 <div class="slider-item hide">
                   <div>
-                    "#"
+                    "2"
                 <div class="slider-item show">
                   <div>
-                    "#"
+                    "3"
                 <div class="slider-item hide">
                   <div>
-                    "#"
+                    "4"
                 <div class="slider-item hide">
                   <div>
-                    "#"
+                    "5"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Power: Decrease">
                 <button type="button" class="btn bare" aria-label="Power: Decrease" title="Power: Decrease">
                   <sf-icon aria-hidden="true">
@@ -2033,7 +2156,10 @@ exports[`what the cards draw > stove > Poêle en refroidissement (cooling) 1`] =
 -               <div class="status red">
 -                 <sf-icon icon="sci:stove-heat">
 -                   "combustion"
--                   "#.#"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
 -         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
 -               <ha-icon icon="mdi:fire">
 -                 "Heat"
@@ -2041,7 +2167,10 @@ exports[`what the cards draw > stove > Poêle en refroidissement (cooling) 1`] =
 +               <div class="status blue">
 +                 <sf-icon icon="sci:stove-cool">
 +                   "cooling"
-+                   "#"
++                   "85"
++                   "0"
++                   "12"
++                   "1"
 +         <sf-button-card-select position="bottom" icon="mdi:snowflake" title="Mode" text="Cool">
 +               <ha-icon icon="mdi:snowflake">
 +                 "Cool""
@@ -2055,7 +2184,10 @@ exports[`what the cards draw > stove > Poêle éteint 1`] = `
 -               <div class="temperature high">
 -                 <sf-icon icon="mdi:thermometer-high">
 -                   <ha-icon icon="mdi:thermometer-high">
--                   "#.#"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
 -         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
 -               <ha-icon icon="mdi:fire">
 -                 "Heat"
@@ -2066,7 +2198,10 @@ exports[`what the cards draw > stove > Poêle éteint 1`] = `
 +               <div class="temperature medium">
 +                 <sf-icon icon="mdi:thermometer">
 +                   <ha-icon icon="mdi:thermometer">
-+                   "#"
++                   "22"
++                   "0"
++                   "2"
++                   "0"
 +         <sf-button-card-select position="bottom" icon="mdi:power" title="Mode" text="Off">
 +               <ha-icon icon="mdi:power">
 +                 "Off""
@@ -2074,7 +2209,17 @@ exports[`what the cards draw > stove > Poêle éteint 1`] = `
 
 exports[`what the cards draw > stove > Stock sacs vide (1/20) 1`] = `
 "-                   <div class="text">
-+                   <div class="text warning">"
+-                     "8"
+-                   "380"
+-                   "8.5"
+-                   "120"
+-                   "4"
++                   <div class="text warning">
++                   "340"
++                   "7.5"
++                   "65"
++                   "3"
++                     "1""
 `;
 
 exports[`what the cards draw > the stove opens and closes its wear counters 1`] = `
@@ -2092,29 +2237,29 @@ exports[`what the cards draw > the stove opens and closes its wear counters 1`] 
             <ha-icon icon="mdi:timer-outline">
           <span class="wear-label" title="Heating time">
             "Heating time"
-          <span class="wear-value" title="#.# h">
-            "#.# h"
+          <span class="wear-value" title="104.5 h">
+            "104.5 h"
         <div class="wear-counter igniter_starts">
           <sf-icon aria-hidden="true" icon="mdi:fire">
             <ha-icon icon="mdi:fire">
           <span class="wear-label" title="Igniter starts">
             "Igniter starts"
-          <span class="wear-value" title="#">
-            "#"
+          <span class="wear-value" title="35">
+            "35"
         <div class="wear-counter misfires">
           <sf-icon aria-hidden="true" icon="mdi:fire-alert">
             <ha-icon icon="mdi:fire-alert">
           <span class="wear-label" title="Misfires">
             "Misfires"
-          <span class="wear-value" title="#">
-            "#"
+          <span class="wear-value" title="1">
+            "1"
         <div class="wear-counter overheatings">
           <sf-icon aria-hidden="true" icon="mdi:thermometer-alert">
             <ha-icon icon="mdi:thermometer-alert">
           <span class="wear-label" title="Overheatings">
             "Overheatings"
-          <span class="wear-value" title="#">
-            "#"
+          <span class="wear-value" title="0">
+            "0"
     <sf-toast>
       <div id="toast">"
 `;
@@ -2127,7 +2272,7 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
         "Clou"
       <div class="content">
         <sf-stove-image state="heat">
-          <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
         <div class="info">
           <div class="e bottom-path">
             <div class="display">
@@ -2142,7 +2287,7 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
             <div class="temperatures">
               <div class="status off">
                 <sf-icon icon="sci:stove-unknow">
-                  <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
                 <div class="label">
                   "Status"
                   ":"
@@ -2201,17 +2346,17 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
               <span>
                 "Heat"
           <div role="menu" class="items hide bottom" aria-label="Mode">
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:power">
               <span>
                 "off"
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:fire">
               <span>
                 "heat"
-            <button type="button" role="menuitem" tabindex="-#" class="item bare">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:snowflake">
               <span>
@@ -2226,52 +2371,52 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "15°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "16°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "17°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "18°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "19°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "20°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "21°C"
                 <div class="slider-item show">
                   <div>
-                    "#°C"
+                    "22°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "23°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "24°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "25°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "26°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "27°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "28°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "29°C"
                 <div class="slider-item hide">
                   <div>
-                    "#°C"
+                    "30°C"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -2303,13 +2448,13 @@ exports[`what the cards draw > tv > netflix_active 1`] = `
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: YouTube">
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Prime Video">
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Disney+">
--         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI #">
+-         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1">
 +           <button class="header-power" title="Turn Off">
 +           <span class="segment-indicator is-active">
 +             "ACTIVE"
 +             "Stranger Things"
 +             <span class="dial-value">
-+               "#%"
++               "35%"
 +               "Stranger Things"
 +             <button class="mute-btn" data-key="volume_mute">
 +             <button class="dpad-btn btn-up" data-key="up">
@@ -2324,7 +2469,7 @@ exports[`what the cards draw > tv > netflix_active 1`] = `
 +         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: YouTube">
 +         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Prime Video">
 +         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Disney+">
-+         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: HDMI #">"
++         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: HDMI 1">"
 `;
 
 exports[`what the cards draw > tv > tv_off 1`] = `
@@ -2334,7 +2479,7 @@ exports[`what the cards draw > tv > tv_off 1`] = `
       <div class="header">
         <div class="info">
           <button class="header-power is-off" title="Turn On">
-            <svg viewBox="# # # #">
+            <svg viewBox="0 0 24 24">
           <span class="header-text">
             "PLANET ORBIT EXIT"
       <div class="telemetry-status-bar">
@@ -2351,7 +2496,7 @@ exports[`what the cards draw > tv > tv_off 1`] = `
             "STANDBY"
       <div class="bridge-layout">
         <div class="dial-section">
-          <svg class="dial-svg" viewBox="# # # #">
+          <svg class="dial-svg" viewBox="0 0 200 200">
           <div class="dial-label-container">
             <span class="dial-value is-off">
               "OFF"
@@ -2387,25 +2532,25 @@ exports[`what the cards draw > tv > tv_off 1`] = `
               "Menu"
       <div class="sources-panel">
         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Netflix">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 44 51">
           <span class="hexa-content">
             "Netflix"
         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: YouTube">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 44 51">
           <span class="hexa-content">
             "YouTube"
         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Prime Video">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 44 51">
           <span class="hexa-content">
             "Prime Video"
         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Disney+">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 44 51">
           <span class="hexa-content">
             "Disney+"
-        <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI #">
-          <svg viewBox="# # # #">
+        <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1">
+          <svg viewBox="0 0 44 51">
           <span class="hexa-content">
-            "HDMI #"
+            "HDMI 1"
     <sf-toast>
       <div id="toast">"
 `;
@@ -2448,13 +2593,13 @@ exports[`what the cards draw > tv > youtube_active 1`] = `
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: YouTube">
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Prime Video">
 -         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Disney+">
--         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI #">
+-         <button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1">
 +           <button class="header-power" title="Turn Off">
 +           <span class="segment-indicator is-active">
 +             "ACTIVE"
 +             "Tech Review"
 +             <span class="dial-value">
-+               "#%"
++               "50%"
 +               "Tech Review"
 +             <button class="mute-btn" data-key="volume_mute">
 +             <button class="dpad-btn btn-up" data-key="up">
@@ -2469,19 +2614,21 @@ exports[`what the cards draw > tv > youtube_active 1`] = `
 +         <button type="button" class="source-hexa bare" data-active="true" data-disabled="false" aria-current="true" title="Select Source: YouTube">
 +         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Prime Video">
 +         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Disney+">
-+         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: HDMI #">"
++         <button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: HDMI 1">"
 `;
 
 exports[`what the cards draw > vacuum > Batterie faible (12%) 1`] = `
 "-           <sf-icon class icon="mdi:battery">
 -           <div class>
+-             "100"
 +           <sf-icon class="battery-critical" icon="mdi:battery">
-+           <div class="battery-critical">"
++           <div class="battery-critical">
++             "12""
 `;
 
 exports[`what the cards draw > vacuum > Dobby en erreur 1`] = `
 "-         <sf-icon icon="sci:vacuum-docked" class="DOCKED">
--           <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-           <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 +         <sf-icon icon="mdi:robot-vacuum-alert" class="ALERT">
 +           <ha-icon icon="mdi:robot-vacuum-alert">"
 `;
@@ -2530,18 +2677,18 @@ exports[`what the cards draw > vacuum > Dobby en veille 1`] = `
           <sf-icon class icon="mdi:battery">
             <ha-icon icon="mdi:battery">
           <div class>
-            "#"
+            "100"
             "%"
       <div class="sub-header">
         <sf-icon icon="sci:vacuum-docked" class="DOCKED">
-          <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
       <div class="info">
         <div class="sensor">
           <div class="data">
             <sf-icon icon="mdi:floor-plan">
               <ha-icon icon="mdi:floor-plan">
             <div class="value">
-              "#"
+              "47"
             <div class="unit">
               "m²"
           <div class="name">
@@ -2551,7 +2698,7 @@ exports[`what the cards draw > vacuum > Dobby en veille 1`] = `
             <sf-icon icon="mdi:timer-outline">
               <ha-icon icon="mdi:timer-outline">
             <div class="value">
-              "#"
+              "38"
             <div class="unit">
               "min"
           <div class="name">
@@ -2604,34 +2751,40 @@ exports[`what the cards draw > vacuum > Dobby en veille 1`] = `
 
 exports[`what the cards draw > vacuum > Dobby nettoyage 1`] = `
 "-         <sf-icon icon="sci:vacuum-docked" class="DOCKED">
--           <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-           <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 +         <sf-icon icon="mdi:robot-vacuum" class="CLEAN">
 +           <ha-icon icon="mdi:robot-vacuum">"
 `;
 
 exports[`what the cards draw > vacuum > Dobby qui rentre 1`] = `
 "-         <sf-icon icon="sci:vacuum-docked" class="DOCKED">
--           <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+-           <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
 +         <sf-icon icon="mdi:robot-vacuum" class="RETURNING">
 +           <ha-icon icon="mdi:robot-vacuum">"
 `;
 
 exports[`what the cards draw > vehicles > Batterie faible (18%) 1`] = `
 "-             <div class="battery green">
-+             <div class="battery orange">"
+-                     <sf-icon icon="mdi:battery-70">
+-                       <ha-icon icon="mdi:battery-70">
+-                       "72"
++             <div class="battery orange">
++                     <sf-icon icon="mdi:battery-20">
++                       <ha-icon icon="mdi:battery-20">
++                       "18""
 `;
 
 exports[`what the cards draw > vehicles > En charge électrique 1`] = `
-"-                     <sf-icon icon="mdi:battery-#">
--                       <ha-icon icon="mdi:battery-#">
+"-                     <sf-icon icon="mdi:battery-70">
+-                       <ha-icon icon="mdi:battery-70">
 -             <div class="charging off">
-+                     <sf-icon icon="mdi:battery-charging-#">
-+                       <ha-icon icon="mdi:battery-charging-#">
++                     <sf-icon icon="mdi:battery-charging-70">
++                       <ha-icon icon="mdi:battery-charging-70">
 +             <div class="charging on">
 +                   <div class="component">
 +                     <sf-icon icon="mdi:update">
 +                       <ha-icon icon="mdi:update">
-+                       "#"
++                       "45"
 +                       "min"
 +                     <div>"
 `;
@@ -2665,7 +2818,7 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
       <sf-landspeeder>
         <div class="content">
           <div class="image">
-            <svg xmlns="http://www.w#.org/#/svg" viewBox="# # # #">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 450">
           <div class="top">
             <div class="component">
               <sf-icon icon="mdi:map-marker">
@@ -2677,7 +2830,7 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
               <sf-icon icon="mdi:counter">
                 <ha-icon icon="mdi:counter">
               <div>
-                "#,#"
+                "28,540"
                 "km"
           <div class="middle">
             <div class="lock">
@@ -2693,12 +2846,12 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
                     <sf-icon icon="mdi:gas-station">
                       <ha-icon icon="mdi:gas-station">
                     <div>
-                      "# km"
+                      "380 km"
                   <div class="component">
                     <sf-icon icon="mdi:fuel">
                       <ha-icon icon="mdi:fuel">
                     <div>
-                      "# L"
+                      "38 L"
                 <div class="h-path">
                 <div class="circle">
             <div class="battery green">
@@ -2710,12 +2863,12 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
                     <sf-icon icon="mdi:ev-station">
                       <ha-icon icon="mdi:ev-station">
                     <div>
-                      "# km"
+                      "42 km"
                   <div class="component">
-                    <sf-icon icon="mdi:battery-#">
-                      <ha-icon icon="mdi:battery-#">
+                    <sf-icon icon="mdi:battery-70">
+                      <ha-icon icon="mdi:battery-70">
                     <div>
-                      "#"
+                      "72"
                       "%"
             <div class="charging off">
               <div>
@@ -2729,12 +2882,12 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
                       "unavailable"
                   <div class="component">
                     <sf-icon icon="sci:landspeeder-plugged-off">
-                      <svg viewBox="# # # #" aria-hidden="true" class="sf-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
                     <div>
                       "Unplugged"
       <div class="actions">
         <div class="ac">
-          <sf-wheel in-line selected-id="#" text="Temperature">
+          <sf-wheel in-line selected-id="2" text="Temperature">
             <div class="container">
               <div class="core inline">
                 <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
@@ -2744,34 +2897,34 @@ exports[`what the cards draw > vehicles > À la maison, déchargé 1`] = `
                 <div class="slider">
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "16 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "17 °C"
                   <div class="slider-item show">
                     <div>
-                      "# °C"
+                      "18 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "19 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "20 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "21 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "22 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "23 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "24 °C"
                   <div class="slider-item hide">
                     <div>
-                      "# °C"
+                      "25 °C"
                 <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                   <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                     <sf-icon aria-hidden="true">
@@ -2805,23 +2958,23 @@ exports[`what the cards draw > water > En Arrosage 1`] = `
 -           <div class="entity-row row-off">
 -                 "OFF"
 -               <sf-toggle-switch>
--                 <div class="track" role="switch" tabindex="#" aria-checked="false" aria-label>
+-                 <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
 -           <div class="entity-row row-off">
 -               <span class="entity-state">
 -                 "OFF"
 -               <sf-toggle-switch>
--                 <div class="track" role="switch" tabindex="#" aria-checked="false" aria-label>
+-                 <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
 -               <span class="entity-state">
 +         <button type="button" class="floor-hexa bare" data-selected="true" data-active="true" aria-label="Extérieur" aria-current="true" title="Extérieur">
 +               <span class="entity-state state-active">
 +                 "ACTIVE"
 +               <sf-toggle-switch checked>
-+                 <div class="track" role="switch" tabindex="#" aria-checked="true" aria-label>
++                 <div class="track" role="switch" tabindex="0" aria-checked="true" aria-label>
 +           <div class="entity-row">
 +               <span class="entity-state state-active">
 +                 "ACTIVE"
 +               <sf-toggle-switch checked>
-+                 <div class="track" role="switch" tabindex="#" aria-checked="true" aria-label>
++                 <div class="track" role="switch" tabindex="0" aria-checked="true" aria-label>
 +           <div class="entity-row">"
 `;
 
@@ -2837,15 +2990,15 @@ exports[`what the cards draw > water > Normal 1`] = `
             "Water Management"
         <div class="weather-icon">
           <sf-icon icon="sf:sunny-day">
-            <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
       <div class="floors">
         <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="RDC" title="RDC">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 132 164">
           <span class="hexa-content">
             <sf-icon>
               <ha-icon icon="mdi:floor-plan">
         <button type="button" class="floor-hexa bare" data-selected="true" data-active="false" aria-label="Extérieur" aria-current="true" title="Extérieur">
-          <svg viewBox="# # # #">
+          <svg viewBox="0 0 132 164">
           <span class="hexa-content">
             <sf-icon>
               <ha-icon icon="mdi:floor-plan">
@@ -2861,7 +3014,7 @@ exports[`what the cards draw > water > Normal 1`] = `
           <div class="row">
             <section class="accordion">
               <div class="tab">
-                <input type="checkbox" name="accordion-#" id="accordion-ac">
+                <input type="checkbox" name="accordion-1" id="accordion-ac">
                 <label class="label" for="accordion-ac">
                   <div class="label-left">
                     <div>
@@ -2881,7 +3034,7 @@ exports[`what the cards draw > water > Normal 1`] = `
               <span class="entity-state">
                 "OFF"
               <sf-toggle-switch>
-                <div class="track" role="switch" tabindex="#" aria-checked="false" aria-label>
+                <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
                   <div class="thumb">
           <div class="entity-row">
             <div class="entity-info">
@@ -2893,12 +3046,12 @@ exports[`what the cards draw > water > Normal 1`] = `
                   "SENSOR"
             <div class="entity-controls">
               <span class="entity-state">
-                "#%"
+                "80%"
         <sf-editor-accordion class="device-accordion" title="Automations">
           <div class="row">
             <section class="accordion">
               <div class="tab">
-                <input type="checkbox" name="accordion-#" id="accordion-ac">
+                <input type="checkbox" name="accordion-1" id="accordion-ac">
                 <label class="label" for="accordion-ac">
                   <div class="label-left">
                     <div>
@@ -2918,7 +3071,7 @@ exports[`what the cards draw > water > Normal 1`] = `
               <span class="entity-state">
                 "OFF"
               <sf-toggle-switch>
-                <div class="track" role="switch" tabindex="#" aria-checked="false" aria-label>
+                <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
                   <div class="thumb">
           <div class="entity-row row-off">
             <div class="entity-info">
@@ -2932,7 +3085,7 @@ exports[`what the cards draw > water > Normal 1`] = `
               <span class="entity-state">
                 "OFF"
               <sf-toggle-switch>
-                <div class="track" role="switch" tabindex="#" aria-checked="false" aria-label>
+                <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
                   <div class="thumb">
           <div class="entity-row">
             <div class="entity-info">
@@ -2944,7 +3097,7 @@ exports[`what the cards draw > water > Normal 1`] = `
                   "SENSOR"
             <div class="entity-controls">
               <span class="entity-state">
-                "#%"
+                "75%"
     <sf-toast>
       <div id="toast">"
 `;
@@ -2954,10 +3107,10 @@ exports[`what the cards draw > water > Vanne en panne (Alerte) 1`] = `"the same 
 exports[`what the cards draw > weather > Grand soleil 1`] = `
 "-           <sf-icon icon="sf:partlycloudy-day">
 -             "Sunshine"
--             "#.#°C"
+-             "19.5°C"
 +           <sf-icon icon="sf:sunny-day">
 +             "Sunny"
-+             "#°C""
++             "28°C""
 `;
 
 exports[`what the cards draw > weather > Orage + alerte rouge 1`] = `
@@ -2984,16 +3137,16 @@ exports[`what the cards draw > weather > Partiellement nuageux 1`] = `
       <div class="header">
         <div class="weather-icon">
           <sf-icon icon="sf:partlycloudy-day">
-            <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
         <div class="weather-clock">
           <div class="state">
             "Sunshine"
             ","
-            "#.#°C"
+            "19.5°C"
           <div class="hour">
-            "#:# PM"
+            "12:00 PM"
           <div class="date">
-            "Mon, #/#/#"
+            "Mon, 06/15/2026"
       <div class="alerts">
       <div class="today-summary">
         <div class="sensor">
@@ -3026,7 +3179,7 @@ exports[`what the cards draw > weather > Partiellement nuageux 1`] = `
           <div class="title">
             <div class="title-icon">
               <sf-icon icon="sf:thermometer">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="label">
               "Forecasted temperatures"
               "(°C)"
@@ -3034,23 +3187,23 @@ exports[`what the cards draw > weather > Partiellement nuageux 1`] = `
             <button class="dropdow-button">
               <div class="btn-icon">
                 <sf-icon icon="sf:thermometer-glass">
-                  <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
               <sf-icon icon="mdi:chevron-down">
                 <ha-icon icon="mdi:chevron-down">
             <div class="dropdown-content">
               <div class="dropdown-item">
                 <sf-icon icon="sf:thermometer-glass">
-                  <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
                 <div class="dropdown-item-label">
                   "Temperature"
               <div class="dropdown-item">
                 <sf-icon icon="sf:raindrop-measure">
-                  <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
                 <div class="dropdown-item-label">
                   "Precipitation"
               <div class="dropdown-item">
                 <sf-icon icon="sf:windy-day">
-                  <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
                 <div class="dropdown-item-label">
                   "Wind speeds"
         <div class="canvas-wrapper">
@@ -3062,59 +3215,59 @@ exports[`what the cards draw > weather > Partiellement nuageux 1`] = `
               "Sun"
             <div class="state">
               <sf-icon icon="sf:partlycloudy-day">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="temp">
-              "#°C"
+              "14°C"
             <div class="temp high">
-              "#°C"
+              "22°C"
           <div class="weather">
             <div class="label">
               "Mon"
             <div class="state">
               <sf-icon icon="sf:rainy-day">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="temp">
-              "#°C"
+              "12°C"
             <div class="temp low">
-              "#°C"
+              "18°C"
           <div class="weather">
             <div class="label">
               "Tue"
             <div class="state">
               <sf-icon icon="sf:sunny-day">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="temp">
-              "#°C"
+              "15°C"
             <div class="temp high">
-              "#°C"
+              "25°C"
           <div class="weather">
             <div class="label">
               "Wed"
             <div class="state">
               <sf-icon icon="sf:cloudy-day">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="temp">
-              "#°C"
+              "13°C"
             <div class="temp low">
-              "#°C"
+              "20°C"
           <div class="weather">
             <div class="label">
               "Thu"
             <div class="state">
               <sf-icon icon="sf:sunny-day">
-                <svg xmlns="http://www.w#.org/#/svg" xmlns:xlink="http://www.w#.org/#/xlink" viewBox="# # # #">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
             <div class="temp">
-              "#°C"
+              "16°C"
             <div class="temp high">
-              "#°C""
+              "27°C""
 `;
 
 exports[`what the cards draw > weather > Pluie + alerte jaune 1`] = `
 "-           <sf-icon icon="sf:partlycloudy-day">
 -             "Sunshine"
--             "#.#°C"
+-             "19.5°C"
 +           <sf-icon icon="sf:rainy-day">
-+             "#°C"
++             "14°C"
 +         <div class="alert yellow">
 +           <sf-icon icon="mdi:alert">
 +             <ha-icon icon="mdi:alert">

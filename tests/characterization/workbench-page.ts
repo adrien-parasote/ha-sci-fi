@@ -29,6 +29,15 @@ export type Card = HTMLElement & {
 const NOW = new Date(2026, 5, 15, 12);
 const SKIPPED = new Set(['STYLE', 'SCRIPT']);
 
+/** The text an element holds, each run of white space read as one space. */
+export const text = (node: Node | null | undefined): string =>
+  (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+/** The elements the shadow root of `el` holds for a selector. */
+export const all = (el: Element, selector: string): HTMLElement[] => [
+  ...el.shadowRoot!.querySelectorAll<HTMLElement>(selector),
+];
+
 function openTag(el: Element): string {
   const attributes = [...el.attributes]
     .filter(({name}) => name !== 'style')
@@ -41,8 +50,8 @@ function openTag(el: Element): string {
 function outline(node: Node, depth = 0): string[] {
   const pad = '  '.repeat(depth);
   if (node.nodeType === Node.TEXT_NODE) {
-    const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
-    return text === '' ? [] : [`${pad}"${text}"`];
+    const words = text(node);
+    return words === '' ? [] : [`${pad}"${words}"`];
   }
   if (!(node instanceof Element) || SKIPPED.has(node.tagName.toUpperCase()))
     return [];
@@ -52,20 +61,44 @@ function outline(node: Node, depth = 0): string[] {
   return [line, ...children.flatMap((child) => outline(child, depth + 1))];
 }
 
-export const drawn = (el: Element): string =>
-  outline(el).join('\n').replace(/\d+/g, '#');
+export const drawn = (el: Element): string => outline(el).join('\n');
+
+/** The lines of `lines` that `others` does not hold, a line drawn twice counting twice. */
+function linesMissingFrom(
+  others: readonly string[],
+  lines: readonly string[]
+): string[] {
+  const left = new Map<string, number>();
+  for (const line of others) left.set(line, (left.get(line) ?? 0) + 1);
+  return lines.filter((line) => {
+    const count = left.get(line) ?? 0;
+    left.set(line, count - 1);
+    return count <= 0;
+  });
+}
+
+/** What a second outline changes of a first one: `-` a line it loses, `+` a line it gains. */
+export function changedLines(before: string, after: string): string[] {
+  const [first, second] = [before.split('\n'), after.split('\n')];
+  return [
+    ...linesMissingFrom(second, first).map((line) => `- ${line}`),
+    ...linesMissingFrom(first, second).map((line) => `+ ${line}`),
+  ];
+}
 
 export const settle = async (): Promise<void> => {
   for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(30);
 };
 
+/** The card on the page, in a scenario; `parts` take the place of those of its `hass`. */
 export async function mount(
   card: Workbench,
-  scenario: Record<string, unknown>
+  scenario: Record<string, unknown>,
+  parts: Record<string, unknown> = {}
 ): Promise<Card> {
   const el = document.createElement(card.tag) as Card;
   el.setConfig(scenario._config ?? card.config);
-  el.hass = buildMockHass(scenario, 'en');
+  el.hass = {...buildMockHass(scenario, 'en'), ...parts};
   document.body.appendChild(el);
   await settle();
   return el;

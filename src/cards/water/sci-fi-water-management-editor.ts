@@ -140,16 +140,20 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
     `;
   }
 
+  /** The devices of the registry once it is fetched, those of `hass` until then. */
+  private get _devicesSource(): Record<string, HassDeviceEntry> {
+    return Object.keys(this._devices).length > 0
+      ? this._devices
+      : this.hass?.devices || {};
+  }
+
   private _renderDeviceGroup(
     devId: string,
     entities: HassEntityEntry[]
   ): TemplateResult {
     let title = this.getLabel('text-no-device');
     let icon = 'mdi:robot';
-    const devicesSource =
-      Object.keys(this._devices).length > 0
-        ? this._devices
-        : this.hass?.devices || {};
+    const devicesSource = this._devicesSource;
 
     if (devId !== 'no_device' && devicesSource[devId]) {
       title = devicesSource[devId].name || devId;
@@ -205,10 +209,7 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
       Object.keys(this._entities).length > 0
         ? this._entities
         : this.hass?.entities || {};
-    const devicesSource =
-      Object.keys(this._devices).length > 0
-        ? this._devices
-        : this.hass?.devices || {};
+    const devicesSource = this._devicesSource;
 
     for (const [, entry] of Object.entries(entitiesSource)) {
       const ent = entry;

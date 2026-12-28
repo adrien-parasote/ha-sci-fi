@@ -53,6 +53,15 @@ class MockCardEditor extends SciFiBaseEditor {
   }
 }
 
+/** Draws the row of each person it is given, as the editors that list persons do. */
+@customElement('mock-editor-persons')
+class MockPersonsEditor extends SciFiBaseEditor {
+  persons: Parameters<SciFiBaseEditor['renderPerson']>[0][] = [];
+  protected override renderEditor() {
+    return html`${this.persons.map((person) => this.renderPerson(person))}`;
+  }
+}
+
 /**
  * The 11 card-owned dictionaries. Listed rather than globbed because
  * `import.meta.glob` would need `vite/client` in tsconfig `types`, widening the
@@ -104,6 +113,33 @@ describe('base-editor', () => {
     el.setConfig({type: 'custom:mock'});
     const result = el.render();
     expect(result).toBeDefined();
+  });
+
+  // ── Person row ────────────────────────────────────────────────────────────
+
+  it('renderPerson() shows the picture with the name as its text, else the capital initial', async () => {
+    const el = document.createElement(
+      'mock-editor-persons'
+    ) as MockPersonsEditor;
+    el.persons = [
+      {friendlyName: 'Adrien', entityPicture: '/api/image/adrien.jpg'},
+      {friendlyName: 'zoé', entityPicture: null},
+    ];
+    el.setConfig({type: 'custom:mock'});
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const [pictured, plain] = el.shadowRoot!.querySelectorAll('.avatar');
+    const picture = pictured!.querySelector('img')!;
+    expect(picture.getAttribute('src')).toBe('/api/image/adrien.jpg');
+    expect(picture.getAttribute('alt')).toBe('Adrien');
+    expect(plain!.querySelector('img')).toBeNull();
+    expect(plain!.textContent!.trim()).toBe('Z');
+    expect(
+      [...el.shadowRoot!.querySelectorAll('.person-name')].map(
+        (name) => name.textContent
+      )
+    ).toEqual(['Adrien', 'zoé']);
   });
 
   // ── hass setter ───────────────────────────────────────────────────────────

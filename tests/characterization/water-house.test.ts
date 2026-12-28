@@ -11,7 +11,7 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../fixtures/mock-hass.js';
-import {type Card, setUpPage, settle} from './workbench-page.js';
+import {type Card, all, setUpPage, settle, text} from './workbench-page.js';
 
 type Raw = Record<string, unknown>;
 type Entry = [
@@ -128,12 +128,6 @@ async function open(
   await settle();
   return el;
 }
-
-const text = (el: Element | null | undefined): string =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-const all = (el: Element, selector: string): HTMLElement[] => [
-  ...el.shadowRoot!.querySelectorAll<HTMLElement>(selector),
-];
 
 function rows(el: Card): unknown {
   return all(el, '.device-accordion').map((group) => [

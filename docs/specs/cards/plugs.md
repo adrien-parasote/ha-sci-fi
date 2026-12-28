@@ -446,9 +446,9 @@ private _renderHeader(device: SciFiPlugDevice): TemplateResult {
   const name = device.name ?? switchState?.attributes.friendly_name ?? device.entity_id;
 
   // Device registry lookup (area icon + model/manufacturer)
-  const haDevice = (this.hass as any).devices?.[device.device_id];
+  const haDevice = this.hass.devices?.[device.device_id];
   const areaId = haDevice?.area_id;
-  const area = areaId ? (this.hass as any).areas?.[areaId] : null;
+  const area = areaId ? this.hass.areas?.[areaId] : null;
   const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
   const manufacturer = haDevice?.manufacturer ?? '';
   const model = haDevice?.model ?? '';
@@ -568,8 +568,8 @@ private _renderSensors(visibleSensors: [string, SciFiPlugSensorEntry][]): Templa
           const sensorState = this.hass.states[entityId];
           if (!sensorState) return nothing;
           const val = sensorState.state;
-          const unit = (sensorState.attributes as any)['unit_of_measurement'] as string | undefined;
-          const label = entry.name ?? (sensorState.attributes as any).friendly_name ?? entityId;
+          const unit = sensorState.attributes['unit_of_measurement'];
+          const label = entry.name ?? sensorState.attributes.friendly_name ?? entityId;
           const icon = entry.icon ?? 'mdi:information-outline';
           return html`
             <div class="sensor">
@@ -681,7 +681,7 @@ private _parseHistory(data: unknown[]): Record<string, number> {
   return res;
 }
 
-private _buildChartDatasets(data: number[]): unknown[] {
+private _buildChartDatasets(data: number[]): PowerDataset[] {
   return [{ data, fill: true, backgroundColor: CHART_BG_COLOR, borderColor: CHART_BORDER_COLOR, tension: 0.1, borderWidth: 2, borderRadius: 5 }];
 }
 
@@ -700,10 +700,10 @@ private _getYesterday(): string {
 }
 ```
 
-### _drawChart / _updateChart
+### _drawChart
 
 ```ts
-private _drawChart(datasets: unknown[], labels: string[]): void {
+private _drawChart(datasets: PowerDataset[], labels: string[]): void {
   const container = this.shadowRoot?.querySelector('.chart-container');
   if (!container) return;
   // Guard: reuse existing canvas rather than stacking new ones on each hass update
@@ -716,10 +716,10 @@ private _drawChart(datasets: unknown[], labels: string[]): void {
   if (!ctx) return;
   this._chart = new Chart(ctx, {
     type: 'bar',
-    data: { labels, datasets: datasets as any },
+    data: { labels, datasets },
     options: {
       animation: {
-        delay: (context: any) => {
+        delay: (context) => {
           if (context.type === 'data' && context.mode === 'default') {
             return context.dataIndex * 10 + context.datasetIndex * 10;
           }
@@ -731,8 +731,8 @@ private _drawChart(datasets: unknown[], labels: string[]): void {
         x: {
           ticks: {
             align: 'start',
-            callback: function (this: any, val: any, index: number) {
-              return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val) : null;
+            callback: function (val, index) {
+              return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val as number) : null;
             },
             color: 'rgb(102, 156, 210)',
             font: { size: 10 },
@@ -742,12 +742,6 @@ private _drawChart(datasets: unknown[], labels: string[]): void {
       plugins: { title: { display: false }, legend: { display: false } },
     },
   });
-}
-
-private _updateChart(datasets: unknown[], labels: string[]): void {
-  if (!this._chart) return;
-  this._chart.data = { labels, datasets: datasets as any };
-  this._chart.update();
 }
 ```
 

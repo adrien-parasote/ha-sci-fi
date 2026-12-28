@@ -271,6 +271,13 @@ export function refreshLiveStates(updateCardHass) {
   log('↻ États rafraîchis', 'live');
 }
 
+/** Open the connection with the OAuth tokens saved, or those the redirect back brings. */
+async function openOAuthConnection(hassUrl) {
+  const auth = await getAuth(getAuthOptions(hassUrl, null));
+  haConnection = await createConnection({auth});
+  haAuth = auth;
+}
+
 /** Finish the login Home Assistant just redirected back from. */
 function finishOAuthLogin(onLiveUpdate) {
   const stateRaw =
@@ -286,10 +293,7 @@ function finishOAuthLogin(onLiveUpdate) {
   setHaStatus('connecting', 'Finalisation OAuth…');
   setTimeout(async () => {
     try {
-      const authOptions = getAuthOptions(savedUrl, null);
-      const auth = await getAuth(authOptions);
-      haConnection = await createConnection({auth});
-      haAuth = auth;
+      await openOAuthConnection(savedUrl);
       // lgtm [js/clear-text-storage-of-sensitive-data]
       if (savedUrl) localStorage.setItem('hassUrl', savedUrl);
       // Clean auth_callback from URL without reload
@@ -355,10 +359,7 @@ function reconnectWithOAuth(savedUrl, onLiveUpdate) {
 
   setTimeout(async () => {
     try {
-      const authOptions = getAuthOptions(savedUrl, null);
-      const auth = await getAuth(authOptions);
-      haConnection = await createConnection({auth});
-      haAuth = auth;
+      await openOAuthConnection(savedUrl);
       log('✅ Reconnexion auto (OAuth) réussie', 'ok');
       await loadLiveData(onLiveUpdate);
     } catch (err) {

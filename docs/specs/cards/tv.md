@@ -95,7 +95,7 @@ export interface SciFiTVConfig extends LovelaceCardConfig {
   readonly app_entity?: string;               // Optional: dedicated entity for app casting metadata
   readonly remote_entity?: string;            // Optional: remote (e.g. remote.bravia_4k_vh22)
   readonly name?: string;                     // Optional: Custom spaceship bridge quadrant label
-  readonly sources?: readonly any[];          // Optional: Array of string sources or Lovelace action objects
+  readonly sources?: readonly (string | (ActionConfig & { name: string }))[]; // Optional: Array of string sources or Lovelace action objects
   readonly custom_actions?: Readonly<SciFiTVCustomActions>; // Optional: per-button Lovelace action overrides
 }
 ```

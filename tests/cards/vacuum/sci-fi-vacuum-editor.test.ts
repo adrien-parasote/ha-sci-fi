@@ -739,4 +739,109 @@ describe('sci-fi-vacuum-editor', () => {
       expect(shown()).toBeUndefined();
     });
   });
+
+  describe('acting on another item than the first', () => {
+    /** The editor on two vacuums, the second one open; it keeps each change, as the dashboard does. */
+    async function mountSecond() {
+      const el = await createElement();
+      const shortcuts = {
+        description: [
+          {name: 'Ground', segments: [1, 2]},
+          {name: 'Upstairs', segments: [10, 20, 30]},
+        ],
+      };
+      el.setConfig(
+        makeConfig({
+          vacuums: [
+            makeVacuum({entity: 'vacuum.a', shortcuts}),
+            makeVacuum({entity: 'vacuum.b', shortcuts}),
+          ],
+        })
+      );
+      el.addEventListener('config-changed', (e) =>
+        el.setConfig((e as CustomEvent).detail.config)
+      );
+      const root = el.shadowRoot!;
+      const click = async (selector: string, index: number) => {
+        root.querySelectorAll<HTMLElement>(selector)[index]!.click();
+        await el.updateComplete;
+      };
+      await el.updateComplete;
+      await click('.tab-btn', 1);
+      const vacuums = () => (el.config as any).vacuums;
+      /** The segments of every shortcut, vacuum by vacuum. */
+      const segments = () =>
+        vacuums().map((v: any) =>
+          v.shortcuts.description.map((s: any) => s.segments)
+        );
+      return {root, click, vacuums, segments};
+    }
+
+    it('changes the second segment of the second shortcut, and no other', async () => {
+      const {root, click, segments} = await mountSecond();
+      await click('.edit-btn', 1);
+      root
+        .querySelector('.editor [element-id="segment_1"]')!
+        .dispatchEvent(
+          new CustomEvent('input-update', {detail: {value: '42'}})
+        );
+      expect(segments()).toEqual([
+        [
+          [1, 2],
+          [10, 20, 30],
+        ],
+        [
+          [1, 2],
+          [10, 42, 30],
+        ],
+      ]);
+    });
+
+    it('removes the second segment of the second shortcut, and no other', async () => {
+      const {root, click, segments} = await mountSecond();
+      await click('.edit-btn', 1);
+      root
+        .querySelectorAll('.editor .row .delete-btn sf-button')[1]!
+        .dispatchEvent(new CustomEvent('button-click'));
+      expect(segments()).toEqual([
+        [
+          [1, 2],
+          [10, 20, 30],
+        ],
+        [
+          [1, 2],
+          [10, 30],
+        ],
+      ]);
+    });
+
+    it('opens the shortcut it adds', async () => {
+      const {root, click, segments} = await mountSecond();
+      await click('.container .add-btn', 0);
+      expect(segments()[1]).toEqual([[1, 2], [10, 20, 30], []]);
+      expect(root.querySelector('.editor.true')).not.toBeNull();
+      expect(
+        (root.querySelector('.editor [element-id="name"]') as any).value
+      ).toBe('');
+      await click('.editor .add-btn', 0);
+      expect(segments()[1]).toEqual([[1, 2], [10, 20, 30], [0]]);
+    });
+
+    it('opens the tab of the vacuum it adds', async () => {
+      const {root, click, vacuums} = await mountSecond();
+      await click('.tab-btn', 2);
+      expect(vacuums().map((v: any) => v.entity)).toEqual([
+        'vacuum.a',
+        'vacuum.b',
+        '',
+      ]);
+      const active = [...root.querySelectorAll('.tab-btn')].map((tab) =>
+        tab.classList.contains('active')
+      );
+      expect(active).toEqual([false, false, true, false]);
+      expect(
+        (root.querySelector('sf-editor-dropdown-entity') as any).value
+      ).toBe('');
+    });
+  });
 });

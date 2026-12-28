@@ -246,15 +246,13 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
 
   /** The tab that takes its place stays open: the next vacuum, else the previous one. */
   private _removeVacuum(vacuumIndex: number): void {
-    const newConfig = this._getNewConfig<SciFiVacuumConfig>();
-    const vacuums = (newConfig.vacuums ?? []).filter(
-      (_, i) => i !== vacuumIndex
-    );
-    this._activeVacuum = Math.max(0, Math.min(vacuumIndex, vacuums.length - 1));
     this._edit = false;
     this._shortcutId = null;
-    const next: SciFiVacuumConfig = {...newConfig, vacuums};
-    this._dispatchChange(next);
+    this._updateVacuums((vacuums) => {
+      const left = vacuums.filter((_, i) => i !== vacuumIndex);
+      this._activeVacuum = Math.max(0, Math.min(vacuumIndex, left.length - 1));
+      return left;
+    });
   }
 
   private _renderShortcutEditView(vi: number): TemplateResult {

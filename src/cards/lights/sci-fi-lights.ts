@@ -174,13 +174,9 @@ export class SciFiLightsCard extends SciFiBaseCard {
     floors: readonly HassFloor[],
     lightAreas: (floorId: string) => readonly HassArea[]
   ): string | null {
-    const configured = this.config?.first_floor_to_render;
-    // HA floors not loaded yet, preserve config target
-    if (!this.hass.floors) return configured ?? null;
-
-    const target = configured?.toLowerCase();
+    const target = this.config?.first_floor_to_render?.toLowerCase();
     const matched = target
-      ? Object.values(this.hass.floors).find(
+      ? floors.find(
           (f) =>
             f.floor_id.toLowerCase() === target ||
             (f.name && f.name.toLowerCase() === target)

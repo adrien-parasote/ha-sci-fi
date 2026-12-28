@@ -11,6 +11,7 @@ export default tseslint.config(
       'src/locales/generated/',
       'dev/',
       'vitest.config.ts',
+      '*.mjs',
       'coverage/',
     ],
   },
@@ -59,11 +60,5 @@ export default tseslint.config(
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/ban-ts-comment': 'off',
     },
-  },
-  // The root configuration files belong to no TypeScript project: linted without types.
-  {
-    files: ['*.mjs'],
-    extends: [tseslint.configs.disableTypeChecked],
-    languageOptions: {globals: {process: 'readonly'}},
   }
 );

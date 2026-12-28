@@ -93,7 +93,7 @@ hacs.json                       [MODIFY] name, render_readme, filename — PAS d
 
 | Type | Identifier | Documented at |
 |---|---|---|
-| Function | `fireHassAction(node: HTMLElement, config: any, action: 'tap' | 'hold' | 'double_tap')` | This spec § "Lovelace Action Dispatcher" |
+| Function | `fireHassAction(element: HTMLElement, config: { entity?: string; tap_action?: ActionConfig; hold_action?: ActionConfig; double_tap_action?: ActionConfig }, action: 'tap' | 'hold' | 'double_tap'): void` | This spec § "Lovelace Action Dispatcher" |
 
 ### External Invocations
 
@@ -134,10 +134,9 @@ export function fireHassAction(
   element: HTMLElement,
   config: {
     entity?: string;
-    tap_action?: any;
-    hold_action?: any;
-    double_tap_action?: any;
-    [key: string]: any;
+    tap_action?: ActionConfig;
+    hold_action?: ActionConfig;
+    double_tap_action?: ActionConfig;
   },
   action: 'tap' | 'hold' | 'double_tap'
 ): void {

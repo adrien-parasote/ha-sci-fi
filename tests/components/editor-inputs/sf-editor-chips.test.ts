@@ -72,6 +72,18 @@ describe('sf-editor-chips', () => {
     expect(received[0]!.detail.value).toBe('1'); // index 1
   });
 
+  it('keeps the click on a chip delete button to itself', async () => {
+    const el = await createElement({values: ['a', 'b']});
+    let removed = 0;
+    let clicks = 0;
+    el.addEventListener('input-update', () => removed++);
+    el.addEventListener('click', () => clicks++);
+    el.shadowRoot!.querySelector<HTMLElement>('.chip span')!.click();
+    expect([removed, clicks]).toEqual([0, 1]);
+    el.shadowRoot!.querySelector<HTMLElement>('.chip-delete')!.click();
+    expect([removed, clicks]).toEqual([1, 1]);
+  });
+
   it('dispatches input-update type:add on Enter key with non-empty value', async () => {
     const el = await createElement({
       elementId: 'chips2',

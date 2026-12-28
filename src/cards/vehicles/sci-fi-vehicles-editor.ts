@@ -56,9 +56,6 @@ const VEHICLE_FIELDS: ReadonlyArray<
     'mdi:battery-medium',
   ],
   ['charging', 'vehicle-sensor', 'input-charging-state', 'mdi:ev-plug-type2'],
-  // charge_state is declared in config.ts, read by _renderCharging in sf-landspeeder, iterated
-  // by getRelevantEntities and documented — but had no row here, so a config
-  // built in the UI could never fill the charge line.
   [
     'charge_state',
     'vehicle-sensor',

@@ -5,7 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import '../../src/sci-fi.js';
 
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
-import {type Card, setUpPage, settle} from './workbench-page.js';
+import {type Card, setUpPage, settle, text} from './workbench-page.js';
 
 type States = Record<
   string,
@@ -52,8 +52,6 @@ async function bridge(
 
 const section = (el: Card, name: string): ShadowRoot =>
   el.shadowRoot!.querySelector(`sf-bridge-${name}`)!.shadowRoot!;
-const text = (el: Element | null): string =>
-  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 const toasts = (el: Card): string[] =>
   [
     ...el

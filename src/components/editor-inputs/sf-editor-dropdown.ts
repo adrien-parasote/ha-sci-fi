@@ -1,7 +1,7 @@
 /**
  * <sf-editor-dropdown> — Filterable dropdown picker for card editors.
  *
- * Extends SfEditorInput. Accepts `items: any[]` via property binding only.
+ * Extends SfEditorInput. Accepts `items: unknown[]` via property binding only.
  * Dispatches 'input-update' on item selection (NOT on typing).
  * Typing only filters the visible list — it never dispatches.
  * A value can be cleared from the menu, which dispatches '', unless the field is `required`.

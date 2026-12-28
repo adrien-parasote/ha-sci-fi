@@ -71,7 +71,7 @@ For entities to appear automatically in the card, they must:
 |----------|------|-------------|
 | `_activeFloorId` | `string \| null` | Currently selected floor |
 | `_expandedMap` | `Map<string, boolean>` | Expanded state per accordion key (device_id or `no_device`) |
-| `_rawLogs` | `any[]` | All history entries for current floor (unfiltered) |
+| `_rawLogs` | `RuntimeLog[]` | All history entries for current floor (unfiltered) |
 | `_historyLogsLoading` | `boolean` | True while history fetch is in progress |
 | `_activeFilter` | `'all' \| 'alerts'` | Log filter toggle |
 | `entityIds` | `string[]` | All water entity IDs for current floor |

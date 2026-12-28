@@ -502,6 +502,76 @@ describe('lights behavioural gaps', () => {
     expect(el._activeFloorId).to.equal('rdc');
   });
 
+  describe('the floor opened without a floor id that exists', () => {
+    /** Three floors, declared out of order; only the areas of `lit` hold a light. */
+    const house = (lit: readonly string[]) => {
+      const ids = ['attic', 'ground', 'middle'];
+      return makeMockHass({
+        floors: {
+          attic: makeMockFloor({floor_id: 'attic', name: 'Top', level: 2}),
+          ground: makeMockFloor({floor_id: 'ground', name: 'Street', level: 0}),
+          middle: makeMockFloor({floor_id: 'middle', name: 'Living', level: 1}),
+        },
+        areas: Object.fromEntries(
+          ids.map((id) => [
+            `${id}_area`,
+            makeMockArea({area_id: `${id}_area`, floor_id: id}),
+          ])
+        ),
+        entities: Object.fromEntries(
+          lit.map((id) => [`light.${id}`, light(`light.${id}`, `${id}_area`)])
+        ),
+      });
+    };
+
+    it.each([
+      ['named in the configuration', 'lIVING', ['attic', 'ground'], 'Living'],
+      ['whose id is written in capitals', 'MIDDLE', ['attic'], 'Living'],
+      [
+        'first with a light, for an unknown name',
+        'Cellar',
+        ['middle'],
+        'Living',
+      ],
+      ['first with a light, for no name', undefined, ['middle'], 'Living'],
+    ])('is the one %s', async (_case, configured, lit, title) => {
+      const el = await mountCard(
+        {first_floor_to_render: configured},
+        house(lit)
+      );
+      expect(
+        [
+          ...el.shadowRoot.querySelectorAll(
+            '.floor-hexa[data-selected="true"]'
+          ),
+        ].map((floor: Element) => floor.getAttribute('title'))
+      ).to.deep.equal([title]);
+    });
+
+    it('is the one configured when the id in the registry holds capitals', async () => {
+      const hass = house(['ground']);
+      const Loft = makeMockFloor({floor_id: 'Loft', name: 'Roof', level: 3});
+      const el = await mountCard(
+        {first_floor_to_render: 'loft'},
+        {...hass, floors: {...hass.floors, Loft}}
+      );
+      expect(
+        el.shadowRoot
+          .querySelector('.floor-hexa[data-selected="true"]')
+          .getAttribute('title')
+      ).to.equal('Roof');
+    });
+
+    it('is the first one when none has a light', async () => {
+      const el = await mountCard({}, house([]));
+      const floors = [...el.shadowRoot.querySelectorAll('.floor-hexa')];
+      expect(floors).to.have.length(3);
+      expect(
+        floors.map((floor: Element) => floor.getAttribute('data-selected'))
+      ).to.deep.equal(['true', 'false', 'false']);
+    });
+  });
+
   // Mutant: ignored_entities is not read, or the name / icon priority is swapped.
   it('TC-BTG-U-12 TC-LIGHTS-U-003 TC-LIGHTS-U-004: ignored_entities hides an entity, custom_entities beats friendly_name beats entity_id', async () => {
     const el = await mountCard(

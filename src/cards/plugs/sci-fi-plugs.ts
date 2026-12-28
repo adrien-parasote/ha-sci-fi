@@ -54,7 +54,7 @@ const HISTORY_MAX_POINTS = 5000;
  * id. A key absent from the map means "never attempted".
  */
 type HistoryStatus = 'loading' | 'loaded' | 'empty' | 'error';
-/** The power bars, with the two options of a line the card has always given them. */
+/** The power bars. `fill` and `tension` are options of a line, which the bar type does not declare. */
 type PowerDataset = ChartDataset<'bar', number[]> & {
   fill: boolean;
   tension: number;

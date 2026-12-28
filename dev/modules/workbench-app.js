@@ -33,7 +33,7 @@ import {
 import {registerMockHaIcon} from './ha-icon.js';
 import {handleHassAction} from './hass-action.js';
 import {mountIconBrowser} from './icon-browser.js';
-import {buildLiveHass, buildMockHass, republishedHass} from './mock-hass.js';
+import {buildHass, republishedHass} from './mock-hass.js';
 import {
   reloadWorkbench,
   restoreSelection,
@@ -96,16 +96,16 @@ function updateCardHass(hass) {
   }
 }
 
-/** The live house when connected, else the mock one in the states of a scenario. */
-function buildHass(scenarioData) {
-  return isLiveMode() && getLiveHass()
-    ? buildLiveHass(
-        getLiveHass(),
-        currentLanguage,
-        getHaConnection(),
-        getHaAuth()
-      )
-    : buildMockHass(scenarioData, currentLanguage);
+/** The hass of the moment: the live house when connected, else the mock one in a scenario's states. */
+function currentHass(scenarioData) {
+  return buildHass({
+    isLive: isLiveMode(),
+    liveHass: getLiveHass(),
+    haConnection: getHaConnection(),
+    haAuth: getHaAuth(),
+    language: currentLanguage,
+    scenarioData,
+  });
 }
 
 function updateHassLanguage() {
@@ -115,7 +115,7 @@ function updateHassLanguage() {
     card && currentScenario && card.scenarios?.[currentScenario]
       ? card.scenarios[currentScenario]
       : {};
-  const hass = buildHass(scenarioData);
+  const hass = currentHass(scenarioData);
 
   if (cardEl) {
     cardEl.hass = hass;
@@ -142,11 +142,8 @@ function refreshActiveConfig(card, scenarioKey, scenarioData) {
   }
 }
 
-/** @returns {HTMLElement} a card element whose hass-action the workbench answers */
-function createCard(tag) {
-  const el = document.createElement(tag);
-  if (!customElements.get(tag)) throw new Error(`<${tag}> non enregistré`);
-  // No HA frontend here: play its part for the card's hass-action (FR-16).
+/** No HA frontend here: play its part for the card's hass-action (FR-16). */
+function answerHassActions(el) {
   el.addEventListener('hass-action', (e) =>
     handleHassAction(e.detail, {
       hass: e.currentTarget.hass,
@@ -154,7 +151,6 @@ function createCard(tag) {
       scenario: currentScenarioData,
     })
   );
-  return el;
 }
 
 /** Mount the graphical editor of the card shown; its changes redraw the card. */
@@ -223,11 +219,16 @@ async function renderCard(cardKey, scenarioKey) {
       scenarioKey && card.scenarios[scenarioKey]
         ? card.scenarios[scenarioKey]
         : {};
-    const hass = buildHass(scenarioData);
+    const hass = currentHass(scenarioData);
     currentScenarioData = scenarioData; // keep in sync for onConfigChanged
     refreshActiveConfig(card, scenarioKey, scenarioData);
 
-    cardEl = createCard(card.tag);
+    // Assigned before the check: a card the bundle lacks still replaces the one shown before it, so
+    // the YAML editor reports an error instead of configuring a card that left the page.
+    cardEl = document.createElement(card.tag);
+    if (!customElements.get(card.tag))
+      throw new Error(`<${card.tag}> non enregistré`);
+    answerHassActions(cardEl);
     cardEl.setConfig(activeConfig);
     mount.appendChild(cardEl);
     cardEl.hass = hass;

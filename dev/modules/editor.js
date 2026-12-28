@@ -1,7 +1,7 @@
 // ─── Editor module ───────────────────────────────────────────────────────────
 // GUI / YAML tab switching, config editing, and GUI editor mounting.
 import {log} from './console.js';
-import {buildLiveHass, buildMockHass} from './mock-hass.js';
+import {buildHass} from './mock-hass.js';
 
 let editTab = localStorage.getItem('wb-edit-tab') || 'gui';
 let editorEl = null;
@@ -130,11 +130,14 @@ export function updateCardConfig(
     if (cardEl) {
       cardEl.setConfig(config);
       // Use scenarioData (not {}) so mock entities are preserved after a GUI editor change.
-      const hass =
-        isLive && liveHass
-          ? buildLiveHass(liveHass, language, haConnection, haAuth)
-          : buildMockHass(scenarioData, language);
-      cardEl.hass = hass;
+      cardEl.hass = buildHass({
+        isLive,
+        liveHass,
+        haConnection,
+        haAuth,
+        language,
+        scenarioData,
+      });
       errorBanner.classList.remove('visible');
     }
   } catch (err) {
@@ -184,12 +187,15 @@ export function mountUiEditor({
   if (isRegistered) {
     try {
       editorEl = document.createElement(editorTag);
-      const hass =
-        isLive && liveHass
-          ? buildLiveHass(liveHass, language, haConnection, haAuth)
-          : buildMockHass(scenarioData, language); // use scenarioData so entity dropdowns are populated
-
-      editorEl.hass = hass;
+      // Use scenarioData (not {}) so the entity dropdowns are populated.
+      editorEl.hass = buildHass({
+        isLive,
+        liveHass,
+        haConnection,
+        haAuth,
+        language,
+        scenarioData,
+      });
       editorEl.setConfig(activeConfig);
 
       editorEl.addEventListener('config-changed', (e) => {

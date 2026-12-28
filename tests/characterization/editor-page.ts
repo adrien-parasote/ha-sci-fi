@@ -6,7 +6,7 @@
  * and opens other fields is followed, so the panels behind it are covered too.
  */
 import {buildMockHass} from '../../dev/modules/mock-hass.js';
-import {type Card, type Workbench, settle} from './workbench-page.js';
+import {type Card, type Workbench, settle, text} from './workbench-page.js';
 
 export type Config = Record<string, unknown>;
 type Control = HTMLElement & Record<string, unknown>;
@@ -59,12 +59,9 @@ function describeControl(el: Control): string {
   const label = typeof el.label === 'string' ? ` "${el.label}"` : '';
   const attributes = [...el.attributes]
     .filter(({name}) => !['style', 'label', 'value'].includes(name))
-    .map(({name, value: text}) => (text === '' ? name : `${name}=${text}`));
-  const text =
-    el.localName === 'button'
-      ? ` "${(el.textContent ?? '').replace(/\s+/g, ' ').trim()}"`
-      : '';
-  return `${[el.localName, ...attributes].join(' ')}${label}${text}${value}${items}`;
+    .map(({name, value: held}) => (held === '' ? name : `${name}=${held}`));
+  const words = el.localName === 'button' ? ` "${text(el)}"` : '';
+  return `${[el.localName, ...attributes].join(' ')}${label}${words}${value}${items}`;
 }
 
 export const controls = (editor: Card, selector: string): Control[] => [

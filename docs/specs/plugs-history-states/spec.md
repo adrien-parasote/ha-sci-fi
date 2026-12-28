@@ -41,10 +41,11 @@ The plugs card's 24 h power chart (`SciFiPlugs._loadPowerChart` in [sci-fi-plugs
 
 ```ts
 type HistoryStatus = 'loading' | 'loaded' | 'empty' | 'error';
+type PowerDataset = ChartDataset<'bar', number[]> & { fill: boolean; tension: number };
 interface HistoryAttempt {
   status: HistoryStatus;
   token: number;
-  datasets: unknown[];
+  datasets: PowerDataset[];
   labels: string[];
   reason?: 'timeout' | 'request';
 }

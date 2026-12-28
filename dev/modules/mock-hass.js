@@ -262,6 +262,31 @@ export function buildMockHass(scenarioOverrides = {}, language = 'fr') {
 }
 
 /**
+ * The hass to give a card or its editor: the live house when connected, else the mock one.
+ *
+ * @param {Object} source
+ * @param {boolean} source.isLive - Whether in live mode
+ * @param {Object|null} source.liveHass - Live hass object, null until its first states
+ * @param {Object|null} source.haConnection - HA connection
+ * @param {Object|null} source.haAuth - HA auth
+ * @param {string} source.language - Language code
+ * @param {Object} source.scenarioData - States of the scenario the mock house is in
+ * @returns {Object} hass object
+ */
+export function buildHass({
+  isLive,
+  liveHass,
+  haConnection,
+  haAuth,
+  language,
+  scenarioData,
+}) {
+  return isLive && liveHass
+    ? buildLiveHass(liveHass, language, haConnection, haAuth)
+    : buildMockHass(scenarioData, language);
+}
+
+/**
  * Wrap a real HA connection into a hass-compatible object.
  *
  * @param {Object} baseHass - Base hass object built from live HA data

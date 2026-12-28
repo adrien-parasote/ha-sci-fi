@@ -369,7 +369,7 @@ This is the single unified event for all inputs, text fields, sliders, multi-ent
 **Additional Properties:**
 | Property | Type | Attribute | Default | Description |
 |---|---|---|---|---|
-| `items` | `any[]` | — | `[]` | Options list (handles both string[] and HassEntity[] securely to prevent TS inheritance type conflicts, property binding only `.items=`) |
+| `items` | `unknown[]` | — | `[]` | Options list (handles both string[] and HassEntity[] securely to prevent TS inheritance type conflicts, property binding only `.items=`) |
 | `disabledFilter` | `boolean` | `disabled-filter` | `false` | Show all items without filtering |
 | `required` | `boolean` | `required` | `false` | The configuration needs this value: the menu does not offer to clear it |
 
@@ -647,7 +647,7 @@ Consommé par `sci-fi-tv-editor` (F-EDITOR-23) pour la liste ordonnée des sourc
 |---|---|---|---|
 | `hass` | `HomeAssistantExt \| undefined` | — (`attribute: false`) | — |
 | `label` | `string` | `label` | `''` |
-| `values` | `any[]` | — (`type: Array`) | `[]` |
+| `values` | `SourceEntry[]` | — (`type: Array`) | `[]` |
 | `elementId` | `string` | `element-id` | `''` |
 
 **Event:** `input-update`, `{ id: elementId, kind, value }` — la liste entière est renvoyée, jamais un delta.
@@ -904,7 +904,7 @@ Les deux sont remplies au premier `onHass` et ne sont pas recalculées ensuite.
 N'a pas de `labels.ts` : il n'utilise que les clés du noyau partagé (`sharedEditorLabels()`).
 
 **State loaded:**
-- `_devices: Record<string, any>` et `_entities: Record<string, any>` — peuplés depuis les
+- `_devices: Record<string, HassDeviceEntry>` et `_entities: Record<string, HassEntityEntry>` — peuplés depuis les
   registres HA via `callWS`, pour résoudre les entités d'un appareil d'eau.
 
 **Main view:** trois `<sf-editor-input>` pour les seuils et le nom, un

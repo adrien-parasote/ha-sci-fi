@@ -239,6 +239,21 @@ describe('climates editor, header', () => {
   });
 });
 
+describe('the entities an editor leaves out', () => {
+  it.each([
+    ['sci-fi-lights-editor', 'ignored_entities'],
+    ['sci-fi-climates-editor', 'entities_to_exclude'],
+  ])('%s takes out the one whose button is pressed', async (tag, key) => {
+    const editor = await mount(tag, {
+      [key]: ['x.first', 'x.second', 'x.third'],
+    });
+    const sent = sentBy(editor);
+    const field = find(editor, `sf-editor-multi-entity[element-id="${key}"]`);
+    all(field, '.chip-delete')[1].click();
+    expect(sent.map((config) => config[key])).toEqual([['x.first', 'x.third']]);
+  });
+});
+
 describe('a menu that clears', () => {
   const open = async (field: any) => {
     field.shadowRoot.querySelector('input').click();

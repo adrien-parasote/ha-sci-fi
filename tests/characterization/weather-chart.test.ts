@@ -6,6 +6,7 @@ import '../../src/cards/weather/sci-fi-weather.js';
 
 import {setLocale} from '../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
+import {type Card, all, text} from './workbench-page.js';
 
 type Drawing = {
   ctx: object;
@@ -60,12 +61,6 @@ vi.mock('chart.js', () => {
     Tooltip: Part,
   };
 });
-
-type Card = HTMLElement & {
-  hass: unknown;
-  updateComplete: Promise<unknown>;
-  setConfig(config: unknown): void;
-};
 
 const DAY = 15;
 const at = (day: number, hour: number): string =>
@@ -165,11 +160,6 @@ async function forecast(
   await settle(el);
 }
 
-const all = (el: Card, selector: string): HTMLElement[] => [
-  ...el.shadowRoot!.querySelectorAll<HTMLElement>(selector),
-];
-const text = (el: Element): string =>
-  (el.textContent ?? '').replace(/\s+/g, ' ').trim();
 const chart = (): Handed => charts[charts.length - 1]!;
 /** What the chart holds; the space before AM and PM is not the same in every version of the locale data. */
 const handed = (): Handed['data'] => {

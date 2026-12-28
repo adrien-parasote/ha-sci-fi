@@ -8,6 +8,10 @@ import { CARDS } from '../../dev/cards/_registry.js';
 import { buildMockHass } from '../../dev/modules/mock-hass.js';
 import { setLocale } from '../../src/locales/localization.js';
 
+// The workbench dates its daily forecast when it is imported: on a Sunday, whatever the day of the run.
+vi.hoisted(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 14, 12) }));
+vi.useRealTimers();
+
 export interface Workbench {
   readonly tag: string;
   readonly type?: string;

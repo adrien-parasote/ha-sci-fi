@@ -51,6 +51,7 @@ import {
 } from './editor/config-edits.js';
 import {bridgeEditorStyles} from './editor/editor-styles.js';
 import type {EditorContext, EditorEntity} from './editor/fields.js';
+import {renderStoveSection} from './editor/stove.js';
 import {renderVehicleSection} from './editor/vehicle.js';
 import {bridgeLabels} from './labels.js';
 
@@ -166,7 +167,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         ${this._renderAccessSection()}
         ${this._renderAutomationsSection()}
         ${this._renderAppliancesSection()}
-        ${this._renderStoveSection()}
+        ${renderStoveSection(ctx)}
         ${renderVehicleSection(ctx)}
         ${this._renderActionsSection()}
       </div>
@@ -739,68 +740,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
     patch: Partial<BridgeConsumableEntry>
   ): void {
     this._edit((c) => patchEntry(c, 'appliances', 'consumables', i, patch));
-  }
-
-  // ── STOVE ───────────────────────────────────────────────────────────────────
-
-  private _renderStoveSection(): TemplateResult {
-    const stove = this._config.stove;
-    const enabled = !!stove;
-    const sensors = this._entitiesByDomain(DOMAIN.SENSOR);
-    const counters = this._entitiesByDomain(DOMAIN.COUNTER);
-    // bead ha-sci-fi-jq5 — `status` n'est pas un binary_sensor sur l'intégration
-    // core fumis (sensor enum) : la liste doit offrir les deux domaines, comme
-    // _renderAppliancesSection (spec bridge.md § sf-bridge-stove / isOn).
-    const statusSensors = this._entitiesByDomain(
-      DOMAIN.BINARY_SENSOR,
-      DOMAIN.SENSOR
-    );
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-stove')}" icon="sci:stove" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && stove
-              ? html`
-            ${this._renderSectionIcon('stove', stove.icon, 'sci:stove')}
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-pellet-qty-sensor')}"
-              required
-              .value="${stove.pellet_quantity ?? ''}"
-              .items="${sensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {pellet_quantity: e.detail.value}))}"
-            ></sf-editor-dropdown-entity>
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-bag-counter')}"
-              required
-              .value="${stove.pellet_stock ?? ''}"
-              .items="${counters}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {pellet_stock: e.detail.value}))}"
-            ></sf-editor-dropdown-entity>
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-status-sensor')}"
-              required
-              .value="${stove.status ?? ''}"
-              .items="${statusSensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {status: e.detail.value}))}"
-            ></sf-editor-dropdown-entity>
-            <sf-editor-input
-              type="number"
-              .label="${this.getLabel('input-pellet-low-threshold')}"
-              .value="${String(stove.low_threshold ?? 0.3)}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {low_threshold: parseFloat(e.detail.value)}))}"
-            ></sf-editor-input>
-            <div class="btn-row">
-              <button class="btn-action" @click="${() => this._disableSection('stove')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('stove', {pellet_quantity: '', pellet_stock: '', status: ''})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
   }
 
   // ── ACTIONS ─────────────────────────────────────────────────────────────────

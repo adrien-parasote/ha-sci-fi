@@ -2,13 +2,17 @@
   "base": "35f1020",
   "total": 117,
   "files": {
+    "src/cards/bridge/editor/stove.ts": {
+      "BINARY_SENSOR": 1,
+      "COUNTER": 1,
+      "SENSOR": 2
+    },
     "src/cards/bridge/editor/vehicle.ts": {
       "SENSOR": 1
     },
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
       "AUTOMATION": 3,
-      "BINARY_SENSOR": 4,
-      "COUNTER": 1,
+      "BINARY_SENSOR": 3,
       "COVER": 1,
       "INPUT_BOOLEAN": 2,
       "INPUT_BUTTON": 1,
@@ -17,7 +21,7 @@
       "NUMBER": 1,
       "PERSON": 1,
       "SCRIPT": 1,
-      "SENSOR": 5,
+      "SENSOR": 3,
       "SWITCH": 2
     },
     "src/cards/bridge/sections/sf-bridge-access.ts": {

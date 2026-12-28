@@ -114,10 +114,23 @@ const isLiteral = (
 ): n is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
   ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n);
 
-function extract(src: string, file: string, opts: ExtractOptions): Titles {
-  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind);
-  const out: Titles = {titles: [], fragments: [], opaque: [], refused: []};
+const pieces = (n: ts.Node, acc: string[]): void => {
+  if (isLiteral(n)) acc.push(n.text);
+  else if (
+    ts.isTemplateHead(n) ||
+    ts.isTemplateMiddle(n) ||
+    ts.isTemplateTail(n)
+  )
+    acc.push(n.text);
+  ts.forEachChild(n, (c) => pieces(c, acc));
+};
+
+/** Reads the string constants of a file, and refuses what renames a test function. */
+function readDeclarations(
+  sf: ts.SourceFile,
+  file: string,
+  out: Titles
+): Map<string, string> {
   const consts = new Map<string, string>();
 
   const prepare = (n: ts.Node): void => {
@@ -166,17 +179,14 @@ function extract(src: string, file: string, opts: ExtractOptions): Titles {
     ts.forEachChild(n, prepare);
   };
   prepare(sf);
+  return consts;
+}
 
-  const pieces = (n: ts.Node, acc: string[]): void => {
-    if (isLiteral(n)) acc.push(n.text);
-    else if (
-      ts.isTemplateHead(n) ||
-      ts.isTemplateMiddle(n) ||
-      ts.isTemplateTail(n)
-    )
-      acc.push(n.text);
-    ts.forEachChild(n, (c) => pieces(c, acc));
-  };
+function extract(src: string, file: string, opts: ExtractOptions): Titles {
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, kind);
+  const out: Titles = {titles: [], fragments: [], opaque: [], refused: []};
+  const consts = readDeclarations(sf, file, out);
 
   const handle = (call: ts.CallExpression): void => {
     const parent = call.parent;

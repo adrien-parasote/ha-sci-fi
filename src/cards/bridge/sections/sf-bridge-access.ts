@@ -14,7 +14,7 @@ import {DOMAIN} from '../../../types/domains.js';
 import type {HomeAssistantExt} from '../../../types/ha.js';
 import {bridgeCall} from '../bridge-call.js';
 import {warnOnce} from '../bridge-warn.js';
-import type {BridgeAccessConfig} from '../config.js';
+import type {BridgeAccessConfig, BridgeAccessEntry} from '../config.js';
 import {bridgeStyles} from '../styles.js';
 
 import '../../../components/sf-icon/sf-icon.js';
@@ -55,7 +55,7 @@ function coverStateInfo(state: string): {
   }
 }
 
-function lockClass(state: string | null | undefined): string {
+function lockClass(state: string | undefined): string {
   if (state === undefined) return 'lock-unknown';
   if (state === 'locked') return 'lock-locked';
   if (state === 'unlocked') return 'lock-unlocked';
@@ -120,95 +120,100 @@ export class SfBridgeAccess extends LitElement {
           <sf-icon icon="${sectionIcon}"></sf-icon>
           ${msg('Access')}
         </div>
-        ${this.config.items.map((entry) => {
-          const stateObj = this.hass.states[entry.entity];
-          if (stateObj === undefined) warnOnce('not-found', entry.entity);
-          const state = stateObj?.state ?? 'unavailable';
-          const {cls, label, iconColor} = coverStateInfo(state);
-          const entryIcon = entry.icon || 'mdi:garage';
-
-          const lockEntity = entry.lock;
-          const lockObj = lockEntity ? this.hass.states[lockEntity] : undefined;
-          if (lockEntity && lockObj === undefined)
-            warnOnce('not-found', lockEntity);
-          // null: no lock configured · undefined: configured but absent
-          const lockState = lockEntity ? (lockObj?.state ?? undefined) : null;
-          const lockCls = lockClass(lockState);
-          const codeRequired = !!lockObj?.attributes?.code_format;
-          const lockUsable =
-            (lockState === 'locked' || lockState === 'unlocked') &&
-            !codeRequired &&
-            !(lockEntity && this._lockPending.has(lockEntity));
-          const lockLabel = lockTitle(lockState ?? undefined, codeRequired);
-
-          const isOpen = state === 'open';
-          const isClosed = state === 'closed';
-          const unavailable = state === 'unavailable';
-          const absent = stateObj === undefined;
-
-          return html`
-            <div class="access-entry">
-              <!-- Left: icon + name + state tag -->
-              <div class="access-identity">
-                <div class="access-icon-wrap">
-                  <sf-icon
-                    icon="${entryIcon}"
-                    style="--icon-color: ${iconColor};"
-                  ></sf-icon>
-                </div>
-                <div class="access-info">
-                  <span class="access-name">${entry.name}</span>
-                  <span class="access-state-tag ${cls}">${label}</span>
-                </div>
-              </div>
-
-              <!-- Right: action buttons + lock indicator -->
-              <div class="access-actions">
-                <!-- Open button -->
-                <button
-                  class="access-btn ${isOpen || unavailable ? 'disabled' : ''}"
-                  ?disabled="${absent}"
-                  title="${msg('Open')}"
-                  @click="${() => this._openCover(entry.entity, entry.name)}"
-                >
-                  <sf-icon icon="mdi:arrow-up"></sf-icon>
-                </button>
-
-                <!-- Close button -->
-                <button
-                  class="access-btn ${isClosed || unavailable ? 'disabled' : ''}"
-                  ?disabled="${absent}"
-                  title="${msg('Close')}"
-                  @click="${() => this._closeCover(entry.entity, entry.name)}"
-                >
-                  <sf-icon icon="mdi:arrow-down"></sf-icon>
-                </button>
-
-                <!-- Lock button: one click, no confirmation -->
-                ${
-                  lockEntity && lockState !== null
-                    ? html`
-                  <button
-                    class="lock-btn"
-                    title="${lockLabel}"
-                    aria-label="${lockLabel}"
-                    ?disabled="${!lockUsable}"
-                    aria-disabled="${lockUsable ? 'false' : 'true'}"
-                    @click="${() => this._toggleLock(lockEntity, lockState)}"
-                  >
-                    <sf-icon
-                      icon="${lockIcon(lockState)}"
-                      class="${lockCls}"
-                    ></sf-icon>
-                  </button>
-                `
-                    : nothing
-                }
-              </div>
-            </div>
-          `;
-        })}
+        ${this.config.items.map((entry) => this._renderEntry(entry))}
       </div>
+    `;
+  }
+
+  private _renderEntry(entry: BridgeAccessEntry): TemplateResult {
+    const stateObj = this.hass.states[entry.entity];
+    if (stateObj === undefined) warnOnce('not-found', entry.entity);
+    const state = stateObj?.state ?? 'unavailable';
+    const {cls, label, iconColor} = coverStateInfo(state);
+    const entryIcon = entry.icon || 'mdi:garage';
+
+    const isOpen = state === 'open';
+    const isClosed = state === 'closed';
+    const unavailable = state === 'unavailable';
+    const absent = stateObj === undefined;
+
+    return html`
+      <div class="access-entry">
+        <!-- Left: icon + name + state tag -->
+        <div class="access-identity">
+          <div class="access-icon-wrap">
+            <sf-icon
+              icon="${entryIcon}"
+              style="--icon-color: ${iconColor};"
+            ></sf-icon>
+          </div>
+          <div class="access-info">
+            <span class="access-name">${entry.name}</span>
+            <span class="access-state-tag ${cls}">${label}</span>
+          </div>
+        </div>
+
+        <!-- Right: action buttons + lock indicator -->
+        <div class="access-actions">
+          <!-- Open button -->
+          <button
+            class="access-btn ${isOpen || unavailable ? 'disabled' : ''}"
+            ?disabled="${absent}"
+            title="${msg('Open')}"
+            @click="${() => this._openCover(entry.entity, entry.name)}"
+          >
+            <sf-icon icon="mdi:arrow-up"></sf-icon>
+          </button>
+
+          <!-- Close button -->
+          <button
+            class="access-btn ${isClosed || unavailable ? 'disabled' : ''}"
+            ?disabled="${absent}"
+            title="${msg('Close')}"
+            @click="${() => this._closeCover(entry.entity, entry.name)}"
+          >
+            <sf-icon icon="mdi:arrow-down"></sf-icon>
+          </button>
+
+          ${this._renderLock(entry)}
+        </div>
+      </div>
+    `;
+  }
+
+  /** Lock button of an entry: one click, no confirmation. Nothing when no lock is configured. */
+  private _renderLock(
+    entry: BridgeAccessEntry
+  ): TemplateResult | typeof nothing {
+    const lockEntity = entry.lock;
+    if (!lockEntity) return nothing;
+
+    const lockObj = this.hass.states[lockEntity];
+    if (lockObj === undefined) warnOnce('not-found', lockEntity);
+    // undefined: the configured lock is absent
+    const lockState = lockObj?.state;
+    const lockCls = lockClass(lockState);
+    const codeRequired = !!lockObj?.attributes?.code_format;
+    const lockUsable =
+      (lockState === 'locked' || lockState === 'unlocked') &&
+      !codeRequired &&
+      !this._lockPending.has(lockEntity);
+    const lockLabel = lockTitle(lockState, codeRequired);
+
+    return html`
+      <button
+        class="lock-btn"
+        title="${lockLabel}"
+        aria-label="${lockLabel}"
+        ?disabled="${!lockUsable}"
+        aria-disabled="${lockUsable ? 'false' : 'true'}"
+        @click="${() => this._toggleLock(lockEntity, lockState)}"
+      >
+        <sf-icon
+          icon="${lockIcon(lockState)}"
+          class="${lockCls}"
+        ></sf-icon>
+      </button>
     `;
   }
 

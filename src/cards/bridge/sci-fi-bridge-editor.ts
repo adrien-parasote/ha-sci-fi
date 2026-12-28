@@ -43,6 +43,14 @@ import {bridgeLabels} from './labels.js';
 
 const TAG = 'sci-fi-bridge-editor';
 
+/** What an entry of the alerts section offers, and where its changes go. */
+interface AlertEntryField {
+  label: string;
+  items: unknown[];
+  update: (patch: Partial<BridgeSmokeEntry & BridgeToggleEntry>) => void;
+  remove: () => void;
+}
+
 /** The cycle without its `running_states` key (a blank value leaves no `undefined` behind). */
 function withoutRunningStates(cycle: BridgeCycleEntry): BridgeCycleEntry {
   return Object.fromEntries(
@@ -362,31 +370,13 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
             ${this._renderSectionIcon('alerts', alerts.icon, 'mdi:shield-alert')}
 
             <div class="sub-title">${this.getLabel('input-smoke-sensors')}</div>
-            ${(alerts.smoke ?? []).map(
-              (s, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-binary-sensor-entity')}"
-                  required
-                  .value="${s.entity ?? ''}"
-                  .items="${binarySensors}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input
-                    .label="${this.getLabel('input-name')}"
-                    .value="${s.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, {name: e.detail.value})}"
-                  ></sf-editor-input>
-                  <sf-editor-dropdown-icon
-                    .label="${this.getLabel('input-icon-optional')}"
-                    .value="${s.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, {icon: e.detail.value || undefined})}"
-                  ></sf-editor-dropdown-icon>
-                </div>
-                <button class="btn-delete" @click="${() => this._removeSmoke(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
+            ${(alerts.smoke ?? []).map((smoke, i) =>
+              this._renderAlertEntry(smoke, {
+                label: this.getLabel('input-binary-sensor-entity'),
+                items: binarySensors,
+                update: (patch) => this._updateSmoke(i, patch),
+                remove: () => this._removeSmoke(i),
+              })
             )}
             <button class="btn-add" @click="${this._addSmoke}">+ ${this.getLabel('action-add-smoke')}</button>
 
@@ -398,31 +388,13 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
             ></sf-editor-dropdown-entity>
 
             <div class="sub-title">${this.getLabel('input-alert-toggles')}</div>
-            ${(alerts.toggles ?? []).map(
-              (t, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-entity-id')}"
-                  required
-                  .value="${t.entity ?? ''}"
-                  .items="${switches}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input
-                    .label="${this.getLabel('input-name')}"
-                    .value="${t.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, {name: e.detail.value})}"
-                  ></sf-editor-input>
-                  <sf-editor-dropdown-icon
-                    .label="${this.getLabel('input-icon-optional')}"
-                    .value="${t.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, {icon: e.detail.value || undefined})}"
-                  ></sf-editor-dropdown-icon>
-                </div>
-                <button class="btn-delete" @click="${() => this._removeToggle(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
+            ${(alerts.toggles ?? []).map((toggle, i) =>
+              this._renderAlertEntry(toggle, {
+                label: this.getLabel('input-entity-id'),
+                items: switches,
+                update: (patch) => this._updateToggle(i, patch),
+                remove: () => this._removeToggle(i),
+              })
             )}
             <button class="btn-add" @click="${this._addToggle}">+ ${this.getLabel('action-add-toggle')}</button>
 
@@ -443,6 +415,37 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
           }
         </div>
       </sf-editor-accordion>
+    `;
+  }
+
+  /** One line of the smoke sensors or of the alert toggles. */
+  private _renderAlertEntry(
+    entry: BridgeSmokeEntry | BridgeToggleEntry,
+    field: AlertEntryField
+  ): TemplateResult {
+    return html`
+      <div class="list-row">
+        <sf-editor-dropdown-entity
+          .label="${field.label}"
+          required
+          .value="${entry.entity ?? ''}"
+          .items="${field.items}"
+          @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({entity: e.detail.value})}"
+        ></sf-editor-dropdown-entity>
+        <div class="field-row">
+          <sf-editor-input
+            .label="${this.getLabel('input-name')}"
+            .value="${entry.name ?? ''}"
+            @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({name: e.detail.value})}"
+          ></sf-editor-input>
+          <sf-editor-dropdown-icon
+            .label="${this.getLabel('input-icon-optional')}"
+            .value="${entry.icon ?? ''}"
+            @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({icon: e.detail.value || undefined})}"
+          ></sf-editor-dropdown-icon>
+        </div>
+        <button class="btn-delete" @click="${field.remove}">✕ ${this.getLabel('action-remove')}</button>
+      </div>
     `;
   }
 

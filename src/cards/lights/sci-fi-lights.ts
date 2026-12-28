@@ -105,33 +105,8 @@ export class SciFiLightsCard extends SciFiBaseCard {
       );
 
     // Validate _activeFloorId: must exist in hass.floors.
-    // If not (stale/missing ID or friendly name from config), fall back to first floor with lights, then any floor.
-    const floorExists =
-      !!this._activeFloorId && !!this.hass.floors?.[this._activeFloorId];
-    if (!floorExists) {
-      if (!this.hass.floors) {
-        // HA floors not loaded yet, preserve config target
-        this._activeFloorId = this.config?.first_floor_to_render ?? null;
-      } else {
-        let resolvedFloorId: string | null = null;
-        const targetConfig = this.config?.first_floor_to_render;
-
-        if (targetConfig) {
-          const target = targetConfig.toLowerCase();
-          const matched = Object.values(this.hass.floors).find(
-            (f) =>
-              f.floor_id.toLowerCase() === target ||
-              (f.name && f.name.toLowerCase() === target)
-          );
-          if (matched) resolvedFloorId = matched.floor_id;
-        }
-
-        this._activeFloorId =
-          resolvedFloorId ??
-          floors.find((f) => lightAreas(f.floor_id).length > 0)?.floor_id ??
-          floors[0]?.floor_id ??
-          null;
-      }
+    if (!this._activeFloorId || !this.hass.floors?.[this._activeFloorId]) {
+      this._activeFloorId = this._fallbackFloorId(floors, lightAreas);
     }
 
     const areasWithLights = this._activeFloorId
@@ -184,27 +159,65 @@ export class SciFiLightsCard extends SciFiBaseCard {
             )}
           </div>
           ${currentFloor ? this._renderFloorInfo(currentFloor, floorTotal, floorOnCount, floorActive) : ''}
-          <div class="areas-section">
-            ${
-              areasWithLights.length > 0
-                ? html`
-              <div class="area-list">
-                ${repeat(
-                  areasWithLights,
-                  (a) => a.area_id,
-                  (a, idx) => this._renderAreaRow(a, idx)
-                )}
-              </div>
-              <div class="area-content ${this._activeAreaId && hasActiveLights(this.hass, this._activeAreaId, this._ignoredIds) ? '' : 'area-off'}">
-                ${this._renderAreaContent(activeLights)}
-              </div>
-            `
-                : html`<div class="empty-state">${msg('No lights configured for this floor')}</div>`
-            }
-          </div>
+          ${this._renderAreas(areasWithLights, activeLights)}
         </div>
         <sf-toast></sf-toast>
       </ha-card>
+    `;
+  }
+
+  /**
+   * Floor to show when the active one is missing (stale id, or a friendly name from the config):
+   * the configured one, then the first floor with lights, then any floor.
+   */
+  private _fallbackFloorId(
+    floors: readonly HassFloor[],
+    lightAreas: (floorId: string) => readonly HassArea[]
+  ): string | null {
+    const configured = this.config?.first_floor_to_render;
+    // HA floors not loaded yet, preserve config target
+    if (!this.hass.floors) return configured ?? null;
+
+    const target = configured?.toLowerCase();
+    const matched = target
+      ? Object.values(this.hass.floors).find(
+          (f) =>
+            f.floor_id.toLowerCase() === target ||
+            (f.name && f.name.toLowerCase() === target)
+        )
+      : undefined;
+
+    return (
+      matched?.floor_id ??
+      floors.find((f) => lightAreas(f.floor_id).length > 0)?.floor_id ??
+      floors[0]?.floor_id ??
+      null
+    );
+  }
+
+  private _renderAreas(
+    areasWithLights: readonly HassArea[],
+    activeLights: readonly HassEntityEntry[]
+  ): TemplateResult {
+    return html`
+      <div class="areas-section">
+        ${
+          areasWithLights.length > 0
+            ? html`
+          <div class="area-list">
+            ${repeat(
+              areasWithLights,
+              (a) => a.area_id,
+              (a, idx) => this._renderAreaRow(a, idx)
+            )}
+          </div>
+          <div class="area-content ${this._activeAreaId && hasActiveLights(this.hass, this._activeAreaId, this._ignoredIds) ? '' : 'area-off'}">
+            ${this._renderAreaContent(activeLights)}
+          </div>
+        `
+            : html`<div class="empty-state">${msg('No lights configured for this floor')}</div>`
+        }
+      </div>
     `;
   }
 

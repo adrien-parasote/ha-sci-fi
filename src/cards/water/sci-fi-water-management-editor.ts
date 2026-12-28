@@ -119,69 +119,79 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
           @input-update=${this._update}
         ></sf-editor-dropdown-icon>
 
-        <section class="visibility-section">
-          <h1 class="visibility-header">
-            <sf-icon icon="mdi:eye-outline" style="--icon-width:16px;--icon-height:16px;"></sf-icon>
-            <span>${this.getLabel('section-title-visibility')}</span>
-          </h1>
-          <div class="accordion-group">
-            ${Object.entries(this._getGroupedWaterEntities()).map(
-              ([devId, entities]) => {
-                let title = this.getLabel('text-no-device');
-                let icon = 'mdi:robot';
-                const devicesSource =
-                  Object.keys(this._devices).length > 0
-                    ? this._devices
-                    : this.hass?.devices || {};
+        ${this._renderVisibilitySection()}
+      </div>
+    `;
+  }
 
-                if (devId !== 'no_device' && devicesSource[devId]) {
-                  title = devicesSource[devId].name || devId;
-                  icon = 'mdi:devices';
-                }
+  private _renderVisibilitySection(): TemplateResult {
+    return html`
+      <section class="visibility-section">
+        <h1 class="visibility-header">
+          <sf-icon icon="mdi:eye-outline" style="--icon-width:16px;--icon-height:16px;"></sf-icon>
+          <span>${this.getLabel('section-title-visibility')}</span>
+        </h1>
+        <div class="accordion-group">
+          ${Object.entries(this._getGroupedWaterEntities()).map(
+            ([devId, entities]) => this._renderDeviceGroup(devId, entities)
+          )}
+        </div>
+      </section>
+    `;
+  }
 
-                return html`
-                <sf-editor-accordion title="${title}" icon="${icon}" ?open=${false}>
-                  <div class="people" style="padding-top: 8px;">
-                    ${entities.map((ent) => {
-                      const entityId = ent.entity_id;
-                      const stateObj = this.hass!.states[entityId];
-                      const name =
-                        stateObj?.attributes?.friendly_name || entityId;
-                      const ignoredList = config.ignored_entities || [];
-                      const isHidden = ignoredList.includes(entityId);
-                      const active = !isHidden;
-                      const initial = name.charAt(0).toUpperCase();
-                      const domain = (
-                        entityId.split('.')[0] as string
-                      ).toUpperCase();
+  private _renderDeviceGroup(
+    devId: string,
+    entities: HassEntityEntry[]
+  ): TemplateResult {
+    let title = this.getLabel('text-no-device');
+    let icon = 'mdi:robot';
+    const devicesSource =
+      Object.keys(this._devices).length > 0
+        ? this._devices
+        : this.hass?.devices || {};
 
-                      return html`
-                        <div class="people-row">
-                          <div class="avatar">
-                            <span class="avatar-initial">${initial}</span>
-                          </div>
-                          <div class="person-name" style="display:flex; flex-direction:column;">
-                            <span>${name}</span>
-                            <span style="font-size: 0.7em; opacity: 0.6; line-height: 1; margin-top: 2px;">
-                              <strong style="color: var(--secondary-color, #4facfe);">${domain}</strong> • ${entityId}
-                            </span>
-                          </div>
-                          <sf-button
-                            icon="${active ? 'mdi:eye-outline' : 'mdi:eye-off-outline'}"
-                            label="${this.toggleLabel(name, active)}"
-                            style="--btn-icon-color: ${active ? 'var(--secondary-light-color, rgb(102,156,210))' : 'rgba(224,232,255,0.3)'};"
-                            @button-click="${() => this._toggleEntityVisibility(entityId, isHidden)}"
-                          ></sf-button>
-                        </div>
-                      `;
-                    })}
-                  </div>
-                </sf-editor-accordion>
-              `;
-              }
-            )}
-          </div>
-        </section>
+    if (devId !== 'no_device' && devicesSource[devId]) {
+      title = devicesSource[devId].name || devId;
+      icon = 'mdi:devices';
+    }
+
+    return html`
+      <sf-editor-accordion title="${title}" icon="${icon}" ?open=${false}>
+        <div class="people" style="padding-top: 8px;">
+          ${entities.map((ent) => this._renderEntityRow(ent.entity_id))}
+        </div>
+      </sf-editor-accordion>
+    `;
+  }
+
+  private _renderEntityRow(entityId: string): TemplateResult {
+    const stateObj = this.hass!.states[entityId];
+    const name = stateObj?.attributes?.friendly_name || entityId;
+    const ignoredList =
+      (this.config as SciFiWaterManagementConfig).ignored_entities || [];
+    const isHidden = ignoredList.includes(entityId);
+    const active = !isHidden;
+    const initial = name.charAt(0).toUpperCase();
+    const domain = (entityId.split('.')[0] as string).toUpperCase();
+
+    return html`
+      <div class="people-row">
+        <div class="avatar">
+          <span class="avatar-initial">${initial}</span>
+        </div>
+        <div class="person-name" style="display:flex; flex-direction:column;">
+          <span>${name}</span>
+          <span style="font-size: 0.7em; opacity: 0.6; line-height: 1; margin-top: 2px;">
+            <strong style="color: var(--secondary-color, #4facfe);">${domain}</strong> • ${entityId}
+          </span>
+        </div>
+        <sf-button
+          icon="${active ? 'mdi:eye-outline' : 'mdi:eye-off-outline'}"
+          label="${this.toggleLabel(name, active)}"
+          style="--btn-icon-color: ${active ? 'var(--secondary-light-color, rgb(102,156,210))' : 'rgba(224,232,255,0.3)'};"
+          @button-click="${() => this._toggleEntityVisibility(entityId, isHidden)}"
+        ></sf-button>
       </div>
     `;
   }

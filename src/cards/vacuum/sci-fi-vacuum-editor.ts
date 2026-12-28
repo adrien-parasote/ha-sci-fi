@@ -374,7 +374,33 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     `;
   }
 
-  private _renderVacuumPanel(
+  private _renderSensors(vacuum: SciFiVacuumEntry, vi: number): TemplateResult {
+    return html`
+      <sf-editor-accordion title="${this.getLabel('section-title-sensor')}" icon="mdi:radar">
+        ${(
+          [
+            'battery',
+            'map',
+            'current_clean_area',
+            'current_clean_duration',
+            'mop_intensite',
+          ] as const
+        ).map(
+          (f) => html`
+          <sf-editor-input
+            element-id="${f}"
+            kind="vacuum-sensor"
+            label="${this.getLabel(`input-${f.replaceAll('_', '-')}`)}"
+            .value="${vacuum.sensors?.[f] ?? ''}"
+            @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSensor(vi, f, e.detail.value)}"
+          ></sf-editor-input>
+        `
+        )}
+      </sf-editor-accordion>
+    `;
+  }
+
+  private _renderShortcuts(
     vacuum: SciFiVacuumEntry,
     vi: number
   ): TemplateResult {
@@ -382,6 +408,52 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
     const descriptions: SciFiVacuumShortcutDescription[] = [
       ...(shortcuts.description ?? []),
     ];
+    return html`
+      <sf-editor-accordion title="${this.getLabel('section-title-shortcuts')}" icon="mdi:map-marker-multiple">
+        <sf-editor-input
+          element-id="service"
+          kind="shortcuts-top"
+          label="${this.getLabel('input-service')}"
+          .value="${shortcuts.service ?? ''}"
+          @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateShortcutsTop(vi, 'service', e.detail.value)}"
+        ></sf-editor-input>
+        <sf-editor-input
+          element-id="command"
+          kind="shortcuts-top"
+          label="${this.getLabel('input-command')}"
+          .value="${shortcuts.command ?? ''}"
+          @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateShortcutsTop(vi, 'command', e.detail.value)}"
+        ></sf-editor-input>
+        ${descriptions.map(
+          (sc, si) => html`
+          <div class="row">
+            <span class="row-label">${sc.name || msg(str`Shortcut ${si + 1}`)}</span>
+            <button class="edit-btn" @click="${() => {
+              this._shortcutId = si;
+              this._edit = true;
+            }}">✎</button>
+            <div class="delete-btn">
+              <sf-button
+                icon="mdi:delete-outline"
+                label="${this.getLabel('action-delete-shortcut')}"
+                style="--btn-icon-size: 20px;"
+                @button-click="${() => this._deleteShortcut(vi, si)}"
+              ></sf-button>
+            </div>
+          </div>
+        `
+        )}
+        <button class="add-btn" @click="${() => this._addShortcut(vi)}">
+          + ${this.getLabel('action-add-shortcut')}
+        </button>
+      </sf-editor-accordion>
+    `;
+  }
+
+  private _renderVacuumPanel(
+    vacuum: SciFiVacuumEntry,
+    vi: number
+  ): TemplateResult {
     return html`
       <div class="container ${this._edit ? 'false' : 'true'}">
 
@@ -412,68 +484,9 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
           )}
         </sf-editor-accordion>
 
-        <!-- Sensors -->
-        <sf-editor-accordion title="${this.getLabel('section-title-sensor')}" icon="mdi:radar">
-          ${(
-            [
-              'battery',
-              'map',
-              'current_clean_area',
-              'current_clean_duration',
-              'mop_intensite',
-            ] as const
-          ).map(
-            (f) => html`
-            <sf-editor-input
-              element-id="${f}"
-              kind="vacuum-sensor"
-              label="${this.getLabel(`input-${f.replaceAll('_', '-')}`)}"
-              .value="${vacuum.sensors?.[f] ?? ''}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSensor(vi, f, e.detail.value)}"
-            ></sf-editor-input>
-          `
-          )}
-        </sf-editor-accordion>
+        ${this._renderSensors(vacuum, vi)}
 
-        <!-- Shortcuts -->
-        <sf-editor-accordion title="${this.getLabel('section-title-shortcuts')}" icon="mdi:map-marker-multiple">
-          <sf-editor-input
-            element-id="service"
-            kind="shortcuts-top"
-            label="${this.getLabel('input-service')}"
-            .value="${shortcuts.service ?? ''}"
-            @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateShortcutsTop(vi, 'service', e.detail.value)}"
-          ></sf-editor-input>
-          <sf-editor-input
-            element-id="command"
-            kind="shortcuts-top"
-            label="${this.getLabel('input-command')}"
-            .value="${shortcuts.command ?? ''}"
-            @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateShortcutsTop(vi, 'command', e.detail.value)}"
-          ></sf-editor-input>
-          ${descriptions.map(
-            (sc, si) => html`
-            <div class="row">
-              <span class="row-label">${sc.name || msg(str`Shortcut ${si + 1}`)}</span>
-              <button class="edit-btn" @click="${() => {
-                this._shortcutId = si;
-                this._edit = true;
-              }}">✎</button>
-              <div class="delete-btn">
-                <sf-button
-                  icon="mdi:delete-outline"
-                  label="${this.getLabel('action-delete-shortcut')}"
-                  style="--btn-icon-size: 20px;"
-                  @button-click="${() => this._deleteShortcut(vi, si)}"
-                ></sf-button>
-              </div>
-            </div>
-          `
-          )}
-          <button class="add-btn" @click="${() => this._addShortcut(vi)}">
-            + ${this.getLabel('action-add-shortcut')}
-          </button>
-        </sf-editor-accordion>
+        ${this._renderShortcuts(vacuum, vi)}
 
         <div class="delete-btn" style="width:100%;">
           <sf-button

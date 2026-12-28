@@ -271,110 +271,91 @@ export function refreshLiveStates(updateCardHass) {
   log('↻ États rafraîchis', 'live');
 }
 
-/**
- * Try auto-reconnect from saved OAuth callback or token.
- * @param {function} onLiveUpdate - Callback called when live entity states update
- */
-export function tryAutoReconnect(onLiveUpdate) {
-  // Case 1: OAuth callback — HA redirected back after login
-  if (window.location.search.includes('auth_callback=1')) {
-    const stateRaw =
-      new URLSearchParams(window.location.search).get('state') || '';
-    let oauthUrl = '';
+/** Finish the login Home Assistant just redirected back from. */
+function finishOAuthLogin(onLiveUpdate) {
+  const stateRaw =
+    new URLSearchParams(window.location.search).get('state') || '';
+  let oauthUrl = '';
+  try {
+    oauthUrl = JSON.parse(atob(stateRaw)).hassUrl || '';
+  } catch {
+    /* empty */
+  }
+  const savedUrl = oauthUrl || localStorage.getItem('hassUrl') || '';
+  log('🔄 Retour OAuth — finalisation de la connexion…', 'info');
+  setHaStatus('connecting', 'Finalisation OAuth…');
+  setTimeout(async () => {
     try {
-      oauthUrl = JSON.parse(atob(stateRaw)).hassUrl || '';
-    } catch {
-      /* empty */
+      const authOptions = getAuthOptions(savedUrl, null);
+      const auth = await getAuth(authOptions);
+      haConnection = await createConnection({auth});
+      haAuth = auth;
+      // lgtm [js/clear-text-storage-of-sensitive-data]
+      if (savedUrl) localStorage.setItem('hassUrl', savedUrl);
+      // Clean auth_callback from URL without reload
+      window.history.replaceState({}, document.title, window.location.pathname);
+      await loadLiveData(onLiveUpdate);
+    } catch (err) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      log(
+        `❌ Finalisation OAuth échouée (${err}) — clique "Se connecter" pour réessayer`,
+        'error'
+      );
+      setHaStatus('offline', 'Non connecté — données mockées');
     }
-    const savedUrl = oauthUrl || localStorage.getItem('hassUrl') || '';
-    log('🔄 Retour OAuth — finalisation de la connexion…', 'info');
-    setHaStatus('connecting', 'Finalisation OAuth…');
-    setTimeout(async () => {
-      try {
-        const authOptions = getAuthOptions(savedUrl, null);
-        const auth = await getAuth(authOptions);
-        haConnection = await createConnection({auth});
-        haAuth = auth;
-        // lgtm [js/clear-text-storage-of-sensitive-data]
-        if (savedUrl) localStorage.setItem('hassUrl', savedUrl);
-        // Clean auth_callback from URL without reload
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname
-        );
-        await loadLiveData(onLiveUpdate);
-      } catch (err) {
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname
-        );
-        log(
-          `❌ Finalisation OAuth échouée (${err}) — clique "Se connecter" pour réessayer`,
-          'error'
-        );
-        setHaStatus('offline', 'Non connecté — données mockées');
-      }
-    }, 100);
-    return;
-  }
+  }, 100);
+}
 
-  // Case 2: Long-lived token saved — reconnect silently on page load
-  const savedToken = localStorage.getItem('hassToken');
-  const savedUrl = localStorage.getItem('hassUrl');
+/** Reconnect silently with the long-lived token saved. */
+function reconnectWithToken(savedUrl, savedToken, onLiveUpdate) {
+  // Pre-fill the modal fields so the user can click once if auto-reconnect fails
+  const urlEl = document.getElementById('ha-url');
+  const tokenEl = document.getElementById('ha-token');
+  if (urlEl) urlEl.value = savedUrl;
+  if (tokenEl) tokenEl.value = savedToken;
 
-  if (savedToken && savedUrl) {
-    // Pre-fill the modal fields so the user can click once if auto-reconnect fails
-    const urlEl = document.getElementById('ha-url');
-    const tokenEl = document.getElementById('ha-token');
-    if (urlEl) urlEl.value = savedUrl;
-    if (tokenEl) tokenEl.value = savedToken;
+  log('🔄 Token long-lived trouvé — reconnexion auto…', 'info');
+  setHaStatus('connecting', 'Reconnexion auto…');
 
-    log('🔄 Token long-lived trouvé — reconnexion auto…', 'info');
-    setHaStatus('connecting', 'Reconnexion auto…');
+  setTimeout(async () => {
+    try {
+      const auth = {
+        data: {hassUrl: savedUrl, access_token: savedToken},
+        accessToken: savedToken,
+        expired: false,
+        refreshAccessToken: async () => {},
+      };
+      haConnection = await createConnection({auth});
+      haAuth = auth;
+      log('✅ Reconnexion auto (token) réussie', 'ok');
+      await loadLiveData(onLiveUpdate);
+    } catch (err) {
+      log(
+        `⚠️ Reconnexion auto échouée (${err}) — modal pré-rempli, clique "Se connecter"`,
+        'warn'
+      );
+      setHaStatus('offline', 'Non connecté — credentials sauvegardés');
+      const modal = document.getElementById('connect-modal');
+      if (modal) modal.classList.add('open');
+    }
+  }, 200);
+}
 
-    setTimeout(async () => {
-      try {
-        const auth = {
-          data: {hassUrl: savedUrl, access_token: savedToken},
-          accessToken: savedToken,
-          expired: false,
-          refreshAccessToken: async () => {},
-        };
-        haConnection = await createConnection({auth});
-        haAuth = auth;
-        log('✅ Reconnexion auto (token) réussie', 'ok');
-        await loadLiveData(onLiveUpdate);
-      } catch (err) {
-        log(
-          `⚠️ Reconnexion auto échouée (${err}) — modal pré-rempli, clique "Se connecter"`,
-          'warn'
-        );
-        setHaStatus('offline', 'Non connecté — credentials sauvegardés');
-        const modal = document.getElementById('connect-modal');
-        if (modal) modal.classList.add('open');
-      }
-    }, 200);
-    return;
-  }
-
-  // Case 3: OAuth tokens saved — reconnect without re-authentication
-  // hassTokens contains the refresh token, getAuth() will use it to get a new access token.
-  const savedOAuthRaw = localStorage.getItem('hassTokens');
-  const savedOAuthUrl = savedUrl || localStorage.getItem('hassUrl');
-  if (!savedOAuthRaw || !savedOAuthUrl) return;
-
+/**
+ * Reconnect without a new login. The hassTokens saved hold the refresh token, which getAuth() uses to
+ * get a new access token.
+ */
+function reconnectWithOAuth(savedUrl, onLiveUpdate) {
   // Pre-fill only the URL field (no token to show for OAuth)
-  const urlEl2 = document.getElementById('ha-url');
-  if (urlEl2) urlEl2.value = savedOAuthUrl;
+  const urlEl = document.getElementById('ha-url');
+  if (urlEl) urlEl.value = savedUrl;
 
   log('🔄 Tokens OAuth trouvés — reconnexion auto…', 'info');
   setHaStatus('connecting', 'Reconnexion auto (OAuth)…');
 
   setTimeout(async () => {
     try {
-      const authOptions = getAuthOptions(savedOAuthUrl, null);
+      const authOptions = getAuthOptions(savedUrl, null);
       const auth = await getAuth(authOptions);
       haConnection = await createConnection({auth});
       haAuth = auth;
@@ -390,6 +371,25 @@ export function tryAutoReconnect(onLiveUpdate) {
       if (modal) modal.classList.add('open');
     }
   }, 200);
+}
+
+/**
+ * Try auto-reconnect from saved OAuth callback or token.
+ * @param {function} onLiveUpdate - Callback called when live entity states update
+ */
+export function tryAutoReconnect(onLiveUpdate) {
+  if (window.location.search.includes('auth_callback=1')) {
+    finishOAuthLogin(onLiveUpdate);
+    return;
+  }
+
+  const savedUrl = localStorage.getItem('hassUrl');
+  if (!savedUrl) return;
+
+  const savedToken = localStorage.getItem('hassToken');
+  if (savedToken) reconnectWithToken(savedUrl, savedToken, onLiveUpdate);
+  else if (localStorage.getItem('hassTokens'))
+    reconnectWithOAuth(savedUrl, onLiveUpdate);
 }
 
 /** @returns {boolean} Whether currently in live mode */

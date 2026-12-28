@@ -15,11 +15,7 @@ import {sciFiCommonStyles} from '../../styles/common.js';
 import {prefersReducedMotion} from '../../styles/reduced-motion.js';
 import {DOMAIN} from '../../types/domains.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
-import type {
-  SciFiPlugDevice,
-  SciFiPlugSensorEntry,
-  SciFiPlugsConfig,
-} from './config.js';
+import type {SciFiPlugDevice, SciFiPlugsConfig} from './config.js';
 import {
   isPlugOn,
   isPlugUnavailable,
@@ -28,6 +24,7 @@ import {
   renderPlugHeader,
   renderPlugImage,
 } from './plug-header.js';
+import {renderPlugSensors} from './plug-sensors.js';
 import {
   CHART_BG_COLOR,
   CHART_BORDER_COLOR,
@@ -39,12 +36,7 @@ import {plugStyles} from './styles.js';
 
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
-import '../../components/buttons/sf-button-card.js';
-import '../../components/buttons/sf-button-card-select.js';
 import '../../components/sf-toast.js';
-
-import type {ButtonSelectItem} from '../../components/buttons/sf-button-card-select.js';
-import type {HassEntity} from '../../types/ha.js';
 
 const TAG = 'sci-fi-plugs';
 
@@ -272,17 +264,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   // ── Content ────────────────────────────────────────────────────────────────
 
   private _renderContent(device: SciFiPlugDevice): TemplateResult {
-    const sensorEntries = Object.entries(device.sensors ?? {});
-    // Non-power visible sensors for the sensor list
-    const visibleSensors = sensorEntries.filter(
-      ([, e]) => e.show !== false && !e.power
-    );
-
     return html`
       <div class="content">
         <div class="info">
           ${renderPlugImage(this.hass, device, () => this._toggle(device))}
-          ${this._renderSensors(visibleSensors, isPlugUnavailable(this.hass, device))}
+          ${renderPlugSensors(this.hass, device, {
+            onSelect: (id, option) => this._onSelectChange(id, option),
+            onLockToggle: (id) => this._onLockToggle(id),
+          })}
         </div>
         ${this._renderChartSection(device)}
       </div>
@@ -291,144 +280,11 @@ export class SciFiPlugsCard extends SciFiBaseCard {
 
   // ── Sensors ────────────────────────────────────────────────────────────────
 
-  private _renderSensors(
-    visibleSensors: [string, SciFiPlugSensorEntry][],
-    isUnavailable: boolean
-  ): TemplateResult {
-    if (!visibleSensors.length) return html``;
-    return html`
-      <div class="sensors">
-        ${visibleSensors
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([entityId, entry]) => {
-            const sensorState = this.hass.states[entityId];
-            if (!sensorState) return nothing;
-            const domain = entityId.split('.')[0];
-            // plugs.md § Adversarial Fixes 1 says "disable interaction buttons",
-            // plural: the child-lock toggle and the select dropdown are
-            // interaction buttons too, and stayed live while the socket was
-            // unreachable (review round 1).
-            if (domain === DOMAIN.SELECT) {
-              return this._renderSelectSensor(
-                entityId,
-                entry,
-                sensorState,
-                isUnavailable
-              );
-            }
-            if (domain === DOMAIN.SWITCH) {
-              return this._renderLockSensor(
-                entityId,
-                entry,
-                sensorState,
-                isUnavailable
-              );
-            }
-            return this._renderValueSensor(entityId, entry, sensorState);
-          })}
-      </div>
-    `;
-  }
-
-  /** select.* → sf-button-card-select dropdown (matches __displaySelectBtn in main) */
-  private _renderSelectSensor(
-    entityId: string,
-    entry: SciFiPlugSensorEntry,
-    sensorState: HassEntity,
-    isUnavailable = false
-  ): TemplateResult {
-    const label =
-      entry.name || sensorState.attributes?.friendly_name || entityId;
-    const icon = entry.icon || 'mdi:format-list-bulleted';
-    const currentValue = sensorState.state ?? '';
-    const options: string[] =
-      (sensorState.attributes?.options as string[] | undefined) ?? [];
-    const items: ButtonSelectItem[] = options.map((o) => ({
-      id: o,
-      text: o,
-      icon: 'mdi:circle-medium',
-    }));
-    // `disabled` stops the click and the keyboard, and tells a screen reader the
-    // control is unavailable. The `inert` class on the wrapper dims it, so an
-    // offline plug does not merely refuse a click it still invites.
-    return html`
-      <div class="sensor ${isUnavailable ? 'inert' : ''}">
-        <sf-button-card-select
-          icon="${icon}"
-          label="${label}"
-          text="${currentValue}"
-          .items="${isUnavailable ? [] : items}"
-          position="top"
-          ?disabled="${isUnavailable}"
-          @button-select="${(e: CustomEvent<ButtonSelectItem>) => {
-            if (isUnavailable) return;
-            this._onSelectChange(e, entityId);
-          }}"
-        ></sf-button-card-select>
-      </div>
-    `;
-  }
-
-  /** switch.* → sf-button-card toggle (matches __displayLockBtn in main) */
-  private _renderLockSensor(
-    entityId: string,
-    entry: SciFiPlugSensorEntry,
-    sensorState: HassEntity,
-    isUnavailable = false
-  ): TemplateResult {
-    const label =
-      entry.name || sensorState.attributes?.friendly_name || entityId;
-    const icon = entry.icon || 'mdi:lock-outline';
-    const isOn = sensorState.state === 'on';
-    return html`
-      <div class="sensor ${isUnavailable ? 'inert' : ''}">
-        <sf-icon icon="${icon}"></sf-icon>
-        <div class="name">${label}</div>
-        <div class="value">
-          <sf-button-card
-            no-title
-            label="${label}"
-            text="${this._getPlugStateLabel(isOn)}"
-            ?disabled="${isUnavailable}"
-            @button-click="${() => {
-              if (isUnavailable) return;
-              this._onLockToggle(entityId);
-            }}"
-          ></sf-button-card>
-        </div>
-      </div>
-    `;
-  }
-
-  /** Regular sensor (numeric/text) → icon + name + value */
-  private _renderValueSensor(
-    entityId: string,
-    entry: SciFiPlugSensorEntry,
-    sensorState: HassEntity
-  ): TemplateResult {
-    const val = sensorState.state;
-    const unit = sensorState.attributes['unit_of_measurement'];
-    const label =
-      entry.name || sensorState.attributes?.friendly_name || entityId;
-    const icon = entry.icon || 'mdi:information-outline';
-    return html`
-      <div class="sensor">
-        <sf-icon icon="${icon}"></sf-icon>
-        <div class="name">${label}</div>
-        <div class="value">${val}${unit ? ` ${unit}` : ''}</div>
-      </div>
-    `;
-  }
-
-  private _onSelectChange(
-    e: CustomEvent<ButtonSelectItem>,
-    entityId: string
-  ): void {
-    const value = e.detail.id;
+  private _onSelectChange(entityId: string, option: string): void {
     void this._callService(
       DOMAIN.SELECT,
       'select_option',
-      {entity_id: entityId, option: value},
+      {entity_id: entityId, option},
       msg('done')
     );
   }
@@ -768,10 +624,6 @@ export class SciFiPlugsCard extends SciFiBaseCard {
         },
       },
     });
-  }
-
-  private _getPlugStateLabel(isOn: boolean): string {
-    return [msg('OFF'), msg('ON')][isOn ? 1 : 0] as string;
   }
 
   // ── Card registration ──────────────────────────────────────────────────────

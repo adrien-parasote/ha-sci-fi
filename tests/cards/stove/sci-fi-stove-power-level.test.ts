@@ -427,9 +427,8 @@ describe('sci-fi-stove — power level', () => {
         value: 4,
       });
       expect(toast).toHaveBeenCalledTimes(1);
-      await setHass(el, withPower('4'), call);
-      expect(wheel(el).selectedId).toBe('3');
-      expect((el as any)._powerPendingIndex).toBeNull();
+      await setHass(el, withPower('2'), call);
+      expect(wheel(el).selectedId).toBe('1');
       await pick(el, '2');
       await setHass(el, withPower('1'), call);
       expect(wheel(el).selectedId).toBe('2');

@@ -1,6 +1,7 @@
 /**
- * Number-wheel mechanism of the stove card (power level, fan speed).
- * Moved verbatim from sci-fi-stove.ts — docs/specs/stove-diagnostics/spec.md FR-1.
+ * The number wheels of the stove card (power level, fan speed): what each one
+ * is, and the items its entity gives it. What becomes of a pick is in
+ * src/utils/wheel-picks.ts. Spec: docs/specs/stove-diagnostics/spec.md FR-1.
  */
 import {msg} from '@lit/localize';
 
@@ -59,13 +60,9 @@ export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
   },
 ];
 
-/** A pick not yet released to HA's state (FR-8); `sent` once set_value left. */
-export interface NumberPick {
-  readonly index: number;
-  readonly sent: boolean;
+export function numberWheel(key: NumberWheelKey): NumberWheelSpec {
+  return NUMBER_WHEELS.find((spec) => spec.key === key) as NumberWheelSpec;
 }
-
-export type NumberPicks = Readonly<Record<NumberWheelKey, NumberPick | null>>;
 
 export interface NumberGrid {
   readonly min: number;

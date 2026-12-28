@@ -252,7 +252,8 @@ paramétré par un descripteur `NumberWheelSpec` — jamais copié. Molette
 `sf-wheel.fan-speed`, libellé et `aria-label` « Ventilation », `title`
 « Ventilation indisponible » si désactivée, placée après la molette de puissance et
 avant le contrôle éco. Les deux molettes ont chacune leur attente et leur minuteur,
-libérés par molette. Si `number_fan_speed` vaut `number_power_level`, pas de molette
+libérés par molette : `WheelPicks` (`src/utils/wheel-picks.ts`) les tient, sans rien
+savoir du poêle. Si `number_fan_speed` vaut `number_power_level`, pas de molette
 de ventilation. La barre `.bottom` passe à la ligne (`flex-wrap: wrap`) sur une
 carte étroite.
 

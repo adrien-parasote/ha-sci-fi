@@ -18,6 +18,7 @@ import {customElement, state} from 'lit/decorators.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import type {SciFiBaseConfig} from '../../types/config.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
+import {type PendingPicks, WheelPicks} from '../../utils/wheel-picks.js';
 import type {SciFiStoveConfig} from './config.js';
 import {stoveStyles} from './styles.js';
 
@@ -35,14 +36,13 @@ import {
   NUMBER_DOMAINS,
   NUMBER_WHEELS,
   type NumberEntity,
-  type NumberPick,
-  type NumberPicks,
   type NumberWheelKey,
   type NumberWheelSpec,
   isNumberDisabled,
   isNumeric,
   numberGrid,
   numberValue,
+  numberWheel,
 } from './number-wheel.js';
 import {renderFuelZone} from './stove-fuel.js';
 import {renderPowersZone} from './stove-powers.js';
@@ -73,20 +73,16 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   /** FR-8: the wear view's open state, per instance, never persisted. */
   @state() private _wearOpen = false;
-  /** Per-wheel pick not yet released to HA's state (FR-8); reassigned whole on every change. */
-  @state() private _numberPicks: NumberPicks = {
-    powerLevel: null,
-    fanSpeed: null,
-  };
-  /** Per-wheel debounce timers: never rendered, so not reactive. */
-  private _numberTimers: Readonly<
-    Partial<Record<NumberWheelKey, ReturnType<typeof setTimeout>>>
-  > = {};
-
-  /** Read by the power-level suite: the pending index of the power wheel. */
-  private get _powerPendingIndex(): number | null {
-    return this._numberPicks.powerLevel?.index ?? null;
-  }
+  /** What the number wheels show of a pick Home Assistant has not answered yet (FR-8); replaced whole. */
+  @state() private _wheelPicks: PendingPicks<NumberWheelKey> = new Map();
+  private readonly _wheels = new WheelPicks<NumberWheelKey>({
+    delayMs: NUMBER_DEBOUNCE_MS,
+    offered: (key) => this._offeredItems(key),
+    send: (key, index) => this._sendNumberValue(key, index),
+    publish: (picks) => {
+      this._wheelPicks = picks;
+    },
+  });
 
   override get hass(): HomeAssistantExt {
     return super.hass;
@@ -94,13 +90,12 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   override set hass(hass: HomeAssistantExt) {
     super.hass = hass;
-    for (const spec of NUMBER_WHEELS) this._releaseNumberPick(spec);
+    this._wheels.release();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    for (const spec of NUMBER_WHEELS) this._cancelNumberTimer(spec);
-    this._numberPicks = {powerLevel: null, fanSpeed: null};
+    this._wheels.clear();
   }
 
   /** Configured ids only: when all are absent the base card shows its banner. */
@@ -360,7 +355,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     spec: NumberWheelSpec,
     entity: NumberEntity
   ): string | null {
-    const pick = this._numberPicks[spec.key];
+    const pick = this._wheelPicks.get(spec.key);
     if (pick) return String(pick.index);
     if (!isNumeric(entity.state)) return null;
     const grid = numberGrid(entity.attributes, spec.fallback);
@@ -384,81 +379,32 @@ export class SciFiStoveCard extends SciFiBaseCard {
         aria-label="${spec.label()}"
         title="${disabled ? spec.unavailableMessage() : nothing}"
         ?disabled="${disabled}"
-        @wheel-change="${(e: CustomEvent) => this._onNumberWheelChange(spec, e)}"
+        @wheel-change="${(e: CustomEvent<{id?: unknown} | undefined>) => this._wheels.pick(spec.key, Number(e.detail?.id))}"
       ></sf-wheel>
     `;
   }
 
-  private _setNumberPick(spec: NumberWheelSpec, pick: NumberPick | null): void {
-    this._numberPicks = {...this._numberPicks, [spec.key]: pick};
-  }
-
-  /** FR-8: remember the pick, restart this wheel's debounce timer only. */
-  private _onNumberWheelChange(spec: NumberWheelSpec, e: CustomEvent): void {
+  /** How many items this wheel offers now: none when its entity is missing or its value unreadable. */
+  private _offeredItems(key: NumberWheelKey): number {
+    const spec = numberWheel(key);
     const entity = this._numberEntity(spec);
-    if (!entity || isNumberDisabled(entity)) return;
-    const k = Number((e.detail as {id?: unknown} | undefined)?.id);
-    if (
-      !Number.isInteger(k) ||
-      k < 0 ||
-      k >= numberGrid(entity.attributes, spec.fallback).n
-    )
-      return;
-    this._setNumberPick(spec, {index: k, sent: false});
-    this._cancelNumberTimer(spec);
-    this._numberTimers = {
-      ...this._numberTimers,
-      [spec.key]: setTimeout(
-        () => this._sendNumberValue(spec),
-        NUMBER_DEBOUNCE_MS
-      ),
-    };
+    if (!entity || isNumberDisabled(entity)) return 0;
+    return numberGrid(entity.attributes, spec.fallback).n;
   }
 
   /** FR-8: one set_value on the entity's own domain, one toast on settlement. */
-  private _sendNumberValue(spec: NumberWheelSpec): void {
-    this._numberTimers = {...this._numberTimers, [spec.key]: undefined};
-    const k = this._numberPicks[spec.key]?.index;
+  private _sendNumberValue(key: NumberWheelKey, index: number): void {
+    const spec = numberWheel(key);
     const domain = this._numberDomain(spec);
     const entity = this._numberEntity(spec);
-    if (k === undefined || !domain || !entity || isNumberDisabled(entity)) {
-      this._setNumberPick(spec, null);
-      return;
-    }
+    if (!domain || !entity) return;
     const grid = numberGrid(entity.attributes, spec.fallback);
-    if (k >= grid.n) {
-      this._setNumberPick(spec, null);
-      return;
-    }
-    this._setNumberPick(spec, {index: k, sent: true});
     void this._callService(
       domain,
       'set_value',
-      {entity_id: this.config[spec.field], value: numberValue(grid, k)},
+      {entity_id: this.config[spec.field], value: numberValue(grid, index)},
       spec.successMessage()
     );
-  }
-
-  /** FR-8 per wheel: after the call, HA's state takes over; while waiting, only a lost or disabled entity cancels. */
-  private _releaseNumberPick(spec: NumberWheelSpec): void {
-    const pick = this._numberPicks[spec.key];
-    if (!pick) return;
-    const entity = this._numberEntity(spec);
-    if (
-      pick.sent ||
-      !entity ||
-      isNumberDisabled(entity) ||
-      pick.index >= numberGrid(entity.attributes, spec.fallback).n
-    ) {
-      this._cancelNumberTimer(spec);
-      this._setNumberPick(spec, null);
-    }
-  }
-
-  private _cancelNumberTimer(spec: NumberWheelSpec): void {
-    const timer = this._numberTimers[spec.key];
-    if (timer !== undefined) clearTimeout(timer);
-    this._numberTimers = {...this._numberTimers, [spec.key]: undefined};
   }
 
   private _getHvacLabel(state: string): string {

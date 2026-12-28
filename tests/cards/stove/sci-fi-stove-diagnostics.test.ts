@@ -127,8 +127,6 @@ const NAMES = [
   'NumberWheelKey',
   'NumberWheelSpec',
   'NUMBER_WHEELS',
-  'NumberPick',
-  'NumberPicks',
   'NumberGrid',
   'NumberEntity',
   'isNumeric',

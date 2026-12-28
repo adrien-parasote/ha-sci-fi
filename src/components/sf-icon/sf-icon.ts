@@ -125,8 +125,8 @@ export class SfIcon extends LitElement {
   }
 
   override willUpdate(changed: Map<string, unknown>): void {
-    if (!changed.has('icon') || !this.icon) return;
-    this._pathData = isMdi(this.icon) ? null : this._lookUp();
+    if (!changed.has('icon')) return;
+    this._pathData = !this.icon || isMdi(this.icon) ? null : this._lookUp();
   }
 
   /** What the name stands for, or the help circle: in silence for half a name, with a warning otherwise. */

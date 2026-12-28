@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/components/sf-icon/sf-icon.js';
 
@@ -45,6 +45,27 @@ describe('sf-icon', () => {
     await el.updateComplete;
     expect(el.querySelector('svg')).to.be.null;
   });
+
+  it.each(['sf:stove', 'sci:clear-day', 'unknown:icon'])(
+    'draws nothing once %s is emptied, and draws again a name given back',
+    async (name) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const el = document.createElement('sf-icon') as SfIcon;
+      el.icon = name;
+      document.body.appendChild(el);
+      await el.updateComplete;
+      expect(el.childElementCount).toBe(1);
+
+      el.icon = '';
+      await el.updateComplete;
+      expect(el.childElementCount).toBe(0);
+
+      el.icon = name;
+      await el.updateComplete;
+      expect(el.childElementCount).toBe(1);
+      warn.mockRestore();
+    }
+  );
 
   it('renders fallback when icon format is invalid (no prefix/name)', async () => {
     const originalWarn = console.warn;

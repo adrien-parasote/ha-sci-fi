@@ -169,6 +169,11 @@ describe('sci-fi-stove', () => {
     // two sf-button-card-select (hvac + preset)
     const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
     expect(selects.length).to.equal(2);
+    // The card clips what passes its last row: both lists open over their button.
+    expect([...selects].map((select) => select.position)).toEqual([
+      'above',
+      'above',
+    ]);
   });
 
   it('renders sf-circle-progress-bar for pellet quantity', async () => {

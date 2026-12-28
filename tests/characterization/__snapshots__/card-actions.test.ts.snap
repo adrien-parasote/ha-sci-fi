@@ -1215,7 +1215,7 @@ exports[`what the buttons of the cards do > stove 1`] = `
   -                 <div>
   -                   "4"
   -       <div class="bottom">
-  -         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
+  -         <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
   -           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
   -             <sf-icon aria-hidden="true">
   -               <ha-icon icon="mdi:fire">
@@ -1224,7 +1224,7 @@ exports[`what the buttons of the cards do > stove 1`] = `
   -                 "Mode"
   -               <span>
   -                 "Heat"
-  -           <div role="menu" class="items hide bottom" aria-label="Mode">
+  -           <div role="menu" class="items hide above" aria-label="Mode">
   -             <button type="button" role="menuitem" tabindex="-1" class="item bare">
   -               <sf-icon aria-hidden="true">
   -                 <ha-icon icon="mdi:power">
@@ -1374,9 +1374,9 @@ exports[`what the buttons of the cards do > stove 1`] = `
   +             "0"
 press 1 ""
   -           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
-  -           <div role="menu" class="items hide bottom" aria-label="Mode">
+  -           <div role="menu" class="items hide above" aria-label="Mode">
   +           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="true">
-  +           <div role="menu" class="items bottom" aria-label="Mode">
+  +           <div role="menu" class="items above" aria-label="Mode">
 press 2 ""
   climate.set_hvac_mode {"entity_id":"climate.salon_clou_austroflamm_clou_pellet","hvac_mode":"off"}
   +         <div class="toast success">

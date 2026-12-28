@@ -204,7 +204,7 @@ donc trois branches, dans cet ordre :
 | Condition | Rendu | Action |
 |---|---|---|
 | `config.switch_eco_mode` renseigné | `sf-button-card` bascule, icône `mdi:leaf` quand le switch est `on`, `mdi:circle-medium` sinon | `switch.toggle` sur l'entité |
-| sinon, `attributes.preset_modes` non vide | `sf-button-card-select` — comportement historique, inchangé | `climate.set_preset_mode` |
+| sinon, `attributes.preset_modes` non vide | `sf-button-card-select`, `position="above"` — comportement historique | `climate.set_preset_mode` |
 | sinon | **rien** | — |
 
 La troisième branche est le défaut corrigé : un bouton rendu mais sans liste à ouvrir
@@ -542,7 +542,7 @@ d'erreur du service.
 
 | Contrôle | Composant | Source des items | Service appelé |
 |---|---|---|---|
-| Mode | `sf-button-card-select`, `position="bottom"` | `attributes.hvac_modes`, icône par `HVAC_ICONS[m]`, repli `mdi:information-off-outline` | `climate.set_hvac_mode` |
+| Mode | `sf-button-card-select`, `position="above"` — la barre est en bas de la carte, qui couperait une liste ouverte sous le bouton | `attributes.hvac_modes`, icône par `HVAC_ICONS[m]`, repli `mdi:information-off-outline` | `climate.set_hvac_mode` |
 | Température | `sf-wheel` | `min_temp` (défaut 15) à `max_temp` (défaut 30), pas de 1, libellés `${t}°C` | `climate.set_temperature` |
 | Mode éco | trois branches — voir § Mode éco | `switch.*_eco_mode`, sinon `attributes.preset_modes`, sinon rien | `switch.toggle`, sinon `climate.set_preset_mode` |
 | Puissance (optionnel) | `sf-wheel.power-level` — voir § Niveau de puissance | `min`/`max`/`step` de `number_power_level`, repli 1/5/1 | `number.set_value` |

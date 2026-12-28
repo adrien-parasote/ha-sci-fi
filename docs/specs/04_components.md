@@ -128,7 +128,7 @@ deferred work, it is a rejected option.
  ### Public Interface
 | Element | Consumed by | Description |
 |---|---|---|
-| `<sf-icon>` | Lovelace Cards (internal) | Displays an SVG of the package, or hands an `mdi:` name to `<ha-icon>` |
+| `<sf-icon>` | Lovelace Cards (internal) | Displays an SVG of the package, or hands an `mdi:` name to `<ha-icon>`; draws nothing for an empty name, also when a name was drawn before |
 | `<sci-icon>` | Any HA component or card | Public-facing icon element — a subclass of `<sf-icon>` that only changes the tag name, the svg class (`sci-icon`) and the console warning prefix (`[sci-icon]`); stable public tag name. Supports `sci:`, `sf:`, `mdi:` prefixes and `--icon-width`, `--icon-height`, `--icon-color` CSS custom properties |
 | `<sf-toggle-switch>` | Card Editors | Toggles switch boolean configurations |
 
@@ -154,7 +154,9 @@ in their shadow root (`delegatesFocus`), reset by `src/styles/bare-button.ts`. F
   `aria-expanded`. Opening moves the focus to the first item. Arrow Up/Down go round, Home/End go to the ends,
   Enter/Space choose, Escape closes and gives the focus back to the button, Tab closes and moves on. Pressing
   the button of an open list closes it without choosing. The list also closes when its choices change or when
-  the button is disabled.
+  the button is disabled. `position` says where the list opens: `bottom` under the button, `above` over it with
+  the button left in sight, `left` beside it (`left down` from its top), and `top`, the default, with the bottom of
+  the list on the bottom of the button. A card clips what passes its last row, so a button of that row takes `above`.
 - **`sf-hexa-row`** draws one `<button>` per `HexaCell`. `HexaCell.name` is required: it is the name and the
   tooltip of the cell. The selected cell carries `aria-current`.
 - **`sf-wheel`** names its arrows `label: Increase` and `label: Decrease`; without `label`, `text` is used.

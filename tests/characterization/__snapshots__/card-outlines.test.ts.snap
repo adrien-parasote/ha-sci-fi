@@ -2022,7 +2022,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                 <div>
                   "4"
       <div class="bottom">
-        <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
             <sf-icon aria-hidden="true">
               <ha-icon icon="mdi:fire">
@@ -2031,7 +2031,7 @@ exports[`what the cards draw > stove > Poêle en chauffe (combustion) 1`] = `
                 "Mode"
               <span>
                 "Heat"
-          <div role="menu" class="items hide bottom" aria-label="Mode">
+          <div role="menu" class="items hide above" aria-label="Mode">
             <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:power">
@@ -2160,7 +2160,7 @@ exports[`what the cards draw > stove > Poêle en refroidissement (cooling) 1`] =
 -                   "8.5"
 -                   "120"
 -                   "4"
--         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
+-         <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
 -               <ha-icon icon="mdi:fire">
 -                 "Heat"
 +         <sf-stove-image state="cool">
@@ -2171,7 +2171,7 @@ exports[`what the cards draw > stove > Poêle en refroidissement (cooling) 1`] =
 +                   "0"
 +                   "12"
 +                   "1"
-+         <sf-button-card-select position="bottom" icon="mdi:snowflake" title="Mode" text="Cool">
++         <sf-button-card-select position="above" icon="mdi:snowflake" title="Mode" text="Cool">
 +               <ha-icon icon="mdi:snowflake">
 +                 "Cool""
 `;
@@ -2188,7 +2188,7 @@ exports[`what the cards draw > stove > Poêle éteint 1`] = `
 -                   "8.5"
 -                   "120"
 -                   "4"
--         <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
+-         <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
 -               <ha-icon icon="mdi:fire">
 -                 "Heat"
 +         <sf-stove-image state="off">
@@ -2202,7 +2202,7 @@ exports[`what the cards draw > stove > Poêle éteint 1`] = `
 +                   "0"
 +                   "2"
 +                   "0"
-+         <sf-button-card-select position="bottom" icon="mdi:power" title="Mode" text="Off">
++         <sf-button-card-select position="above" icon="mdi:power" title="Mode" text="Off">
 +               <ha-icon icon="mdi:power">
 +                 "Off""
 `;
@@ -2336,7 +2336,7 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
                 <div class="nothing">
                   "N/A"
       <div class="bottom">
-        <sf-button-card-select position="bottom" icon="mdi:fire" title="Mode" text="Heat">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
           <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
             <sf-icon aria-hidden="true">
               <ha-icon icon="mdi:fire">
@@ -2345,7 +2345,7 @@ exports[`what the cards draw > the stove without a wear counter offers no such v
                 "Mode"
               <span>
                 "Heat"
-          <div role="menu" class="items hide bottom" aria-label="Mode">
+          <div role="menu" class="items hide above" aria-label="Mode">
             <button type="button" role="menuitem" tabindex="-1" class="item bare">
               <sf-icon aria-hidden="true">
                 <ha-icon icon="mdi:power">

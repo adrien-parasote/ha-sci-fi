@@ -84,6 +84,8 @@ Fallback, unconditional and without any config key: when no floor holds a radiat
 
 A floor or an area is shown **active**, and the header's summer/winter toggle reads "on", when at least one of its non-excluded radiators is on per `isClimateOn` ([Spec 02](../02_domain_selectors.md)): a state of `off`, `unavailable` or `unknown` does not count (user decision 2026-11-04, fix lot `ui`, O6, bead `ha-sci-fi-jbun`).
 
+The radiators of the area sit side by side in a slider, one in sight at a time. It always comes to rest on a whole radiator, whether it was moved by a swipe, the scrollbar or the focus of the keyboard.
+
 ## Global on/off
 
 The header toggle (`header.display`) sends one `climate.set_hvac_mode` per non-excluded radiator. When at least one is on, every radiator goes `off`. When none is, each takes the first mode it offers in `hvac_modes` among `auto`, `heat`, `heat_cool`: `auto` hands a radiator back to its own schedule. A radiator that offers none of the wanted modes is left alone, and one without `hvac_modes` counts as offering `off` and `heat`. The toast comes once every call has settled: `Mode applied` when all succeeded, else one error naming each radiator that failed with its reason (`Salon: <reason>, Bureau: <reason>`).

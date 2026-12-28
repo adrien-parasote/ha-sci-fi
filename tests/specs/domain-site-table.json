@@ -1,6 +1,6 @@
 {
   "base": "35f1020",
-  "total": 117,
+  "total": 116,
   "files": {
     "src/cards/bridge/editor/access.ts": {
       "COVER": 1,
@@ -16,6 +16,10 @@
       "BINARY_SENSOR": 1,
       "INPUT_BOOLEAN": 1,
       "SWITCH": 1
+    },
+    "src/cards/bridge/editor/appliances.ts": {
+      "BINARY_SENSOR": 2,
+      "SENSOR": 2
     },
     "src/cards/bridge/editor/automations.ts": {
       "AUTOMATION": 1,
@@ -33,9 +37,7 @@
       "SENSOR": 1
     },
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
-      "BINARY_SENSOR": 2,
-      "PERSON": 1,
-      "SENSOR": 3
+      "PERSON": 1
     },
     "src/cards/bridge/sections/sf-bridge-access.ts": {
       "COVER": 2,

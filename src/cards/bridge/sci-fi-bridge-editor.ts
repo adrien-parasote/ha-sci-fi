@@ -10,7 +10,7 @@
  * - sf-editor-dropdown     → replaces ha-select / mwc-select
  * - native <button>        → replaces mwc-button / mwc-icon-button
  */
-import {type TemplateResult, html, nothing} from 'lit';
+import {type TemplateResult, html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 import {live} from 'lit/directives/live.js';
 
@@ -18,12 +18,7 @@ import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-i
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {SciFiBaseEditor} from '../../utils/base-editor.js';
 import {withKey} from '../../utils/with-key.js';
-import type {
-  BridgeConsumableEntry,
-  BridgeCycleEntry,
-  BridgePersonEntry,
-  SciFiBridgeConfig,
-} from './config.js';
+import type {BridgePersonEntry, SciFiBridgeConfig} from './config.js';
 
 import '../../components/editor-inputs/sf-editor-accordion.js';
 import '../../components/editor-inputs/sf-editor-dropdown-entity.js';
@@ -37,30 +32,23 @@ import {DOMAIN, type Domain} from '../../types/domains.js';
 import {renderAccessSection} from './editor/access.js';
 import {renderActionsSection} from './editor/actions.js';
 import {renderAlertsSection} from './editor/alerts.js';
+import {
+  type AppliancesContext,
+  renderAppliancesSection,
+} from './editor/appliances.js';
 import {renderAutomationsSection} from './editor/automations.js';
 import {
   type SectionKey,
-  addEntry,
-  changeEntry,
   disableSection,
   enableSection,
-  patchEntry,
-  removeEntry,
 } from './editor/config-edits.js';
 import {bridgeEditorStyles} from './editor/editor-styles.js';
-import type {EditorContext, EditorEntity} from './editor/fields.js';
+import type {EditorEntity} from './editor/fields.js';
 import {renderStoveSection} from './editor/stove.js';
 import {renderVehicleSection} from './editor/vehicle.js';
 import {bridgeLabels} from './labels.js';
 
 const TAG = 'sci-fi-bridge-editor';
-
-/** The cycle without its `running_states` key (a blank value leaves no `undefined` behind). */
-function withoutRunningStates(cycle: BridgeCycleEntry): BridgeCycleEntry {
-  return Object.fromEntries(
-    Object.entries(cycle).filter(([k]) => k !== 'running_states')
-  ) as unknown as BridgeCycleEntry;
-}
 
 @customElement(TAG)
 export class SciFiBridgeEditor extends SciFiBaseEditor {
@@ -76,13 +64,13 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
     return this.config as SciFiBridgeConfig;
   }
 
-  /** Raw running_states strings being typed, by cycle index (FR-4); dropped on blur. */
-  private readonly _runningStatesRaw = new Map<number, string>();
+  /** The running states being typed, by cycle index: dropped once the field is left. */
+  private readonly _typedStates = new Map<number, string>();
   private _lastEmitted: unknown;
 
   /** A config the editor did not emit comes from outside: the typed strings no longer apply. */
   override setConfig(config: SciFiBridgeConfig): void {
-    if (config !== this._lastEmitted) this._runningStatesRaw.clear();
+    if (config !== this._lastEmitted) this._typedStates.clear();
     super.setConfig(config);
   }
 
@@ -137,12 +125,14 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   }
 
   /** What the sections are given to show the config on screen and to change the one held. */
-  private get _context(): EditorContext {
+  private get _context(): AppliancesContext {
     return {
       config: this._config,
       getLabel: (key) => this.getLabel(key),
       entities: (...domains) => this._entitiesByDomain(...domains),
       edit: (change) => this._edit(change),
+      typedStates: this._typedStates,
+      refresh: () => this.requestUpdate(),
     };
   }
 
@@ -156,7 +146,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         ${renderAlertsSection(ctx)}
         ${renderAccessSection(ctx)}
         ${renderAutomationsSection(ctx)}
-        ${this._renderAppliancesSection()}
+        ${renderAppliancesSection(ctx)}
         ${renderStoveSection(ctx)}
         ${renderVehicleSection(ctx)}
         ${renderActionsSection(ctx)}
@@ -236,182 +226,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
       ? current.filter((p) => p.entity !== entityId)
       : [...current, {entity: entityId}];
     this._dispatch({...c, persons: updated.length ? updated : []});
-  }
-
-  // ── APPLIANCES ──────────────────────────────────────────────────────────────
-
-  private _renderAppliancesSection(): TemplateResult {
-    const appliances = this._config.appliances;
-    const enabled = !!appliances;
-    const allSensors = this._entitiesByDomain(
-      DOMAIN.BINARY_SENSOR,
-      DOMAIN.SENSOR
-    );
-    const binarySensors = this._entitiesByDomain(DOMAIN.BINARY_SENSOR);
-    const okItems = ['off', 'on'];
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-appliances')}" icon="mdi:washing-machine" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && appliances
-              ? html`
-            ${this._renderSectionIcon('appliances', appliances.icon, 'mdi:washing-machine')}
-
-            <div class="sub-title">${this.getLabel('input-appliances')}</div>
-            ${(appliances.cycles ?? []).map(
-              (cycle, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-entity-id')}"
-                  required
-                  .value="${cycle.entity ?? ''}"
-                  .items="${allSensors}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input .label="${this.getLabel('input-name')}" .value="${cycle.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, {name: e.detail.value})}">
-                  </sf-editor-input>
-                  <sf-editor-dropdown-icon .label="${this.getLabel('input-icon')}" required .value="${cycle.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, {icon: e.detail.value})}">
-                  </sf-editor-dropdown-icon>
-                </div>
-                ${
-                  typeof cycle.entity === 'string' &&
-                  cycle.entity.startsWith(`${DOMAIN.SENSOR}.`)
-                    ? html`
-                  <sf-editor-input
-                    .label="${this.getLabel('input-running-states')}"
-                    .value="${this._runningStatesValue(i, cycle.running_states)}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateRunningStates(i, e.detail.value)}"
-                    @focusout="${() => this._normalizeRunningStates(i)}"
-                  ></sf-editor-input>
-                `
-                    : nothing
-                }
-                <button class="btn-delete" @click="${() => this._removeCycle(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
-            )}
-            <button class="btn-add" @click="${this._addCycle}">+ ${this.getLabel('action-add-appliance')}</button>
-
-            <div class="sub-title">${this.getLabel('input-consumables')}</div>
-            ${(appliances.consumables ?? []).map(
-              (c, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-binary-sensor-entity')}"
-                  required
-                  .value="${c.entity ?? ''}"
-                  .items="${binarySensors}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input .label="${this.getLabel('input-name')}" .value="${c.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, {name: e.detail.value})}">
-                  </sf-editor-input>
-                  <sf-editor-dropdown
-                    .label="${this.getLabel('input-ok-when')}"
-                    required
-                    .value="${c.ok_when ?? ''}"
-                    .items="${okItems}"
-                    disabled-filter
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, {ok_when: e.detail.value as 'on' | 'off'})}"
-                  ></sf-editor-dropdown>
-                </div>
-                <button class="btn-delete" @click="${() => this._removeConsumable(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
-            )}
-            <div class="btn-row">
-              <button class="btn-add" @click="${this._addConsumable}">+ ${this.getLabel('action-add-consumable')}</button>
-              <button class="btn-action" @click="${() => this._disableSection('appliances')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('appliances', {cycles: []})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  /** What the running_states input shows: the raw typed string while typing, else the stored value. */
-  private _runningStatesValue(i: number, stored: unknown): string {
-    const raw = this._runningStatesRaw.get(i);
-    if (raw !== undefined) return raw;
-    if (Array.isArray(stored)) return stored.join(', ');
-    return typeof stored === 'string' ? stored : '';
-  }
-
-  private _updateRunningStates(i: number, raw: string): void {
-    this._runningStatesRaw.set(i, raw);
-    const states = raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s !== '');
-    this._edit((c) =>
-      changeEntry(c, 'appliances', 'cycles', i, (cycle) => ({
-        ...withoutRunningStates(cycle),
-        ...(states.length ? {running_states: states} : {}),
-      }))
-    );
-  }
-
-  private _normalizeRunningStates(i: number): void {
-    if (this._runningStatesRaw.delete(i)) this.requestUpdate();
-  }
-
-  private _addCycle(): void {
-    this._runningStatesRaw.clear();
-    this._edit((c) =>
-      addEntry(c, 'appliances', 'cycles', {
-        entity: '',
-        name: '',
-        icon: 'mdi:washing-machine',
-      })
-    );
-  }
-
-  private _removeCycle(i: number): void {
-    this._runningStatesRaw.clear();
-    this._edit((c) => removeEntry(c, 'appliances', 'cycles', i));
-  }
-
-  private _updateCycle(i: number, patch: Partial<BridgeCycleEntry>): void {
-    const leavesSensor =
-      patch.entity !== undefined &&
-      !patch.entity.startsWith(`${DOMAIN.SENSOR}.`);
-    if (leavesSensor) this._runningStatesRaw.delete(i);
-    this._edit((c) =>
-      changeEntry(c, 'appliances', 'cycles', i, (cycle) => ({
-        ...(leavesSensor ? withoutRunningStates(cycle) : cycle),
-        ...patch,
-      }))
-    );
-  }
-
-  private _addConsumable(): void {
-    this._edit((c) =>
-      addEntry(c, 'appliances', 'consumables', {
-        entity: '',
-        name: '',
-        ok_when: 'off',
-      })
-    );
-  }
-
-  private _removeConsumable(i: number): void {
-    this._edit((c) => removeEntry(c, 'appliances', 'consumables', i));
-  }
-
-  private _updateConsumable(
-    i: number,
-    patch: Partial<BridgeConsumableEntry>
-  ): void {
-    this._edit((c) => patchEntry(c, 'appliances', 'consumables', i, patch));
   }
 
   // ── Section enable / disable ────────────────────────────────────────────────

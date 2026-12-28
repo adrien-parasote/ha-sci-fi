@@ -82,6 +82,7 @@ For entities to appear automatically in the card, they must:
 | `_fetchHistoryLogs()` | Fetches 7-day history via `history/history_during_period`, falls back to logbook |
 | `_syncLogs()` | Manual refresh trigger |
 | `_renderHistoryLogs(entityIds: string[])` | Hands the history, the active filter and the entity IDs of one accordion to `renderWaterLog` (`water-log.ts`), which renders the log console |
+| `renderEntityRow(view)` (`water-entity-row.ts`) | Renders one entity: its value, its list or its toggle. A control hands the service it asks for (`toggleRequest`, `selectRequest`) to the card, which calls it and shows how it ended |
 | `_renderFloorInfo(floor)` | Renders floor name bar + sync button |
 | `_renderEntitiesGrouped(entities)` | Groups entities by device_id, renders one accordion per group |
 | `findWaterEntities(hass, config)` (`water-selection.ts`) | Returns the enabled, not ignored entities that carry the label, by themselves or through their device |
@@ -156,19 +157,19 @@ N/A — this card renders UI only; it does not publish events or data consumed b
 |---|---|---|
 | TC-WATER-U-001 ⬜ | Unit | Card renders with no floors gracefully |
 | TC-WATER-U-002 ⬜ | Unit | Floor selection updates displayed entities and clears logs |
-| TC-WATER-U-003 | Unit | `_toggleEntity` asks HA to flip a switch: called with `true` (the switch is on) it calls `callService('switch', 'turn_off', { entity_id })`, called with `false` (off) `callService('switch', 'turn_on', { entity_id })`; the entity state itself is not read back |
+| TC-WATER-U-003 | Unit | The toggle of a row asks HA to flip a switch: on a switch that is on it calls `callService('switch', 'turn_off', { entity_id })`, on one that is off `callService('switch', 'turn_on', { entity_id })`; the entity state itself is not read back |
 | TC-WATER-U-004 ⬜ | Unit | Dynamic labels filter correctly |
 | TC-WATER-U-005 ⬜ | Unit | Sensor values display correctly with units |
 | TC-WATER-U-006 | Unit | `_expandedMap` tracks each accordion independently |
 | TC-WATER-U-007 ⬜ | Unit | `_renderHistoryLogs` filters rawLogs by provided entity IDs (no test of the card's suite calls it; the render filter is asserted under TC-WATER-HISTORY-U-003 and `-008` of [water_history.md](./water_history.md)) |
 | TC-WATER-U-008 | Unit | Sync button triggers `_fetchHistoryLogs` |
 | TC-WATER-U-009 | Unit | `getCardSize()` returns 7 once `setConfig` has received the stub config |
-| TC-WATER-U-010 | Unit | `_getStateLabel(true)` and `_getStateLabel(false)` each return a non-empty string, and the two differ |
-| TC-WATER-U-011 | Unit | `_toggleEntity` on a `sensor` entity (a domain with no turn_on/turn_off service of its own) calls `callService('homeassistant', 'turn_on', { entity_id })` |
-| TC-WATER-U-012 | Unit | `_toggleEntity` with `callService` rejecting `Error('toggle failed')` calls the toast `addMessage('toggle failed', true)` |
-| TC-WATER-U-013 | Unit | `_changeSelectEntity` on a `select` entity calls `callService('select', 'select_option', { entity_id, option })` with the option taken from the event target value |
-| TC-WATER-U-014 | Unit | `_changeSelectEntity` on an `input_select` entity calls `callService('input_select', 'select_option', { entity_id, option })` |
-| TC-WATER-U-015 | Unit | `_changeSelectEntity` with `callService` rejecting `Error('select failed')` calls the toast `addMessage('select failed', true)` |
+| TC-WATER-U-010 | Unit | `stateLabel(true)` and `stateLabel(false)` each return a non-empty string, and the two differ |
+| TC-WATER-U-011 | Unit | `toggleRequest` on a `sensor` entity (a domain with no turn_on/turn_off service of its own) asks for the service `homeassistant.turn_on` with `{ entity_id }` |
+| TC-WATER-U-012 | Unit | The toggle of a row with `callService` rejecting `Error('toggle failed')` calls the toast `addMessage('toggle failed', true)` |
+| TC-WATER-U-013 | Unit | The list of a `select` entity calls `callService('select', 'select_option', { entity_id, option })` with the option taken from the event target value |
+| TC-WATER-U-014 | Unit | `selectRequest` on an `input_select` entity asks for the service `input_select.select_option` with `{ entity_id, option }` |
+| TC-WATER-U-015 | Unit | The list of a `select` entity with `callService` rejecting `Error('select failed')` calls the toast `addMessage('select failed', true)` |
 | TC-WATER-U-016 | Unit | When a `sf-toggle-switch` is rendered, a `sf-toggle-change` event dispatched on it calls `callService` (the test asserts nothing when no toggle is rendered) |
 | TC-WATER-U-017 | Unit | An entity carrying a `device_id` renders at least one `sf-editor-accordion`; the test checks neither which group it is nor the device name |
 | TC-WATER-U-018 | Unit | A `select` entity in state `unavailable` renders a `select.sf-select` element whose `disabled` is true |

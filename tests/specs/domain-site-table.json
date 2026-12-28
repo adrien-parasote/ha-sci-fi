@@ -123,19 +123,26 @@
       "VACUUM": 2
     },
     "src/cards/water/sci-fi-water-management.ts": {
-      "AUTOMATION": 2,
+      "AUTOMATION": 1,
       "BINARY_SENSOR": 1,
-      "HOMEASSISTANT": 1,
-      "INPUT_BOOLEAN": 2,
-      "INPUT_SELECT": 2,
-      "NUMBER": 1,
-      "SELECT": 2,
-      "SENSOR": 2,
-      "SWITCH": 2,
-      "VALVE": 2
+      "INPUT_BOOLEAN": 1,
+      "SENSOR": 1,
+      "SWITCH": 1,
+      "VALVE": 1
     },
     "src/cards/water/water-control.ts": {
       "VALVE": 2
+    },
+    "src/cards/water/water-entity-row.ts": {
+      "AUTOMATION": 1,
+      "HOMEASSISTANT": 1,
+      "INPUT_BOOLEAN": 1,
+      "INPUT_SELECT": 2,
+      "NUMBER": 1,
+      "SELECT": 2,
+      "SENSOR": 1,
+      "SWITCH": 1,
+      "VALVE": 1
     },
     "src/cards/water/water-log.ts": {
       "BINARY_SENSOR": 1,

@@ -17,7 +17,8 @@ import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
 import {callWS} from '../../utils/ws.js';
 import {waterStyles} from './styles.js';
-import {isEntityActive, toggleService} from './water-control.js';
+import {isEntityActive} from './water-control.js';
+import {type ServiceRequest, renderEntityRow} from './water-entity-row.js';
 import type {RuntimeLog} from './water-history.js';
 import {type LogFilter, renderWaterLog} from './water-log.js';
 import {
@@ -532,7 +533,13 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
           ${repeat(
             groupEntities,
             (e) => e.entity_id,
-            (e) => this._renderEntityRow(e)
+            (e) =>
+              renderEntityRow({
+                hass: this.hass,
+                entityId: e.entity_id,
+                defaultIcon: this.config.default_icon,
+                onRequest: (request) => this._request(request),
+              })
           )}
           ${isExpanded ? this._renderHistoryLogs(groupEntityIds) : nothing}
         </sf-editor-accordion>
@@ -542,109 +549,8 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     return html`${groups}`;
   }
 
-  private _renderEntityRow(entityEntry: HassEntityEntry): TemplateResult {
-    const stateObj = this.hass.states[entityEntry.entity_id];
-    const isOn = isEntityActive(entityEntry.entity_id, stateObj?.state);
-    const domain = entityEntry.entity_id.split('.')[0] as string;
-    const isSensor = domain === DOMAIN.SENSOR || domain === DOMAIN.NUMBER;
-    const isSelect = domain === DOMAIN.SELECT;
-    const name = stateObj?.attributes?.friendly_name || entityEntry.entity_id;
-
-    // Formatting sensor values
-    let stateDisplay = stateObj?.state || msg('Unknown');
-    if (isSensor && stateObj?.attributes?.unit_of_measurement) {
-      stateDisplay += String(stateObj.attributes.unit_of_measurement);
-    }
-
-    return html`
-      <div class="entity-row ${isOn || isSensor || isSelect ? '' : 'row-off'}">
-        <div class="entity-info">
-          ${
-            stateObj
-              ? html`<ha-state-icon .hass="${this.hass}" .stateObj="${stateObj}"></ha-state-icon>`
-              : html`<sf-icon .icon="${this.config.default_icon || 'mdi:water'}"></sf-icon>`
-          }
-          <div class="entity-text">
-            <span class="entity-name">${name}</span>
-            <span class="entity-domain">${domain.toUpperCase()}</span>
-          </div>
-        </div>
-        
-        <div class="entity-controls">
-          ${
-            isSensor
-              ? html`
-            <span class="entity-state">${stateDisplay}</span>
-          `
-              : isSelect
-                ? html`
-            <select class="sf-select" @change="${(e: Event) => this._changeSelectEntity(entityEntry.entity_id, e)}" ?disabled="${!stateObj || stateObj.state === 'unavailable'}">
-              ${
-                !stateObj || stateObj.state === 'unavailable'
-                  ? html`<option value="">${msg('Unavailable')}</option>`
-                  : Array.isArray(stateObj.attributes?.options)
-                    ? html`
-                      ${stateObj.state === 'unknown' ? html`<option value="" disabled selected>${msg('Select...')}</option>` : ''}
-                      ${stateObj.attributes.options.map(
-                        (opt: string) => html`
-                        <option value="${opt}" ?selected="${opt === stateObj.state}">${opt}</option>
-                      `
-                      )}
-                    `
-                    : html`<option value="">${msg('Unknown')}</option>`
-              }
-            </select>
-          `
-                : html`
-            <span class="entity-state ${isOn ? 'state-active' : ''}">${this._getStateLabel(isOn)}</span>
-            <sf-toggle-switch
-              .checked="${isOn}"
-              @sf-toggle-change="${() => this._toggleEntity(entityEntry.entity_id, isOn, domain)}"
-            ></sf-toggle-switch>
-          `
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  private _getStateLabel(isOn: boolean): string {
-    return [msg('OFF'), msg('ACTIVE')][isOn ? 1 : 0] as string;
-  }
-
-  private _toggleEntity(entityId: string, isOn: boolean, domain: string): void {
-    const serviceDomain = new Set<string>([
-      DOMAIN.SWITCH,
-      DOMAIN.VALVE,
-      DOMAIN.AUTOMATION,
-      DOMAIN.INPUT_BOOLEAN,
-    ]).has(domain)
-      ? domain
-      : DOMAIN.HOMEASSISTANT;
-
-    const toastText = [msg('Turned on'), msg('Turned off')][
-      isOn ? 1 : 0
-    ] as string;
-    void this._callService(
-      serviceDomain,
-      toggleService(domain, isOn),
-      {entity_id: entityId},
-      toastText
-    );
-  }
-
-  private _changeSelectEntity(entityId: string, e: Event): void {
-    const target = e.target as HTMLSelectElement;
-    if (!target) return;
-    const domain = entityId.split('.')[0];
-    const serviceDomain =
-      domain === DOMAIN.INPUT_SELECT ? DOMAIN.INPUT_SELECT : DOMAIN.SELECT;
-    void this._callService(
-      serviceDomain,
-      'select_option',
-      {entity_id: entityId, option: target.value},
-      msg('Option changed')
-    );
+  private _request({domain, service, data, success}: ServiceRequest): void {
+    void this._callService(domain, service, data, success);
   }
 
   static getConfigElement(): HTMLElement {

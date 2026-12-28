@@ -217,7 +217,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<'D12', [string, string[]]> = {
-  D12: ['_historyOffline = true', ['244']],
+  D12: ['_historyOffline = true', ['245']],
 };
 
 const checkU04 = (doc: string, src: Sources): Fails => {
@@ -493,10 +493,10 @@ describe('water_history.md aligned on water.md and the code', () => {
       }
     }
     expect(
-      checkU04(mutant(DOC, '(`:244`)', '(`:999`)'), SRC).length
+      checkU04(mutant(DOC, '(`:245`)', '(`:999`)'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '(`:244`)', '(`:2440`)'), SRC).length
+      checkU04(mutant(DOC, '(`:245`)', '(`:2450`)'), SRC).length
     ).toBeGreaterThan(0);
     // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
     expect(

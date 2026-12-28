@@ -5,6 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../src/sci-fi.js';
 
+import {toggleRequest} from '../../src/cards/water/water-entity-row.js';
 import {setLocale} from '../../src/locales/localization.js';
 import {errorMessage} from '../../src/utils/error-message.js';
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
@@ -43,7 +44,7 @@ const ACTIONS: Array<[string, Record<string, unknown>, (el: any) => void]> = [
   [
     'sci-fi-water-management',
     {},
-    (el) => el._toggleEntity('switch.a', true, 'switch'),
+    (el) => el._request(toggleRequest('switch.a', true)),
   ],
 ];
 const STATES = {
@@ -136,7 +137,7 @@ describe('service calls of the cards', () => {
       {},
       vi.fn().mockResolvedValue({})
     );
-    el._toggleEntity('switch.a', isOn, 'switch');
+    el._request(toggleRequest('switch.a', isOn));
     await settle();
     expect(addMessage.mock.calls).toEqual([[text, false]]);
   });

@@ -5,6 +5,11 @@ import '../../../src/cards/water/sci-fi-water-management.js';
 
 import {SciFiWaterManagementCard} from '../../../src/cards/water/sci-fi-water-management.js';
 import {
+  selectRequest,
+  stateLabel,
+  toggleRequest,
+} from '../../../src/cards/water/water-entity-row.js';
+import {
   makeMockArea,
   makeMockEntity,
   makeMockEntityEntry,
@@ -20,6 +25,17 @@ if (!customElements.get('sf-toast')) {
     }
   );
 }
+
+const flip = (el: HTMLElement): void => {
+  el.shadowRoot!.querySelector('sf-toggle-switch')!.dispatchEvent(
+    new CustomEvent('sf-toggle-change')
+  );
+};
+const choose = (el: HTMLElement, option: string): void => {
+  const list = el.shadowRoot!.querySelector('select')!;
+  list.value = option;
+  list.dispatchEvent(new Event('change'));
+};
 
 describe('sci-fi-water-management', () => {
   it('provides getConfigElement', () => {
@@ -203,7 +219,10 @@ describe('sci-fi-water-management', () => {
         [entityId]: makeMockEntity({
           entity_id: entityId,
           state,
-          attributes: {friendly_name: 'Test Entity'},
+          attributes: {
+            friendly_name: 'Test Entity',
+            options: ['mode1', 'mode2'],
+          },
         }),
       },
     });
@@ -216,18 +235,16 @@ describe('sci-fi-water-management', () => {
     expect(el.getCardSize()).to.equal(7);
   });
 
-  it('TC-WATER-U-010: _getStateLabel returns truthy strings for on and off', () => {
-    const el = document.createElement('sci-fi-water-management') as any;
-    (el as any).setConfig(SciFiWaterManagementCard.getStubConfig());
-    const labelOn = el._getStateLabel(true);
-    const labelOff = el._getStateLabel(false);
+  it('TC-WATER-U-010: stateLabel returns truthy strings for on and off', () => {
+    const labelOn = stateLabel(true);
+    const labelOff = stateLabel(false);
     expect(labelOn).toBeTruthy();
     expect(typeof labelOn).toBe('string');
     expect(labelOff).toBeTruthy();
     expect(labelOn).not.to.equal(labelOff);
   });
 
-  it('TC-WATER-U-003: _toggleEntity calls callService turn_off when entity is on', async () => {
+  it('TC-WATER-U-003: the toggle calls callService turn_off when entity is on', async () => {
     const callService = vi.fn(() => Promise.resolve({} as any));
     const el = document.createElement('sci-fi-water-management') as any;
     (el as any).setConfig({
@@ -238,7 +255,7 @@ describe('sci-fi-water-management', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    el._toggleEntity('switch.valve', true, 'switch');
+    flip(el);
     await new Promise((r) => setTimeout(r, 0));
 
     expect(callService).toHaveBeenCalledWith('switch', 'turn_off', {
@@ -246,7 +263,7 @@ describe('sci-fi-water-management', () => {
     });
   });
 
-  it('TC-WATER-U-003: _toggleEntity calls callService turn_on when entity is off', async () => {
+  it('TC-WATER-U-003: the toggle calls callService turn_on when entity is off', async () => {
     const callService = vi.fn(() => Promise.resolve({} as any));
     const el = document.createElement('sci-fi-water-management') as any;
     (el as any).setConfig({
@@ -257,7 +274,7 @@ describe('sci-fi-water-management', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    el._toggleEntity('switch.valve', false, 'switch');
+    flip(el);
     await new Promise((r) => setTimeout(r, 0));
 
     expect(callService).toHaveBeenCalledWith('switch', 'turn_on', {
@@ -265,26 +282,15 @@ describe('sci-fi-water-management', () => {
     });
   });
 
-  it('TC-WATER-U-011: _toggleEntity uses homeassistant domain for unknown domains', async () => {
-    const callService = vi.fn(() => Promise.resolve({} as any));
-    const el = document.createElement('sci-fi-water-management') as any;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-water-management',
-      filter_label: 'water',
-    });
-    el.hass = {...makeWaterHass('sensor.leak', 'off', 'sensor'), callService};
-    document.body.appendChild(el);
-    await el.updateComplete;
-
-    el._toggleEntity('sensor.leak', false, 'sensor');
-    await new Promise((r) => setTimeout(r, 0));
-
-    expect(callService).toHaveBeenCalledWith('homeassistant', 'turn_on', {
-      entity_id: 'sensor.leak',
+  it('TC-WATER-U-011: toggleRequest uses homeassistant domain for unknown domains', () => {
+    expect(toggleRequest('sensor.leak', false)).toMatchObject({
+      domain: 'homeassistant',
+      service: 'turn_on',
+      data: {entity_id: 'sensor.leak'},
     });
   });
 
-  it('TC-WATER-U-012: _toggleEntity shows error toast on callService reject', async () => {
+  it('TC-WATER-U-012: the toggle shows error toast on callService reject', async () => {
     const callService = vi.fn(() => Promise.reject(new Error('toggle failed')));
     const el = document.createElement('sci-fi-water-management') as any;
     (el as any).setConfig({
@@ -299,13 +305,13 @@ describe('sci-fi-water-management', () => {
     if (!toast.addMessage) toast.addMessage = () => {};
     const addMessageSpy = vi.spyOn(toast, 'addMessage');
 
-    el._toggleEntity('switch.valve', true, 'switch');
+    flip(el);
     await new Promise((r) => setTimeout(r, 0));
 
     expect(addMessageSpy).toHaveBeenCalledWith('toggle failed', true);
   });
 
-  it('TC-WATER-U-013: _changeSelectEntity calls callService select_option for select domain', async () => {
+  it('TC-WATER-U-013: the list calls callService select_option for select domain', async () => {
     const callService = vi.fn(() => Promise.resolve({} as any));
     const el = document.createElement('sci-fi-water-management') as any;
     (el as any).setConfig({
@@ -316,8 +322,7 @@ describe('sci-fi-water-management', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const fakeEvent = {target: {value: 'mode2'}} as unknown as Event;
-    el._changeSelectEntity('select.mode', fakeEvent);
+    choose(el, 'mode2');
     await new Promise((r) => setTimeout(r, 0));
 
     expect(callService).toHaveBeenCalledWith('select', 'select_option', {
@@ -326,31 +331,15 @@ describe('sci-fi-water-management', () => {
     });
   });
 
-  it('TC-WATER-U-014: _changeSelectEntity calls input_select domain for input_select entities', async () => {
-    const callService = vi.fn(() => Promise.resolve({} as any));
-    const el = document.createElement('sci-fi-water-management') as any;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-water-management',
-      filter_label: 'water',
-    });
-    el.hass = {
-      ...makeWaterHass('input_select.mode', 'opt1', 'input_select'),
-      callService,
-    };
-    document.body.appendChild(el);
-    await el.updateComplete;
-
-    const fakeEvent = {target: {value: 'opt2'}} as unknown as Event;
-    el._changeSelectEntity('input_select.mode', fakeEvent);
-    await new Promise((r) => setTimeout(r, 0));
-
-    expect(callService).toHaveBeenCalledWith('input_select', 'select_option', {
-      entity_id: 'input_select.mode',
-      option: 'opt2',
+  it('TC-WATER-U-014: selectRequest uses input_select domain for input_select entities', () => {
+    expect(selectRequest('input_select.mode', 'opt2')).toMatchObject({
+      domain: 'input_select',
+      service: 'select_option',
+      data: {entity_id: 'input_select.mode', option: 'opt2'},
     });
   });
 
-  it('TC-WATER-U-015: _changeSelectEntity shows error toast on reject', async () => {
+  it('TC-WATER-U-015: the list shows error toast on reject', async () => {
     const callService = vi.fn(() => Promise.reject(new Error('select failed')));
     const el = document.createElement('sci-fi-water-management') as any;
     (el as any).setConfig({
@@ -365,14 +354,13 @@ describe('sci-fi-water-management', () => {
     if (!toast.addMessage) toast.addMessage = () => {};
     const addMessageSpy = vi.spyOn(toast, 'addMessage');
 
-    const fakeEvent = {target: {value: 'mode2'}} as unknown as Event;
-    el._changeSelectEntity('select.mode', fakeEvent);
+    choose(el, 'mode2');
     await new Promise((r) => setTimeout(r, 0));
 
     expect(addMessageSpy).toHaveBeenCalledWith('select failed', true);
   });
 
-  it('TC-WATER-U-016: sf-toggle-change event on rendered toggle calls _toggleEntity', async () => {
+  it('TC-WATER-U-016: sf-toggle-change event on rendered toggle calls the service', async () => {
     const callService = vi.fn(() => Promise.resolve({} as any));
     const el = document.createElement(
       'sci-fi-water-management'

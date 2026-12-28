@@ -20,7 +20,6 @@ import {SciFiBaseEditor} from '../../utils/base-editor.js';
 import {withKey} from '../../utils/with-key.js';
 import type {
   BridgeActionItem,
-  BridgeAutomationEntry,
   BridgeConsumableEntry,
   BridgeCycleEntry,
   BridgePersonEntry,
@@ -39,6 +38,7 @@ import '../../components/buttons/sf-button.js';
 
 import {DOMAIN, type Domain} from '../../types/domains.js';
 import {renderAccessSection} from './editor/access.js';
+import {renderAutomationsSection} from './editor/automations.js';
 import {
   type SectionKey,
   addEntry,
@@ -165,7 +165,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         ${this._renderCrewSection()}
         ${this._renderAlertsSection()}
         ${renderAccessSection(ctx)}
-        ${this._renderAutomationsSection()}
+        ${renderAutomationsSection(ctx)}
         ${this._renderAppliancesSection()}
         ${renderStoveSection(ctx)}
         ${renderVehicleSection(ctx)}
@@ -376,117 +376,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
 
   private _updateToggle(i: number, patch: Partial<BridgeToggleEntry>): void {
     this._edit((c) => patchEntry(c, 'alerts', 'toggles', i, patch));
-  }
-
-  // ── AUTOMATIONS ─────────────────────────────────────────────────────────────
-
-  private _renderAutomationsSection(): TemplateResult {
-    const automations = this._config.automations;
-    const enabled = !!automations;
-    const allEntities = this._entitiesByDomain(
-      DOMAIN.AUTOMATION,
-      DOMAIN.INPUT_NUMBER,
-      DOMAIN.SWITCH,
-      DOMAIN.INPUT_BOOLEAN,
-      DOMAIN.NUMBER
-    );
-    const typeItems = ['toggle', 'slider'];
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-automations')}" icon="mdi:robot" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && automations
-              ? html`
-            ${this._renderSectionIcon('automations', automations.icon, 'mdi:robot')}
-
-            ${(automations.items ?? []).map(
-              (item, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-entity-id')}"
-                  required
-                  .value="${item.entity ?? ''}"
-                  .items="${allEntities}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input
-                    .label="${this.getLabel('input-name')}"
-                    .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {name: e.detail.value})}"
-                  ></sf-editor-input>
-                  <sf-editor-dropdown-icon
-                    .label="${this.getLabel('input-icon-optional')}"
-                    .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {icon: e.detail.value || undefined})}"
-                  ></sf-editor-dropdown-icon>
-                </div>
-                <sf-editor-dropdown
-                  .label="${this.getLabel('input-type')}"
-                  required
-                  .value="${item.type ?? ''}"
-                  .items="${typeItems}"
-                  disabled-filter
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {type: e.detail.value as 'toggle' | 'slider'})}"
-                ></sf-editor-dropdown>
-                ${
-                  item.type === 'slider'
-                    ? html`
-                  <div class="field-row">
-                    <sf-editor-input type="number" .label="${this.getLabel('input-min')}" .value="${String(item.min ?? 0)}"
-                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {min: parseFloat(e.detail.value)})}">
-                    </sf-editor-input>
-                    <sf-editor-input type="number" .label="${this.getLabel('input-max')}" .value="${String(item.max ?? 100)}"
-                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {max: parseFloat(e.detail.value)})}">
-                    </sf-editor-input>
-                    <sf-editor-input type="number" .label="${this.getLabel('input-step')}" .value="${String(item.step ?? 1)}"
-                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {step: parseFloat(e.detail.value)})}">
-                    </sf-editor-input>
-                    <sf-editor-input .label="${this.getLabel('input-unit')}" .value="${item.unit ?? ''}"
-                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, {unit: e.detail.value || undefined})}">
-                    </sf-editor-input>
-                  </div>
-                `
-                    : nothing
-                }
-                <button class="btn-delete" @click="${() => this._removeAutoItem(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
-            )}
-            <div class="btn-row">
-              <button class="btn-add" @click="${this._addAutoItem}">+ ${this.getLabel('section-title-automations')}</button>
-              <button class="btn-action" @click="${() => this._disableSection('automations')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('automations', {items: []})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  private _addAutoItem(): void {
-    this._edit((c) =>
-      addEntry(c, 'automations', 'items', {
-        entity: '',
-        name: '',
-        type: 'toggle',
-      })
-    );
-  }
-
-  private _removeAutoItem(i: number): void {
-    this._edit((c) => removeEntry(c, 'automations', 'items', i));
-  }
-
-  private _updateAutoItem(
-    i: number,
-    patch: Partial<BridgeAutomationEntry>
-  ): void {
-    this._edit((c) => patchEntry(c, 'automations', 'items', i, patch));
   }
 
   // ── APPLIANCES ──────────────────────────────────────────────────────────────

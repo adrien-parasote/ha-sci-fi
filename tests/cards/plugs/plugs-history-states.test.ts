@@ -308,15 +308,19 @@ describe('sci-fi-plugs — power history states', () => {
     expect(q(card, '.history-error')).to.exist;
   });
 
-  it('TC-PHS-U-12 — _withTimeout resolves in budget, rejects with timeout after it', async () => {
-    const card = await mount([NO_POWER], vi.fn());
-    await expect(
-      (card as any)._withTimeout(Promise.resolve(1), 2000)
-    ).resolves.to.equal(1);
-    const late = (card as any)._withTimeout(never(), 2000);
-    const settled = late.catch((e: unknown) => e);
+  it('TC-PHS-U-12 — a request settles in budget, or ends with timeout after it', async () => {
+    const callApi = vi
+      .fn()
+      .mockResolvedValueOnce([points(1)])
+      .mockReturnValue(never());
+    const card = await mount([TV, LAMP], callApi);
+    expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
+    await select(card, 1);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(await settled).toMatchObject({reason: 'timeout'});
+    expect(attempt(card, 'sensor.lamp_power')).toMatchObject({
+      status: 'error',
+      reason: 'timeout',
+    });
   });
 
   it('TC-PHS-U-13 — fr.xlf carries the three new targets', () => {
@@ -500,33 +504,28 @@ describe('sci-fi-plugs — power history states', () => {
     expect(src).not.to.include('fetchedAt');
   });
 
-  it('TC-PHS-U-26 — _withTimeout is (promise, ms); timers live in a Set cleared on disconnect', async () => {
-    const card = await mount([TV], vi.fn(never));
-    expect((card as any)._withTimeout.length).to.equal(2);
-    const timers = (card as any)._historyTimers;
-    expect(timers).toBeInstanceOf(Set);
-    expect(timers.size).to.equal(1);
+  it('TC-PHS-U-26 — one timer per pending request, none once disconnected', async () => {
+    const card = await mount([TV, LAMP], vi.fn(never));
+    expect(vi.getTimerCount()).to.equal(1);
+    await select(card, 1);
+    expect(vi.getTimerCount()).to.equal(2);
     card.remove();
-    expect(timers.size).to.equal(0);
+    expect(vi.getTimerCount()).to.equal(0);
   });
 
   it("TC-PHS-U-27 — a config edit leaves a dropped plug's budget running to its end", async () => {
-    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     const callApi = vi.fn((_m: string, path: string) =>
       path.includes('sensor.tv_power') ? never() : Promise.resolve([points(2)])
     );
     const card = await mount([TV, LAMP], callApi);
-    const timers = (card as any)._historyTimers as Set<unknown>;
-    expect(timers.size).to.equal(1);
-    const [tvTimer] = [...timers];
-    clearSpy.mockClear();
+    expect(vi.getTimerCount()).to.equal(1);
     (card as any).setConfig(CONFIG([LAMP]));
     await flush(card);
-    expect(clearSpy.mock.calls.map((c) => c[0])).not.to.include(tvTimer);
-    expect(timers.has(tvTimer)).to.be.true;
+    expect(attempt(card, 'sensor.lamp_power').status).to.equal('loaded');
+    expect(vi.getTimerCount(), 'the budget of the TV').to.equal(1);
     await vi.advanceTimersByTimeAsync(2000);
     await flush(card);
-    expect(timers.has(tvTimer)).to.be.false;
+    expect(vi.getTimerCount()).to.equal(0);
     expect((card as any)._historyAttempts.has('sensor.tv_power')).to.be.false;
   });
 

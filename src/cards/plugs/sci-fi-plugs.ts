@@ -7,7 +7,7 @@
  * CSS selectors required by tests: .header, .header .title, .content, .footer, .image, .sensors .sensor
  */
 import {msg} from '@lit/localize';
-import Chart, {type ChartDataset} from 'chart.js/auto';
+import Chart from 'chart.js/auto';
 import {type TemplateResult, html, nothing} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
@@ -26,12 +26,17 @@ import {
 } from './plug-header.js';
 import {renderPlugSensors} from './plug-sensors.js';
 import {
-  CHART_BG_COLOR,
-  CHART_BORDER_COLOR,
   HASS_PLUG_SERVICE,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
 } from './plug_const.js';
+import {
+  type HistoryAttempt,
+  type HistoryAttempts,
+  type PowerDataset,
+  PowerHistory,
+  powerEntityId,
+} from './power-history.js';
 import {plugStyles} from './styles.js';
 
 import '../../components/sf-icon/sf-icon.js';
@@ -39,58 +44,6 @@ import '../../components/buttons/sf-button.js';
 import '../../components/sf-toast.js';
 
 const TAG = 'sci-fi-plugs';
-
-/** F-PLG-D04: the power chart shows the last 24 hours. */
-const HISTORY_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-/** plugs-history-states FR-5: strict budget of one history request. */
-const HISTORY_BUDGET_MS = 2000;
-/** plugs-history-states FR-8: most recent points kept per record. */
-const HISTORY_MAX_POINTS = 5000;
-
-/**
- * plugs-history-states FR-1: one attempt per plug, keyed by its power entity
- * id. A key absent from the map means "never attempted".
- */
-type HistoryStatus = 'loading' | 'loaded' | 'empty' | 'error';
-/** The power bars. `fill` and `tension` are options of a line, which the bar type does not declare. */
-type PowerDataset = ChartDataset<'bar', number[]> & {
-  fill: boolean;
-  tension: number;
-};
-
-interface HistoryAttempt {
-  status: HistoryStatus;
-  token: number;
-  datasets: PowerDataset[];
-  labels: string[];
-  reason?: 'timeout' | 'request';
-}
-
-interface HistoryPoint {
-  last_changed: string;
-  state: string;
-}
-
-/** The rejection `_withTimeout` raises when the budget expires first. */
-class HistoryTimeoutError extends Error {
-  readonly reason = 'timeout' as const;
-  constructor() {
-    super('history request timed out');
-  }
-}
-
-/** FR-8: an object with a finite numeric state and a parseable timestamp (B-8). */
-function isHistoryPoint(el: unknown): el is HistoryPoint {
-  if (typeof el !== 'object' || el === null) return false;
-  const {state, last_changed} = el as Record<string, unknown>;
-  return (
-    typeof state === 'string' &&
-    Number.isFinite(parseFloat(state)) &&
-    typeof last_changed === 'string' &&
-    !Number.isNaN(Date.parse(last_changed))
-  );
-}
 
 @customElement(TAG)
 export class SciFiPlugsCard extends SciFiBaseCard {
@@ -129,19 +82,19 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   @state() private _selected_plug_id: number = 0;
 
   /** FR-1: replaced by a new Map on every change, so Lit re-renders the section. */
-  @state() private _historyAttempts: Map<string, HistoryAttempt> = new Map();
+  @state() private _historyAttempts: HistoryAttempts = new Map();
+
+  private readonly _history = new PowerHistory({
+    request: (path) => this.hass.callApi<unknown>('GET', path),
+    publish: (attempts) => {
+      this._historyAttempts = attempts;
+    },
+  });
 
   // Chart canvas — driven imperatively from updated(), not by the template.
   private _chart: Chart | null = null;
   /** The record the current `_chart` draws; a different record means redraw. */
   private _drawnAttempt: HistoryAttempt | null = null;
-  /** FR-9: last token issued; every attempt gets a new one. */
-  private _historyToken = 0;
-  /** FR-17: bumped on disconnect, so every in-flight answer becomes stale. */
-  private _cardGeneration = 0;
-  /** Pending budget timers; FR-17 clears them all on disconnect. */
-  private _historyTimers = new Set<ReturnType<typeof setTimeout>>();
-
   // ── Lifecycle ───────────────────────────────────────────────────────────────
 
   /**
@@ -185,7 +138,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     if (!this.hass) return;
     const attempt = this._historyAttempts.get(key);
     if (!attempt) {
-      this._startHistory(key);
+      this._history.start(key);
       return;
     }
     if (attempt.status !== 'loaded') {
@@ -203,11 +156,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   /** B-6: an answer lost while detached would leave a spinner forever; restart it. */
   override connectedCallback(): void {
     super.connectedCallback();
-    const kept = [...this._historyAttempts].filter(
-      ([, a]) => a.status !== 'loading'
-    );
-    if (kept.length !== this._historyAttempts.size)
-      this._historyAttempts = new Map(kept);
+    this._history.resume();
     // The chart went with the disconnection: updated() draws the loaded record again.
     this.requestUpdate();
   }
@@ -215,28 +164,24 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   /** FR-17: no timer or chart outlives the card, and no late answer writes anything. */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    for (const timer of this._historyTimers) clearTimeout(timer);
-    this._historyTimers.clear();
-    this._cardGeneration++;
+    this._history.stop();
     this._destroyChart();
   }
 
   /**
    * FR-11: a key no longer configured is dropped and the chart destroyed; a
-   * key still configured keeps its record as-is (B-5). A dropped key's pending
-   * request keeps its own budget: it settles within 2 s and the token check
-   * discards it. The selected index is clamped by willUpdate.
+   * key still configured keeps its record as-is (B-5). The selected index is
+   * clamped by willUpdate.
    */
   override setConfig(config: SciFiPlugsConfig): void {
     super.setConfig(config);
-    const keys = new Set(
-      (config.devices ?? [])
-        .map((d) => this._powerKey(d))
-        .filter((k): k is string => k !== undefined)
+    this._history.keep(
+      new Set(
+        (config.devices ?? [])
+          .map(powerEntityId)
+          .filter((k): k is string => k !== undefined)
+      )
     );
-    const kept = [...this._historyAttempts].filter(([key]) => keys.has(key));
-    if (kept.length !== this._historyAttempts.size)
-      this._historyAttempts = new Map(kept);
     this._destroyChart();
   }
 
@@ -365,7 +310,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    * loaded. `.chart-section` persists across states so it can hold focus (FR-16).
    */
   private _renderChartSection(device: SciFiPlugDevice): TemplateResult {
-    const key = this._powerKey(device);
+    const key = powerEntityId(device);
     const status = key ? this._historyAttempts.get(key)?.status : undefined;
     return html`
       <div class="chart-bottom chart-section" tabindex="-1">
@@ -393,31 +338,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
-  private _powerKey(device: SciFiPlugDevice | undefined): string | undefined {
-    return Object.entries(device?.sensors ?? {}).find(
-      ([, e]) => e.power === true
-    )?.[0];
-  }
-
   private _selectedPowerKey(): string | undefined {
-    return this._powerKey(this.config?.devices?.[this._selected_plug_id]);
-  }
-
-  private _setAttempt(key: string, attempt: HistoryAttempt): void {
-    this._historyAttempts = new Map(this._historyAttempts).set(key, attempt);
+    return powerEntityId(this.config?.devices?.[this._selected_plug_id]);
   }
 
   private _destroyChart(): void {
     this._chart?.destroy();
     this._chart = null;
     this._drawnAttempt = null;
-  }
-
-  /** FR-7: the new loading record is in place before any await. */
-  private _startHistory(key: string): void {
-    const token = ++this._historyToken;
-    this._setAttempt(key, {status: 'loading', token, datasets: [], labels: []});
-    void this._loadPowerChart(key, token, this._cardGeneration);
   }
 
   /**
@@ -427,151 +355,11 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _retryHistory = (): void => {
     const key = this._selectedPowerKey();
     if (!key || this._historyAttempts.get(key)?.status !== 'error') return;
-    this._startHistory(key);
+    this._history.start(key);
     (
       this.shadowRoot?.querySelector('.chart-section') as HTMLElement | null
     )?.focus();
   };
-
-  /**
-   * FR-9: the answer writes its record only while its token is the key's
-   * current one and the card was not disconnected since (FR-17). What it
-   * shows is rendered from the selected key's record, never from here.
-   */
-  private async _loadPowerChart(
-    key: string,
-    token: number,
-    generation: number
-  ): Promise<void> {
-    let attempt: HistoryAttempt;
-    try {
-      const path =
-        `history/period/${this._historyStart()}?minimal_response=true&no_attributes=true` +
-        `&significant_changes_only=false&filter_entity_id=${encodeURIComponent(key)}`;
-      // Ref: https://developers.home-assistant.io/docs/api/rest/ (GET /api/history/period/<timestamp>)
-      const request = new Promise<unknown>((resolve) =>
-        resolve(this.hass.callApi<unknown>('GET', path))
-      );
-      attempt = this._attemptFromAnswer(
-        await this._withTimeout(request, HISTORY_BUDGET_MS),
-        token
-      );
-    } catch (e) {
-      const reason = e instanceof HistoryTimeoutError ? 'timeout' : 'request';
-      attempt = {status: 'error', token, datasets: [], labels: [], reason};
-    }
-    if (
-      generation !== this._cardGeneration ||
-      this._historyAttempts.get(key)?.token !== token
-    )
-      return;
-    this._setAttempt(key, attempt);
-  }
-
-  /** FR-8: malformed → error; zero points → empty; else the latest 5000 points (B-7). */
-  private _attemptFromAnswer(data: unknown, token: number): HistoryAttempt {
-    if (!Array.isArray(data) || (data.length > 0 && !Array.isArray(data[0]))) {
-      return {
-        status: 'error',
-        token,
-        datasets: [],
-        labels: [],
-        reason: 'request',
-      };
-    }
-    const points = ((data[0] ?? []) as unknown[])
-      .filter(isHistoryPoint)
-      .slice(-HISTORY_MAX_POINTS);
-    if (points.length === 0)
-      return {status: 'empty', token, datasets: [], labels: []};
-    const history = this._parseHistory(points);
-    return {
-      status: 'loaded',
-      token,
-      datasets: this._buildChartDatasets(Object.values(history)),
-      labels: this._buildChartLabels(Object.keys(history)),
-    };
-  }
-
-  /**
-   * FR-5: races `promise` against `ms`; on expiry rejects with a
-   * HistoryTimeoutError (reason 'timeout'). The timer is cleared on settle,
-   * and held in `_historyTimers` so a disconnect can clear it (FR-17).
-   */
-  private _withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this._historyTimers.delete(timer);
-        reject(new HistoryTimeoutError());
-      }, ms);
-      this._historyTimers.add(timer);
-      const settle = (): void => {
-        clearTimeout(timer);
-        this._historyTimers.delete(timer);
-      };
-      promise.then(
-        (value) => {
-          settle();
-          resolve(value);
-        },
-        (error: unknown) => {
-          settle();
-          reject(error instanceof Error ? error : new Error(String(error)));
-        }
-      );
-    });
-  }
-
-  /** Buckets points by minute, keeping the highest value; non-points are dropped (FR-8). */
-  private _parseHistory(data: unknown[]): Record<string, number> {
-    const res: Record<string, number> = {};
-    for (const el of data.filter(isHistoryPoint)) {
-      const d = new Date(el.last_changed);
-      d.setSeconds(0);
-      d.setMilliseconds(0);
-      const value = parseFloat(parseFloat(el.state).toFixed(2));
-      const key = d.toISOString();
-      if (!(key in res) || value > res[key]!) res[key] = value;
-    }
-    return res;
-  }
-
-  private _buildChartDatasets(data: number[]): PowerDataset[] {
-    return [
-      {
-        data,
-        fill: true,
-        backgroundColor: CHART_BG_COLOR,
-        borderColor: CHART_BORDER_COLOR,
-        tension: 0.1,
-        borderWidth: 2,
-        borderRadius: 5,
-      },
-    ];
-  }
-
-  private _buildChartLabels(keys: string[]): string[] {
-    return keys.map((k) => {
-      const d = new Date(k);
-      if (d.getHours() === 0 && d.getMinutes() === 0)
-        return d.toLocaleDateString();
-      return (
-        d.toLocaleDateString() +
-        '-' +
-        d.toLocaleTimeString([], {timeStyle: 'short'})
-      );
-    });
-  }
-
-  /**
-   * F-PLG-D04 asks for the last 24 hours. A bare `YYYY-MM-DD` means midnight
-   * yesterday, so the window was 24 hours wide at midnight and 48 just before
-   * it — never the 24 rolling hours the chart claims to show. A full ISO
-   * timestamp pins the start exactly 24 hours back.
-   */
-  private _historyStart(): string {
-    return new Date(Date.now() - HISTORY_WINDOW_MS).toISOString();
-  }
 
   private _drawChart(datasets: PowerDataset[], labels: string[]): void {
     const container = this.shadowRoot?.querySelector('.chart-container');

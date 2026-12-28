@@ -14,7 +14,7 @@
 | F-PLG-D01 | Header: area icon + plug name + model/manufacturer subtitle | ✅ This spec § renderPlugHeader(hass, device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1305, TC-PLUGS-U-1306 |
 | F-PLG-D02 | Plug image zone: animated EU socket SVG (CSS-only) + status icon overlay + toggle on click | ✅ This spec § renderPlugImage(hass, device, onToggle) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1307, TC-PLUGS-U-1308 |
 | F-PLG-D03 | Sensor list: vertical list of icon + name + value (with LockSensor and SelectSensor variants) | ✅ This spec § renderPlugSensors(hass, device, actions) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1314 |
-| F-PLG-D04 | Power chart: Chart.js bar histogram of the last 24 hours of power history. The window start is a full ISO timestamp exactly 24 h back, never a bare `YYYY-MM-DD` — that reads as midnight yesterday and makes the window 24 to 48 h wide depending on the time of day. | ✅ This spec § Power chart — _loadPowerChart() | tests/cards/plugs/sci-fi-plugs.test.ts (« asks history for a rolling 24-hour window, not midnight yesterday », sans id) |
+| F-PLG-D04 | Power chart: Chart.js bar histogram of the last 24 hours of power history. The window start is a full ISO timestamp exactly 24 h back, never a bare `YYYY-MM-DD` — that reads as midnight yesterday and makes the window 24 to 48 h wide depending on the time of day. | ✅ This spec § Power chart — PowerHistory | tests/cards/plugs/sci-fi-plugs.test.ts (« asks history for a rolling 24-hour window, not midnight yesterday », sans id) |
 | F-PLG-D05 | Footer navigation: prev/next arrows + plug selector icons | ✅ This spec § _renderFooter() | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1309, TC-PLUGS-U-1310, TC-PLUGS-U-1311, TC-PLUGS-U-1312, TC-PLUGS-U-1313 |
 | F-PLG-D06 | Extract CSS into `styles.ts` (stove/vehicle pattern) | ✅ This spec § styles.ts | tests/cards/plugs/sci-fi-plugs.test.ts :: IT-PLUGS-I-1303 |
 | F-PLG-D07 | Toggle plug on/off via `switch.turn_on` / `switch.turn_off` service | ✅ This spec § Toggle action | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1308 |
@@ -58,6 +58,7 @@
 | `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts` |
 | `src/cards/plugs/plug-header.ts` | TS functions | This spec § renderPlugHeader, § renderPlugImage | `plugs/sci-fi-plugs.ts`, `plugs/plug-sensors.ts` |
 | `src/cards/plugs/plug-sensors.ts` | TS functions | This spec § renderPlugSensors | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/power-history.ts` | TS class and functions | [plugs-history-states/spec.md](../plugs-history-states/spec.md) § Declared types | `plugs/sci-fi-plugs.ts` |
 | Updated `sci-fi-plugs` card | Web Component | This spec § Full render | Lovelace via `getConfigElement()` (Spec 05) |
 
  ### Consumes
@@ -102,6 +103,7 @@ src/cards/plugs/
 ├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: chart + footer, service calls, assembly
 ├── src/cards/plugs/plug-header.ts              [NEW]    — header, plug image, name, icon and offline rule of a plug
 ├── src/cards/plugs/plug-sensors.ts             [NEW]    — sensor list: value, choice, lock
+├── src/cards/plugs/power-history.ts            [NEW]    — power history: request, 2 s budget, reading, one attempt per sensor
 ├── src/cards/plugs/styles.ts                   [NEW]    — extracted plug CSS (ported from main:src/cards/plugs/style.js)
 └── src/cards/plugs/plug_const.ts               [NEW]    — switch service constants (ported from main:src/helpers/entities/plug/plug_const.js)
 
@@ -393,9 +395,14 @@ import {
   HASS_PLUG_SERVICE,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
-  CHART_BG_COLOR,
-  CHART_BORDER_COLOR,
 } from './plug_const.js';
+import {
+  type HistoryAttempt,
+  type HistoryAttempts,
+  type PowerDataset,
+  PowerHistory,
+  powerEntityId,
+} from './power-history.js';
 
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
@@ -414,7 +421,7 @@ static override styles = [sciFiCommonStyles, plugStyles];
 declare config: SciFiPlugsConfig;
 
 @state() private _selected_plug_id: number = 0;
-@state() private _historyAttempts: Map<string, HistoryAttempt> = new Map();
+@state() private _historyAttempts: HistoryAttempts = new Map(); // published by PowerHistory
 private _chart: Chart | null = null;
 ```
 
@@ -471,7 +478,6 @@ renderPlugHeader(hass: HomeAssistantExt, device: SciFiPlugDevice): TemplateResul
 
 ```ts
 private _renderContent(device: SciFiPlugDevice): TemplateResult {
-  // Chart loading is moved to the updated() lifecycle method to ensure DOM is painted.
   return html`
     <div class="content">
       <div class="info">
@@ -486,24 +492,9 @@ private _renderContent(device: SciFiPlugDevice): TemplateResult {
     </div>
   `;
 }
-
-protected override updated(changedProperties: Map<string | number | symbol, unknown>): void {
-  super.updated(changedProperties);
-  
-  // Re-load chart when plug changes or card initializes.
-  // Note: we don't trigger chart load on every hass update to avoid spamming the history API,
-  // we only load when switching plugs.
-  if (changedProperties.has('_selected_plug_id') || (!this._chart && changedProperties.has('hass'))) {
-    const device = this.config.devices?.[this._selected_plug_id];
-    if (!device) return;
-    const powerEntry = Object.entries(device.sensors ?? {}).find(([, e]) => e.power === true);
-    if (powerEntry) {
-      void this._loadPowerChart(device, powerEntry[0]);
-    }
-  }
-}
-
 ```
+
+The history is asked for in `updated()`, once the DOM is painted: when, and when not, is in [plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-2 and FR-3.
 
 ### renderPlugImage(hass, device, onToggle)
 
@@ -615,7 +606,9 @@ private _toggle(device: SciFiPlugDevice): void {
 }
 ```
 
-### Power chart — _loadPowerChart()
+### Power chart — PowerHistory
+
+**File:** `src/cards/plugs/power-history.ts`
 
 Loading, error, empty and loaded states, the 2 s budget, the retry, the per-plug
 attempt record and its ownership invariant are specified in
@@ -623,41 +616,13 @@ attempt record and its ownership invariant are specified in
 `updated()` starts the request for a never-attempted key; the section renders
 from the selected key's record; `_drawChart(datasets, labels)` keeps its signature.
 
-### _parseHistory / _buildChartDatasets / _buildChartLabels
+### readPowerHistory(answer)
 
-```ts
-private _parseHistory(data: unknown[]): Record<string, number> {
-  const res: Record<string, number> = {};
-  (data as Array<{ last_changed: string; state: string }>).forEach((el, idx) => {
-    if (idx === 0) return;
-    const d = new Date(el.last_changed);
-    d.setMinutes(Math.round(d.getMinutes()));
-    d.setSeconds(0); d.setMilliseconds(0);
-    const value = isNaN(parseFloat(el.state)) ? 0 : parseFloat(parseFloat(el.state).toFixed(2));
-    const key = d.toISOString();
-    if (!(key in res) || value > res[key]) res[key] = value;
-  });
-  return res;
-}
+**File:** `src/cards/plugs/power-history.ts`
 
-private _buildChartDatasets(data: number[]): PowerDataset[] {
-  return [{ data, fill: true, backgroundColor: CHART_BG_COLOR, borderColor: CHART_BORDER_COLOR, tension: 0.1, borderWidth: 2, borderRadius: 5 }];
-}
-
-private _buildChartLabels(keys: string[]): string[] {
-  return keys.map(k => {
-    const d = new Date(k);
-    if (d.getHours() === 0 && d.getMinutes() === 0) return d.toLocaleDateString();
-    return d.toLocaleDateString() + '-' + d.toLocaleTimeString([], { timeStyle: 'short' });
-  });
-}
-
-private _getYesterday(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return d.toISOString().split('T')[0]!;
-}
-```
+- An answer that is not a list of lists is an error; one without a readable point is empty. A point is readable when its state is a finite number and its date is valid.
+- The latest 5000 readable points are kept, one bar per minute: the highest value of that minute, rounded to two decimals.
+- The label of a bar is its date and its time; at midnight, its date alone.
 
 ### _drawChart
 

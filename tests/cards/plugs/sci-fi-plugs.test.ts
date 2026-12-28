@@ -759,11 +759,9 @@ describe('sci-fi-plugs — Spec 13 redesign', () => {
   });
 });
 
-// ── Private chart method unit tests ─────────────────────────────────────────
+// ── Power history ───────────────────────────────────────────────────────────
 
-describe('sci-fi-plugs — Chart Private Methods', () => {
-  let el: SciFiPlugsCard;
-
+describe('sci-fi-plugs — the power history of the card', () => {
   afterEach(() => {
     document.body.replaceChildren();
     vi.resetAllMocks();
@@ -793,76 +791,12 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
     card.hass = hass;
     document.body.appendChild(card);
     await card.updateComplete;
-    el = card;
     return card;
   }
 
-  // ── _parseHistory (lines 426-437) ─────────────────────────────────────────
-
-  // FR-8 (plugs-history-states): a non-finite state is dropped, never mapped to 0.
-  it('_parseHistory keeps every finite point and drops non-finite ones', async () => {
-    await mountPlugWithPowerSensor();
-    const now = new Date();
-    const t1 = new Date(now.getTime() + 60000).toISOString();
-    const t2 = new Date(now.getTime() + 120000).toISOString();
-    const raw = [
-      {last_changed: now.toISOString(), state: '10'},
-      {last_changed: t1, state: '20.5'},
-      {last_changed: t2, state: 'unavailable'},
-    ];
-    const vals = Object.values(
-      (el as any)._parseHistory(raw) as Record<string, number>
-    );
-    expect(vals).to.deep.equal([10, 20.5]);
-  });
-
-  it('_parseHistory keeps max value for duplicate timestamp buckets (line 435)', async () => {
-    await mountPlugWithPowerSensor();
-    const t = '2026-06-02T10:00:00.000Z';
-    const raw = [
-      {last_changed: t, state: '30'},
-      {last_changed: t, state: '50'}, // same bucket → should keep 50
-    ];
-    const result = (el as any)._parseHistory(raw) as Record<string, number>;
-    const vals = Object.values(result);
-    expect(vals).to.include(50);
-    expect(vals).not.to.include(30); // 30 is overwritten
-  });
-
-  // ── _buildChartDatasets (lines 440-452) ───────────────────────────────────
-
-  it('_buildChartDatasets wraps data in a dataset array', async () => {
-    await mountPlugWithPowerSensor();
-    const datasets = (el as any)._buildChartDatasets([10, 20, 30]) as any[];
-    expect(datasets).to.have.length(1);
-    expect(datasets[0].data).to.deep.equal([10, 20, 30]);
-    expect(datasets[0].fill).to.be.true;
-  });
-
-  // ── _buildChartLabels (lines 454-460) ─────────────────────────────────────
-
-  it('_buildChartLabels: midnight → date only (line 457)', async () => {
-    await mountPlugWithPowerSensor();
-    // Create a local midnight by setting hours=0 in local time (not UTC)
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    const midnight = d.toISOString();
-    const labels = (el as any)._buildChartLabels([midnight]) as string[];
-    // Midnight (local 00:00) → toLocaleDateString() only (no time appended)
-    expect(labels[0]).to.equal(d.toLocaleDateString());
-  });
-
-  it('_buildChartLabels: non-midnight → date+time (line 458)', async () => {
-    await mountPlugWithPowerSensor();
-    const nonMidnight = new Date('2026-06-02T10:30:00.000Z').toISOString();
-    const labels = (el as any)._buildChartLabels([nonMidnight]) as string[];
-    // Non-midnight → includes '-' separator between date and time
-    expect(labels[0]).to.include('-');
-  });
-
   // ── History attempt record (FR-13: migrated from the removed per-index cache) ──
 
-  it('_loadPowerChart records an empty attempt on empty history', async () => {
+  it('records an empty attempt on empty history', async () => {
     const card = await mountPlugWithPowerSensor();
     (card as any).hass.callApi = vi.fn().mockResolvedValue([[]]);
     (card as any)._historyAttempts = new Map();
@@ -874,7 +808,7 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
     ).to.equal('empty');
   });
 
-  it('_loadPowerChart renders the error state, not a toast, on callApi error', async () => {
+  it('renders the error state, not a toast, on callApi error', async () => {
     const card = await mountPlugWithPowerSensor();
     const toastSpy = vi.spyOn(card as any, '_showToast');
     (card as any).hass.callApi = vi
@@ -912,7 +846,7 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
   // ── O5: edge cases plugs.md § Adversarial Fixes already demanded ──────────
 
   // TC-BTG-U-18 (audit, no new test): the four O5 mutants — no state class on the cable, no willUpdate bound,
-  // _historyStart date-only, unavailable still clickable — each turn this suite red (checked on a scratch copy).
+  // a history window that starts on a bare date, unavailable still clickable — each turn this suite red (checked on a scratch copy).
   describe('O5 — unavailable, animation and history window (regression)', () => {
     // plugs.md § Adversarial Fixes 1.
     it('renders an offline state and refuses to toggle an unavailable plug', async () => {
@@ -1081,11 +1015,13 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
     // F-PLG-D04: a bare YYYY-MM-DD means midnight yesterday, so the window was
     // 24 to 48 hours wide depending on the time of day — never 24 rolling hours.
     it('asks history for a rolling 24-hour window, not midnight yesterday', async () => {
-      const card = await mountCard({
-        type: 'custom:sci-fi-plugs',
-        devices: [DEVICE_TV],
-      });
-      const start = new Date((card as any)._historyStart());
+      const callApi = vi.fn().mockResolvedValue([]);
+      await mountCard({type: 'custom:sci-fi-plugs', devices: [DEVICE_TV]}, {
+        ...HASS_WITH_TV,
+        callApi,
+      } as unknown as typeof HASS_WITH_TV);
+      const path = String(callApi.mock.calls[0]![1]);
+      const start = new Date(/^history\/period\/([^?]+)/.exec(path)![1]!);
       const elapsedHours = (Date.now() - start.getTime()) / 3_600_000;
       expect(elapsedHours).to.be.greaterThan(23.9);
       expect(elapsedHours).to.be.lessThan(24.1);

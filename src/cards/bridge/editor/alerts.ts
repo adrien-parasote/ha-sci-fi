@@ -2,6 +2,7 @@
 import {type TemplateResult, html} from 'lit';
 
 import {DOMAIN} from '../../../types/domains.js';
+import type {HassEntity} from '../../../types/ha.js';
 import type {
   BridgeAlertsConfig,
   BridgeSmokeEntry,
@@ -15,7 +16,6 @@ import {
 } from './config-edits.js';
 import {
   type EditorContext,
-  type EditorEntity,
   type EditorSection,
   entityField,
   nameAndIconFields,
@@ -92,7 +92,7 @@ function renderAlertList(
   ctx: EditorContext,
   list: AlertList,
   entries: AlertEntry[] | undefined,
-  entity: {readonly label: string; readonly items: EditorEntity[]}
+  entity: {readonly label: string; readonly items: HassEntity[]}
 ): TemplateResult[] {
   return (entries ?? []).map((entry, i) => {
     const update = (patch: Partial<AlertEntry>): void =>

@@ -28,6 +28,9 @@
       "NUMBER": 1,
       "SWITCH": 1
     },
+    "src/cards/bridge/editor/crew.ts": {
+      "PERSON": 1
+    },
     "src/cards/bridge/editor/stove.ts": {
       "BINARY_SENSOR": 1,
       "COUNTER": 1,
@@ -35,9 +38,6 @@
     },
     "src/cards/bridge/editor/vehicle.ts": {
       "SENSOR": 1
-    },
-    "src/cards/bridge/sci-fi-bridge-editor.ts": {
-      "PERSON": 1
     },
     "src/cards/bridge/sections/sf-bridge-access.ts": {
       "COVER": 2,

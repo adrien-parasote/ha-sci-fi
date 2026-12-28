@@ -40,13 +40,6 @@ const CONFIG_TS = join(ROOT, 'src', 'cards', 'bridge', 'config.ts');
 const BASE_CONFIG_TS = join(ROOT, 'src', 'types', 'config.ts');
 const STYLES_TS = join(ROOT, 'src', 'cards', 'bridge', 'styles.ts');
 const CARD_TS = join(ROOT, 'src', 'cards', 'bridge', 'sci-fi-bridge.ts');
-const EDITOR_TS = join(
-  ROOT,
-  'src',
-  'cards',
-  'bridge',
-  'sci-fi-bridge-editor.ts'
-);
 
 const EDITOR_DIR = join(ROOT, 'src', 'cards', 'bridge', 'editor');
 
@@ -484,16 +477,12 @@ describe("bridge.md — les faits qu'il affirme sur le code", () => {
   });
 
   it("la table de l'éditeur n'annonce pas de champ que l'éditeur ne rend pas", () => {
-    const editor = [
-      EDITOR_TS,
-      ...readdirSync(EDITOR_DIR).map((f) => join(EDITOR_DIR, f)),
-    ]
-      .map((f) => readFileSync(f, 'utf8'))
-      .join('\n');
-    // Six sections render an icon-section field; the Actions one does not.
-    const iconFields = [
-      ...editor.matchAll(/renderSectionIcon\((?:'\w+'|ctx, SECTION\))/g),
-    ].length;
+    // Six sections render an icon-section field; the crew and the Actions do not.
+    const iconFields = readdirSync(EDITOR_DIR).filter((f) =>
+      /\$\{renderSectionIcon\(ctx, SECTION\)\}/.test(
+        readFileSync(join(EDITOR_DIR, f), 'utf8')
+      )
+    ).length;
     expect(
       iconFields,
       "témoin positif : l'éditeur rend des champs icône de section"

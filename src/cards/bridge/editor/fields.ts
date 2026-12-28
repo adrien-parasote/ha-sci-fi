@@ -7,6 +7,7 @@ import {live} from 'lit/directives/live.js';
 
 import type {InputUpdateDetail} from '../../../components/editor-inputs/sf-editor-input.js';
 import type {Domain} from '../../../types/domains.js';
+import type {HassEntity} from '../../../types/ha.js';
 import {withKey} from '../../../utils/with-key.js';
 import type {SciFiBridgeConfig} from '../config.js';
 import {
@@ -22,21 +23,12 @@ import '../../../components/editor-inputs/sf-editor-dropdown-icon.js';
 import '../../../components/editor-inputs/sf-editor-dropdown.js';
 import '../../../components/editor-inputs/sf-editor-input.js';
 
-export interface EditorEntity {
-  readonly entity_id: string;
-  readonly attributes: {
-    readonly friendly_name?: string;
-    readonly icon?: string;
-    readonly entity_picture?: string;
-  };
-}
-
 /** What a section reads and does. */
 export interface EditorContext {
   /** The config on screen. */
   readonly config: SciFiBridgeConfig;
   getLabel(key: string): string;
-  entities(...domains: Domain[]): EditorEntity[];
+  entities(...domains: Domain[]): HassEntity[];
   /** Sends what `change` makes of the config held at that moment, which may be newer than the one on screen. */
   edit(change: (config: SciFiBridgeConfig) => SciFiBridgeConfig): void;
 }
@@ -130,7 +122,7 @@ const changed =
     field.change(e.detail.value);
 
 export function entityField(
-  field: Field & {readonly items: EditorEntity[]}
+  field: Field & {readonly items: HassEntity[]}
 ): TemplateResult {
   return html`
     <sf-editor-dropdown-entity

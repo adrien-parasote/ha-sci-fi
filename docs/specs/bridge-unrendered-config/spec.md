@@ -99,7 +99,7 @@ Tests live in `tests/cards/bridge/` and cite these ids in their titles.
 |----|-----------|---------------------|
 | FR-1, FR-2 | config/schema — `alerts.smoke_switch` in the user's dashboard YAML | `src/cards/bridge/sci-fi-bridge.ts` (renders `sf-bridge-alerts`) |
 | lock button (FR-3) | — | `src/cards/bridge/sci-fi-bridge.ts` (renders `sf-bridge-access`) |
-| running_states (FR-4) | config/schema — `appliances.cycles[].running_states` | `src/cards/bridge/sections/sf-bridge-appliances.ts`, written by `sci-fi-bridge-editor.ts` |
+| running_states (FR-4) | config/schema — `appliances.cycles[].running_states` | `src/cards/bridge/sections/sf-bridge-appliances.ts`, written by `src/cards/bridge/editor/appliances.ts` |
 | vehicle icon (FR-5) | config/schema — `vehicle.icon` | `src/cards/bridge/sci-fi-bridge.ts` |
 
 ## Builder Calls

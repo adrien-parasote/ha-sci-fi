@@ -1396,7 +1396,7 @@ title="${msg('Équipage')}"
 | Path / Identifier | Format | Schema location | Consumers |
 |---|---|---|---|
 | `src/cards/bridge/sci-fi-bridge.ts` | Web Component | This spec § sci-fi-bridge Card | Lovelace via `sci-fi.ts` entry point |
-| `src/cards/bridge/config.ts` | TS interfaces | This spec § TypeScript Interfaces | `src/cards/bridge/sci-fi-bridge.ts`, `src/cards/bridge/sci-fi-bridge-editor.ts` |
+| `src/cards/bridge/config.ts` | TS interfaces | This spec § TypeScript Interfaces | `src/cards/bridge/sci-fi-bridge.ts`, `src/cards/bridge/sci-fi-bridge-editor.ts`, `src/cards/bridge/editor/` |
 
 ### Consumes
 

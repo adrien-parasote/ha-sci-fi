@@ -315,7 +315,7 @@ describe('06 / 11 — les contrats transverses contre le code', () => {
     const iconset = read('src', 'components', 'sf-icon', 'sf-iconset.ts');
     expect(iconset, 'témoin positif').toContain('customIconsets');
     // The registered <ha-icon> namespace, measured rather than assumed.
-    const ns = [...iconset.matchAll(/customIconsets as Record<string, unknown>\)\['([a-z]+)'\]/g)]
+    const ns = [...iconset.matchAll(/^\s+window\.customIconsets\['([a-z]+)'\] =/gm)]
       .map((m) => m[1]!);
     expect(ns, 'témoin positif : un namespace est enregistré').toHaveLength(1);
 

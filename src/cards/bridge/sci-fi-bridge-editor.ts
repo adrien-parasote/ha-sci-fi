@@ -856,7 +856,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               required
               .value="${vehicle.power_sensor ?? ''}"
               .items="${sensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, vehicle: { ...c.vehicle!, power_sensor: e.detail.value } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, vehicle: { ...c.vehicle, power_sensor: e.detail.value } }); }}"
             ></sf-editor-dropdown-entity>
             <div class="btn-row">
               <button class="btn-action" @click="${() => this._disableSection('vehicle')}">✕ ${this.getLabel('action-disable')}</button>

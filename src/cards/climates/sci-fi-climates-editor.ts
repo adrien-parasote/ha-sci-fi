@@ -114,8 +114,8 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   private _renderStateRow(key: string): TemplateResult {
     const config = this.config as SciFiClimatesConfig;
-    const icon = (config.state_icons as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_ICONS[key]!;
-    const color = (config.state_colors as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_COLORS[key]!;
+    const icon = (config.state_icons as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_ICONS[key];
+    const color = (config.state_colors as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_COLORS[key];
     return html`
       <div class="row">
         <sf-editor-dropdown-icon

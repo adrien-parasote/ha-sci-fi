@@ -2,7 +2,7 @@
  * sci-fi.ts — Entry point for sci-fi Lovelace cards v2
  *
  * Registers all 11 custom elements and declares the card types with Lovelace.
- * Chart.js is tree-shaken via Rollup (HIGH-01 fix — no CDN, no runtime require).
+ * Chart.js is bundled by Rollup, whole: the plugs card imports `chart.js/auto`, which registers every part of it.
  * Locale is read from hass.locale on first render (MEDIUM-02 fix — no configureLocalization overhead).
  */
 

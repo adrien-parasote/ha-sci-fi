@@ -367,7 +367,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           .map(([entityId, entry]) => {
             const sensorState = this.hass.states[entityId];
             if (!sensorState) return nothing;
-            const domain = entityId.split('.')[0]!;
+            const domain = entityId.split('.')[0];
             // plugs.md § Adversarial Fixes 1 says "disable interaction buttons",
             // plural: the child-lock toggle and the select dropdown are
             // interaction buttons too, and stayed live while the socket was

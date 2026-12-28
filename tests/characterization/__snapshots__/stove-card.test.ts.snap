@@ -1,0 +1,1108 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the wear counters of the stove > take the place of the card, then give it back 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+        <button class="wear-toggle" type="button" aria-label="Wear" aria-expanded="true">
+          <sf-icon aria-hidden="true" icon="mdi:close">
+            <ha-icon icon="mdi:close">
+      <div class="wear-view" role="region" aria-label="Wear">
+        <div class="wear-counter heating_time">
+          <sf-icon aria-hidden="true" icon="mdi:timer-outline">
+            <ha-icon icon="mdi:timer-outline">
+          <span class="wear-label" title="Heating time">
+            "Heating time"
+          <span class="wear-value" title="1500.3 h">
+            "1500.3 h"
+        <div class="wear-counter fuel_used">
+          <sf-icon aria-hidden="true" icon="mdi:fuel">
+            <ha-icon icon="mdi:fuel">
+          <span class="wear-label" title="Fuel used">
+            "Fuel used"
+          <span class="wear-value" title="2300 kg">
+            "2300 kg"
+        <div class="wear-counter igniter_starts">
+          <sf-icon aria-hidden="true" icon="mdi:fire">
+            <ha-icon icon="mdi:fire">
+          <span class="wear-label" title="Igniter starts">
+            "Igniter starts"
+          <span class="wear-value" title="410">
+            "410"
+        <div class="wear-counter misfires">
+          <sf-icon aria-hidden="true" icon="mdi:fire-alert">
+            <ha-icon icon="mdi:fire-alert">
+          <span class="wear-label" title="Misfires">
+            "Misfires"
+          <span class="wear-value" title="3">
+            "3"
+        <div class="wear-counter overheatings">
+          <sf-icon aria-hidden="true" icon="mdi:thermometer-alert">
+            <ha-icon icon="mdi:thermometer-alert">
+          <span class="wear-label" title="Overheatings">
+            "Overheatings"
+          <span class="wear-value" title="0">
+            "0"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the whole stove card > draws a stove whose sensors are all lost 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+        <button class="wear-toggle" type="button" aria-label="Wear" aria-expanded="false">
+          <sf-icon aria-hidden="true" icon="mdi:wrench-clock">
+            <ha-icon icon="mdi:wrench-clock">
+      <div class="content">
+        <sf-stove-image state="heat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
+        <div class="info">
+          <div class="e bottom-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="quantities">
+          <div class="m">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+            <div class="temperatures">
+              <div class="status off">
+                <sf-icon icon="sci:stove-unknow">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
+                <div class="label">
+                  "Status"
+                  ":"
+                <div class="stove-status">
+                  "N/A"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "External"
+                  ":"
+                <div>
+                  "N/A"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "Internal"
+                  ":"
+                <div>
+                  "N/A"
+          <div class="e top-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="powers">
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Render"
+                <div class="nothing">
+                  "N/A"
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Consume"
+                <div class="nothing">
+                  "N/A"
+      <div class="bottom">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:fire">
+            <span class="label">
+              <span>
+                "Mode"
+              <span>
+                "Heat"
+          <div role="menu" class="items hide above" aria-label="Mode">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:power">
+              <span>
+                "off"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:fire">
+              <span>
+                "heat"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:snowflake">
+              <span>
+                "cool"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:information-off-outline">
+              <span>
+                "auto"
+        <sf-wheel text="Temperature">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+                <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "18°C"
+                <div class="slider-item hide">
+                  <div>
+                    "19°C"
+                <div class="slider-item hide">
+                  <div>
+                    "20°C"
+                <div class="slider-item show">
+                  <div>
+                    "21°C"
+                <div class="slider-item hide">
+                  <div>
+                    "22°C"
+                <div class="slider-item hide">
+                  <div>
+                    "23°C"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+                <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Temperature"
+        <sf-button-card-select position="above" icon="mdi:circle-medium" title="Preset" text="None">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:circle-medium">
+            <span class="label">
+              <span>
+                "Preset"
+              <span>
+                "None"
+          <div role="menu" class="items hide above" aria-label="Preset">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:circle-medium">
+              <span>
+                "none"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:leaf">
+              <span>
+                "eco"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:circle-medium">
+              <span>
+                "turbo"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the whole stove card > draws a stove whose sensors read nothing 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+        <button class="wear-toggle" type="button" aria-label="Wear" aria-expanded="false">
+          <sf-icon aria-hidden="true" icon="mdi:wrench-clock">
+            <ha-icon icon="mdi:wrench-clock">
+      <div class="content">
+        <sf-stove-image state="unavailable">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
+        <div class="info">
+          <div class="e bottom-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="quantities">
+          <div class="m">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+            <div class="temperatures">
+              <div class="status off">
+                <sf-icon icon="sci:stove-unknow">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
+                <div class="label">
+                  "Status"
+                  ":"
+                <div class="stove-status">
+                  "unavailable"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "External"
+                  ":"
+                <div>
+                  "N/A"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "Internal"
+                  ":"
+                <div>
+                  "N/A"
+          <div class="e top-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="powers">
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Render"
+                <div class="nothing">
+                  "N/A"
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Consume"
+                <div class="nothing">
+                  "N/A"
+      <div class="bottom">
+        <sf-button-card-select position="above" icon="mdi:information-off-outline" title="Mode" text="unavailable">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:information-off-outline">
+            <span class="label">
+              <span>
+                "Mode"
+              <span>
+                "unavailable"
+          <div role="menu" class="items hide above" aria-label="Mode">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:power">
+              <span>
+                "off"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:fire">
+              <span>
+                "heat"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:snowflake">
+              <span>
+                "cool"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:information-off-outline">
+              <span>
+                "auto"
+        <sf-wheel text="Temperature">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+                <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "18°C"
+                <div class="slider-item hide">
+                  <div>
+                    "19°C"
+                <div class="slider-item hide">
+                  <div>
+                    "20°C"
+                <div class="slider-item show">
+                  <div>
+                    "21°C"
+                <div class="slider-item hide">
+                  <div>
+                    "22°C"
+                <div class="slider-item hide">
+                  <div>
+                    "23°C"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+                <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Temperature"
+        <sf-wheel class="power-level" text="Power" aria-label="Power" title="Power level unavailable" disabled>
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Power: Increase" disabled>
+                <button type="button" class="btn bare disabled" aria-label="Power: Increase" title="Power: Increase" disabled>
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item show disabled">
+                  <div>
+                    "1"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "2"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "3"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "4"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Power: Decrease" disabled>
+                <button type="button" class="btn bare disabled" aria-label="Power: Decrease" title="Power: Decrease" disabled>
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Power"
+        <sf-wheel class="fan-speed" text="Fan" aria-label="Fan" title="Fan speed unavailable" disabled>
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Fan: Increase" disabled>
+                <button type="button" class="btn bare disabled" aria-label="Fan: Increase" title="Fan: Increase" disabled>
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item show disabled">
+                  <div>
+                    "0"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "1"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "2"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "3"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "4"
+                <div class="slider-item hide disabled">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Fan: Decrease" disabled>
+                <button type="button" class="btn bare disabled" aria-label="Fan: Decrease" title="Fan: Decrease" disabled>
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Fan"
+        <sf-button-card icon="mdi:circle-medium" title="Eco" text="Off">
+          <button type="button" class="btn bare">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:circle-medium">
+            <span class="label">
+              <span>
+                "Eco"
+              <span>
+                "Off"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the whole stove card > draws a stove with all its sensors 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+        <button class="wear-toggle" type="button" aria-label="Wear" aria-expanded="false">
+          <sf-icon aria-hidden="true" icon="mdi:wrench-clock">
+            <ha-icon icon="mdi:wrench-clock">
+      <div class="content">
+        <sf-stove-image state="heat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
+        <div class="info">
+          <div class="e bottom-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="quantities">
+              <sf-circle-progress-bar text="Fuel quantity">
+                <div class="container">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
+                  <div class="text">
+                    "Fuel quantity"
+              <sf-stack-bar text="Stock">
+                <div class="container">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
+                  <div class="text">
+                    "Stock"
+                    "("
+                    "12"
+                    ")"
+              <div class="pellet-cost">
+                <sf-icon icon="mdi:cash" aria-hidden="true">
+                  <ha-icon icon="mdi:cash">
+                <div class="text">
+                  <span class="label">
+                    "Cost"
+                  <span class="amount">
+                    "126.50 €"
+          <div class="m">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+            <div class="temperatures">
+              <div class="temperature">
+                <sf-icon icon="mdi:timeline-clock-outline">
+                  <ha-icon icon="mdi:timeline-clock-outline">
+                <div class="label">
+                  "Time to Service"
+                  ":"
+                <div>
+                  "900"
+                  "hours"
+              <div class="status red">
+                <sf-icon icon="sci:stove-heat">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
+                <div class="label">
+                  "Status"
+                  ":"
+                <div class="stove-status">
+                  "combustion"
+              <div class="temperature medium">
+                <sf-icon icon="mdi:thermometer">
+                  <ha-icon icon="mdi:thermometer">
+                <div class="label">
+                  "External"
+                  ":"
+                <div>
+                  "20.5"
+                  "°F"
+              <div class="temperature high">
+                <sf-icon icon="mdi:thermometer-high">
+                  <ha-icon icon="mdi:thermometer-high">
+                <div class="label">
+                  "Internal"
+                  ":"
+                <div>
+                  "380"
+                  "°F"
+              <div class="temperature">
+                <sf-icon icon="mdi:gauge">
+                  <ha-icon icon="mdi:gauge">
+                <div class="label">
+                  "Pressure"
+                  ":"
+                <div>
+                  "37"
+                  "hPa"
+          <div class="e top-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="powers">
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Render"
+                <div class>
+                  "8.5"
+                  "kW"
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Consume"
+                <div class>
+                  "120"
+                  "W"
+              <div class="power">
+                <sf-icon icon="mdi:speedometer">
+                  <ha-icon icon="mdi:speedometer">
+                <div class="label">
+                  "Fan speed"
+                <div>
+                  "4"
+                  "rpm"
+      <div class="bottom">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:fire">
+            <span class="label">
+              <span>
+                "Mode"
+              <span>
+                "Heat"
+          <div role="menu" class="items hide above" aria-label="Mode">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:power">
+              <span>
+                "off"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:fire">
+              <span>
+                "heat"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:snowflake">
+              <span>
+                "cool"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:information-off-outline">
+              <span>
+                "auto"
+        <sf-wheel text="Temperature">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+                <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "18°C"
+                <div class="slider-item hide">
+                  <div>
+                    "19°C"
+                <div class="slider-item hide">
+                  <div>
+                    "20°C"
+                <div class="slider-item show">
+                  <div>
+                    "21°C"
+                <div class="slider-item hide">
+                  <div>
+                    "22°C"
+                <div class="slider-item hide">
+                  <div>
+                    "23°C"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+                <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Temperature"
+        <sf-wheel class="power-level" text="Power" aria-label="Power">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Power: Increase">
+                <button type="button" class="btn bare" aria-label="Power: Increase" title="Power: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "1"
+                <div class="slider-item show">
+                  <div>
+                    "2"
+                <div class="slider-item hide">
+                  <div>
+                    "3"
+                <div class="slider-item hide">
+                  <div>
+                    "4"
+                <div class="slider-item hide">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Power: Decrease">
+                <button type="button" class="btn bare" aria-label="Power: Decrease" title="Power: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Power"
+        <sf-wheel class="fan-speed" text="Fan" aria-label="Fan">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Fan: Increase">
+                <button type="button" class="btn bare" aria-label="Fan: Increase" title="Fan: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "0"
+                <div class="slider-item hide">
+                  <div>
+                    "1"
+                <div class="slider-item hide">
+                  <div>
+                    "2"
+                <div class="slider-item show">
+                  <div>
+                    "3"
+                <div class="slider-item hide">
+                  <div>
+                    "4"
+                <div class="slider-item hide">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Fan: Decrease">
+                <button type="button" class="btn bare" aria-label="Fan: Decrease" title="Fan: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Fan"
+        <sf-button-card icon="mdi:circle-medium" title="Eco" text="Off">
+          <button type="button" class="btn bare">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:circle-medium">
+            <span class="label">
+              <span>
+                "Eco"
+              <span>
+                "Off"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the whole stove card > draws a stove without a sensor 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+      <div class="content">
+        <sf-stove-image state="heat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
+        <div class="info">
+          <div class="e bottom-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="quantities">
+          <div class="m">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+            <div class="temperatures">
+              <div class="status off">
+                <sf-icon icon="sci:stove-unknow">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
+                <div class="label">
+                  "Status"
+                  ":"
+                <div class="stove-status">
+                  "N/A"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "External"
+                  ":"
+                <div>
+                  "N/A"
+              <div class="temperature off">
+                <div class="no-temp">
+                  <sf-icon icon="mdi:thermometer">
+                    <ha-icon icon="mdi:thermometer">
+                  <sf-icon icon="mdi:help">
+                    <ha-icon icon="mdi:help">
+                <div class="label">
+                  "Internal"
+                  ":"
+                <div>
+                  "N/A"
+          <div class="e top-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="powers">
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Render"
+                <div class="nothing">
+                  "N/A"
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Consume"
+                <div class="nothing">
+                  "N/A"
+      <div class="bottom">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Heat">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:fire">
+            <span class="label">
+              <span>
+                "Mode"
+              <span>
+                "Heat"
+          <div role="menu" class="items hide above" aria-label="Mode">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:power">
+              <span>
+                "off"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:fire">
+              <span>
+                "heat"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:snowflake">
+              <span>
+                "cool"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:information-off-outline">
+              <span>
+                "auto"
+        <sf-wheel text="Temperature">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Temperature: Increase">
+                <button type="button" class="btn bare" aria-label="Temperature: Increase" title="Temperature: Increase">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "18°C"
+                <div class="slider-item hide">
+                  <div>
+                    "19°C"
+                <div class="slider-item hide">
+                  <div>
+                    "20°C"
+                <div class="slider-item show">
+                  <div>
+                    "21°C"
+                <div class="slider-item hide">
+                  <div>
+                    "22°C"
+                <div class="slider-item hide">
+                  <div>
+                    "23°C"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
+                <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Temperature"
+        <sf-button-card-select position="above" icon="mdi:circle-medium" title="Preset" text="None">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:circle-medium">
+            <span class="label">
+              <span>
+                "Preset"
+              <span>
+                "None"
+          <div role="menu" class="items hide above" aria-label="Preset">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:circle-medium">
+              <span>
+                "none"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:leaf">
+              <span>
+                "eco"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:circle-medium">
+              <span>
+                "turbo"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the whole stove card > draws it in French 1`] = `
+"<sci-fi-stove>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        "Pellet stove"
+        <button class="wear-toggle" type="button" aria-label="Usure" aria-expanded="false">
+          <sf-icon aria-hidden="true" icon="mdi:wrench-clock">
+            <ha-icon icon="mdi:wrench-clock">
+      <div class="content">
+        <sf-stove-image state="heat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 480">
+        <div class="info">
+          <div class="e bottom-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="quantities">
+              <sf-circle-progress-bar text="Quantité de carburant">
+                <div class="container">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 250 250" class="circular-progress">
+                  <div class="text">
+                    "Quantité de carburant"
+              <sf-stack-bar text="Stock">
+                <div class="container">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 200">
+                  <div class="text">
+                    "Stock"
+                    "("
+                    "12"
+                    ")"
+              <div class="pellet-cost">
+                <sf-icon icon="mdi:cash" aria-hidden="true">
+                  <ha-icon icon="mdi:cash">
+                <div class="text">
+                  <span class="label">
+                    "Coût"
+                  <span class="amount">
+                    "126,50 €"
+          <div class="m">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+            <div class="temperatures">
+              <div class="temperature">
+                <sf-icon icon="mdi:timeline-clock-outline">
+                  <ha-icon icon="mdi:timeline-clock-outline">
+                <div class="label">
+                  "Temps avant entretien"
+                  ":"
+                <div>
+                  "900"
+                  "hours"
+              <div class="status red">
+                <sf-icon icon="sci:stove-heat">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="sf-icon">
+                <div class="label">
+                  "Statut"
+                  ":"
+                <div class="stove-status">
+                  "combustion"
+              <div class="diagnostics" role="status" aria-live="polite">
+                <div class="diagnostic door">
+                  <sf-icon aria-hidden="true" icon="mdi:door-open">
+                    <ha-icon icon="mdi:door-open">
+                  <div class="diagnostic-text" title="Porte ouverte">
+                    "Porte ouverte"
+              <div class="temperature medium">
+                <sf-icon icon="mdi:thermometer">
+                  <ha-icon icon="mdi:thermometer">
+                <div class="label">
+                  "Externe"
+                  ":"
+                <div>
+                  "20.5"
+                  "°F"
+              <div class="temperature high">
+                <sf-icon icon="mdi:thermometer-high">
+                  <ha-icon icon="mdi:thermometer-high">
+                <div class="label">
+                  "Interne"
+                  ":"
+                <div>
+                  "380"
+                  "°F"
+              <div class="temperature">
+                <sf-icon icon="mdi:gauge">
+                  <ha-icon icon="mdi:gauge">
+                <div class="label">
+                  "Pression"
+                  ":"
+                <div>
+                  "37"
+                  "hPa"
+          <div class="e top-path">
+            <div class="display">
+              <div class="circle">
+              <div class="h-path">
+              <div class="d-path">
+            <div class="powers">
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Fournie"
+                <div class>
+                  "8.5"
+                  "kW"
+              <div class="power">
+                <sf-icon icon="mdi:lightning-bolt">
+                  <ha-icon icon="mdi:lightning-bolt">
+                <div class="label">
+                  "Consommée"
+                <div class>
+                  "120"
+                  "W"
+              <div class="power">
+                <sf-icon icon="mdi:speedometer">
+                  <ha-icon icon="mdi:speedometer">
+                <div class="label">
+                  "Vitesse du ventilateur"
+                <div>
+                  "4"
+                  "rpm"
+      <div class="bottom">
+        <sf-button-card-select position="above" icon="mdi:fire" title="Mode" text="Chauffage">
+          <button type="button" class="btn bare" aria-haspopup="menu" aria-expanded="false">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:fire">
+            <span class="label">
+              <span>
+                "Mode"
+              <span>
+                "Chauffage"
+          <div role="menu" class="items hide above" aria-label="Mode">
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:power">
+              <span>
+                "off"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:fire">
+              <span>
+                "heat"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:snowflake">
+              <span>
+                "cool"
+            <button type="button" role="menuitem" tabindex="-1" class="item bare">
+              <sf-icon aria-hidden="true">
+                <ha-icon icon="mdi:information-off-outline">
+              <span>
+                "auto"
+        <sf-wheel text="Température">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Température : Augmenter">
+                <button type="button" class="btn bare" aria-label="Température : Augmenter" title="Température : Augmenter">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "18°C"
+                <div class="slider-item hide">
+                  <div>
+                    "19°C"
+                <div class="slider-item hide">
+                  <div>
+                    "20°C"
+                <div class="slider-item show">
+                  <div>
+                    "21°C"
+                <div class="slider-item hide">
+                  <div>
+                    "22°C"
+                <div class="slider-item hide">
+                  <div>
+                    "23°C"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Température : Diminuer">
+                <button type="button" class="btn bare" aria-label="Température : Diminuer" title="Température : Diminuer">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Température"
+        <sf-wheel class="power-level" text="Puissance" aria-label="Puissance">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Puissance : Augmenter">
+                <button type="button" class="btn bare" aria-label="Puissance : Augmenter" title="Puissance : Augmenter">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "1"
+                <div class="slider-item show">
+                  <div>
+                    "2"
+                <div class="slider-item hide">
+                  <div>
+                    "3"
+                <div class="slider-item hide">
+                  <div>
+                    "4"
+                <div class="slider-item hide">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Puissance : Diminuer">
+                <button type="button" class="btn bare" aria-label="Puissance : Diminuer" title="Puissance : Diminuer">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Puissance"
+        <sf-wheel class="fan-speed" text="Ventilation" aria-label="Ventilation">
+          <div class="container">
+            <div class="core">
+              <sf-button class="up" icon="mdi:menu-up-outline" label="Ventilation : Augmenter">
+                <button type="button" class="btn bare" aria-label="Ventilation : Augmenter" title="Ventilation : Augmenter">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-up-outline">
+              <div class="slider">
+                <div class="slider-item hide">
+                  <div>
+                    "0"
+                <div class="slider-item hide">
+                  <div>
+                    "1"
+                <div class="slider-item hide">
+                  <div>
+                    "2"
+                <div class="slider-item show">
+                  <div>
+                    "3"
+                <div class="slider-item hide">
+                  <div>
+                    "4"
+                <div class="slider-item hide">
+                  <div>
+                    "5"
+              <sf-button class="down" icon="mdi:menu-down-outline" label="Ventilation : Diminuer">
+                <button type="button" class="btn bare" aria-label="Ventilation : Diminuer" title="Ventilation : Diminuer">
+                  <sf-icon aria-hidden="true">
+                    <ha-icon icon="mdi:menu-down-outline">
+            <div class="text">
+              "Ventilation"
+        <sf-button-card icon="mdi:circle-medium" title="Éco" text="Éteint">
+          <button type="button" class="btn bare">
+            <sf-icon aria-hidden="true">
+              <ha-icon icon="mdi:circle-medium">
+            <span class="label">
+              <span>
+                "Éco"
+              <span>
+                "Éteint"
+    <sf-toast>
+      <div id="toast">"
+`;

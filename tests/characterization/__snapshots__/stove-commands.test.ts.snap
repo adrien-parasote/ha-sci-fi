@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a gesture on the bar of the stove card > is told in French to a person who reads French 1`] = `
+[
+  "success Mode HVAC modifié",
+  "success Température modifiée",
+  "success Mode éco modifié",
+  "success Preset modifié",
+]
+`;

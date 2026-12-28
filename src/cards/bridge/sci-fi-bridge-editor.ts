@@ -19,7 +19,6 @@ import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {SciFiBaseEditor} from '../../utils/base-editor.js';
 import {withKey} from '../../utils/with-key.js';
 import type {
-  BridgeAccessEntry,
   BridgeActionItem,
   BridgeAutomationEntry,
   BridgeConsumableEntry,
@@ -39,6 +38,7 @@ import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 
 import {DOMAIN, type Domain} from '../../types/domains.js';
+import {renderAccessSection} from './editor/access.js';
 import {
   type SectionKey,
   addEntry,
@@ -164,7 +164,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
       <div class="editor-body">
         ${this._renderCrewSection()}
         ${this._renderAlertsSection()}
-        ${this._renderAccessSection()}
+        ${renderAccessSection(ctx)}
         ${this._renderAutomationsSection()}
         ${this._renderAppliancesSection()}
         ${renderStoveSection(ctx)}
@@ -376,83 +376,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
 
   private _updateToggle(i: number, patch: Partial<BridgeToggleEntry>): void {
     this._edit((c) => patchEntry(c, 'alerts', 'toggles', i, patch));
-  }
-
-  // ── ACCESS ──────────────────────────────────────────────────────────────────
-
-  private _renderAccessSection(): TemplateResult {
-    const access = this._config.access;
-    const enabled = !!access;
-    const covers = this._entitiesByDomain(DOMAIN.COVER);
-    const locks = this._entitiesByDomain(DOMAIN.LOCK);
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-access')}" icon="mdi:door-closed" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && access
-              ? html`
-            ${this._renderSectionIcon('access', access.icon, 'mdi:door-closed')}
-
-            ${(access.items ?? []).map(
-              (item, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-cover-entity')}"
-                  required
-                  .value="${item.entity ?? ''}"
-                  .items="${covers}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input
-                    .label="${this.getLabel('input-name')}"
-                    .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, {name: e.detail.value})}"
-                  ></sf-editor-input>
-                  <sf-editor-dropdown-icon
-                    .label="${this.getLabel('input-icon-optional')}"
-                    .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, {icon: e.detail.value || undefined})}"
-                  ></sf-editor-dropdown-icon>
-                </div>
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-lock-optional')}"
-                  .value="${item.lock ?? ''}"
-                  .items="${locks}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, {lock: e.detail.value || undefined})}"
-                ></sf-editor-dropdown-entity>
-                <button class="btn-delete" @click="${() => this._removeAccessItem(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
-            )}
-            <div class="btn-row">
-              <button class="btn-add" @click="${this._addAccessItem}">+ ${this.getLabel('section-title-access')}</button>
-              <button class="btn-action" @click="${() => this._disableSection('access')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('access', {items: []})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  private _addAccessItem(): void {
-    this._edit((c) => addEntry(c, 'access', 'items', {entity: '', name: ''}));
-  }
-
-  private _removeAccessItem(i: number): void {
-    this._edit((c) => removeEntry(c, 'access', 'items', i));
-  }
-
-  private _updateAccessItem(
-    i: number,
-    patch: Partial<BridgeAccessEntry>
-  ): void {
-    this._edit((c) => patchEntry(c, 'access', 'items', i, patch));
   }
 
   // ── AUTOMATIONS ─────────────────────────────────────────────────────────────

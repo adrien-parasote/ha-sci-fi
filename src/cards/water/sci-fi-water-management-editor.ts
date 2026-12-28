@@ -4,6 +4,7 @@ import { live } from 'lit/directives/live.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type { SciFiWaterManagementConfig } from './config.js';
+import type { HassDeviceEntry, HassEntityEntry } from '../../types/ha.js';
 import { waterLabels } from './labels.js';
 import { callWS } from '../../utils/ws.js';
 import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
@@ -21,8 +22,8 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
     return waterLabels();
   }
 
-  @state() private _devices: Record<string, any> = {};
-  @state() private _entities: Record<string, any> = {};
+  @state() private _devices: Record<string, HassDeviceEntry> = {};
+  @state() private _entities: Record<string, HassEntityEntry> = {};
 
   public override setConfig(config: SciFiWaterManagementConfig): void {
     this.config = config;
@@ -39,14 +40,14 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
       const devices = await callWS<unknown>(this.hass!, { type: 'config/device_registry/list' });
       const entities = await callWS<unknown>(this.hass!, { type: 'config/entity_registry/list' });
       
-      const deviceDict: Record<string, any> = {};
+      const deviceDict: Record<string, HassDeviceEntry> = {};
       if (Array.isArray(devices)) {
-        for (const d of devices) deviceDict[d.id] = d;
+        for (const d of devices as HassDeviceEntry[]) deviceDict[d.id] = d;
       }
       
-      const entityDict: Record<string, any> = {};
+      const entityDict: Record<string, HassEntityEntry> = {};
       if (Array.isArray(entities)) {
-        for (const e of entities) entityDict[e.entity_id] = e;
+        for (const e of entities as HassEntityEntry[]) entityDict[e.entity_id] = e;
       }
 
       this._devices = deviceDict;
@@ -136,7 +137,7 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
                       const isHidden = ignoredList.includes(entityId);
                       const active = !isHidden;
                       const initial = name.charAt(0).toUpperCase();
-                      const domain = entityId.split('.')[0].toUpperCase();
+                      const domain = (entityId.split('.')[0] as string).toUpperCase();
 
                       return html`
                         <div class="people-row">
@@ -168,9 +169,9 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
     `;
   }
 
-  private _getGroupedWaterEntities(): Record<string, any[]> {
+  private _getGroupedWaterEntities(): Record<string, HassEntityEntry[]> {
     const label = (this.config as SciFiWaterManagementConfig).filter_label || 'water';
-    const byDevice: Record<string, any[]> = {};
+    const byDevice: Record<string, HassEntityEntry[]> = {};
 
     const entitiesSource = Object.keys(this._entities).length > 0 ? this._entities : (this.hass?.entities || {});
     const devicesSource = Object.keys(this._devices).length > 0 ? this._devices : (this.hass?.devices || {});
@@ -181,7 +182,7 @@ export class SciFiWaterManagementEditor extends SciFiBaseEditor {
       
       // Fallback: Check if the device has the label
       if (!hasLabel && ent.device_id && devicesSource[ent.device_id]) {
-        const device = devicesSource[ent.device_id];
+        const device = devicesSource[ent.device_id] as HassDeviceEntry;
         if (device.labels?.includes(label)) {
           hasLabel = true;
         }

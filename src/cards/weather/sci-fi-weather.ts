@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * <sci-fi-weather> — v1.0.0
  * Weather card with current conditions + hourly/daily forecast chart (Chart.js bundled).
@@ -10,6 +9,7 @@ import { customElement, query, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
+import type { HassEntity } from '../../types/ha.js';
 import type { SciFiWeatherConfig } from './config.js';
 import WEATHER_ICON_SET from '../../components/sf-icon/data/sf-weather-icons.js';
 import { isWeatherIcon, weatherIcon } from '../../components/sf-icon/weather-icon.js';
@@ -25,6 +25,8 @@ import {
   CategoryScale,
   Filler,
   Tooltip,
+  type ChartDataset,
+  type Element as ChartElement,
 } from 'chart.js';
 
 Chart.register(
@@ -44,8 +46,32 @@ const TAG = 'sci-fi-weather';
 const CHART_BG_COLOR = 'rgba(105, 211, 251, 0.5)';
 const CHART_BORDER_COLOR = 'rgb(102, 156, 210)';
 
-// `unit`: the attribute of the weather entity, then the key of the unit system of the house.
-const SENSORS_MAP: Record<string, any> = {
+/** One hour or one day of a forecast, as Home Assistant sends it. */
+interface Forecast {
+  readonly datetime: string;
+  readonly condition: string;
+  readonly temperature: number;
+  readonly templow?: number;
+  readonly precipitation?: number;
+  readonly wind_speed?: number;
+}
+
+type ForecastDataset = ChartDataset<'line' | 'bar', number[]> & { type: 'line' | 'bar'; weather: string[] };
+
+/** The forecast figures the chart can draw. */
+type ChartKind = 'temperature' | 'precipitation' | 'wind_speed';
+
+interface ChartKindSettings {
+  readonly dropdown: { readonly label: string; readonly icon: string };
+  readonly chartTitle: { readonly label: string; readonly icon: string };
+  /** The attribute of the weather entity, then the key of the unit system of the house. */
+  readonly unit: { readonly attribute: string; readonly system: string };
+  readonly chartDataKind: 'line' | 'bar';
+  readonly chartDatafill: boolean;
+  readonly chartOptionsScales: { y: { suggestedMin: number | undefined; suggestedMax: number } };
+}
+
+const SENSORS_MAP: Record<ChartKind, ChartKindSettings> = {
   temperature: {
     dropdown: { label: 'temp', icon: 'thermometer-glass' },
     chartTitle: { label: 'forecasted_temp', icon: 'thermometer' },
@@ -72,7 +98,7 @@ const SENSORS_MAP: Record<string, any> = {
   },
 };
 
-const DEFAULT_CHART_KIND = 'temperature';
+const DEFAULT_CHART_KIND: ChartKind = 'temperature';
 
 const FORECAST_RETRY_MS = 5000;
 
@@ -126,7 +152,7 @@ const CHART_KIND_ALIASES: Record<string, string> = {
  * through render, which the error boundary turns into the error card — the whole
  * card lost to one unknown field value. Fall back to the default instead.
  */
-function normalizeChartKind(kind: string | undefined): string {
+function normalizeChartKind(kind: string | undefined): ChartKind {
   if (!kind) return DEFAULT_CHART_KIND;
   // hasOwnProperty, not `in` and not a bare index: both walk the prototype
   // chain, so `chart_first_kind_to_render: 'toString'` would pass the guard and
@@ -134,7 +160,7 @@ function normalizeChartKind(kind: string | undefined): string {
   const own = (map: object, k: string) => Object.prototype.hasOwnProperty.call(map, k);
   const alias = own(CHART_KIND_ALIASES, kind) ? CHART_KIND_ALIASES[kind] : undefined;
   const key = alias ?? kind;
-  return own(SENSORS_MAP, key) ? key : DEFAULT_CHART_KIND;
+  return own(SENSORS_MAP, key) ? (key as ChartKind) : DEFAULT_CHART_KIND;
 }
 
 import { weatherStyles } from './styles.js';
@@ -151,11 +177,11 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   @query('#weather-chart') private _chartCanvas?: HTMLCanvasElement;
   private _chart?: Chart;
 
-  @state() private _hourlyForecast: any[] = [];
-  @state() private _dailyForecast: any[] = [];
+  @state() private _hourlyForecast: Forecast[] = [];
+  @state() private _dailyForecast: Forecast[] = [];
   @state() private _date: Date = new Date();
   @state() private _day_selected: number = 0;
-  @state() private _chartDataKind: string = DEFAULT_CHART_KIND;
+  @state() private _chartDataKind: ChartKind = DEFAULT_CHART_KIND;
   
   /** What releases the current subscriptions and their pending retries. */
   private _unsubscribers: Array<() => void | Promise<void>> = [];
@@ -274,10 +300,10 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     const isCurrent = (): boolean => subscriptionId === this._subscriptionId;
     const show = (forecast: unknown): void => {
       if (!isCurrent()) return;
-      this[`_${type}Forecast`] = Array.isArray(forecast) ? forecast : [];
+      this[`_${type}Forecast`] = Array.isArray(forecast) ? (forecast as Forecast[]) : [];
     };
     try {
-      const unsubscribe = await this.hass.connection.subscribeMessage?.<{ forecast?: any[] }>(
+      const unsubscribe = await this.hass.connection.subscribeMessage?.<{ forecast?: unknown }>(
         (message) => show(message.forecast),
         { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }
       );
@@ -346,7 +372,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     return weatherIcon(`${condition}-${day ? 'day' : 'night'}`, 'cloudy-day');
   }
 
-  private _getIconForHourly(hourlyItem: any): string {
+  private _getIconForHourly(hourlyItem: Forecast): string {
     const dt = new Date(hourlyItem.datetime);
     const sun = this.hass?.states[ENTITY_ID.SUN];
     let state = 'day';
@@ -365,16 +391,16 @@ export class SciFiWeatherCard extends SciFiBaseCard {
            d1.getDate() === d2.getDate();
   }
 
-  private _getDailyForecasts(): any[] {
+  private _getDailyForecasts(): Forecast[] {
     const limit = this.config.weather_daily_forecast_limit ?? 5;
     return this._dailyForecast.slice(0, limit);
   }
 
-  private _getHourlyForSelectedDay(): any[] {
+  private _getHourlyForSelectedDay(): Forecast[] {
     const daily = this._getDailyForecasts();
     if (daily.length === 0) return [];
     
-    const selectedDate = new Date(daily[this._day_selected]?.datetime);
+    const selectedDate = new Date(daily[this._day_selected]?.datetime as string);
     if (isNaN(selectedDate.getTime())) return [];
 
     return this._hourlyForecast.filter(hour => {
@@ -385,7 +411,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
   // MARK: Render Helpers
 
-  private _renderHeader(weatherEntity: any) {
+  private _renderHeader(weatherEntity: HassEntity) {
     const timeOptions: Intl.DateTimeFormatOptions = { timeStyle: 'short' };
     const dateOptions: Intl.DateTimeFormatOptions = { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' };
     const time = new Intl.DateTimeFormat(this.hass?.locale?.language || navigator.language, timeOptions).format(this._date);
@@ -437,7 +463,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     return activeAlerts.length > 0 ? html`${activeAlerts}` : html``;
   }
 
-  private _renderTodaySummary(weatherEntity: any) {
+  private _renderTodaySummary(weatherEntity: HassEntity) {
     // Look up extra sensors
     const getSensorVal = (suffix: (typeof TODAY_SENSORS)[number]) => {
       const s = this.hass?.states[todaySensorId(weatherEntity.entity_id, suffix)];
@@ -474,7 +500,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     content?.classList.toggle('show');
   }
 
-  private _selectChartDataKind(e: Event, key: string) {
+  private _selectChartDataKind(e: Event, key: ChartKind) {
     this._chartDataKind = key;
     this._toggleDropdown(e);
     if (this._chart) {
@@ -491,10 +517,10 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     return html`<sf-icon .icon=${'mdi:' + iconName}></sf-icon>`;
   }
 
-  private _renderChartSection(weatherEntity: any) {
+  private _renderChartSection(weatherEntity: HassEntity) {
     const config = SENSORS_MAP[this._chartDataKind];
-    const unit = weatherEntity.attributes[config.unit.attribute]
-      ?? this.hass?.config?.unit_system?.[config.unit.system];
+    const unit = (weatherEntity.attributes[config.unit.attribute]
+      ?? this.hass?.config?.unit_system?.[config.unit.system]) as string | undefined;
 
     return html`
       <div class="chart-header">
@@ -516,7 +542,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
           </button>
           
           <div class="dropdown-content">
-            ${Object.keys(SENSORS_MAP).map(key => html`
+            ${(Object.keys(SENSORS_MAP) as ChartKind[]).map(key => html`
               <div class="dropdown-item" @click=${(e: Event) => this._selectChartDataKind(e, key)}>
                 ${this._renderIcon(SENSORS_MAP[key].dropdown.icon)}
                 <div class="dropdown-item-label">${this._getlabels(SENSORS_MAP[key].dropdown.label)}</div>
@@ -544,7 +570,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     }
   }
 
-  private _renderDays(weatherEntity: any) {
+  private _renderDays(weatherEntity: HassEntity) {
     const daily = this._getDailyForecasts();
     if (daily.length === 0) return html``;
     const tempUnit = weatherEntity.attributes.temperature_unit ?? '°C';
@@ -589,7 +615,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
 
   // MARK: Chart Logic
 
-  private _getChartData() {
+  private _getChartData(): { labels: string[]; datasets: ForecastDataset[] } {
     const config = SENSORS_MAP[this._chartDataKind];
     const hourly = this._getHourlyForSelectedDay();
 
@@ -602,7 +628,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
       if (this._chartDataKind === 'precipitation') return h.precipitation;
       if (this._chartDataKind === 'wind_speed') return h.wind_speed;
       return 0;
-    });
+    }) as number[]; // Chart.js leaves a gap where a figure is missing
 
     const icons = hourly.map(h => this._getIconForHourly(h));
 
@@ -624,9 +650,9 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   private _getChartPlugins() {
     return {
       id: 'weatherIcon',
-      afterDatasetsDraw: (chart: any) => {
+      afterDatasetsDraw: (chart: Chart) => {
         const { ctx, data, chartArea: { top } } = chart;
-        const names: string[] = data.datasets[0].weather ?? [];
+        const names = (data.datasets[0] as ForecastDataset).weather ?? [];
         // From ten hours on, one icon out of two: they would overlap.
         const step = names.length < 10 ? 1 : 2;
         const missing = new Set<string>();
@@ -634,7 +660,7 @@ export class SciFiWeatherCard extends SciFiBaseCard {
         names.forEach((name, idx) => {
           if (idx % step !== 0) return;
           const image = chartIcons.get(name);
-          if (image) ctx.drawImage(image, chart.getDatasetMeta(0).data[idx].x - 10, top - 25, 20, 20);
+          if (image) ctx.drawImage(image, (chart.getDatasetMeta(0).data[idx] as ChartElement).x - 10, top - 25, 20, 20);
           else if (image === undefined) missing.add(name);
         });
         ctx.restore();

@@ -118,6 +118,42 @@ async function mountAndListen(
   return received;
 }
 
+/** The accordion of a section, found by the label key of its title. */
+function sectionOf(el: any, titleKey: string): HTMLElement {
+  const found = Array.from<HTMLElement>(
+    el.shadowRoot.querySelectorAll('sf-editor-accordion')
+  ).find((a) => a.getAttribute('title') === el.getLabel(titleKey));
+  expect(found, `no section ${titleKey}`).not.to.be.undefined;
+  return found!;
+}
+
+/** Presses the button of a section that shows this label. */
+function press(el: any, titleKey: string, labelKey: string): void {
+  const button = Array.from(
+    sectionOf(el, titleKey).querySelectorAll('button')
+  ).find((b) => b.textContent!.includes(el.getLabel(labelKey)));
+  expect(button, `no button ${labelKey} in ${titleKey}`).not.to.be.undefined;
+  button!.click();
+}
+
+/** Presses the toggle beside a person, found by its rank in the crew. */
+function pressPerson(el: any, index: number): void {
+  const crew = sectionOf(el, 'section-title-crew');
+  const toggle = crew.querySelectorAll('sf-button')[index]!;
+  toggle.dispatchEvent(new CustomEvent('button-click'));
+}
+
+/** Gives a value to the first field of a section that carries this label. */
+function fill(el: any, titleKey: string, labelKey: string, value: string) {
+  const field = Array.from(
+    sectionOf(el, titleKey).querySelectorAll<any>(
+      'sf-editor-input, sf-editor-dropdown, sf-editor-dropdown-entity, sf-editor-dropdown-icon'
+    )
+  ).find((f) => f.label === el.getLabel(labelKey));
+  expect(field, `no field ${labelKey} in ${titleKey}`).not.to.be.undefined;
+  field.dispatchEvent(new CustomEvent('input-update', {detail: {value}}));
+}
+
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
 describe('sci-fi-bridge-editor', () => {
@@ -193,20 +229,20 @@ describe('sci-fi-bridge-editor', () => {
   // ── 2. Persons (crew) ────────────────────────────────────────────────────────
 
   describe('Persons', () => {
-    it('_togglePerson adds person and dispatches config-changed', async () => {
+    it('turning a person on adds it and dispatches config-changed', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', persons: []});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) => {
-        e._togglePerson('person.adrien');
+        pressPerson(e, 0);
       });
 
       expect(received).not.to.be.null;
       expect(received.persons).to.deep.equal([{entity: 'person.adrien'}]);
     });
 
-    it('_togglePerson called twice removes the person', async () => {
+    it('turning a person on, then off, removes the person', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', persons: []});
       el.hass = makeEditorHass();
@@ -218,8 +254,9 @@ describe('sci-fi-bridge-editor', () => {
         received.push((e as CustomEvent).detail.config);
       });
 
-      el._togglePerson('person.adrien');
-      el._togglePerson('person.adrien');
+      pressPerson(el, 0);
+      await el.updateComplete;
+      pressPerson(el, 0);
 
       // Last dispatched config should have no person.adrien
       const last = received[received.length - 1];
@@ -231,18 +268,20 @@ describe('sci-fi-bridge-editor', () => {
   // ── 3. Alerts ────────────────────────────────────────────────────────────────
 
   describe('Alerts', () => {
-    it('_addSmoke dispatches config with smoke.length + 1', async () => {
+    it('adding a smoke sensor dispatches config with smoke.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', alerts: {smoke: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addSmoke());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-alerts', 'action-add-smoke')
+      );
 
       expect(received).not.to.be.null;
       expect(received.alerts.smoke).to.have.length(1);
     });
 
-    it('_removeSmoke(0) dispatches config without item at index 0', async () => {
+    it('removing a smoke sensor dispatches config without item at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -250,7 +289,9 @@ describe('sci-fi-bridge-editor', () => {
       });
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._removeSmoke(0));
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-alerts', 'action-remove')
+      );
 
       expect(received).not.to.be.null;
       // smoke becomes undefined when empty (or absent key)
@@ -260,7 +301,7 @@ describe('sci-fi-bridge-editor', () => {
       ).to.be.true;
     });
 
-    it('_updateSmoke(0, {entity}) dispatches config with smoke[0].entity updated', async () => {
+    it('choosing a smoke sensor dispatches config with smoke[0].entity updated', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -269,23 +310,30 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateSmoke(0, {entity: 'binary_sensor.new'})
+        fill(
+          e,
+          'section-title-alerts',
+          'input-binary-sensor-entity',
+          'binary_sensor.new'
+        )
       );
 
       expect(received.alerts.smoke[0].entity).to.equal('binary_sensor.new');
     });
 
-    it('_addToggle dispatches config with toggles.length + 1', async () => {
+    it('adding an alert toggle dispatches config with toggles.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', alerts: {toggles: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addToggle());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-alerts', 'action-add-toggle')
+      );
 
       expect(received.alerts.toggles).to.have.length(1);
     });
 
-    it('_removeToggle(0) dispatches config without toggle at index 0', async () => {
+    it('removing an alert toggle dispatches config without toggle at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -293,7 +341,9 @@ describe('sci-fi-bridge-editor', () => {
       });
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._removeToggle(0));
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-alerts', 'action-remove')
+      );
 
       expect(
         received.alerts.toggles === undefined ||
@@ -301,7 +351,7 @@ describe('sci-fi-bridge-editor', () => {
       ).to.be.true;
     });
 
-    it('_updateToggle(0, {entity}) dispatches config with toggle[0].entity updated', async () => {
+    it('choosing an alert toggle dispatches config with toggle[0].entity updated', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -310,19 +360,24 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateToggle(0, {entity: 'auto.new'})
+        fill(e, 'section-title-alerts', 'input-entity-id', 'auto.new')
       );
 
       expect(received.alerts.toggles[0].entity).to.equal('auto.new');
     });
 
-    it('IT-BRIDGE-I-08: _updateAlerts dispatches config with alerts.occupancy set', async () => {
+    it('IT-BRIDGE-I-08: choosing an occupancy sensor dispatches config with alerts.occupancy set', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', alerts: {}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateAlerts({occupancy: 'binary_sensor.x'})
+        fill(
+          e,
+          'section-title-alerts',
+          'input-occupancy-entity',
+          'binary_sensor.x'
+        )
       );
 
       expect(received.alerts.occupancy).to.equal('binary_sensor.x');
@@ -332,30 +387,19 @@ describe('sci-fi-bridge-editor', () => {
   // ── 4. Access ────────────────────────────────────────────────────────────────
 
   describe('Access', () => {
-    it('_addAccessItem dispatches config with access.items.length + 1', async () => {
+    it('adding a door dispatches config with access.items.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', access: {items: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addAccessItem());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-access', 'section-title-access')
+      );
 
       expect(received.access.items).to.have.length(1);
     });
 
-    it('_removeAccessItem(0) dispatches config without item at index 0', async () => {
-      const el = makeEditorEl();
-      el.setConfig({
-        type: 'custom:sci-fi-bridge',
-        access: {items: [{entity: 'cover.porte_garage', name: 'Garage'}]},
-      });
-      el.hass = makeEditorHass();
-
-      const received = await mountAndListen(el, (e) => e._removeAccessItem(0));
-
-      expect(received.access.items).to.have.length(0);
-    });
-
-    it('_updateAccessItem(0, {entity}) dispatches config with item[0].entity updated', async () => {
+    it('removing a door dispatches config without item at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -364,7 +408,22 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateAccessItem(0, {entity: 'cover.new'})
+        press(e, 'section-title-access', 'action-remove')
+      );
+
+      expect(received.access.items).to.have.length(0);
+    });
+
+    it('choosing a door dispatches config with item[0].entity updated', async () => {
+      const el = makeEditorEl();
+      el.setConfig({
+        type: 'custom:sci-fi-bridge',
+        access: {items: [{entity: 'cover.porte_garage', name: 'Garage'}]},
+      });
+      el.hass = makeEditorHass();
+
+      const received = await mountAndListen(el, (e) =>
+        fill(e, 'section-title-access', 'input-cover-entity', 'cover.new')
       );
 
       expect(received.access.items[0].entity).to.equal('cover.new');
@@ -374,34 +433,19 @@ describe('sci-fi-bridge-editor', () => {
   // ── 5. Automations ───────────────────────────────────────────────────────────
 
   describe('Automations', () => {
-    it('_addAutoItem dispatches config with automations.items.length + 1', async () => {
+    it('adding an automation dispatches config with automations.items.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', automations: {items: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addAutoItem());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-automations', 'section-title-automations')
+      );
 
       expect(received.automations.items).to.have.length(1);
     });
 
-    it('_removeAutoItem(0) dispatches config without item at index 0', async () => {
-      const el = makeEditorEl();
-      el.setConfig({
-        type: 'custom:sci-fi-bridge',
-        automations: {
-          items: [
-            {entity: 'automation.nuit', name: 'Nuit', type: 'toggle' as const},
-          ],
-        },
-      });
-      el.hass = makeEditorHass();
-
-      const received = await mountAndListen(el, (e) => e._removeAutoItem(0));
-
-      expect(received.automations.items).to.have.length(0);
-    });
-
-    it('_updateAutoItem(0, {entity}) dispatches config with item[0].entity updated', async () => {
+    it('removing an automation dispatches config without item at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -414,7 +458,26 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateAutoItem(0, {entity: 'auto.new'})
+        press(e, 'section-title-automations', 'action-remove')
+      );
+
+      expect(received.automations.items).to.have.length(0);
+    });
+
+    it('choosing an automation dispatches config with item[0].entity updated', async () => {
+      const el = makeEditorEl();
+      el.setConfig({
+        type: 'custom:sci-fi-bridge',
+        automations: {
+          items: [
+            {entity: 'automation.nuit', name: 'Nuit', type: 'toggle' as const},
+          ],
+        },
+      });
+      el.hass = makeEditorHass();
+
+      const received = await mountAndListen(el, (e) =>
+        fill(e, 'section-title-automations', 'input-entity-id', 'auto.new')
       );
 
       expect(received.automations.items[0].entity).to.equal('auto.new');
@@ -424,17 +487,19 @@ describe('sci-fi-bridge-editor', () => {
   // ── 6. Appliances ────────────────────────────────────────────────────────────
 
   describe('Appliances', () => {
-    it('_addCycle dispatches config with appliances.cycles.length + 1', async () => {
+    it('adding a cycle dispatches config with appliances.cycles.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', appliances: {cycles: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addCycle());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-appliances', 'action-add-appliance')
+      );
 
       expect(received.appliances.cycles).to.have.length(1);
     });
 
-    it('_removeCycle(0) dispatches config without cycle at index 0', async () => {
+    it('removing a cycle dispatches config without cycle at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -450,12 +515,14 @@ describe('sci-fi-bridge-editor', () => {
       });
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._removeCycle(0));
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-appliances', 'action-remove')
+      );
 
       expect(received.appliances.cycles).to.have.length(0);
     });
 
-    it('_addConsumable dispatches config with appliances.consumables.length + 1', async () => {
+    it('adding a consumable dispatches config with appliances.consumables.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -463,12 +530,14 @@ describe('sci-fi-bridge-editor', () => {
       });
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addConsumable());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-appliances', 'action-add-consumable')
+      );
 
       expect(received.appliances.consumables).to.have.length(1);
     });
 
-    it('_removeConsumable(0) dispatches config without consumable at index 0', async () => {
+    it('removing a consumable dispatches config without consumable at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -485,7 +554,9 @@ describe('sci-fi-bridge-editor', () => {
       });
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._removeConsumable(0));
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-appliances', 'action-remove')
+      );
 
       // consumables becomes undefined when empty
       expect(
@@ -498,90 +569,86 @@ describe('sci-fi-bridge-editor', () => {
   // ── 7. Sections enable / disable ─────────────────────────────────────────────
 
   describe('Section enable/disable', () => {
-    it('_enableSection("alerts") dispatches config with alerts initialized', async () => {
+    it('enabling alerts dispatches config with alerts initialized', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('alerts', {})
+        press(e, 'section-title-alerts', 'action-enable-section')
       );
 
       expect(received.alerts).not.to.be.undefined;
     });
 
-    it('_disableSection("alerts") dispatches config with alerts === undefined', async () => {
+    it('disabling alerts dispatches config with alerts === undefined', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', alerts: {smoke: []}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('alerts')
+        press(e, 'section-title-alerts', 'action-disable')
       );
 
       expect(received.alerts).to.be.undefined;
     });
 
-    it('_enableSection("stove") dispatches config with stove initialized', async () => {
+    it('enabling stove dispatches config with stove initialized', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('stove', {
-          pellet_quantity: '',
-          pellet_stock: '',
-          status: '',
-        })
+        press(e, 'section-title-stove', 'action-enable-section')
       );
 
       expect(received.stove).not.to.be.undefined;
       expect(received.stove.pellet_quantity).to.equal('');
     });
 
-    it('_enableSection("persons") dispatches config with persons = []', async () => {
+    it('enabling persons dispatches config with persons = []', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('persons', [])
+        press(e, 'section-title-crew', 'action-enable-section')
       );
 
       expect(received.persons).to.deep.equal([]);
     });
 
-    it('_disableSection("persons") dispatches config without persons key', async () => {
+    it('disabling persons dispatches config without persons key', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', persons: []});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('persons')
+        press(e, 'section-title-crew', 'action-disable')
       );
 
       expect(received.persons).to.be.undefined;
     });
 
-    it('_enableSection("access") dispatches config with access.items = []', async () => {
+    it('enabling access dispatches config with access.items = []', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('access', {items: []})
+        press(e, 'section-title-access', 'action-enable-section')
       );
 
       expect(received.access).to.deep.equal({items: []});
     });
 
-    it('_disableSection("access") dispatches config without access key', async () => {
+    it('disabling access dispatches config without access key', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', access: {items: []}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('access')
+        press(e, 'section-title-access', 'action-disable')
       );
 
       expect(received.access).to.be.undefined;
@@ -591,30 +658,19 @@ describe('sci-fi-bridge-editor', () => {
   // ── 8. Actions ───────────────────────────────────────────────────────────────
 
   describe('Actions', () => {
-    it('_addAction dispatches config with actions.items.length + 1', async () => {
+    it('adding an action dispatches config with actions.items.length + 1', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', actions: {items: []}});
       el.hass = makeEditorHass();
 
-      const received = await mountAndListen(el, (e) => e._addAction());
+      const received = await mountAndListen(el, (e) =>
+        press(e, 'section-title-actions', 'section-title-action')
+      );
 
       expect(received.actions.items).to.have.length(1);
     });
 
-    it('_removeAction(0) dispatches config without action at index 0', async () => {
-      const el = makeEditorEl();
-      el.setConfig({
-        type: 'custom:sci-fi-bridge',
-        actions: {items: [{entity: 'input_button.call_kids'}]},
-      });
-      el.hass = makeEditorHass();
-
-      const received = await mountAndListen(el, (e) => e._removeAction(0));
-
-      expect(received.actions.items).to.have.length(0);
-    });
-
-    it('_updateAction(0, {entity}) dispatches config with item[0].entity updated', async () => {
+    it('removing an action dispatches config without action at index 0', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -623,31 +679,46 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateAction(0, {entity: 'script.new'})
+        press(e, 'section-title-actions', 'action-remove')
+      );
+
+      expect(received.actions.items).to.have.length(0);
+    });
+
+    it('choosing an action dispatches config with item[0].entity updated', async () => {
+      const el = makeEditorEl();
+      el.setConfig({
+        type: 'custom:sci-fi-bridge',
+        actions: {items: [{entity: 'input_button.call_kids'}]},
+      });
+      el.hass = makeEditorHass();
+
+      const received = await mountAndListen(el, (e) =>
+        fill(e, 'section-title-actions', 'input-action-entity', 'script.new')
       );
 
       expect(received.actions.items[0].entity).to.equal('script.new');
     });
 
-    it('_enableSection("actions") dispatches config with actions initialized', async () => {
+    it('enabling actions dispatches config with actions initialized', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('actions', {items: []})
+        press(e, 'section-title-actions', 'action-enable-section')
       );
 
       expect(received.actions).to.deep.equal({items: []});
     });
 
-    it('_disableSection("actions") dispatches config without actions key', async () => {
+    it('disabling actions dispatches config without actions key', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', actions: {items: []}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('actions')
+        press(e, 'section-title-actions', 'action-disable')
       );
 
       expect(received.actions).to.be.undefined;
@@ -657,24 +728,20 @@ describe('sci-fi-bridge-editor', () => {
   // ── 9. Stove ─────────────────────────────────────────────────────────────────
 
   describe('Stove', () => {
-    it('_enableSection("stove") dispatches config with stove section initialized', async () => {
+    it('enabling stove dispatches config with stove section initialized', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('stove', {
-          pellet_quantity: '',
-          pellet_stock: '',
-          status: '',
-        })
+        press(e, 'section-title-stove', 'action-enable-section')
       );
 
       expect(received.stove).not.to.be.undefined;
       expect(received.stove.pellet_quantity).to.equal('');
     });
 
-    it('_disableSection("stove") dispatches config without stove key', async () => {
+    it('disabling stove dispatches config without stove key', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -687,7 +754,7 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('stove')
+        press(e, 'section-title-stove', 'action-disable')
       );
 
       expect(received.stove).to.be.undefined;
@@ -789,20 +856,20 @@ describe('sci-fi-bridge-editor', () => {
   // ── 10. Vehicle ───────────────────────────────────────────────────────────────
 
   describe('Vehicle', () => {
-    it('_enableSection("vehicle") dispatches config with vehicle section initialized', async () => {
+    it('enabling vehicle dispatches config with vehicle section initialized', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('vehicle', {power_sensor: ''})
+        press(e, 'section-title-vehicle', 'action-enable-section')
       );
 
       expect(received.vehicle).not.to.be.undefined;
       expect(received.vehicle.power_sensor).to.equal('');
     });
 
-    it('_disableSection("vehicle") dispatches config without vehicle key', async () => {
+    it('disabling vehicle dispatches config without vehicle key', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -811,7 +878,7 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('vehicle')
+        press(e, 'section-title-vehicle', 'action-disable')
       );
 
       expect(received.vehicle).to.be.undefined;
@@ -833,7 +900,7 @@ describe('sci-fi-bridge-editor', () => {
   // ── 12. Appliances (additional) ───────────────────────────────────────────────
 
   describe('Appliances (additional)', () => {
-    it('_updateCycle(0, patch) dispatches config with cycle[0] updated', async () => {
+    it('choosing a cycle sensor dispatches config with cycle[0] updated', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -850,7 +917,12 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateCycle(0, {entity: 'binary_sensor.new'})
+        fill(
+          e,
+          'section-title-appliances',
+          'input-entity-id',
+          'binary_sensor.new'
+        )
       );
 
       expect(received.appliances.cycles[0].entity).to.equal(
@@ -858,7 +930,7 @@ describe('sci-fi-bridge-editor', () => {
       );
     });
 
-    it('_updateConsumable(0, patch) dispatches config with consumable[0] updated', async () => {
+    it('choosing a consumable sensor dispatches config with consumable[0] updated', async () => {
       const el = makeEditorEl();
       el.setConfig({
         type: 'custom:sci-fi-bridge',
@@ -876,7 +948,12 @@ describe('sci-fi-bridge-editor', () => {
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._updateConsumable(0, {entity: 'binary_sensor.new_consumable'})
+        fill(
+          e,
+          'section-title-appliances',
+          'input-binary-sensor-entity',
+          'binary_sensor.new_consumable'
+        )
       );
 
       expect(received.appliances.consumables[0].entity).to.equal(
@@ -884,25 +961,25 @@ describe('sci-fi-bridge-editor', () => {
       );
     });
 
-    it('_enableSection("appliances") dispatches config with appliances section', async () => {
+    it('enabling appliances dispatches config with appliances section', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('appliances', {cycles: []})
+        press(e, 'section-title-appliances', 'action-enable-section')
       );
 
       expect(received.appliances).to.deep.equal({cycles: []});
     });
 
-    it('_disableSection("appliances") dispatches config without appliances key', async () => {
+    it('disabling appliances dispatches config without appliances key', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', appliances: {cycles: []}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('appliances')
+        press(e, 'section-title-appliances', 'action-disable')
       );
 
       expect(received.appliances).to.be.undefined;
@@ -912,25 +989,25 @@ describe('sci-fi-bridge-editor', () => {
   // ── 13. Automations (additional) ─────────────────────────────────────────────
 
   describe('Automations (additional)', () => {
-    it('_enableSection("automations") dispatches config with automations.items = []', async () => {
+    it('enabling automations dispatches config with automations.items = []', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge'});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._enableSection('automations', {items: []})
+        press(e, 'section-title-automations', 'action-enable-section')
       );
 
       expect(received.automations).to.deep.equal({items: []});
     });
 
-    it('_disableSection("automations") dispatches config without automations key', async () => {
+    it('disabling automations dispatches config without automations key', async () => {
       const el = makeEditorEl();
       el.setConfig({type: 'custom:sci-fi-bridge', automations: {items: []}});
       el.hass = makeEditorHass();
 
       const received = await mountAndListen(el, (e) =>
-        e._disableSection('automations')
+        press(e, 'section-title-automations', 'action-disable')
       );
 
       expect(received.automations).to.be.undefined;

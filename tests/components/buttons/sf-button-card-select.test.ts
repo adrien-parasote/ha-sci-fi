@@ -11,6 +11,7 @@ import {
   press,
   settle,
 } from '../../helpers/keyboard.js';
+import {flattenStyles, foldCss} from '../../styles/css-equivalence.js';
 
 describe('sf-button-card-select', () => {
   afterEach(() => {
@@ -57,6 +58,25 @@ describe('sf-button-card-select', () => {
       color: '#ff0000',
     });
     expect(dropdown.classList.contains('hide')).to.be.true; // Toggled back to hidden
+  });
+
+  it('a list placed above ends where its button starts', async () => {
+    const el = document.createElement(
+      'sf-button-card-select'
+    ) as SciFiCardSelectButton;
+    el.position = 'above';
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    expect(el.shadowRoot!.querySelector('.items')!.classList).toContain(
+      'above'
+    );
+    const rules = foldCss(flattenStyles(SciFiCardSelectButton.styles));
+    expect(rules['.items.above']).toMatchObject({
+      bottom: '100%',
+      right: '0',
+      transform: 'none',
+    });
   });
 
   it('handles items without color and clickBtn without event', async () => {

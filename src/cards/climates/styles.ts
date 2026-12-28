@@ -192,6 +192,9 @@ export const climateStyles = css`
     -webkit-overflow-scrolling: touch;
     height: 95%;
   }
+  .area-content .climates .slider .slides .climate {
+    scroll-snap-align: start;
+  }
   .area-content .climates .slider .slides::-webkit-scrollbar {
     width: 10px;
     height: 10px;

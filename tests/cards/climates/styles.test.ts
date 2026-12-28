@@ -11,10 +11,18 @@ import {
   makeMockEntityEntry,
   makeMockHass,
 } from '../../fixtures/mock-hass.js';
+import {flattenStyles, foldCss} from '../../styles/css-equivalence.js';
 
 describe('climates styles', () => {
   afterEach(() => {
     document.body.replaceChildren();
+  });
+
+  it('the slider of an area comes to rest on a whole radiator', () => {
+    const rules = foldCss(flattenStyles(climateStyles));
+    const slides = '.area-content .climates .slider .slides';
+    expect(rules[slides]).toMatchObject({'scroll-snap-type': 'x mandatory'});
+    expect(rules[`${slides} .climate`]).toEqual({'scroll-snap-align': 'start'});
   });
 
   // Mutant: empty export; rename a class in the sheet

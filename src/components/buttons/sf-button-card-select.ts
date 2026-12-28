@@ -106,6 +106,11 @@ export class SciFiCardSelectButton extends SciFiCardButton {
         border-bottom-left-radius: var(--sf-border-radius, 8px);
         border-bottom-right-radius: var(--sf-border-radius, 8px);
       }
+      .items.above {
+        bottom: 100%;
+        right: 0;
+        transform: none;
+      }
       .items .item {
         display: flex;
         flex-direction: row;

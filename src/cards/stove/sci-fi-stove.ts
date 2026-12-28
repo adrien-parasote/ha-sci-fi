@@ -652,7 +652,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
           title="${msg('Mode')}"
           text="${this._getHvacLabel(stoveState.state)}"
           .items="${hvacItems}"
-          position="bottom"
+          position="above"
           @button-select="${(e: CustomEvent<{id: string}>) => this._onHvacSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
         ></sf-button-card-select>
 
@@ -711,7 +711,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
         title="${msg('Preset')}"
         text="${this._getPresetLabel(currentPreset)}"
         .items="${presetItems}"
-        position="bottom"
+        position="above"
         @button-select="${(e: CustomEvent<{id: string}>) => this._onPresetSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
       ></sf-button-card-select>
     `;

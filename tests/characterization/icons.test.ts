@@ -161,14 +161,15 @@ describe('a name that changes', () => {
     expect(path(el)).toBe(CUSTOM_ICONS.stove);
   });
 
-  it('emptied, clears an mdi: icon and keeps the svg of the others', async () => {
-    const mdi = await draw('mdi:home');
-    await change(mdi, '');
-    expect(mdi.children).toHaveLength(0);
-    const own = await draw('sci:stove');
-    await change(own, '');
-    expect(path(own)).toBe(CUSTOM_ICONS.stove);
-  });
+  it.each(['mdi:home', 'sci:stove', 'sci:clear-day', 'foo:bar'])(
+    'emptied, clears %s',
+    async (name) => {
+      const el = await draw(name);
+      expect(el.children).toHaveLength(1);
+      await change(el, '');
+      expect(el.children).toHaveLength(0);
+    }
+  );
 });
 
 describe('the paths other scripts add to window.customIcons', () => {

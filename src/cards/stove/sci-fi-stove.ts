@@ -26,7 +26,7 @@ import './sf-stove-image.js';
 
 import {ENTITY_ID} from '../../types/entity-ids.js';
 import type {ClimateEntity, HomeAssistantExt} from '../../types/ha.js';
-import {NUMBER_DEBOUNCE_MS, type NumberWheelKey} from './number-wheel.js';
+import {NUMBER_DEBOUNCE_MS, type NumberWheelSpec} from './number-wheel.js';
 import {
   type CallService,
   offeredItems,
@@ -56,12 +56,12 @@ export class SciFiStoveCard extends SciFiBaseCard {
     void this._callService(domain, service, data, success);
 
   /** What the number wheels show of a pick Home Assistant has not answered yet (FR-8); replaced whole. */
-  @state() private _wheelPicks: PendingPicks<NumberWheelKey> = new Map();
-  private readonly _wheels = new WheelPicks<NumberWheelKey>({
+  @state() private _wheelPicks: PendingPicks<NumberWheelSpec> = new Map();
+  private readonly _wheels = new WheelPicks<NumberWheelSpec>({
     delayMs: NUMBER_DEBOUNCE_MS,
-    offered: (key) => offeredItems(this.hass, this.config, key),
-    send: (key, index) =>
-      sendWheelValue(this.hass, this.config, key, index, this._call),
+    offered: (wheel) => offeredItems(this.hass, this.config, wheel),
+    send: (wheel, index) =>
+      sendWheelValue(this.hass, this.config, wheel, index, this._call),
     publish: (picks) => {
       this._wheelPicks = picks;
     },

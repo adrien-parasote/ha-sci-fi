@@ -13,6 +13,7 @@ import '../../../src/cards/stove/sci-fi-stove.js';
 import type {SciFiStoveCard} from '../../../src/cards/stove/sci-fi-stove.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
+import {stoveModulesBesideWheel} from '../../helpers/stove-sources.js';
 
 const CLIMATE = 'climate.poele';
 const POWER = 'number.stove_power_level';
@@ -289,15 +290,17 @@ describe('sci-fi-stove — fan speed', () => {
     expect(fanWheel(el2).selectedId).toBe('2');
   });
 
-  it('TC-SFS-U-1107: one shared mechanism in the card source', () => {
+  it('TC-SFS-U-1107: one shared mechanism in the card sources', () => {
     // stove-diagnostics FR-2: the mechanism moved to number-wheel.ts.
     const wheel = read('src/cards/stove/number-wheel.ts');
     expect(wheel).toContain('NumberWheelSpec');
     expect(wheel).toContain('numberGrid');
-    const src = read('src/cards/stove/sci-fi-stove.ts');
-    expect(src).not.toContain('powerGrid');
-    expect(src).not.toContain('function numberGrid');
-    expect(src).not.toContain('interface NumberWheelSpec');
+    for (const file of stoveModulesBesideWheel()) {
+      const src = read(file);
+      expect(src, file).not.toContain('powerGrid');
+      expect(src, file).not.toContain('function numberGrid');
+      expect(src, file).not.toContain('interface NumberWheelSpec');
+    }
   });
 
   it('TC-SFS-U-1110: .bottom wraps on narrow cards', () => {

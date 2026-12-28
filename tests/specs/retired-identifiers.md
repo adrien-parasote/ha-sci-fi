@@ -3,8 +3,8 @@
 Une spec ne nomme un identifiant que si l'arbre le porte.
 `tests/specs/delivered-design.test.ts` extrait de chaque spec couverte tout
 identifiant entre accents graves — classe CSS (`.foo`), méthode privée
-(`_renderFoo`), composant (`sf-foo`), export de feuille (`fooStyles`) — et
-exige qu'il existe dans `src/`, commentaires exclus.
+(`_renderFoo`), composant (`sf-foo`), export de feuille (`fooStyles`) —, et toute
+fonction de rendu (`renderFoo`) même hors accents graves, et exige qu'il existe dans `src/`, commentaires exclus.
 
 Ce fichier est la **seule** exemption. Une note de révision a besoin de nommer
 ce qu'elle retire ; sans exemption déclarée, la règle refuserait la note qui

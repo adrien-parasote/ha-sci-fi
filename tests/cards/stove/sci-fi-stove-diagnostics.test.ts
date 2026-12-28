@@ -14,6 +14,7 @@ import type {SciFiStoveCard} from '../../../src/cards/stove/sci-fi-stove.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {withoutMdiDrawings} from '../../helpers/icon-markup.js';
+import {stoveModulesBesideWheel} from '../../helpers/stove-sources.js';
 
 const CLIMATE = 'climate.poele';
 const STATUS = 'sensor.stove_detailed_stove_status';
@@ -124,7 +125,6 @@ const NAMES = [
   'NUMBER_MAX_ITEMS',
   'NUMBER_DOMAINS',
   'NumberTrio',
-  'NumberWheelKey',
   'NumberWheelSpec',
   'NUMBER_WHEELS',
   'NumberGrid',
@@ -187,13 +187,18 @@ describe('sci-fi-stove — diagnostics', () => {
     for (const n of VALUES) expect(typeof mod[n], n).not.toBe('undefined');
     const wheel = read('src/cards/stove/number-wheel.ts');
     const card = read('src/cards/stove/sci-fi-stove.ts');
+    const others = stoveModulesBesideWheel().map(
+      (file) => [file, read(file)] as const
+    );
     for (const n of NAMES) {
       expect(wheel, n).toMatch(
         new RegExp(`^export (const|function|interface|type) ${n}\\b`, 'm')
       );
-      expect(card, n).not.toMatch(
-        new RegExp(`^(export )?(const|function|interface|type) ${n}\\b`, 'm')
-      );
+      for (const [file, src] of others) {
+        expect(src, `${n} in ${file}`).not.toMatch(
+          new RegExp(`^(export )?(const|function|interface|type) ${n}\\b`, 'm')
+        );
+      }
     }
     expect(card).toContain("from './number-wheel");
     const el = await mount({}, baseStates());

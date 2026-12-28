@@ -498,6 +498,20 @@ describe('sci-fi-stove — power level', () => {
       expect(call).not.toHaveBeenCalled();
     });
 
+    it('TC-SPL-U-1134: a card that loses hass drops the waiting pick without an error', async () => {
+      vi.useFakeTimers();
+      const call = vi.fn(() => Promise.resolve({}));
+      const el = await mount({number_power_level: POWER}, withPower('2'), call);
+      await pick(el, '3');
+      expect(() => {
+        (el as any).hass = undefined;
+      }).not.toThrow();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(call).not.toHaveBeenCalled();
+      await setHass(el, withPower('2'), call);
+      expect(wheel(el).selectedId).toBe('1');
+    });
+
     describe('real element in the document', () => {
       it('IT-SPL-I-1104: a pick on the shadow wheel writes number.set_value and toasts success', async () => {
         vi.useFakeTimers();

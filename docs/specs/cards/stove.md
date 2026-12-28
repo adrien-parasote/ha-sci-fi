@@ -435,7 +435,7 @@ La feuille suit l'ordre du DOM rendu, chaque zone sous sa propre bannière :
 | `N/A quantity` | le repli d'une quantité absente | `.nothing` |
 | `Middle zone` | la colonne statut + températures | `.m` |
 | `Status + temperature rows` | les lignes statut / températures / pression | `.status`, `.temperature`, `.label`, `.no-temp`, et les classes de couleur `.off`, `.amber`, `.red`, `.green`, `.blue`, `.high`, `.medium` |
-| `Status label, rendered by _renderStatus` | le libellé d'état | `.stove-status` |
+| `Status label, rendered by renderStatus` | le libellé d'état | `.stove-status` |
 | `BOTTOM` | la barre de contrôles | `.bottom` |
 
 Les jauges ne sont pas des règles CSS de cette feuille : ce sont les composants

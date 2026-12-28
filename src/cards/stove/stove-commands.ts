@@ -18,13 +18,11 @@ import {
   NUMBER_DOMAINS,
   NUMBER_WHEELS,
   type NumberEntity,
-  type NumberWheelKey,
   type NumberWheelSpec,
   isNumberDisabled,
   isNumeric,
   numberGrid,
   numberValue,
-  numberWheel,
 } from './number-wheel.js';
 
 /** Calls a service, then tells the user how it ended: `success`, or the reason of the failure. */
@@ -40,8 +38,8 @@ export interface StoveCommandsView {
   readonly config: SciFiStoveConfig;
   readonly stoveState: ClimateEntity;
   /** The picks of the number wheels that Home Assistant has not answered yet. */
-  readonly picks: PendingPicks<NumberWheelKey>;
-  readonly onPick: (wheel: NumberWheelKey, index: number) => void;
+  readonly picks: PendingPicks<NumberWheelSpec>;
+  readonly onPick: (wheel: NumberWheelSpec, index: number) => void;
   readonly call: CallService;
 }
 
@@ -154,12 +152,12 @@ function renderTargetTemperature(view: StoveCommandsView): TemplateResult {
  * stove-fan-speed FR-4.2: an entity already driven by an earlier wheel gets no second wheel.
  */
 function numberDomain(
-  hass: HomeAssistantExt,
+  hass: HomeAssistantExt | undefined,
   config: SciFiStoveConfig,
   spec: NumberWheelSpec
 ): string | undefined {
   const id = config[spec.field];
-  if (!id || !hass.states[id]) return undefined;
+  if (!id || !hass?.states[id]) return undefined;
   const earlier = NUMBER_WHEELS.slice(0, NUMBER_WHEELS.indexOf(spec));
   if (earlier.some((other) => config[other.field] === id)) return undefined;
   const prefix = id.split('.')[0];
@@ -167,22 +165,24 @@ function numberDomain(
 }
 
 function numberEntity(
-  hass: HomeAssistantExt,
+  hass: HomeAssistantExt | undefined,
   config: SciFiStoveConfig,
   spec: NumberWheelSpec
 ): NumberEntity | undefined {
   const id = config[spec.field];
   if (!id || !numberDomain(hass, config, spec)) return undefined;
-  return hass.states[id];
+  return hass?.states[id];
 }
 
-/** How many items this wheel offers now: none when its entity is missing or its value unreadable. */
+/**
+ * How many items this wheel offers now: none when its entity is missing or its
+ * value unreadable, nor while the card has no `hass`.
+ */
 export function offeredItems(
-  hass: HomeAssistantExt,
+  hass: HomeAssistantExt | undefined,
   config: SciFiStoveConfig,
-  wheel: NumberWheelKey
+  spec: NumberWheelSpec
 ): number {
-  const spec = numberWheel(wheel);
   const entity = numberEntity(hass, config, spec);
   if (!entity || isNumberDisabled(entity)) return 0;
   return numberGrid(entity.attributes, spec.fallback).n;
@@ -190,13 +190,12 @@ export function offeredItems(
 
 /** FR-8: one set_value on the entity's own domain. */
 export function sendWheelValue(
-  hass: HomeAssistantExt,
+  hass: HomeAssistantExt | undefined,
   config: SciFiStoveConfig,
-  wheel: NumberWheelKey,
+  spec: NumberWheelSpec,
   index: number,
   call: CallService
 ): void {
-  const spec = numberWheel(wheel);
   const domain = numberDomain(hass, config, spec);
   const entity = numberEntity(hass, config, spec);
   if (!domain || !entity) return;
@@ -225,9 +224,9 @@ function numberItems(
 function numberSelectedId(
   spec: NumberWheelSpec,
   entity: NumberEntity,
-  picks: PendingPicks<NumberWheelKey>
+  picks: PendingPicks<NumberWheelSpec>
 ): string | null {
-  const pick = picks.get(spec.key);
+  const pick = picks.get(spec);
   if (pick) return String(pick.index);
   if (!isNumeric(entity.state)) return null;
   const grid = numberGrid(entity.attributes, spec.fallback);
@@ -252,7 +251,7 @@ function renderNumberWheel(
       aria-label="${spec.label()}"
       title="${disabled ? spec.unavailableMessage() : nothing}"
       ?disabled="${disabled}"
-      @wheel-change="${(e: CustomEvent<{id?: unknown} | undefined>) => onPick(spec.key, Number(e.detail?.id))}"
+      @wheel-change="${(e: CustomEvent<{id?: unknown} | undefined>) => onPick(spec, Number(e.detail?.id))}"
     ></sf-wheel>
   `;
 }

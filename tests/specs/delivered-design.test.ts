@@ -89,7 +89,7 @@ function sourceWithoutComments(): string {
 
 type Id = {kind: string; name: string};
 
-/** Tout identifiant qu'une spec nomme entre accents graves. */
+/** Tout identifiant qu'une spec nomme : entre accents graves, et les fonctions de rendu partout. */
 function identifiers(text: string): Id[] {
   const out = new Map<string, Id>();
   const add = (kind: string, name: string) =>
@@ -103,12 +103,27 @@ function identifiers(text: string): Id[] {
   }
   for (const m of text.matchAll(/`(_[a-zA-Z][a-zA-Z0-9]*)\(?\)?`/g))
     add('méthode', m[1]!);
+  // Une fonction de rendu se cite aussi hors accents graves (l'arbre de la
+  // carte) ou avec ses arguments : le nom est lu où qu'il soit.
+  for (const m of text.matchAll(/(?<!\w)render[A-Z]\w*/g))
+    add('fonction', m[0]);
+  for (const m of text.matchAll(/(?<!\w)_render[A-Z]\w*/g))
+    add('méthode', m[0]);
   for (const m of text.matchAll(/`(sf-[a-z][a-z0-9-]*)`/g))
     add('composant', m[1]!);
   for (const m of text.matchAll(/`([a-z][a-zA-Z0-9]*Styles(?:Part\d+)?)`/g))
     add('feuille', m[1]!);
 
   return [...out.values()];
+}
+
+/**
+ * Le nom d'une fonction ou d'une méthode est cherché entier : `renderPower` ne
+ * doit rien à `renderPowersZone`, ni `renderHeader` à `_renderHeader`.
+ */
+function existe(blob: string, {kind, name}: Id): boolean {
+  if (kind !== 'fonction' && kind !== 'méthode') return blob.includes(name);
+  return new RegExp(`(?<!\\w)${name}(?!\\w)`).test(blob);
 }
 
 /** Les exemptions déclarées, par spec. */
@@ -156,7 +171,7 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
       const retires = parSpec.get(s) ?? new Map<string, string>();
       for (const id of identifiers(read(s))) {
         total += 1;
-        if (blob.includes(id.name)) continue;
+        if (existe(blob, id)) continue;
         if (retires.has(id.name)) continue;
         orphelins.push(`${s}: ${id.kind} ${id.name}`);
       }

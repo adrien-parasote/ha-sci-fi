@@ -25,11 +25,8 @@ export interface NumberTrio {
   readonly step: number;
 }
 
-export type NumberWheelKey = 'powerLevel' | 'fanSpeed';
-
 /** One number wheel of the bottom bar: everything that differs between the power and the fan wheels. */
 export interface NumberWheelSpec {
-  readonly key: NumberWheelKey;
   readonly field: 'number_power_level' | 'number_fan_speed';
   readonly cssClass: string;
   readonly fallback: NumberTrio;
@@ -41,7 +38,6 @@ export interface NumberWheelSpec {
 /** Rendering order (stove-fan-speed FR-4): power first, then fan. */
 export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
   {
-    key: 'powerLevel',
     field: 'number_power_level',
     cssClass: 'power-level',
     fallback: {min: 1, max: 5, step: 1},
@@ -50,7 +46,6 @@ export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
     unavailableMessage: () => msg('Power level unavailable'),
   },
   {
-    key: 'fanSpeed',
     field: 'number_fan_speed',
     cssClass: 'fan-speed',
     fallback: {min: 0, max: 5, step: 1},
@@ -59,10 +54,6 @@ export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
     unavailableMessage: () => msg('Fan speed unavailable'),
   },
 ];
-
-export function numberWheel(key: NumberWheelKey): NumberWheelSpec {
-  return NUMBER_WHEELS.find((spec) => spec.key === key) as NumberWheelSpec;
-}
 
 export interface NumberGrid {
   readonly min: number;

@@ -491,7 +491,7 @@ describe('sci-fi-stove', () => {
     expect(callServiceMock).toHaveBeenCalled();
   });
 
-  // ── _onTempChange: isNaN early return branch ──────────────────────────────
+  // ── renderTargetTemperature: isNaN early return branch ────────────────────
 
   it('temperature NaN does not call callService (isNaN guard, line 399)', async () => {
     const callServiceMock = vi.fn();
@@ -533,9 +533,9 @@ describe('sci-fi-stove', () => {
     expect(callServiceMock).not.toHaveBeenCalled();
   });
 
-  // ── _getHvacLabel: fallback to unknown mode string (line 381) ─────────────
+  // ── hvacLabel: fallback to unknown mode string ────────────────────────────
 
-  it('_getHvacLabel falls back to raw mode string for unknown mode', async () => {
+  it('hvacLabel falls back to raw mode string for unknown mode', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
@@ -565,9 +565,9 @@ describe('sci-fi-stove', () => {
     expect(select?.getAttribute('text')).to.equal('dehumidify');
   });
 
-  // ── _getPresetLabel: fallback to unknown preset string (line 386) ─────────
+  // ── presetLabel: fallback to unknown preset string ────────────────────────
 
-  it('_getPresetLabel falls back to raw preset string for unknown preset', async () => {
+  it('presetLabel falls back to raw preset string for unknown preset', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
@@ -596,7 +596,7 @@ describe('sci-fi-stove', () => {
     expect(presetSelect.getAttribute('text')).to.equal('turbo');
   });
 
-  // ── _renderTemperature: high/medium/low branches (lines 258-260) ──────────
+  // ── renderTemperature: high/medium/low branches ───────────────────────────
 
   function makeStoveWithSensors(
     insideTemp: string,
@@ -653,7 +653,7 @@ describe('sci-fi-stove', () => {
     return el;
   }
 
-  it('TC-507: renders temperature HIGH class when temp >= 25 (line 258)', async () => {
+  it('TC-507: renders temperature HIGH class when temp >= 25', async () => {
     const el = makeStoveWithSensors('28', '400');
     document.body.appendChild(el);
     await el.updateComplete;
@@ -661,7 +661,7 @@ describe('sci-fi-stove', () => {
     expect(highTiles.length).to.be.greaterThan(0);
   });
 
-  it('renders temperature MEDIUM class when 16 <= temp < 25 (line 259)', async () => {
+  it('renders temperature MEDIUM class when 16 <= temp < 25', async () => {
     const el = makeStoveWithSensors('20', '200');
     document.body.appendChild(el);
     await el.updateComplete;
@@ -669,7 +669,7 @@ describe('sci-fi-stove', () => {
     expect(medTiles.length).to.be.greaterThan(0);
   });
 
-  it('renders temperature LOW class when temp < 16 (line 260)', async () => {
+  it('renders temperature LOW class when temp < 16', async () => {
     const el = makeStoveWithSensors('10', '5');
     document.body.appendChild(el);
     await el.updateComplete;
@@ -677,7 +677,7 @@ describe('sci-fi-stove', () => {
     expect(lowTiles.length).to.be.greaterThan(0);
   });
 
-  // ── _renderFan: renders when fan_speed is set (line 316 true branch) ───────
+  // ── renderFan: renders when fan_speed is set ───────────────────────────────
 
   it('renders fan speed in .powers section when sensor_fan_speed is set', async () => {
     const el = makeStoveWithSensors('22', '250', '3');
@@ -690,7 +690,7 @@ describe('sci-fi-stove', () => {
     expect(powers.length).to.be.greaterThan(0);
   });
 
-  // ── _renderFan: returns nothing when fan value is null (line 315) ─────────
+  // ── renderFan: returns nothing when fan value is null ─────────────────────
 
   it('does NOT render fan speed tile when sensor_fan_speed is not configured', async () => {
     const el = makeStoveWithSensors('20', '200');
@@ -701,9 +701,9 @@ describe('sci-fi-stove', () => {
     expect(el.shadowRoot!.querySelector('.powers')).not.to.be.null;
   });
 
-  // ── _renderPressure: '0' → off class (line 273) ──────────────────────────
+  // ── renderPressure: '0' → off class ──────────────────────────────────────
 
-  it('renders pressure with .off class when pressure is 0 (line 273)', async () => {
+  it('renders pressure with .off class when pressure is 0', async () => {
     const el = makeStoveWithSensors('20', '200', undefined, '0');
     document.body.appendChild(el);
     await el.updateComplete;
@@ -712,7 +712,7 @@ describe('sci-fi-stove', () => {
     expect(offPressure).not.to.be.null;
   });
 
-  // ── _renderPressure: non-zero → no off class (line 273) ──────────────────
+  // ── renderPressure: non-zero → no off class ──────────────────────────────
 
   it('renders pressure without .off class when pressure is non-zero', async () => {
     const el = makeStoveWithSensors('20', '200', undefined, '120');
@@ -727,7 +727,7 @@ describe('sci-fi-stove', () => {
   // ── Status icon + colour, driven by sensor_status ─────────────────────────
   //
   // The spec rows below place these on a "header"; the implementation renders them
-  // in the status row (_renderStatus) and colours it .status.<colour> rather than
+  // in the status row (renderStatus) and colours it .status.<colour> rather than
   // .stove-status.sf-state-on|off. The BEHAVIOUR the rows describe is real and is
   // what these tests pin; the stale selectors are tracked in the spec-drift bead.
 

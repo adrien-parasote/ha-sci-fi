@@ -92,7 +92,7 @@ Règles reprises du précédent `stove-diagnostics` ([spec](../stove-diagnostics
 | 2 | Vue ouverte par défaut, ou état persisté | fermée, état d'instance, FR-8 |
 | 3 | Graphe, historique, ou appel `history` | valeur courante seule (D3) |
 | 4 | Omettre la ligne d'un compteur configuré illisible, ou rendre la section sans compteur configuré | ligne `—`, section omise sans configuration, FR-5, FR-6 |
-| 5 | Ajouter le rendu dans `sci-fi-stove.ts` jusqu'à dépasser 950 lignes | module `wear-counters.ts`, FR-3, FR-12 |
+| 5 | Ajouter le rendu dans `sci-fi-stove.ts` jusqu'à atteindre 400 lignes | module `wear-counters.ts`, FR-3, FR-12 |
 | 6 | Réécrire le fichier de référence de FR-0 | snapshot pris avant le lot, FR-0 |
 | 7 | Lire `hass.states` avec un id non borné | garde de forme FR-2.1 |
 
@@ -140,7 +140,7 @@ Tests dans `tests/cards/stove/sci-fi-stove-wear-counters.test.ts` (carte et modu
 - Garde d'id à 255 caractères et `/^[a-z0-9_]+\.[a-z0-9_]+$/` (agent's call, FR-2.1 : forme des entity_id HA).
 - Plafond des valeurs par `capText` existant (200) plutôt qu'un nouveau plafond (agent's call, FR-5).
 - Icônes de FR-3 et `mdi:wrench-clock` (agent's call).
-- Plafond de fin de lot 790 lignes (agent's call, FR-12), porté à 950 avec la mise en forme Prettier (2026-12-28).
+- Plafond de fin de lot 790 lignes (agent's call, FR-12), porté à 950 avec la mise en forme Prettier, puis ramené à moins de 400 avec le découpage de la carte (2026-12-28).
 
 ## Carriers & Consumers
 

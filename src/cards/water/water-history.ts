@@ -8,12 +8,8 @@ import type {HomeAssistantExt} from '../../types/ha.js';
 import {callWS} from '../../utils/ws.js';
 
 /** A state change, whichever source it comes from. */
-export interface RuntimeLog {
-  readonly entity_id: string;
-  readonly state: string;
-  readonly when: string;
+export interface RuntimeLog extends LogbookEvent {
   readonly name: string;
-  readonly device_class?: string;
 }
 
 /** What is known of the history at a given time; replaced whole, never edited. */

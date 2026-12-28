@@ -217,7 +217,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<'D12', [string, string[]]> = {
-  D12: ['offline: true', ['150']],
+  D12: ['offline: true', ['146']],
 };
 
 const checkU04 = (doc: string, src: Sources): Fails => {
@@ -256,8 +256,8 @@ const checkU04 = (doc: string, src: Sources): Fails => {
         f.push(`${g}: src:${n} lacks "${construct}"`);
     }
   }
-  // D14 left the gap table: its line says what is pinned (the `formatTimestamp` output) and what is not (the brackets
-  // of the template), and every line it cites is real.
+  // D14 left the gap table: its line says what pins the `formatTimestamp` output and what pins the brackets
+  // of the template, and every line it cites is real.
   const resolved =
     doc.split('\n').find((l) => l.startsWith('Resolved by alignment')) ?? '';
   has(
@@ -266,7 +266,7 @@ const checkU04 = (doc: string, src: Sources): Fails => {
     resolved,
     'D14',
     'formatTimestamp',
-    'no test pins the brackets'
+    '`tests/characterization/water-card.test.ts` pins them'
   );
   const D14_CITES: [number, string][] = [
     [65, 'formatTimestamp(when'],
@@ -493,12 +493,12 @@ describe('water_history.md aligned on water.md and the code', () => {
       }
     }
     expect(
-      checkU04(mutant(DOC, '(`:150`)', '(`:999`)'), SRC).length
+      checkU04(mutant(DOC, '(`:146`)', '(`:999`)'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '(`:150`)', '(`:1500`)'), SRC).length
+      checkU04(mutant(DOC, '(`:146`)', '(`:1460`)'), SRC).length
     ).toBeGreaterThan(0);
-    // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
+    // D14 sits in the resolved line now: its three cites and what it says pins the brackets are held by mutants.
     expect(
       checkU04(mutant(DOC, '`:73`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
@@ -513,7 +513,11 @@ describe('water_history.md aligned on water.md and the code', () => {
     ).toBeGreaterThan(0);
     expect(
       checkU04(
-        mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'),
+        mutant(
+          DOC,
+          '`tests/characterization/water-card.test.ts` pins them',
+          'no test pins them'
+        ),
         SRC
       ).length
     ).toBeGreaterThan(0);

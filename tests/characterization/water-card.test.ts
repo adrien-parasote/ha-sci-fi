@@ -576,6 +576,42 @@ describe('the log of the water card', () => {
     expect(log(el)).toEqual(['warning sensor.leak -> ON', ...last]);
   });
 
+  it('does not take a switch of the moisture kind for a leak', async () => {
+    const pump: Thing = {
+      id: 'switch.pump',
+      state: 'on',
+      attributes: {device_class: 'moisture'},
+    };
+    ask.mockResolvedValue({'switch.pump': [{s: 'on', lu: ago(1)}]});
+    const el = await open({}, home([pump]));
+    await toggle(el, 0, true);
+    expect(log(el)).toEqual(['running switch.pump -> ON']);
+  });
+
+  it.each([
+    ['its event', 'moisture', undefined],
+    ['the state it had', undefined, 'moisture'],
+  ])(
+    'keeps the alert of a leak read from the logbook once its entity is gone, by the kind of %s',
+    async (_, ofEvent, ofState) => {
+      ask.mockRejectedValueOnce(new Error('gone')).mockResolvedValue([
+        {
+          entity_id: 'sensor.leak',
+          state: 'on',
+          when: new Date().toISOString(),
+          device_class: ofEvent,
+        },
+      ]);
+      const hass = home([
+        {id: 'sensor.leak', state: 'on', attributes: {device_class: ofState}},
+      ]);
+      const el = await open({}, hass);
+      await give(el, {...hass, states: {}});
+      await toggle(el, 0, true);
+      expect(log(el)).toEqual(['warning sensor.leak -> ON']);
+    }
+  );
+
   it('counts its fifty rows after the filter, the alerts of an older day included', async () => {
     ask.mockResolvedValue({
       'switch.tank': [

@@ -459,7 +459,7 @@ describe('water ids declared', () => {
       ':65',
       ':73',
       ':130',
-      'no test pins the brackets',
+      '`tests/characterization/water-card.test.ts` pins them',
     ]) {
       expect(resolved, tok).toContain(tok);
     }

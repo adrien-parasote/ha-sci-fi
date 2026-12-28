@@ -10,7 +10,6 @@ import {waterStyles} from '../../../src/cards/water/styles.js';
 import {
   NO_HISTORY,
   WaterHistory,
-  type WaterHistoryHost,
 } from '../../../src/cards/water/water-history.js';
 import {visibleLogs} from '../../../src/cards/water/water-log.js';
 import {callWS} from '../../../src/utils/ws.js';
@@ -21,6 +20,7 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../../fixtures/mock-hass.js';
+import {hostOf} from '../../helpers/water-history-host.js';
 
 if (!customElements.get('sf-toast')) {
   customElements.define(
@@ -94,14 +94,6 @@ const mount = async (config: Record<string, unknown> = {}): Promise<any> => {
   await el.updateComplete;
   return el;
 };
-
-/** What the history reads and writes, without a card around it. */
-const hostOf = (callWS: unknown, entityIds: string[]): WaterHistoryHost => ({
-  hass: {states: {}, callWS} as any,
-  entityIds,
-  isConnected: true,
-  history: NO_HISTORY,
-});
 
 describe('fix lot water', () => {
   afterEach(() => {
@@ -245,6 +237,7 @@ describe('fix lot water', () => {
     release({'switch.valve_1': [{s: 'on', lu: 1780000000}]});
     await first;
     expect(host.history.logs).toEqual([]);
+    expect(host.history.loading).toBe(false);
   });
 
   it('test_O9_callWS_is_typed_and_falls_back_to_the_connection', async () => {
@@ -264,12 +257,16 @@ describe('fix lot water', () => {
   });
 
   it('test_O8_every_early_exit_clears_the_loading_flag', async () => {
-    const nothing = hostOf(() => Promise.resolve({}), []);
-    await new WaterHistory(nothing).fetch();
-    expect(nothing.history.loading).toBe(false);
-    const other = hostOf(() => Promise.resolve({}), ['light.not_meaningful']);
-    await new WaterHistory(other).fetch();
-    expect(other.history.loading).toBe(false);
+    for (const nextFloor of [[], ['light.not_meaningful']]) {
+      const entityIds = ['switch.valve_1'];
+      const host = hostOf(() => new Promise(() => {}), entityIds);
+      const history = new WaterHistory(host);
+      void history.fetch();
+      expect(host.history.loading).toBe(true);
+      entityIds.splice(0, entityIds.length, ...nextFloor);
+      await history.fetch();
+      expect(host.history.loading, `[${nextFloor.join()}]`).toBe(false);
+    }
   });
 
   it('test_O9_editor_falls_back_to_hass_entities_when_the_registry_fetch_fails', async () => {

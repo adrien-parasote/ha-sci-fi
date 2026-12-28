@@ -6,7 +6,6 @@ import '../../../src/cards/water/sci-fi-water-management.js';
 import {
   NO_HISTORY,
   WaterHistory,
-  type WaterHistoryHost,
 } from '../../../src/cards/water/water-history.js';
 import {
   formatTimestamp,
@@ -20,14 +19,7 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../../fixtures/mock-hass.js';
-
-/** What the history reads and writes, without a card around it. */
-const hostOf = (callWS: unknown): WaterHistoryHost => ({
-  hass: {states: {}, callWS} as any,
-  entityIds: ['switch.valve_1'],
-  isConnected: true,
-  history: NO_HISTORY,
-});
+import {hostOf} from '../../helpers/water-history-host.js';
 
 describe('sci-fi-water-management', () => {
   afterEach(() => {
@@ -195,13 +187,16 @@ describe('sci-fi-water-management', () => {
 
     it('IT-WATER-HISTORY-I-004: invokes hass.callWS with logbook/get_events and correct payload on primary failure', async () => {
       let wsPayload: any = null;
-      const host = hostOf((payload: any) => {
-        if (payload.type === 'history/history_during_period') {
-          return Promise.reject(new Error('History API failed'));
-        }
-        wsPayload = payload;
-        return Promise.resolve([]);
-      });
+      const host = hostOf(
+        (payload: any) => {
+          if (payload.type === 'history/history_during_period') {
+            return Promise.reject(new Error('History API failed'));
+          }
+          wsPayload = payload;
+          return Promise.resolve([]);
+        },
+        ['switch.valve_1']
+      );
 
       await new WaterHistory(host).fetch();
       expect(wsPayload).to.not.be.null;
@@ -211,10 +206,13 @@ describe('sci-fi-water-management', () => {
 
     it('IT-WATER-HISTORY-I-005: invokes hass.callWS with history/history_during_period as primary', async () => {
       let wsPayload: any = null;
-      const host = hostOf((payload: any) => {
-        wsPayload = payload;
-        return Promise.resolve({});
-      });
+      const host = hostOf(
+        (payload: any) => {
+          wsPayload = payload;
+          return Promise.resolve({});
+        },
+        ['switch.valve_1']
+      );
 
       await new WaterHistory(host).fetch();
       expect(wsPayload).to.not.be.null;
@@ -298,7 +296,7 @@ describe('sci-fi-water-management', () => {
     });
 
     it('IT-WATER-HISTORY-I-008: a fetch keeps the old logs while it runs', async () => {
-      const host = hostOf(() => Promise.resolve({}));
+      const host = hostOf(() => Promise.resolve({}), ['switch.valve_1']);
       host.history = {
         ...NO_HISTORY,
         logs: [

@@ -3,6 +3,8 @@ spec: docs/specs/stove-power-level/spec.md
 sources:
   - src/cards/stove/config.ts
   - src/cards/stove/sci-fi-stove.ts
+  - src/cards/stove/stove-commands.ts
+  - src/utils/wheel-picks.ts
   - src/cards/stove/sci-fi-stove-editor.ts
   - src/cards/stove/labels.ts
   - src/components/sf-wheel.ts
@@ -39,7 +41,7 @@ Comportement réel de `sf-wheel` (`src/components/sf-wheel.ts:159-185`, lu le 20
 - **FR-9**: l'éditeur `sci-fi-stove-editor.ts` rend `this._renderInput('number_power_level', 'entity', 'input-number-power-level', 'mdi:fire', config.number_power_level ?? '')` juste après la ligne `switch_eco_mode`. `labels.ts` mappe `'input-number-power-level'` sur `msg('Power level number')`. L'éditeur n'a pas de sélecteur d'entités filtrable — `sf-editor-input` est un champ texte libre (`src/components/editor-inputs/sf-editor-input.ts`) — le filtre de domaine de la décision utilisateur est donc appliqué par la carte, FR-12 (agent's call : ajouter un sélecteur à l'éditeur sortirait du lot).
 - **FR-10**: quatre chaînes source nouvelles — `Power` (fr `Puissance`), `Power level changed` (fr `Puissance modifiée`), `Power level number` (fr `Entité niveau de puissance`), `Power level unavailable` (fr `Puissance indisponible`) — avec leurs unités `xliff/fr.xlf` et `src/locales/locales/fr.js` régénéré (`npm run localize-extract`, `npm run localize-build`).
 - **FR-11**: [stove.md](../cards/stove.md) documente ce comportement : ligne Blueprint `F-STOVE-D09`, section « Niveau de puissance — `number_power_level` », ligne de la table des contrôles de la barre inférieure, sélecteur gelé `sf-wheel.power-level`, ligne de l'Error Handling Matrix et anti-pattern 9.
-- **FR-12**: **Garde de présence et de domaine.** Le domaine est le préfixe de `config.number_power_level` avant le premier `.`. Aucune molette de puissance n'est rendue, et aucun appel n'est jamais fait, quand l'entité est absente de `hass.states` (même garde que `_renderEcoControl` pour `switch_eco_mode`) ou quand son domaine n'est ni `DOMAIN.NUMBER` ni `DOMAIN.INPUT_NUMBER` (décision utilisateur 2026-11-05). L'appel de FR-8 utilise le domaine de l'entité elle-même : `number.set_value` pour `number.*`, `input_number.set_value` pour `input_number.*`.
+- **FR-12**: **Garde de présence et de domaine.** Le domaine est le préfixe de `config.number_power_level` avant le premier `.`. Aucune molette de puissance n'est rendue, et aucun appel n'est jamais fait, quand l'entité est absente de `hass.states` (même garde que `renderEcoControl` pour `switch_eco_mode`) ou quand son domaine n'est ni `DOMAIN.NUMBER` ni `DOMAIN.INPUT_NUMBER` (décision utilisateur 2026-11-05). L'appel de FR-8 utilise le domaine de l'entité elle-même : `number.set_value` pour `number.*`, `input_number.set_value` pour `input_number.*`.
 - **FR-13**: **Nom accessible.** Le `sf-wheel.power-level` porte toujours l'attribut `aria-label` égal à `msg('Power')` (fr `Puissance`). Quand il est désactivé (FR-7), il porte en plus `title` égal à `msg('Power level unavailable')` (fr `Puissance indisponible`) ; actif, il n'a pas d'attribut `title`. Le comportement clavier est celui de `sf-wheel`, inchangé par ce lot.
 
 ## Assumptions
@@ -47,7 +49,7 @@ Comportement réel de `sf-wheel` (`src/components/sf-wheel.ts:159-185`, lu le 20
 | # | Assumption | Risk | Source Type | Validation |
 |---|------------|------|-------------|------------|
 | 1 | Les entités `number.*_power_level` (core fumis) et `input_number.*` exposent `min`, `max`, `step` en attributs (standard des deux plateformes) ; si non, le repli par borne de FR-5.1 s'applique et la molette reste utilisable | Low | SHOW — contrat des entités `number` / `input_number` de HA | TC-SPL-U-1117, TC-SPL-U-1118 |
-| 2 | Une entité configurée mais absente de `hass.states` est traitée comme non configurée (pas de molette), comme `switch_eco_mode` (`sci-fi-stove.ts`, garde de `_renderEcoControl`) ; `unavailable` est un état présent, donc rendu désactivé | Medium | TELL — décision 4 de l'utilisateur pour `unavailable` ; choix de l'agent pour « absente » | TC-SPL-U-1120 |
+| 2 | Une entité configurée mais absente de `hass.states` est traitée comme non configurée (pas de molette), comme `switch_eco_mode` (`stove-commands.ts`, garde de `renderEcoControl`) ; `unavailable` est un état présent, donc rendu désactivé | Medium | TELL — décision 4 de l'utilisateur pour `unavailable` ; choix de l'agent pour « absente » | TC-SPL-U-1120 |
 | 3 | `sf-wheel` porte déjà une propriété booléenne `disabled` (`src/components/sf-wheel.ts:104`) | Low | SHOW — code | TC-SPL-U-1119 |
 | 4 | L'entité est écrite directement par `config.number_power_level`, sans le repli `attributes.entity_id` du `climate` | Low | SHOW — ce repli concerne l'entité `climate` seule | TC-SPL-U-1121 (mock divergent) |
 | 5 | `sf-wheel` ne modifie jamais `selectedId` et calcule l'item suivant à partir de lui (`src/components/sf-wheel.ts:159-185`) | Low | SHOW — code | TC-SPL-U-1130 |
@@ -83,10 +85,11 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-power-level.test.ts` (cart
 | TC-SPL-U-1127 | molette active puis désactivée | FR-13 | attribut `aria-label` `Power` dans les deux cas |
 | TC-SPL-U-1128 | `number_power_level: 'input_number.stove_power'`, 1/5/1, état `'1'`, `wheel-change` `'1'`, 400 ms ; puis `'switch.stove'` présent dans `hass` avec un état `'on'` | FR-4, FR-8, FR-12 | molette rendue, appel `callService('input_number', 'set_value', { entity_id: 'input_number.stove_power', value: 2 })` ; pour `switch.stove` aucun `sf-wheel.power-level` et aucun appel |
 | TC-SPL-U-1129 | attributs `{ min: 1, max: 50, step: 1 }` ; `{ min: 1, max: 51, step: 1 }` ; `{ min: 0, max: 1e9, step: 1 }` ; `{ min: 0, max: 1, step: 1e-6 }` | FR-5.1 | 50 items ; puis textes `1..5` (5 items) ; puis `1..5` ; puis `1..5` ; rendu en moins de 100 ms dans chaque cas |
-| TC-SPL-U-1130 | 1/5/1, état `'1'` ; `wheel-change` `'1'` à t=0, `'2'` à t=100 ms, `'3'` à t=200 ms ; avancer à t=599 ms, puis t=600 ms ; puis réaffecter `hass` avec l'état `'4'` ; puis rejouer un `wheel-change` `'2'` et réaffecter `hass` avec l'état `'1'` avant 400 ms | FR-8 | `selectedId` `'3'` dès t=200 ms ; aucun appel à t=599 ms ; exactement un appel, `value: 4`, et un seul toast à t=600 ms ; après la réaffectation, `selectedId` `'3'` (état `'4'`, `_powerPendingIndex` `null`) ; dans le dernier cas `selectedId` reste `'2'` jusqu'à l'appel (une affectation de `hass` avant l'appel ne libère pas la sélection en attente) |
+| TC-SPL-U-1130 | 1/5/1, état `'1'` ; `wheel-change` `'1'` à t=0, `'2'` à t=100 ms, `'3'` à t=200 ms ; avancer à t=599 ms, puis t=600 ms ; puis réaffecter `hass` avec l'état `'2'` ; puis rejouer un `wheel-change` `'2'` et réaffecter `hass` avec l'état `'1'` avant 400 ms | FR-8 | `selectedId` `'3'` dès t=200 ms ; aucun appel à t=599 ms ; exactement un appel, `value: 4`, et un seul toast à t=600 ms ; après la réaffectation, `selectedId` `'1'` (l'état `'2'` : le choix envoyé est libéré) ; dans le dernier cas `selectedId` reste `'2'` jusqu'à l'appel (une affectation de `hass` avant l'appel ne libère pas la sélection en attente) |
 | TC-SPL-U-1131 | 1/5/1, état `'7'`, puis `'0'`, puis `'2.4'`, puis `3` (nombre) | FR-6 | `selectedId` `'4'`, puis `'0'`, puis `'1'`, puis `'2'` ; `disabled` `false` dans les quatre cas |
 | TC-SPL-U-1132 | `callService` rejeté avec `Error('<b>x</b>')`, 400 ms | FR-8.1 | toast `('<b>x</b>', true)` ; dans le `sf-toast` réel, `.toast-body` a pour `textContent` `<b>x</b>` et ne contient aucun élément `b` |
 | TC-SPL-U-1133 | `wheel-change` `'3'` puis retrait de la carte du DOM avant 400 ms ; autre carte : `wheel-change` `'3'` puis `hass` réaffecté avec l'entité `unavailable` avant 400 ms | FR-8 | aucun appel dans les deux cas, même après 1000 ms ; dans le second, `selectedId` revient à `null` et `disabled` `true` |
+| TC-SPL-U-1134 | `wheel-change` `'3'`, puis `hass` vidé (`undefined`) avant 400 ms ; puis `hass` réaffecté avec l'état `'2'` | FR-8 | aucune erreur levée ; aucun appel, même après 1000 ms ; `selectedId` `'1'` |
 | IT-SPL-I-1104 | élément réel `sci-fi-stove` créé par `document.createElement`, ajouté à `document.body`, `setConfig` puis `hass` (climate `off`, `number.stove_power_level` à `'2'`, `{ min: 1, max: 5, step: 1 }`) ; `wheel-change` `detail.id = '4'` émis sur `sf-wheel.power-level` du shadow DOM, 400 ms | FR-4, FR-7, FR-8 | molette non désactivée ; un appel `number` / `set_value` avec `value: 5` ; le `.toast-body` du `sf-toast` réel a pour texte `Power level changed` et n'est pas en variante erreur |
 | IT-SPL-I-1105 | même élément réel, `hass` réassigné avec l'entité passée à `unavailable` | FR-7, FR-13 | `sf-wheel.power-level` toujours présent, `disabled` `true`, `title` `Power level unavailable` |
 | IT-SPL-I-1106 | élément réel `sci-fi-stove` monté comme IT-SPL-I-1104 mais avec une config **sans** `number_power_level`, puis la même config avec le champ pointant une entité absente de `hass` | FR-3, FR-12 | dans les deux cas un seul `sf-wheel` dans `.bottom` du shadow DOM, aucun `sf-wheel.power-level` |
@@ -118,8 +121,8 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-power-level.test.ts` (cart
 | FR | carried by | production consumer |
 |----|-----------|---------------------|
 | `FR-1` | code — `SciFiStoveConfig` | configs YAML des dashboards Lovelace |
-| `FR-4` | code — `SciFiStoveCard._renderBottom` | dashboards via `sci-fi-stove` |
-| `FR-8` | code — `_onPowerLevelChange` | intégration core `fumis` via `number.set_value`, helpers `input_number` |
+| `FR-4` | code — `renderCommands` (`stove-commands.ts`) | dashboards via `sci-fi-stove` |
+| `FR-8` | code — `WheelPicks` (`src/utils/wheel-picks.ts`), `sendWheelValue` (`stove-commands.ts`) | intégration core `fumis` via `number.set_value`, helpers `input_number` |
 | `FR-9` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 | `FR-11` | docs — `stove.md` | lecteurs de la spec de carte |
 

@@ -101,7 +101,7 @@
     "src/cards/stove/sci-fi-stove-editor.ts": {
       "CLIMATE": 1
     },
-    "src/cards/stove/sci-fi-stove.ts": {
+    "src/cards/stove/stove-commands.ts": {
       "CLIMATE": 3,
       "SWITCH": 1
     },

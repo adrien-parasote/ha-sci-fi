@@ -3,6 +3,7 @@ spec: docs/specs/stove-pellet-cost/spec.md
 sources:
   - src/cards/stove/config.ts
   - src/cards/stove/sci-fi-stove.ts
+  - src/cards/stove/stove-fuel.ts
   - src/cards/stove/sci-fi-stove-editor.ts
   - src/cards/stove/labels.ts
   - docs/specs/cards/stove.md
@@ -110,7 +111,7 @@ Demande utilisateur du 2026-11-06 (session attended) : afficher dans la zone hau
 |---|------------|------|-------------|------------|
 | 1 | L'utilisateur tient le coût à jour dans HA (helper + automation) ; la carte ne fait qu'afficher | Low | TELL — énoncé utilisateur 2026-11-06 « dans la configuration tu pointes vers notre variable de cost » | TC-SPC-U-01 |
 | 2 | `Intl.NumberFormat` est disponible dans les navigateurs du frontend HA et dans happy-dom, et lève `RangeError` sur une balise mal formée | Low | SHOW — `Intl.NumberFormat('fr', {minimumFractionDigits:2}).format(26)` → `26,00` ; `new Intl.NumberFormat('fr_FR')` → `RangeError: Invalid language tag` sous Node 22 | TC-SPC-U-02, TC-SPC-U-12 |
-| 3 | L'icône `mdi:cash` est résolue par `sf-icon` via le registre MDI de HA, comme `mdi:lightning-bolt` des cellules de puissance | Low | SHOW — `_renderPower` utilise `sf-icon icon="mdi:lightning-bolt"` | TC-SPC-U-01 |
+| 3 | L'icône `mdi:cash` est résolue par `sf-icon` via le registre MDI de HA, comme `mdi:lightning-bolt` des cellules de puissance | Low | SHOW — `renderPower` (`stove-powers.ts`) utilise `sf-icon icon="mdi:lightning-bolt"` | TC-SPC-U-01 |
 | 4 | Une seule entité est affichée ; saison ou total est le choix de l'utilisateur dans sa config, la doc recommande la saison | Low | agent's call — une clé, une entité, comme `storage_counter` | TC-SPC-U-05, TC-SPC-U-09 |
 | 5 | Le déclencheur `numeric_state above: 99 for: 2 min` avec la garde `from_state` numérique ne décrémente pas sur un retour d'`unavailable` | Low | SHOW — automation `incrementation_sacs_pellet` de l'utilisateur, corrigée et observée le 2026-11-06 | TC-SPC-U-10 |
 
@@ -161,7 +162,7 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-pellet-cost.test.ts` (cart
 ## Builder Calls
 
 - Nom du module `src/cards/stove/pellet-cost.ts` et de sa fonction `formatPelletCost(value: number, unit: unknown, language: unknown): string` (*mine*, gelés) — même découpage que `state-label.ts` et `wear-counters.ts`, helpers purs testés directement.
-- La lecture de l'état (FR-5 : `trim`, `Number`, fini, `< 1e9`) vit dans la carte (`_renderPelletCost`), pas dans `formatPelletCost` (*mine*).
+- La lecture de l'état (FR-5 : `trim`, `Number`, fini, `< 1e9`) vit dans la zone des granulés (`renderPelletCost`, `src/cards/stove/stove-fuel.ts`), pas dans `formatPelletCost` (*mine*).
 - Icône `mdi:cash`, classe `pellet-cost`, libellé `Cost` (*mine*) ; l'utilisateur a demandé « une icône thune et le prix ».
 - Plafond d'unité à 8 caractères et de montant à `1e9` (*mine*) : un coût de pellets domestique tient sous 100000 (le `max` du helper documenté) et une unité monétaire tient en 8 caractères (`€`, `EUR`, `CHF`, `euros`).
 - TC-SPC-U-04 enregistre son snapshot dans `tests/cards/stove/__snapshots__/sci-fi-stove-pellet-cost.test.ts.snap` sur le code d'avant ce lot, avant toute écriture source (agent's call).
@@ -172,7 +173,7 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-pellet-cost.test.ts` (cart
 | FR | carried by | production consumer |
 |----|-----------|---------------------|
 | `FR-1` | code — `SciFiStoveConfig` | configs YAML des dashboards Lovelace |
-| `FR-4.1` | code — `formatPelletCost` | `SciFiStoveCard._renderPelletCost` |
+| `FR-4.1` | code — `formatPelletCost` | `renderPelletCost` (`stove-fuel.ts`) |
 | `FR-6` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 | `FR-9` | doc — `docs/cards/stove.md` | l'utilisateur qui copie le YAML dans HA |
 

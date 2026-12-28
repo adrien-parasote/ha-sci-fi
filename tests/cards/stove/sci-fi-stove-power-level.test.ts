@@ -427,9 +427,8 @@ describe('sci-fi-stove — power level', () => {
         value: 4,
       });
       expect(toast).toHaveBeenCalledTimes(1);
-      await setHass(el, withPower('4'), call);
-      expect(wheel(el).selectedId).toBe('3');
-      expect((el as any)._powerPendingIndex).toBeNull();
+      await setHass(el, withPower('2'), call);
+      expect(wheel(el).selectedId).toBe('1');
       await pick(el, '2');
       await setHass(el, withPower('1'), call);
       expect(wheel(el).selectedId).toBe('2');
@@ -497,6 +496,20 @@ describe('sci-fi-stove — power level', () => {
       expect(wheel(el3).selectedId).toBe('1');
       await vi.advanceTimersByTimeAsync(1000);
       expect(call).not.toHaveBeenCalled();
+    });
+
+    it('TC-SPL-U-1134: a card that loses hass drops the waiting pick without an error', async () => {
+      vi.useFakeTimers();
+      const call = vi.fn(() => Promise.resolve({}));
+      const el = await mount({number_power_level: POWER}, withPower('2'), call);
+      await pick(el, '3');
+      expect(() => {
+        (el as any).hass = undefined;
+      }).not.toThrow();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(call).not.toHaveBeenCalled();
+      await setHass(el, withPower('2'), call);
+      expect(wheel(el).selectedId).toBe('1');
     });
 
     describe('real element in the document', () => {

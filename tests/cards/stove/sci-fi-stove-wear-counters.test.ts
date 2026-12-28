@@ -27,6 +27,7 @@ import {
 import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {withoutMdiDrawings} from '../../helpers/icon-markup.js';
+import {STOVE_CARD_SOURCES} from '../../helpers/stove-sources.js';
 
 const CLIMATE = 'climate.poele';
 const STATUS = 'sensor.stove_detailed_stove_status';
@@ -177,10 +178,13 @@ describe('sci-fi-stove — wear counters', () => {
     }
     expect(rawState(entity)).toBe('low fuel');
     expect(errors).not.toHaveBeenCalled();
-    const card = read('src/cards/stove/sci-fi-stove.ts');
-    expect(card).not.toContain('_stateLabel');
-    expect(card).not.toContain('formatEntityState');
-    expect(card).toContain("from './state-label");
+    for (const file of STOVE_CARD_SOURCES) {
+      expect(read(file), file).not.toContain('_stateLabel');
+      expect(read(file), file).not.toContain('formatEntityState');
+    }
+    expect(read('src/cards/stove/stove-readings.ts')).toContain(
+      "from './state-label"
+    );
   });
 
   it('TC-SWC-U-02: no configured counter renders the pre-lot container', async () => {
@@ -514,7 +518,7 @@ describe('sci-fi-stove — wear counters', () => {
   it('TC-SWC-U-09: sci-fi-stove.ts stays under its line ceiling', () => {
     expect(
       read('src/cards/stove/sci-fi-stove.ts').split('\n').length - 1
-    ).toBeLessThanOrEqual(950);
+    ).toBeLessThan(400);
   });
 
   it('IT-SWC-I-01: the header button opens and closes the stats view', async () => {

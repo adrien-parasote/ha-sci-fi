@@ -341,7 +341,7 @@ export const stoveStyles = css`
     --icon-height: 10px;
   }
 
-  /*** Status label, rendered by _renderStatus ***/
+  /*** Status label, rendered by renderStatus ***/
   .stove-status {
     display: inline;
   }

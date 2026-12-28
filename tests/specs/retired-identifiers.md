@@ -3,8 +3,8 @@
 Une spec ne nomme un identifiant que si l'arbre le porte.
 `tests/specs/delivered-design.test.ts` extrait de chaque spec couverte tout
 identifiant entre accents graves — classe CSS (`.foo`), méthode privée
-(`_renderFoo`), composant (`sf-foo`), export de feuille (`fooStyles`) — et
-exige qu'il existe dans `src/`, commentaires exclus.
+(`_renderFoo`), composant (`sf-foo`), export de feuille (`fooStyles`) —, et toute
+fonction de rendu (`renderFoo`) même hors accents graves, et exige qu'il existe dans `src/`, commentaires exclus.
 
 Ce fichier est la **seule** exemption. Une note de révision a besoin de nommer
 ce qu'elle retire ; sans exemption déclarée, la règle refuserait la note qui
@@ -46,10 +46,10 @@ décrivaient encore ont été réécrites le 2026-11-01 (lot fix
 | `.header-icon` | L'en-tête ne porte que le nom (`_renderHeader`, lignes 143 à 145). L'icône vit dans la ligne de statut |
 | `.stove-name` | Même cause : il n'y a pas de sous-structure dans l'en-tête, le nom est son contenu direct |
 | `stoveStylesPart2` | La feuille n'a qu'un export, `stoveStyles`. Le second était un découpage du brouillon de conception |
-| `_buildSensorTiles` | Méthode du design abandonné. Les capteurs sont lus par `_renderTopZone`, `_renderMiddleZone` et `_renderPowerZone` |
+| `_buildSensorTiles` | Méthode du design abandonné. Les capteurs sont lus par `renderFuelZone`, `renderReadingsZone` et `renderPowersZone` |
 | `_renderSensorTile` | Idem — aucune tuile n'est rendue |
-| `_renderPelletBar` | La jauge de granulés est `_renderPelletQuantity`, qui rend `sf-circle-progress-bar` |
-| `_renderStorageCounter` | Le stock est `_renderPelletStock`, qui rend `sf-stack-bar` |
+| `_renderPelletBar` | La jauge de granulés est `renderPelletQuantity`, qui rend `sf-circle-progress-bar` |
+| `_renderStorageCounter` | Le stock est `renderPelletStock`, qui rend `sf-stack-bar` |
 
 ## docs/specs/cards/bridge.md
 

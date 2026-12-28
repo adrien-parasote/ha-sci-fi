@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a choice on a number wheel of the stove card > is told in French to a person who reads French 1`] = `
+[
+  "success Puissance modifiée",
+  "success Ventilation modifiée",
+  "Puissance indisponible",
+  "Ventilation indisponible",
+]
+`;

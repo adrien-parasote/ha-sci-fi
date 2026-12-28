@@ -1,6 +1,7 @@
 /**
- * Number-wheel mechanism of the stove card (power level, fan speed).
- * Moved verbatim from sci-fi-stove.ts — docs/specs/stove-diagnostics/spec.md FR-1.
+ * The number wheels of the stove card (power level, fan speed): what each one
+ * is, and the items its entity gives it. What becomes of a pick is in
+ * src/utils/wheel-picks.ts. Spec: docs/specs/stove-diagnostics/spec.md FR-1.
  */
 import {msg} from '@lit/localize';
 
@@ -24,11 +25,8 @@ export interface NumberTrio {
   readonly step: number;
 }
 
-export type NumberWheelKey = 'powerLevel' | 'fanSpeed';
-
 /** One number wheel of the bottom bar: everything that differs between the power and the fan wheels. */
 export interface NumberWheelSpec {
-  readonly key: NumberWheelKey;
   readonly field: 'number_power_level' | 'number_fan_speed';
   readonly cssClass: string;
   readonly fallback: NumberTrio;
@@ -40,7 +38,6 @@ export interface NumberWheelSpec {
 /** Rendering order (stove-fan-speed FR-4): power first, then fan. */
 export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
   {
-    key: 'powerLevel',
     field: 'number_power_level',
     cssClass: 'power-level',
     fallback: {min: 1, max: 5, step: 1},
@@ -49,7 +46,6 @@ export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
     unavailableMessage: () => msg('Power level unavailable'),
   },
   {
-    key: 'fanSpeed',
     field: 'number_fan_speed',
     cssClass: 'fan-speed',
     fallback: {min: 0, max: 5, step: 1},
@@ -58,14 +54,6 @@ export const NUMBER_WHEELS: readonly NumberWheelSpec[] = [
     unavailableMessage: () => msg('Fan speed unavailable'),
   },
 ];
-
-/** A pick not yet released to HA's state (FR-8); `sent` once set_value left. */
-export interface NumberPick {
-  readonly index: number;
-  readonly sent: boolean;
-}
-
-export type NumberPicks = Readonly<Record<NumberWheelKey, NumberPick | null>>;
 
 export interface NumberGrid {
   readonly min: number;

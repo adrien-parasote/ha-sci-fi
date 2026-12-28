@@ -5,6 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../src/sci-fi.js';
 
+import {toggleEco} from '../../src/cards/stove/stove-commands.js';
 import {toggleRequest} from '../../src/cards/water/water-entity-row.js';
 import {setLocale} from '../../src/locales/localization.js';
 import {errorMessage} from '../../src/utils/error-message.js';
@@ -33,7 +34,11 @@ const ACTIONS: Array<[string, Record<string, unknown>, (el: any) => void]> = [
     {devices: [{device_id: 'p', entity_id: 'switch.a'}]},
     (el) => el._onLockToggle('switch.a'),
   ],
-  ['sci-fi-stove', {entity: 'climate.a'}, (el) => el._onEcoToggle('switch.a')],
+  [
+    'sci-fi-stove',
+    {entity: 'climate.a'},
+    (el) => toggleEco('switch.a', el._call),
+  ],
   ['sci-fi-tv', {entity: 'media_player.a'}, (el) => el._handleMuteClick()],
   [
     'sci-fi-vacuum',

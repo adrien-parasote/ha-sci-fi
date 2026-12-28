@@ -41,7 +41,7 @@
 
 | ID | Assumption | Risk | Source Type | Validation |
 |---|---|---|---|---|
-| 1 | The `sci:stove-heat` and `sci:stove-off` icons are already registered in the custom icon set | Low | SHOW | 'grep 'sci:stove-heat' src/cards/stove/sci-fi-stove.ts' → found |
+| 1 | The `sci:stove-heat` and `sci:stove-off` icons are already registered in the custom icon set | Low | SHOW | 'grep 'sci:stove-heat' src/cards/stove/stove-status.ts' → found |
 | 2 | ~~CSS selectors `.bar-fill.pellet`, `.bar-fill.storage`, `.sensor-tile`, `.sensor-tile.warn` MUST be preserved — 4 tests depend on them~~ — **fausse, retirée le 2026-11-01** (O6). Mesure : `grep -c` dans `tests/cards/stove/sci-fi-stove.test.ts` rend 0 pour `bar-fill` et pour `sensor-tile`. Zéro test en dépendait, et les classes ont été supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`). Le sélecteur que les tests lisent vraiment est `.stove-status` | — | SHOW | `grep -c 'bar-fill\|sensor-tile' tests/cards/stove/sci-fi-stove.test.ts` → 0 |
 | 3 | `sciFiCommonStyles` from `src/styles/common.ts` provides all `--sf-*` tokens used in the new styles | Low | SHOW | 'grep '--sf-' src/styles/common.ts' → tokens present |
 | 4 | The header uses `staveState.attributes.friendly_name` as the name (already in prod) | Low | SHOW | 'grep 'friendly_name' src/cards/stove/sci-fi-stove.ts' → usage found |
@@ -103,7 +103,12 @@ N/A — No third-party APIs. Internal `hass` property only:
 
 ```
 src/cards/stove/
-├── sci-fi-stove.ts             [MODIFY] — import stoveStyles, redesign renderCard(); wheel .selectedId property binding + Math.round()
+├── sci-fi-stove.ts             [MODIFY] — import stoveStyles, redesign renderCard()
+├── stove-status.ts             [NEW]    — the status row: icon, colour, label
+├── stove-fuel.ts               [NEW]    — .e.bottom-path: gauges and cost
+├── stove-readings.ts           [NEW]    — .m: status, diagnostics, temperatures, pressure
+├── stove-powers.ts             [NEW]    — .e.top-path: powers and fan
+├── stove-commands.ts           [NEW]    — .bottom, and the service of each control; wheel .selectedId property binding + Math.round()
 └── styles.ts                   [NEW]    — extracted stove CSS; header padding 5px; amber rgb(250,146,29); absolute px font-sizes
 
 src/components/
@@ -140,9 +145,9 @@ src/components/
 | C07 | `sf-button-card.ts` | `.btn { justify-content: center }` | `justify-content: left` was non-standard and misaligned content |
 | C08 | `sf-wheel.ts` | Fallback: show first item if `selectedId` matches nothing | All items `.hide` → slider collapses → temperature invisible |
 | C09 | `sf-wheel.ts` | Remove circular CSS var `--item-font-size: var(--item-font-size, …)` | Browser ignores circular self-reference → inherited 18px from HA body |
-| C10 | `sci-fi-stove.ts` | Wheel `selected-id` → `.selectedId` property binding + `Math.round()` | Attribute string vs property; float temps (20.5) didn't match integer item IDs |
+| C10 | `stove-commands.ts` | Wheel `selected-id` → `.selectedId` property binding + `Math.round()` | Attribute string vs property; float temps (20.5) didn't match integer item IDs |
 | C11 | `styles.ts` | Power cell icons `--icon-color: var(--primary-light-color, #6ecbf5)` | `sf-icon` uses `currentColor` → inherited grey from label color |
-| C12 | `sci-fi-stove.ts` | Bottom bar `msg()` keys changed from French → English; 7 entries added to `xliff/fr.xlf`, then `src/locales/locales/fr.js` regenerated | French source keys generate hashes absent from `fr.js` → lit-localize falls back to raw source in all locales |
+| C12 | `stove-commands.ts` | Bottom bar `msg()` keys changed from French → English; 7 entries added to `xliff/fr.xlf`, then `src/locales/locales/fr.js` regenerated | French source keys generate hashes absent from `fr.js` → lit-localize falls back to raw source in all locales |
 
 ---
 
@@ -155,7 +160,7 @@ src/components/
 
 ### Vocabulaire de statut — `sensors.sensor_status`
 
-`STATUS_ICONS` et `STATUS_LABELS` couvrent les **quatorze** valeurs de
+`STATUS_ICONS` et `STATUS_LABELS` (`stove-status.ts`) couvrent les **quatorze** valeurs de
 `sensor.*_detailed_stove_status` de l'intégration core. Les sept premières sont
 aussi celles qu'écrivait le `binary_sensor` de l'intégration HACS.
 
@@ -252,7 +257,8 @@ paramétré par un descripteur `NumberWheelSpec` — jamais copié. Molette
 `sf-wheel.fan-speed`, libellé et `aria-label` « Ventilation », `title`
 « Ventilation indisponible » si désactivée, placée après la molette de puissance et
 avant le contrôle éco. Les deux molettes ont chacune leur attente et leur minuteur,
-libérés par molette. Si `number_fan_speed` vaut `number_power_level`, pas de molette
+libérés par molette : `WheelPicks` (`src/utils/wheel-picks.ts`) les tient, sans rien
+savoir du poêle. Si `number_fan_speed` vaut `number_power_level`, pas de molette
 de ventilation. La barre `.bottom` passe à la ligne (`flex-wrap: wrap`) sur une
 carte étroite.
 
@@ -358,13 +364,13 @@ Son CSS (`styles.ts`) n'a qu'une bordure, en bas ; `position: relative` et `padd
 }
 ```
 
-### L'état et sa couleur — `_renderStatus`, pas l'en-tête
+### L'état et sa couleur — `renderStatus`, pas l'en-tête
 
 L'icône du poêle et son état ne sont pas dans l'en-tête : ils vivent dans la
-zone médiane du contenu, rendus par `_renderStatus` :
+zone médiane du contenu, rendus par `renderStatus` (`stove-status.ts`) :
 
 ```ts
-private _renderStatus(text: string, status: string | undefined): TemplateResult {
+export function renderStatus(text: string, status: string | undefined): TemplateResult {
   const resolved = status ?? 'N/A';
   const meta = STATUS_ICONS[resolved] ?? { icon: 'sci:stove-unknow', color: 'off' };
   const label = STATUS_LABELS[resolved] ?? resolved.replaceAll('_', ' ');
@@ -429,7 +435,7 @@ La feuille suit l'ordre du DOM rendu, chaque zone sous sa propre bannière :
 | `N/A quantity` | le repli d'une quantité absente | `.nothing` |
 | `Middle zone` | la colonne statut + températures | `.m` |
 | `Status + temperature rows` | les lignes statut / températures / pression | `.status`, `.temperature`, `.label`, `.no-temp`, et les classes de couleur `.off`, `.amber`, `.red`, `.green`, `.blue`, `.high`, `.medium` |
-| `Status label, rendered by _renderStatus` | le libellé d'état | `.stove-status` |
+| `Status label, rendered by renderStatus` | le libellé d'état | `.stove-status` |
 | `BOTTOM` | la barre de contrôles | `.bottom` |
 
 Les jauges ne sont pas des règles CSS de cette feuille : ce sont les composants
@@ -439,7 +445,7 @@ portent leur propre feuille.
 ### Ce que la feuille gèle
 
 Un seul sélecteur de cette feuille est un contrat : **`.stove-status`**, nommé
-en tête du module (`sci-fi-stove.ts:12` — « CSS selector required by tests »).
+en tête de `sci-fi-stove.ts` (« CSS selector required by tests »).
 Les quatre classes que cette spec gelait autrefois — `.sensor-tile`,
 `.sensor-tile.warn`, `.bar-fill.pellet`, `.bar-fill.storage` — ont été
 supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`), et `styles.ts:349-353` porte
@@ -476,7 +482,7 @@ return html`
     <div class="container">
       ${this._renderHeader(stoveState.attributes.friendly_name ?? msg('Stove'))}
       ${this._renderContent(stoveState)}
-      ${this._renderBottom(stoveState)}
+      ${this._renderCommands(stoveState)}
     </div>
     <sf-toast></sf-toast>
   </ha-card>
@@ -492,38 +498,38 @@ ha-card
 │   ├── .content                     — _renderContent
 │   │   ├── sf-stove-image           — l'illustration SVG, state=${stoveState.state}
 │   │   └── .info
-│   │       ├── .e.bottom-path       — _renderTopZone : les deux jauges
+│   │       ├── .e.bottom-path       — renderFuelZone (`stove-fuel.ts`) : les deux jauges, puis le coût
 │   │       │   ├── .display         — .circle, .h-path, .d-path
 │   │       │   └── .quantities
-│   │       │       ├── sf-circle-progress-bar   — _renderPelletQuantity
-│   │       │       └── sf-stack-bar             — _renderPelletStock
-│   │       ├── .m                   — _renderMiddleZone
+│   │       │       ├── sf-circle-progress-bar   — renderPelletQuantity
+│   │       │       ├── sf-stack-bar             — renderPelletStock
+│   │       │       └── .pellet-cost             — renderPelletCost, seulement si le coût est lisible
+│   │       ├── .m                   — renderReadingsZone (`stove-readings.ts`)
 │   │       │   ├── .display         — .circle, .h-path
 │   │       │   └── .temperatures    — six lignes, dans cet ordre
-│   │       │       ├── .temperature         — _renderTimeToService
-│   │       │       ├── .status.<couleur>    — _renderStatus (§ Header et ligne de statut)
-│   │       │       ├── .diagnostics         — _renderDiagnostics, seulement si un diagnostic est actif (§ Diagnostics)
-│   │       │       ├── .temperature         — _renderTemperature, externe
-│   │       │       ├── .temperature         — _renderTemperature, interne
-│   │       │       └── .temperature         — _renderPressure
-│   │       └── .e.top-path          — _renderPowerZone
+│   │       │       ├── .temperature         — renderTimeToService
+│   │       │       ├── .status.<couleur>    — renderStatus (§ Header et ligne de statut)
+│   │       │       ├── .diagnostics         — renderDiagnostics, seulement si un diagnostic est actif (§ Diagnostics)
+│   │       │       ├── .temperature         — renderTemperature, externe
+│   │       │       ├── .temperature         — renderTemperature, interne
+│   │       │       └── .temperature         — renderPressure
+│   │       └── .e.top-path          — renderPowersZone (`stove-powers.ts`)
 │   │           ├── .display         — .circle, .h-path, .d-path
-│   │           └── .powers          — _renderPower ×2, puis _renderFan
-│   └── .bottom                      — _renderBottom (§ Barre inférieure)
+│   │           └── .powers          — renderPower ×2, puis renderFan
+│   └── .bottom                      — _renderCommands, puis renderCommands (§ Barre inférieure)
 └── sf-toast                         — le retour des appels de service
 ```
 
 > ⚠ Les deux noms de classe sont contre-intuitifs et c'est le code qui
-> tranche : `_renderTopZone` — les jauges — rend `class="e bottom-path"`
-> (`sci-fi-stove.ts:290`), et `_renderPowerZone` rend `class="e top-path"`
-> (`:572`). Le nom décrit le tracé décoratif qui relie la zone au reste, pas sa
+> tranche : `renderFuelZone` — les jauges — rend `class="e bottom-path"`,
+> et `renderPowersZone` rend `class="e top-path"`. Le nom décrit le tracé décoratif qui relie la zone au reste, pas sa
 > position. La première rédaction de cet arbre, le 2026-11-01, les avait
 > inversés — réintroduisant dans la correction la classe de défaut que ce lot
 > existe pour supprimer. Un cas épingle désormais chaque zone sur la classe que
-> sa méthode rend.
+> sa fonction rend.
 
-Un capteur absent n'est pas rendu : chaque méthode de zone garde son
-`this.hass.states[...]` et retombe sur `.nothing` / `.no-temp` plutôt que sur
+Un capteur absent n'est pas rendu : chaque fonction de zone garde son
+`hass.states[...]` et retombe sur `.nothing` / `.no-temp` plutôt que sur
 une tuile masquée.
 
 ---
@@ -536,7 +542,8 @@ une tuile masquée.
 > l'Error Handling Matrix : tout correctif porté sur elle l'aurait été contre
 > aucune spécification.
 
-`_renderBottom` (`sci-fi-stove.ts:619-671`) rend trois contrôles dans `.bottom`.
+`renderCommands` (`stove-commands.ts`) rend trois contrôles dans `.bottom`, et les deux
+molettes optionnelles. Chaque geste y demande son service ; la carte l'appelle.
 Les trois écrivent, et chacun confirme par un `sf-toast` — succès ou message
 d'erreur du service.
 
@@ -550,12 +557,12 @@ d'erreur du service.
 
 Deux points de contrat qui ont chacun coûté un défaut :
 
-- **La molette se lie par propriété, arrondie.** `.selectedId="${String(Math.round(targetTemp))}"` :
+- **La molette se lie par propriété, arrondie.** `.selectedId="${String(Math.round(target))}"` :
   une liaison d'attribut passe une chaîne, et une température flottante (20.5)
   ne correspond alors à aucun item entier — la molette s'affiche vide
   (correction C10).
 - **L'entité cible est lue sur l'attribut, avec repli sur la config.**
-  `stoveState.attributes.entity_id ?? this.config.entity`, pour les
+  `stoveState.attributes.entity_id ?? config.entity`, pour les
   installations où l'entité `climate` expose l'identifiant de l'appareil piloté.
 
 La température cible est `attributes.temperature ?? attributes.current_temperature ?? 20`.
@@ -608,7 +615,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 | # | Anti-Pattern | Violation | Correct Behavior |
 |---|---|---|---|
 | 1 | **Renommer `.stove-status` ou une classe de couleur de `.status`** | Renommer `.stove-status`, ou `.status.off|amber|red|green|blue` | Ces noms sont le contrat de § Test Selectors. Les quatre classes de tuiles que cette ligne gelait autrefois (`.sensor-tile`, `.sensor-tile.warn`, `.bar-fill.pellet`, `.bar-fill.storage`) ont été supprimées le 2026-08-12 avec les lignes de test qui les promettaient : les remettre serait du CSS mort |
-| 2 | **Déplacer l'icône de statut hors de `_renderStatus`** | Rendre l'icône du poêle ailleurs que dans `.status` | L'icône, le libellé et la couleur sont une seule unité : `STATUS_ICONS[status]` donne les deux, et la classe de couleur colore les deux |
+| 2 | **Déplacer l'icône de statut hors de `renderStatus`** | Rendre l'icône du poêle ailleurs que dans `.status` | L'icône, le libellé et la couleur sont une seule unité : `STATUS_ICONS[status]` donne les deux, et la classe de couleur colore les deux |
 | 3 | **Inline CSS in `sci-fi-stove.ts`** | Re-adding `css\`...\`` block inside the card file | All card CSS goes in `styles.ts` |
 | 4 | **Remplacer un littéral de couleur d'état ou d'illustration par un jeton chaîné sur le thème** | Passer `#4caf50` (statut `eco`) ou une couleur de `sf-stove-image` en `var(--sf-primary)` | Les laisser. ADR-018 § Decision range le poêle parmi les illustrations à littéraux, et ses points 1 et 3 disent « No theme-chained token replaces a hardcoded colour » et « No substitution is performed ». `styles.ts` en porte 14 lignes hors repli, toutes légales. Ce qui reste interdit : un littéral là où un jeton **chaîné** existe déjà — cadre, accent primaire, texte |
 | 5 | **Changing the icon binding to attribute** | `icon="${...}"` instead of `.icon="${...}"` | Must use Lit property binding `.icon=` (ADR in 'architecture.md' § sf-icon Binding Rule) |
@@ -634,7 +641,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 | TC-STOVE-U-1115 | Unit | Le repli d'en-tête d'une entité sans `friendly_name` est **localisé** — il suit la langue de HA, il n'est pas un littéral | Entité sans `friendly_name`, `hass.locale.language` = `fr` puis `en` | `.header` = « Poêle » sous `fr`, `Stove` sous `en` |
 | IT-STOVE-I-1101 | Integration | `sci-fi-stove` registers correctly in `customElements` | Load 'sci-fi.min.js' | `customElements.get('sci-fi-stove')` returns the class |
 | IT-STOVE-I-1102 | Integration | Rend l'en-tête, le panneau info et la ligne de statut depuis un hass réel | Mount `state: 'heat'`, `sensor_status: 'combustion'`, pellets + stock | `.header` porte le `friendly_name`, `.content .info`, `sf-stove-image`, `sf-circle-progress-bar`, `sf-stack-bar` et `.stove-status` présents |
-| IT-STOVE-I-1103 | Integration | `styles.ts` imported — no inline `css\`\`` block remains in `sci-fi-stove.ts` | Grep source file | 'grep -c 'css\'' sci-fi-stove.ts` returns 0 |
+| IT-STOVE-I-1103 | Integration | `styles.ts` imported — no inline `css\`\`` block remains in the card source (`sci-fi-stove.ts` and its zone modules) | Read the source files | none declares one |
 
 > [!NOTE]
 > **Révision du 2026-08-12** (bead `ha-sci-fi-9xf`). Cette table décrivait un *new header
@@ -645,7 +652,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 > de suppression.
 >
 > - **Lignes unitaires 1101 à 1104** — reformulées. Le comportement décrit est réel, mais
->   il vit dans la ligne de statut (`_renderStatus`), pas dans un en-tête, et les classes
+>   il vit dans la ligne de statut (`renderStatus`), pas dans un en-tête, et les classes
 >   sont `.status.<couleur>` (off / amber / red / green / blue), pas `.sf-state-on|off`.
 > - **Lignes unitaires 1106 à 1109** — retirées. `.sensor-tile`, `.sensor-tile.warn`,
 >   `.bar-fill.pellet` et `.bar-fill.storage` n'existaient qu'en CSS mort dans
@@ -668,9 +675,9 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 |---|---|---|---|
 | Config without `entity` (key absent, or not a non-empty string) | `validateConfig()` override, called by `setConfig()` | Throws `Error('You need to define an entity')` — the standard HA refusal; Lovelace renders its own configuration-error card | None — user must fix config. Amended 2026-11-04 (user decision, fix lot stove-bridge O2, bead ha-sci-fi-bnf): the card no longer accepts the config to fail at render with « … : undefined » |
 | Entity not found (`this.hass.states[this.config.entity]` undefined) | Guard at top of `renderCard()` | Return error `<ha-card>` with a localized message — « Entité poêle non trouvée : <entity> » under `fr`, `Stove entity not found: <entity>` in the source locale | None — user must fix config |
-| Capteur absent de `hass` | Garde dans la méthode de zone qui le lit (`_renderTopZone`, `_renderMiddleZone`, `_renderPowerZone`) | La cellule rend son repli — `.nothing` pour une quantité, `.no-temp` pour une température | Rien de trompeur : l'absence se voit |
+| Capteur absent de `hass` | Garde dans la fonction de zone qui le lit (`renderFuelZone`, `renderReadingsZone`, `renderPowersZone`) | La cellule rend son repli — `.nothing` pour une quantité, `.no-temp` pour une température | Rien de trompeur : l'absence se voit |
 | Capteur présent mais `unavailable`, `unknown` ou non numérique | `readNumber` / `readWholeNumber` / `isUnusable` (`src/utils/entity-state.ts`) | Comme un capteur absent : températures et puissances `N/A`, stock, entretien, pression et ventilation non rendus | Jamais `NaN`, ni une barre de stock pleine |
-| État du capteur de granulés non numérique | Garde `isNaN` dans `_renderPelletQuantity` | La jauge `sf-circle-progress-bar` n'est pas rendue | Zone vide plutôt qu'une jauge à `NaN%` |
+| État du capteur de granulés non numérique | Garde `Number.isFinite` dans `renderPelletQuantity` | La jauge `sf-circle-progress-bar` n'est pas rendue | Zone vide plutôt qu'une jauge à `NaN%` |
 | Capteur de granulés publié en ratio (0–1) | `normalizePelletPct` (`src/utils/pellet.ts`), partagé avec `sf-bridge-stove` | Une valeur ≤ 1 est un ratio (×100), au-delà un pourcentage ; bornée à 0–100 et arrondie | Amendé le 2026-11-04 (décision utilisateur, lot fix stove-bridge O1, bead ha-sci-fi-15v) : la carte et le bridge lisent la même entité de la même façon |
 | Service `climate.*` ou `switch.toggle` en échec | `_callService` du socle | `sf-toast` en erreur, portant le message du service | L'état affiché reste celui de `hass` — rien n'est supposé appliqué |
 | `number.set_value` / `input_number.set_value` en échec, ou entité `number_power_level` `unavailable` | `_callService` du socle ; état de l'entité lu au rendu | un `sf-toast` en erreur portant le message du service, rendu comme texte ; molette `disabled` si `unavailable`/`unknown`/non numérique | L'état affiché reste celui de `hass` |

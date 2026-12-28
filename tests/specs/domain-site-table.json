@@ -6,6 +6,12 @@
       "COVER": 1,
       "LOCK": 1
     },
+    "src/cards/bridge/editor/alerts.ts": {
+      "AUTOMATION": 1,
+      "BINARY_SENSOR": 1,
+      "INPUT_BOOLEAN": 1,
+      "SWITCH": 1
+    },
     "src/cards/bridge/editor/automations.ts": {
       "AUTOMATION": 1,
       "INPUT_BOOLEAN": 1,
@@ -22,14 +28,12 @@
       "SENSOR": 1
     },
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
-      "AUTOMATION": 2,
-      "BINARY_SENSOR": 3,
-      "INPUT_BOOLEAN": 1,
+      "AUTOMATION": 1,
+      "BINARY_SENSOR": 2,
       "INPUT_BUTTON": 1,
       "PERSON": 1,
       "SCRIPT": 1,
-      "SENSOR": 3,
-      "SWITCH": 1
+      "SENSOR": 3
     },
     "src/cards/bridge/sections/sf-bridge-access.ts": {
       "COVER": 2,

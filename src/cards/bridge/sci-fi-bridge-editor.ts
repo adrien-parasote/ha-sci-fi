@@ -23,8 +23,6 @@ import type {
   BridgeConsumableEntry,
   BridgeCycleEntry,
   BridgePersonEntry,
-  BridgeSmokeEntry,
-  BridgeToggleEntry,
   SciFiBridgeConfig,
 } from './config.js';
 
@@ -38,6 +36,7 @@ import '../../components/buttons/sf-button.js';
 
 import {DOMAIN, type Domain} from '../../types/domains.js';
 import {renderAccessSection} from './editor/access.js';
+import {renderAlertsSection} from './editor/alerts.js';
 import {renderAutomationsSection} from './editor/automations.js';
 import {
   type SectionKey,
@@ -46,7 +45,6 @@ import {
   disableSection,
   enableSection,
   patchEntry,
-  patchSection,
   removeEntry,
 } from './editor/config-edits.js';
 import {bridgeEditorStyles} from './editor/editor-styles.js';
@@ -56,14 +54,6 @@ import {renderVehicleSection} from './editor/vehicle.js';
 import {bridgeLabels} from './labels.js';
 
 const TAG = 'sci-fi-bridge-editor';
-
-/** What an entry of the alerts section offers, and where its changes go. */
-interface AlertEntryField {
-  label: string;
-  items: unknown[];
-  update: (patch: Partial<BridgeSmokeEntry & BridgeToggleEntry>) => void;
-  remove: () => void;
-}
 
 /** The cycle without its `running_states` key (a blank value leaves no `undefined` behind). */
 function withoutRunningStates(cycle: BridgeCycleEntry): BridgeCycleEntry {
@@ -163,7 +153,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
     return html`
       <div class="editor-body">
         ${this._renderCrewSection()}
-        ${this._renderAlertsSection()}
+        ${renderAlertsSection(ctx)}
         ${renderAccessSection(ctx)}
         ${renderAutomationsSection(ctx)}
         ${this._renderAppliancesSection()}
@@ -246,136 +236,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
       ? current.filter((p) => p.entity !== entityId)
       : [...current, {entity: entityId}];
     this._dispatch({...c, persons: updated.length ? updated : []});
-  }
-
-  // ── ALERTS ──────────────────────────────────────────────────────────────────
-
-  private _renderAlertsSection(): TemplateResult {
-    const alerts = this._config.alerts;
-    const enabled = !!alerts;
-    const binarySensors = this._entitiesByDomain(DOMAIN.BINARY_SENSOR);
-    const switches = this._entitiesByDomain(
-      DOMAIN.SWITCH,
-      DOMAIN.INPUT_BOOLEAN,
-      DOMAIN.AUTOMATION
-    );
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-alerts')}" icon="mdi:shield-alert" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && alerts
-              ? html`
-            ${this._renderSectionIcon('alerts', alerts.icon, 'mdi:shield-alert')}
-
-            <div class="sub-title">${this.getLabel('input-smoke-sensors')}</div>
-            ${(alerts.smoke ?? []).map((smoke, i) =>
-              this._renderAlertEntry(smoke, {
-                label: this.getLabel('input-binary-sensor-entity'),
-                items: binarySensors,
-                update: (patch) => this._updateSmoke(i, patch),
-                remove: () => this._removeSmoke(i),
-              })
-            )}
-            <button class="btn-add" @click="${this._addSmoke}">+ ${this.getLabel('action-add-smoke')}</button>
-
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-siren-switch')}"
-              .value="${alerts.smoke_switch ?? ''}"
-              .items="${switches}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAlerts({smoke_switch: e.detail.value || undefined})}"
-            ></sf-editor-dropdown-entity>
-
-            <div class="sub-title">${this.getLabel('input-alert-toggles')}</div>
-            ${(alerts.toggles ?? []).map((toggle, i) =>
-              this._renderAlertEntry(toggle, {
-                label: this.getLabel('input-entity-id'),
-                items: switches,
-                update: (patch) => this._updateToggle(i, patch),
-                remove: () => this._removeToggle(i),
-              })
-            )}
-            <button class="btn-add" @click="${this._addToggle}">+ ${this.getLabel('action-add-toggle')}</button>
-
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-occupancy-entity')}"
-              .value="${alerts.occupancy ?? ''}"
-              .items="${binarySensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAlerts({occupancy: e.detail.value || undefined})}"
-            ></sf-editor-dropdown-entity>
-
-            <div class="btn-row">
-              <button class="btn-action" @click="${() => this._disableSection('alerts')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('alerts', {})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  /** One line of the smoke sensors or of the alert toggles. */
-  private _renderAlertEntry(
-    entry: BridgeSmokeEntry | BridgeToggleEntry,
-    field: AlertEntryField
-  ): TemplateResult {
-    return html`
-      <div class="list-row">
-        <sf-editor-dropdown-entity
-          .label="${field.label}"
-          required
-          .value="${entry.entity ?? ''}"
-          .items="${field.items}"
-          @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({entity: e.detail.value})}"
-        ></sf-editor-dropdown-entity>
-        <div class="field-row">
-          <sf-editor-input
-            .label="${this.getLabel('input-name')}"
-            .value="${entry.name ?? ''}"
-            @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({name: e.detail.value})}"
-          ></sf-editor-input>
-          <sf-editor-dropdown-icon
-            .label="${this.getLabel('input-icon-optional')}"
-            .value="${entry.icon ?? ''}"
-            @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.update({icon: e.detail.value || undefined})}"
-          ></sf-editor-dropdown-icon>
-        </div>
-        <button class="btn-delete" @click="${field.remove}">✕ ${this.getLabel('action-remove')}</button>
-      </div>
-    `;
-  }
-
-  private _updateAlerts(
-    patch: Partial<NonNullable<SciFiBridgeConfig['alerts']>>
-  ): void {
-    this._edit((c) => patchSection(c, 'alerts', patch));
-  }
-
-  private _addSmoke(): void {
-    this._edit((c) => addEntry(c, 'alerts', 'smoke', {entity: '', name: ''}));
-  }
-
-  private _removeSmoke(i: number): void {
-    this._edit((c) => removeEntry(c, 'alerts', 'smoke', i));
-  }
-
-  private _updateSmoke(i: number, patch: Partial<BridgeSmokeEntry>): void {
-    this._edit((c) => patchEntry(c, 'alerts', 'smoke', i, patch));
-  }
-
-  private _addToggle(): void {
-    this._edit((c) => addEntry(c, 'alerts', 'toggles', {entity: '', name: ''}));
-  }
-
-  private _removeToggle(i: number): void {
-    this._edit((c) => removeEntry(c, 'alerts', 'toggles', i));
-  }
-
-  private _updateToggle(i: number, patch: Partial<BridgeToggleEntry>): void {
-    this._edit((c) => patchEntry(c, 'alerts', 'toggles', i, patch));
   }
 
   // ── APPLIANCES ──────────────────────────────────────────────────────────────

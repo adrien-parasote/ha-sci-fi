@@ -363,12 +363,12 @@ describe('water history offline display', () => {
   });
 
   it('TC-WO-U-11: OFFLINE and History unavailable are localised', () => {
-    const card = readFileSync(
-      resolve(ROOT, 'src/cards/water/sci-fi-water-management.ts'),
+    const log = readFileSync(
+      resolve(ROOT, 'src/cards/water/water-log.ts'),
       'utf8'
     );
-    expect(card).toContain("msg('OFFLINE')");
-    expect(card).toContain("msg('History unavailable')");
+    expect(log).toContain("msg('OFFLINE')");
+    expect(log).toContain("msg('History unavailable')");
     const xlf = readFileSync(resolve(ROOT, 'xliff/fr.xlf'), 'utf8');
     const fr = readFileSync(resolve(ROOT, 'src/locales/locales/fr.js'), 'utf8');
     for (const [src, tgt] of [

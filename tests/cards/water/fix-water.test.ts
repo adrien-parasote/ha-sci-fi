@@ -7,6 +7,8 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import '../../../src/cards/water/sci-fi-water-management.js';
 
 import {waterStyles} from '../../../src/cards/water/styles.js';
+import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
+import {visibleLogs} from '../../../src/cards/water/water-log.js';
 import {callWS} from '../../../src/utils/ws.js';
 import {
   makeMockArea,
@@ -140,7 +142,7 @@ describe('fix lot water', () => {
   it('test_O4_one_log_contract_read_by_the_render', async () => {
     const el = await mount();
     expect(el._historyLogs).toBeUndefined();
-    el._rawLogs = [
+    const logs = [
       {
         entity_id: 'switch.other',
         state: 'unavailable',
@@ -160,13 +162,15 @@ describe('fix lot water', () => {
         name: 'Valve 1',
       },
     ];
-    expect(
-      el._visibleLogs(['switch.valve_1']).map((l: any) => l.state)
-    ).toEqual(['unavailable', 'on']);
-    el._activeFilter = 'alerts';
-    expect(
-      el._visibleLogs(['switch.valve_1']).map((l: any) => l.state)
-    ).toEqual(['unavailable']);
+    const states = (filter: 'all' | 'alerts') =>
+      visibleLogs({
+        hass: el.hass,
+        history: {...NO_HISTORY, logs},
+        entityIds: ['switch.valve_1'],
+        filter,
+      }).map((l) => l.state);
+    expect(states('all')).toEqual(['unavailable', 'on']);
+    expect(states('alerts')).toEqual(['unavailable']);
   });
 
   it('test_O5_template_carries_no_inline_style', async () => {

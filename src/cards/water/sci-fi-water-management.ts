@@ -5,7 +5,6 @@ import {repeat} from 'lit/directives/repeat.js';
 
 import {floorNavStyles, renderNavHexa} from '../../components/nav-hexa.js';
 import {weatherIcon} from '../../components/sf-icon/weather-icon.js';
-import {getLocale} from '../../locales/localization.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import type {HassEntityEntry, HassFloor} from '../../types/ha.js';
 import {fireHassAction} from '../../utils/action.js';
@@ -19,6 +18,8 @@ import {ENTITY_ID} from '../../types/entity-ids.js';
 import {callWS} from '../../utils/ws.js';
 import {waterStyles} from './styles.js';
 import {isEntityActive, toggleService} from './water-control.js';
+import type {RuntimeLog} from './water-history.js';
+import {type LogFilter, renderWaterLog} from './water-log.js';
 import {
   findWaterEntities,
   resolveFloorId,
@@ -47,11 +48,6 @@ interface LogbookEvent {
   readonly device_class?: string;
 }
 
-/** A line of the runtime logs, whichever source it comes from. */
-interface RuntimeLog extends LogbookEvent {
-  readonly name: string;
-}
-
 const DEFAULT_FLOOR_ICON = 'mdi:floor-plan';
 
 @customElement(TAG)
@@ -63,7 +59,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   @state() private _activeFloorId: string | null = null;
   @state() private _rawLogs: RuntimeLog[] = [];
   @state() private _historyLogsLoading: boolean = false;
-  @state() private _activeFilter: 'all' | 'alerts' = 'all';
+  @state() private _activeFilter: LogFilter = 'all';
   @state() private _expandedMap: Map<string, boolean> = new Map();
   /** Both history sources rejected for the current fetch (water-offline FR-2). */
   @state() private _historyOffline: boolean = false;
@@ -253,17 +249,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     }, 5000);
   }
 
-  /** Badge text: `[ OFFLINE · HH:MM ]`, or `[ OFFLINE ]` with no success yet (FR-10). */
-  private _offlineLabel(): string {
-    if (this._cachedAt === null) return `[ ${msg('OFFLINE')} ]`;
-    const time = new Date(this._cachedAt).toLocaleTimeString(getLocale(), {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    return `[ ${msg('OFFLINE')} · ${time} ]`;
-  }
-
   /**
    * Primary source: history/history_during_period (recorder DB — records all
    * state changes). significant_changes_only avoids sensor noise: only
@@ -361,121 +346,21 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     }));
   }
 
-  /**
-   * The one place the log contract lives: the entries of `entityIds`, the
-   * active filter, 50 at most (the limit applies after the filter), in the
-   * order of `_rawLogs`, newest first. ha-sci-fi-ijw
-   */
-  _visibleLogs(entityIds: string[]): RuntimeLog[] {
-    const ids = new Set(entityIds);
-    return this._rawLogs
-      .filter((log) => ids.has(log.entity_id))
-      .filter((log) => this._activeFilter !== 'alerts' || this._isAlertLog(log))
-      .slice(0, 50);
-  }
-
-  private _setFilter(filter: 'all' | 'alerts'): void {
-    this._activeFilter = filter;
-  }
-
-  private _isAlertLog(log: RuntimeLog): boolean {
-    const isWarningState = ['unavailable', 'unknown', 'problem'].includes(
-      log.state
-    );
-    const deviceClass =
-      this.hass?.states[log.entity_id]?.attributes?.device_class ||
-      log.device_class;
-    const isMoistureAlert =
-      (log.entity_id.startsWith(`${DOMAIN.BINARY_SENSOR}.`) ||
-        log.entity_id.startsWith(`${DOMAIN.SENSOR}.`)) &&
-      deviceClass === 'moisture' &&
-      log.state === 'on';
-    return isWarningState || isMoistureAlert;
-  }
-
-  private _getLogStatus(log: RuntimeLog): 'success' | 'running' | 'warning' {
-    if (this._isAlertLog(log)) {
-      return 'warning';
-    }
-    if (['on', 'active', 'open'].includes(log.state)) {
-      return 'running';
-    }
-    return 'success';
-  }
-
-  private _getLogBadge(log: RuntimeLog): string {
-    const status = this._getLogStatus(log);
-    if (status === 'warning') return 'WARN';
-    if (status === 'running') return 'RUN';
-    return 'OK';
-  }
-
-  private _formatTimestamp(when: string): string {
-    try {
-      const date = new Date(when);
-      // `new Date('nonsense')` does not throw — it yields an Invalid Date whose
-      // getters return NaN, so the catch below never fired and the fallback
-      // rendered as 'NaN/NaN NaN:NaN'. Check validity explicitly.
-      if (Number.isNaN(date.getTime())) return '00/00 00:00';
-      const dd = String(date.getDate()).padStart(2, '0');
-      const mo = String(date.getMonth() + 1).padStart(2, '0');
-      const hh = String(date.getHours()).padStart(2, '0');
-      const mm = String(date.getMinutes()).padStart(2, '0');
-      return `${dd}/${mo} ${hh}:${mm}`;
-    } catch {
-      return '00/00 00:00';
-    }
-  }
-
-  // Render history logs filtered to a specific set of entity_ids
-  private _renderHistoryLogs(filterEntityIds: string[]): TemplateResult {
-    const logs = this._visibleLogs(filterEntityIds);
-
-    return html`
-      <div class="log-console ${this._historyOffline ? 'offline' : ''}">
-        <div class="log-header">
-          <span class="log-title">${msg('RUNTIME LOGS')}</span>
-          ${this._historyOffline ? html`<span class="log-offline" role="status">${this._offlineLabel()}</span>` : nothing}
-          <div class="log-filters">
-            <button class="log-filter-btn ${this._activeFilter === 'all' ? 'active' : ''}" @click="${() => this._setFilter('all')}">${msg('All')}</button>
-            <button class="log-filter-btn ${this._activeFilter === 'alerts' ? 'active' : ''}" @click="${() => this._setFilter('alerts')}">${msg('Alerts')}</button>
-          </div>
-        </div>
-        
-        ${
-          this._historyLogsLoading
-            ? html`
-          <div class="log-scanner">
-            <div class="scanner-bar"></div>
-            <span>${msg('SYSTEM SCANNING...')}</span>
-          </div>
-        `
-            : logs.length === 0
-              ? html`
-          <div class="empty-log">${this._historyOffline ? msg('History unavailable') : msg('No events recorded.')}</div>
-        `
-              : html`
-          <div class="log-timeline">
-            ${logs.map((log) => {
-              const status = this._getLogStatus(log);
-              const badge = this._getLogBadge(log);
-              return html`
-                <div class="log-entry" data-status="${status}">
-                  <div class="log-meta">
-                    <span class="log-time">[${this._formatTimestamp(log.when)}]</span>
-                    <span class="log-badge">${badge}</span>
-                  </div>
-                  <div class="log-content">
-                    <span class="log-text">${log.name} -> ${log.state.toUpperCase()}</span>
-                  </div>
-                </div>
-              `;
-            })}
-          </div>
-        `
-        }
-      </div>
-    `;
+  private _renderHistoryLogs(entityIds: readonly string[]): TemplateResult {
+    return renderWaterLog({
+      hass: this.hass,
+      history: {
+        logs: this._rawLogs,
+        loading: this._historyLogsLoading,
+        offline: this._historyOffline,
+        cachedAt: this._cachedAt,
+      },
+      entityIds,
+      filter: this._activeFilter,
+      onFilter: (filter) => {
+        this._activeFilter = filter;
+      },
+    });
   }
 
   protected override get usesRegistries(): boolean {

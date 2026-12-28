@@ -315,7 +315,7 @@ describe('water ids declared', () => {
       [hu(3), ['filterEntityIds']],
       [hu(4), ['.log-scanner']],
       [hu(5), ['00/00 00:00', 'LOCAL', 'brackets']],
-      [hu(6), ['_visibleLogs', 'unavailable']],
+      [hu(6), ['visibleLogs', 'unavailable']],
       [hu(7), ['Fetch on accordion open', 'ha-sci-fi-xrc']],
       [hu(8), ['.log-timeline']],
       [hi(4), ['logbook/get_events']],
@@ -460,10 +460,10 @@ describe('water ids declared', () => {
       '';
     for (const tok of [
       'D14',
-      '_formatTimestamp',
-      ':413',
-      ':424',
-      ':465',
+      'formatTimestamp',
+      ':65',
+      ':73',
+      ':130',
       'no test pins the brackets',
     ]) {
       expect(resolved, tok).toContain(tok);
@@ -507,9 +507,9 @@ describe('water ids declared', () => {
     const carve = ['(?:TC|IT)', 'WATER', 'HISTORY', '[UI]'].join('-');
     for (const tok of [
       'D14_CITES',
-      '413',
-      '424',
-      '465',
+      '65',
+      '73',
+      '130',
       carve,
       'Timeline rendered when entries match and',
       'expanded` (D21)',

@@ -124,18 +124,22 @@
     },
     "src/cards/water/sci-fi-water-management.ts": {
       "AUTOMATION": 2,
-      "BINARY_SENSOR": 2,
+      "BINARY_SENSOR": 1,
       "HOMEASSISTANT": 1,
       "INPUT_BOOLEAN": 2,
       "INPUT_SELECT": 2,
       "NUMBER": 1,
       "SELECT": 2,
-      "SENSOR": 3,
+      "SENSOR": 2,
       "SWITCH": 2,
       "VALVE": 2
     },
     "src/cards/water/water-control.ts": {
       "VALVE": 2
+    },
+    "src/cards/water/water-log.ts": {
+      "BINARY_SENSOR": 1,
+      "SENSOR": 1
     },
     "src/cards/weather/sci-fi-weather-editor.ts": {
       "WEATHER": 1

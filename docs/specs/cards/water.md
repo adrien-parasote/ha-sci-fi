@@ -81,7 +81,7 @@ For entities to appear automatically in the card, they must:
 |--------|-------------|
 | `_fetchHistoryLogs()` | Fetches 7-day history via `history/history_during_period`, falls back to logbook |
 | `_syncLogs()` | Manual refresh trigger |
-| `_renderHistoryLogs(filterEntityIds: string[])` | Renders log console filtered to specific entity IDs |
+| `_renderHistoryLogs(entityIds: string[])` | Hands the history, the active filter and the entity IDs of one accordion to `renderWaterLog` (`water-log.ts`), which renders the log console |
 | `_renderFloorInfo(floor)` | Renders floor name bar + sync button |
 | `_renderEntitiesGrouped(entities)` | Groups entities by device_id, renders one accordion per group |
 | `findWaterEntities(hass, config)` (`water-selection.ts`) | Returns the enabled, not ignored entities that carry the label, by themselves or through their device |

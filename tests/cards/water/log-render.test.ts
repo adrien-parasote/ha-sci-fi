@@ -4,6 +4,11 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/sci-fi.js';
 
+import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
+import {
+  renderWaterLog,
+  visibleLogs,
+} from '../../../src/cards/water/water-log.js';
 import {findWaterEntities} from '../../../src/cards/water/water-selection.js';
 import type {HomeAssistantExt} from '../../../src/types/ha.js';
 import {
@@ -15,6 +20,7 @@ import {
 } from '../../fixtures/mock-hass.js';
 
 // Same functions, watched: the card imports them, a spy on the card would not see the calls.
+vi.mock('../../../src/cards/water/water-log.js', {spy: true});
 vi.mock('../../../src/cards/water/water-selection.js', {spy: true});
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -83,7 +89,8 @@ describe('sci-fi-water-management', () => {
     'renders the log of %s only while the accordion is open',
     async (_, device) => {
       const el = await mount(makeHass(device));
-      const logs = vi.spyOn(el, '_visibleLogs');
+      const logs = vi.mocked(renderWaterLog);
+      logs.mockClear();
       el.requestUpdate();
       await el.updateComplete;
       expect(logs).not.toHaveBeenCalled();
@@ -109,7 +116,14 @@ describe('sci-fi-water-management', () => {
     const hours = () =>
       el._rawLogs.map((l: {when: string}) => l.when.slice(11, 13));
     expect(hours()).toEqual(['11', '09', '08']);
-    expect(el._visibleLogs(['switch.f0'])).toEqual(el._rawLogs);
+    expect(
+      visibleLogs({
+        hass: el.hass,
+        history: {...NO_HISTORY, logs: el._rawLogs},
+        entityIds: ['switch.f0'],
+        filter: 'all',
+      })
+    ).toEqual(el._rawLogs);
   });
 
   it('asks for the history once when it is displayed', async () => {

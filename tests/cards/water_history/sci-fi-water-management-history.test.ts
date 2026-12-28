@@ -3,6 +3,11 @@ import {afterEach, describe, expect, it} from 'vitest';
 
 import '../../../src/cards/water/sci-fi-water-management.js';
 
+import {NO_HISTORY} from '../../../src/cards/water/water-history.js';
+import {
+  formatTimestamp,
+  visibleLogs,
+} from '../../../src/cards/water/water-log.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {
   makeMockArea,
@@ -19,15 +24,7 @@ describe('sci-fi-water-management', () => {
 
   describe('Automation History Logs (Spec 16)', () => {
     it('TC-WATER-HISTORY-U-006: filters alerts and success logs correctly', async () => {
-      const el = document.createElement('sci-fi-water-management') as any;
-      el.config = {
-        type: 'custom:sci-fi-water-management',
-        filter_label: 'water',
-      };
-      el.hass = makeMockHass({});
-
-      // Inject mock raw logs
-      el._rawLogs = [
+      const logs = [
         {
           entity_id: 'switch.valve_1',
           state: 'on',
@@ -49,14 +46,18 @@ describe('sci-fi-water-management', () => {
         }, // Alert
       ];
 
-      const ids = ['switch.valve_1', 'sensor.leak_sensor'];
-      el._activeFilter = 'all';
-      expect(el._visibleLogs(ids).length).to.equal(3);
+      const visible = (filter: 'all' | 'alerts') =>
+        visibleLogs({
+          hass: makeMockHass({}),
+          history: {...NO_HISTORY, logs},
+          entityIds: ['switch.valve_1', 'sensor.leak_sensor'],
+          filter,
+        });
+      expect(visible('all').length).to.equal(3);
 
-      el._activeFilter = 'alerts';
-      const alerts = el._visibleLogs(ids);
+      const alerts = visible('alerts');
       expect(alerts.length).to.equal(2);
-      expect(alerts.map((l: any) => l.entity_id)).to.deep.equal([
+      expect(alerts.map((l) => l.entity_id)).to.deep.equal([
         'sensor.leak_sensor',
         'switch.valve_1',
       ]);
@@ -169,23 +170,20 @@ describe('sci-fi-water-management', () => {
     });
 
     it('TC-WATER-HISTORY-U-005: formats timestamps correctly', () => {
-      const el = document.createElement('sci-fi-water-management') as any;
       // The input is built in LOCAL time, so its own components ARE the
       // expected output whatever the runner's timezone — no TZ pinning, and no
       // re-derivation of the implementation's getDate/padStart chain, which is
       // what made this case green for any format the code might pick.
       const localInput = new Date(2026, 5, 1, 8, 26, 35);
-      expect(el._formatTimestamp(localInput.toISOString())).to.equal(
-        '01/06 08:26'
-      );
+      expect(formatTimestamp(localInput.toISOString())).to.equal('01/06 08:26');
 
       // The date is part of the contract: the card fetches a 7-day window, so
       // HH:MM alone would not say which day. See bead ha-sci-fi-o5p.
       expect(
-        el._formatTimestamp(new Date(2026, 11, 25, 23, 5, 0).toISOString())
+        formatTimestamp(new Date(2026, 11, 25, 23, 5, 0).toISOString())
       ).to.equal('25/12 23:05');
       // Unparseable input falls back, it never throws.
-      expect(el._formatTimestamp('not-a-date')).to.equal('00/00 00:00');
+      expect(formatTimestamp('not-a-date')).to.equal('00/00 00:00');
     });
 
     it('IT-WATER-HISTORY-I-004: invokes hass.callWS with logbook/get_events and correct payload on primary failure', async () => {

@@ -5,12 +5,14 @@ import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { climateStyles } from './styles.js';
 import type { SciFiClimatesConfig } from './config.js';
-import type { HomeAssistantExt } from '../../types/ha.js';
+import type { ClimateEntity, HassEntityEntry, HomeAssistantExt } from '../../types/ha.js';
 import { DOMAIN } from '../../types/domains.js';
 import { errorMessage } from '../../utils/error-message.js';
 import { getClimateEntitiesExcluding, isClimateOn } from '../../selectors/climate.js';
 import { getFloors, getAreasByFloor, getEntitiesByAreaAndDomain, getFloorById, getAreaById, getAreas, houseWasIncomplete } from '../../selectors/house.js';
 
+import type { HexaCell } from '../../components/sf-hexa-row.js';
+import type { ModeChange, TemperatureChange } from './sf-radiator.js';
 import '../../components/sf-hexa-row.js';
 import './sf-radiator.js';
 import { ENTITY_ID } from '../../types/entity-ids.js';
@@ -136,12 +138,12 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     `;
   }
 
-  private __getAverageTemperature(entities: readonly any[]): number | null {
+  private __getAverageTemperature(entities: readonly HassEntityEntry[]): number | null {
     if (entities.length === 0) return null;
     let sum = 0;
     let count = 0;
     for (const entry of entities) {
-      const state = this.hass.states[entry.entity_id];
+      const state: ClimateEntity | undefined = this.hass.states[entry.entity_id];
       const temp = state?.attributes?.current_temperature;
       if (temp !== undefined && temp !== null) {
         sum += Number(temp);
@@ -183,12 +185,12 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     const excluded = this.config.entities_to_exclude ?? [];
     const allClimates = getClimateEntitiesExcluding(this.hass, excluded);
     const avgTemp = this.__getAverageTemperature(allClimates);
-    const tempUnit = (this.hass as any).config?.unit_system?.temperature || '°C';
+    const tempUnit = this.hass.config?.unit_system?.temperature || '°C';
     
     // Fallback season handling
     const seasonState = this.hass.states[SEASON_ENTITY]?.state;
     let seasonColor = '';
-    let seasonIcon = nothing as any;
+    let seasonIcon: TemplateResult | typeof nothing = nothing;
     
     if (seasonState === 'winter') {
       seasonColor = 'blue';
@@ -211,14 +213,14 @@ export class SciFiClimatesCard extends SciFiBaseCard {
           ${avgTemp !== null ? `${avgTemp}${tempUnit}` : '--'}
         </div>
       </div>
-        <div class="actions">${this.__displayActionHeader(allClimates as any[])}</div>
+        <div class="actions">${this.__displayActionHeader(allClimates)}</div>
       <div class="season ${seasonColor}">
         ${seasonIcon}
       </div>
     `;
   }
 
-  private __displayActionHeader(entities: any[]): TemplateResult {
+  private __displayActionHeader(entities: readonly HassEntityEntry[]): TemplateResult {
     if (!this.config.header?.display) return html``;
     
     const active = entities.some(c => isClimateOn(this.hass, c.entity_id));
@@ -233,11 +235,11 @@ export class SciFiClimatesCard extends SciFiBaseCard {
   }
 
   /** Turns every radiator off, or on in its own way, and tells the outcome once all have answered. */
-  private async __globalOnOffClimates(allClimates: any[], isCurrentlyActive: boolean): Promise<void> {
+  private async __globalOnOffClimates(allClimates: readonly HassEntityEntry[], isCurrentlyActive: boolean): Promise<void> {
     const wanted = isCurrentlyActive ? ['off'] : MODES_ON;
-    const calls = allClimates.flatMap(({ entity_id }: { entity_id: string }) => {
-      const attributes = this.hass.states[entity_id]?.attributes;
-      const offered = (attributes?.hvac_modes as readonly string[] | undefined) ?? ['off', 'heat'];
+    const calls = allClimates.flatMap(({ entity_id }) => {
+      const attributes: ClimateEntity['attributes'] | undefined = this.hass.states[entity_id]?.attributes;
+      const offered = attributes?.hvac_modes ?? ['off', 'heat'];
       const mode = wanted.find(m => offered.includes(m));
       return mode === undefined ? [] : [{ entity_id, mode, name: attributes?.friendly_name ?? entity_id }];
     });
@@ -271,7 +273,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     ></sf-hexa-row>`;
   }
 
-  private __onFloorSelect(e: CustomEvent): void {
+  private __onFloorSelect(e: CustomEvent<{ cell: HexaCell }>): void {
     e.preventDefault();
     e.stopPropagation();
     this._active_floor_id = e.detail.cell.id;
@@ -284,14 +286,14 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     
     const excluded = this.config.entities_to_exclude ?? [];
     const areas = getAreasByFloor(this.hass, this._active_floor_id);
-    let allFloorClimates: any[] = [];
+    let allFloorClimates: HassEntityEntry[] = [];
     for (const a of areas) {
       const clim = getEntitiesByAreaAndDomain(this.hass, a.area_id, DOMAIN.CLIMATE);
       allFloorClimates = [...allFloorClimates, ...clim.filter(c => !excluded.includes(c.entity_id))];
     }
     
     const avgTemp = this.__getAverageTemperature(allFloorClimates);
-    const tempUnit = (this.hass as any).config?.unit_system?.temperature || '°C';
+    const tempUnit = this.hass.config?.unit_system?.temperature || '°C';
     
     const icon = avgTemp !== null ? 'mdi:thermometer' : 'mdi:thermometer-off';
     const label = avgTemp !== null ? `${avgTemp}${tempUnit}` : msg('Off');
@@ -325,7 +327,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     ></sf-hexa-row>`;
   }
 
-  private __onAreaSelect(e: CustomEvent): void {
+  private __onAreaSelect(e: CustomEvent<{ cell: HexaCell }>): void {
     e.preventDefault();
     e.stopPropagation();
     this._active_area_id = e.detail.cell.id;
@@ -352,7 +354,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     `;
   }
 
-  private __displayAreaClimates(climates: any[]): TemplateResult[] {
+  private __displayAreaClimates(climates: readonly HassEntityEntry[]): TemplateResult[] {
     const cardStyles = {
       state: {
         icons: this.config.state_icons || {},
@@ -364,7 +366,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
       },
     };
     
-    const tempUnit = (this.hass as any).config?.unit_system?.temperature || '°C';
+    const tempUnit = this.hass.config?.unit_system?.temperature || '°C';
 
     return climates.map(
       (climate) => html`<div class="climate">
@@ -381,7 +383,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     );
   }
 
-  private _changeTemperature(e: CustomEvent): void {
+  private _changeTemperature(e: CustomEvent<TemperatureChange>): void {
     void this._callService(
       DOMAIN.CLIMATE,
       'set_temperature',
@@ -390,7 +392,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     );
   }
 
-  private _changeHvacMode(e: CustomEvent): void {
+  private _changeHvacMode(e: CustomEvent<ModeChange>): void {
     void this._callService(
       DOMAIN.CLIMATE,
       'set_hvac_mode',
@@ -399,7 +401,7 @@ export class SciFiClimatesCard extends SciFiBaseCard {
     );
   }
 
-  private _changePresetMode(e: CustomEvent): void {
+  private _changePresetMode(e: CustomEvent<ModeChange>): void {
     void this._callService(
       DOMAIN.CLIMATE,
       'set_preset_mode',

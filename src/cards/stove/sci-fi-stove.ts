@@ -24,7 +24,7 @@ import { stoveStyles } from './styles.js';
 import {
   STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
   STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,
-  type SciFiStoveConfig,
+  type SciFiStoveConfig, type SciFiStoveSensors,
 } from './config.js';
 
 import './sf-stove-image.js';
@@ -36,7 +36,7 @@ import '../../components/buttons/sf-button-card.js';
 import '../../components/buttons/sf-button-card-select.js';
 import { DOMAIN } from '../../types/domains.js';
 import { ENTITY_ID } from '../../types/entity-ids.js';
-import type { HomeAssistantExt } from '../../types/ha.js';
+import type { ClimateEntity, HomeAssistantExt } from '../../types/ha.js';
 import {
   NUMBER_DEBOUNCE_MS,
   NUMBER_DOMAINS,
@@ -216,7 +216,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   protected override renderCard(): TemplateResult {
-    const stoveState = this.hass.states[this.config.entity];
+    const stoveState: ClimateEntity | undefined = this.hass.states[this.config.entity];
     if (!stoveState) {
       return html`<ha-card><div class="container">${msg(str`Stove entity not found: ${this.config.entity}`)}</div></ha-card>`;
     }
@@ -248,7 +248,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   // ── CONTENT ───────────────────────────────────────────────────────────────
 
-  private _renderContent(stoveState: any): TemplateResult {
+  private _renderContent(stoveState: ClimateEntity): TemplateResult {
     const s = this.config.sensors ?? {};
     const diagnostics = this._diagnosticLines(s);
     return html`
@@ -264,7 +264,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   /** TOP zone: pellet circle gauge + storage stack bar */
-  private _renderTopZone(s: any): TemplateResult {
+  private _renderTopZone(s: SciFiStoveSensors): TemplateResult {
     return html`
       <div class="e bottom-path">
         <div class="display">
@@ -281,7 +281,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     `;
   }
 
-  private _renderPelletQuantity(s: any): TemplateResult | typeof nothing {
+  private _renderPelletQuantity(s: SciFiStoveSensors): TemplateResult | typeof nothing {
     if (!s.sensor_pellet_quantity) return nothing;
     const pelletState = this.hass.states[s.sensor_pellet_quantity];
     if (!pelletState) return nothing;
@@ -332,7 +332,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   /** MIDDLE zone: status list with border-left line */
-  private _renderMiddleZone(stoveState: any, s: any, diagnostics: readonly DiagnosticLine[]): TemplateResult {
+  private _renderMiddleZone(stoveState: ClimateEntity, s: SciFiStoveSensors, diagnostics: readonly DiagnosticLine[]): TemplateResult {
     const tempUnit = this.hass.config?.unit_system?.temperature ?? '°C';
     const pressureUnit = this.hass.config?.unit_system?.pressure ?? 'Pa';
     const status = s.sensor_status ? this.hass.states[s.sensor_status]?.state : undefined;
@@ -365,7 +365,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   // ── DIAGNOSTICS (spec docs/specs/stove-diagnostics) ────────────────────────
 
   /** FR-5, FR-7, FR-13: the lines to render, in the order door, alert, error. */
-  private _diagnosticLines(s: any): DiagnosticLine[] {
+  private _diagnosticLines(s: SciFiStoveSensors): DiagnosticLine[] {
     const read = (raw: unknown, prefix: string) => readDiagnostic(this.hass.states, configuredId(raw), prefix);
     const door = read(s.sensor_door, DIAGNOSTIC_DOMAINS.door);
     const alert = read(s.sensor_alert, DIAGNOSTIC_DOMAINS.alert);
@@ -468,7 +468,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
   }
 
   /** BOTTOM of content: power row */
-  private _renderPowerZone(s: any): TemplateResult {
+  private _renderPowerZone(s: SciFiStoveSensors): TemplateResult {
     const actualPower = s.sensor_actual_power ? this.hass.states[s.sensor_actual_power] : undefined;
     const power = s.sensor_power ? this.hass.states[s.sensor_power] : undefined;
     const fanSpeed = s.sensor_fan_speed ? this.hass.states[s.sensor_fan_speed] : undefined;
@@ -513,13 +513,13 @@ export class SciFiStoveCard extends SciFiBaseCard {
 
   // ── BOTTOM INTERACTIVE ────────────────────────────────────────────────────
 
-  private _renderBottom(stoveState: any): TemplateResult {
-    const hvacModes: string[] = stoveState.attributes.hvac_modes ?? [];
-    const presetModes: string[] = stoveState.attributes.preset_modes ?? [];
-    const currentPreset: string = stoveState.attributes.preset_mode ?? 'none';
-    const targetTemp: number = stoveState.attributes.temperature ?? stoveState.attributes.current_temperature ?? 20;
-    const minTemp: number = stoveState.attributes.min_temp ?? 15;
-    const maxTemp: number = stoveState.attributes.max_temp ?? 30;
+  private _renderBottom(stoveState: ClimateEntity): TemplateResult {
+    const hvacModes = stoveState.attributes.hvac_modes ?? [];
+    const presetModes = stoveState.attributes.preset_modes ?? [];
+    const currentPreset = stoveState.attributes.preset_mode ?? 'none';
+    const targetTemp = stoveState.attributes.temperature ?? stoveState.attributes.current_temperature ?? 20;
+    const minTemp = stoveState.attributes.min_temp ?? 15;
+    const maxTemp = stoveState.attributes.max_temp ?? 30;
 
     const hvacItems = hvacModes.map(m => ({
       id: m, text: m, icon: HVAC_ICONS[m] ?? 'mdi:information-off-outline',
@@ -543,14 +543,14 @@ export class SciFiStoveCard extends SciFiBaseCard {
           text="${this._getHvacLabel(stoveState.state)}"
           .items="${hvacItems}"
           position="bottom"
-          @button-select="${(e: CustomEvent) => this._onHvacSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
+          @button-select="${(e: CustomEvent<{ id: string }>) => this._onHvacSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
         ></sf-button-card-select>
 
         <sf-wheel
           .items="${tempItems}"
           .selectedId="${String(Math.round(targetTemp))}"
           text="${msg('Temperature')}"
-          @wheel-change="${(e: CustomEvent) => this._onTempChange(e, stoveState.attributes.entity_id ?? this.config.entity)}"
+          @wheel-change="${(e: CustomEvent<{ id: string }>) => this._onTempChange(e, stoveState.attributes.entity_id ?? this.config.entity)}"
         ></sf-wheel>
 
         ${NUMBER_WHEELS.map(spec => this._renderNumberWheel(spec))}
@@ -571,7 +571,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
    * Spec: docs/specs/cards/stove.md § Mode éco (bead ha-sci-fi-1qy).
    */
   private _renderEcoControl(
-    stoveState: any,
+    stoveState: ClimateEntity,
     presetItems: ReadonlyArray<{ id: string; text: string; icon: string }>,
     currentPreset: string,
   ): TemplateResult | typeof nothing {
@@ -602,7 +602,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
         text="${this._getPresetLabel(currentPreset)}"
         .items="${presetItems}"
         position="bottom"
-        @button-select="${(e: CustomEvent) => this._onPresetSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
+        @button-select="${(e: CustomEvent<{ id: string }>) => this._onPresetSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
       ></sf-button-card-select>
     `;
   }
@@ -732,8 +732,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
     return labels[preset] ?? preset;
   }
 
-  private _onHvacSelect(e: CustomEvent, entityId: string): void {
-    const mode: string = e.detail.id;
+  private _onHvacSelect(e: CustomEvent<{ id: string }>, entityId: string): void {
+    const mode = e.detail.id;
     void this._callService(
       DOMAIN.CLIMATE,
       'set_hvac_mode',
@@ -742,7 +742,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
     );
   }
 
-  private _onTempChange(e: CustomEvent, entityId: string): void {
+  private _onTempChange(e: CustomEvent<{ id: string }>, entityId: string): void {
     const temp = parseFloat(e.detail.id);
     if (!isNaN(temp)) {
       void this._callService(
@@ -758,8 +758,8 @@ export class SciFiStoveCard extends SciFiBaseCard {
     void this._callService(DOMAIN.SWITCH, 'toggle', { entity_id: switchEntityId }, msg('Eco mode changed'));
   }
 
-  private _onPresetSelect(e: CustomEvent, entityId: string): void {
-    const preset: string = e.detail.id;
+  private _onPresetSelect(e: CustomEvent<{ id: string }>, entityId: string): void {
+    const preset = e.detail.id;
     void this._callService(
       DOMAIN.CLIMATE,
       'set_preset_mode',

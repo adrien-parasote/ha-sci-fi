@@ -8,6 +8,33 @@ import { RADIATOR_SVG } from './radiator-svg.js';
 import { DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS } from './config.js';
 import { ownValue } from '../../components/sf-icon/icon-names.js';
 import { temperatureChoices } from './temperature-wheel.js';
+import type { ClimateEntity } from '../../types/ha.js';
+
+/** What `change-hvac-mode` and `change-preset-mode` carry: the radiator and the mode picked for it. */
+export interface ModeChange {
+  readonly id: string;
+  readonly mode: string;
+}
+
+/** What `change-temperature` carries. */
+export interface TemperatureChange {
+  readonly id: string;
+  readonly temperature: number;
+}
+
+/** What a list or the wheel of the radiator offers, and what picking it changes. */
+type RadiatorChoice = { readonly id: string; readonly text: string; readonly color?: string; readonly icon?: string } & (
+  | { readonly action: 'mode' | 'preset' }
+  | { readonly action: 'temperature'; readonly value: number }
+  | { readonly action?: undefined }
+);
+
+/** The icons and the colours of a card configuration, by state and by mode. */
+type ConfiguredStyles = Readonly<Record<string, string>>;
+interface RadiatorStyles {
+  readonly mode?: { readonly colors?: ConfiguredStyles; readonly icons?: ConfiguredStyles };
+  readonly state?: { readonly colors?: ConfiguredStyles; readonly icons?: ConfiguredStyles };
+}
 
 const STATE_CLIMATE_HEAT = 'heat';
 const STATE_CLIMATE_COOL = 'cool';
@@ -53,7 +80,7 @@ const PRESET_STYLE_KEYS: Record<string, readonly string[]> = {
 
 /** The configured value for a mode, under any spelling the contract accepts. */
 function lookupModeStyle(
-  map: Record<string, string> | undefined,
+  map: ConfiguredStyles | undefined,
   mode: string
 ): string | undefined {
   if (!map) return undefined;
@@ -72,8 +99,8 @@ function lookupModeStyle(
 
 /** The configured value of a state, its default, else those of `off`. */
 function stateStyle(
-  configured: Readonly<Record<string, string>> | undefined,
-  defaults: Readonly<Record<string, string>>,
+  configured: ConfiguredStyles | undefined,
+  defaults: ConfiguredStyles,
   state: string
 ): string {
   const own = (key: string) => ownValue(configured ?? {}, key) || ownValue(defaults, key);
@@ -217,10 +244,10 @@ export class SciFiRadiator extends LitElement {
   ];
 
   @property({ type: Object })
-  climateEntity: any = {};
+  climateEntity = {} as ClimateEntity;
 
   @property({ type: Object })
-  cardStyles: any = {
+  cardStyles: RadiatorStyles = {
     mode: { colors: {}, icons: {} },
     state: { colors: {}, icons: {} },
   };
@@ -344,7 +371,7 @@ export class SciFiRadiator extends LitElement {
   }
 
   private __displayRight(): TemplateResult {
-    const presetMode = this.climateEntity.attributes.preset_mode;
+    const presetMode = this.climateEntity.attributes.preset_mode as string;
     const hvacMode = this.climateEntity.state;
     const preset_color = this.__modeColor(presetMode) + ';';
     const hvac_color = this.__stateColor(hvacMode) + ';';
@@ -373,16 +400,16 @@ export class SciFiRadiator extends LitElement {
     `;
   }
 
-  private __getPresetOptions(): any[] {
+  private __getPresetOptions(): RadiatorChoice[] {
     const presetModes = this.climateEntity.attributes.preset_modes || [];
     return presetModes
-      .filter((m: string) => {
+      .filter((m) => {
         if (this.climateEntity.state === STATE_CLIMATE_AUTO) {
           if (
             ![
               HASS_CLIMATE_PRESET_MODE_FROST,
               HASS_CLIMATE_PRESET_MODE_FROST_PROTECTION,
-            ].includes(this.climateEntity.attributes.preset_mode)
+            ].includes(this.climateEntity.attributes.preset_mode as string)
           ) {
             return m === HASS_CLIMATE_PRESET_MODE_FROST_PROTECTION;
           }
@@ -396,7 +423,7 @@ export class SciFiRadiator extends LitElement {
           m !== this.climateEntity.attributes.preset_mode
         );
       })
-      .map((mode: string) => {
+      .map((mode) => {
         // The hand-rolled frost→frost_protection alias that used to live here
         // is one entry of PRESET_STYLE_KEYS now, and it covers the colour too.
         return {
@@ -409,11 +436,11 @@ export class SciFiRadiator extends LitElement {
       });
   }
 
-  private __getHvacOptions(): any[] {
+  private __getHvacOptions(): RadiatorChoice[] {
     const hvacModes = this.climateEntity.attributes.hvac_modes || [];
     return hvacModes
-      .filter((m: string) => !this.excludeHvac.includes(m))
-      .map((hvac_mode: string) => {
+      .filter((m) => !this.excludeHvac.includes(m))
+      .map((hvac_mode) => {
         return {
           id: hvac_mode,
           action: 'mode',
@@ -424,7 +451,7 @@ export class SciFiRadiator extends LitElement {
       });
   }
 
-  private __getTemperatureItems(choices: readonly number[]): any[] {
+  private __getTemperatureItems(choices: readonly number[]): RadiatorChoice[] {
     if (choices.length === 0) return [{ id: 'none', text: '--' }];
     return choices.map((value) => ({
       id: String(value),
@@ -434,7 +461,7 @@ export class SciFiRadiator extends LitElement {
     }));
   }
 
-  private __select(e: CustomEvent): void {
+  private __select(e: CustomEvent<RadiatorChoice>): void {
     e.preventDefault();
     e.stopPropagation();
     let event;
@@ -443,7 +470,7 @@ export class SciFiRadiator extends LitElement {
       e.detail.action === 'mode' &&
       e.detail.id !== this.climateEntity.state
     ) {
-      event = new CustomEvent('change-hvac-mode', {
+      event = new CustomEvent<ModeChange>('change-hvac-mode', {
         bubbles: true,
         composed: true,
         detail: {
@@ -457,7 +484,7 @@ export class SciFiRadiator extends LitElement {
       e.detail.action === 'preset' &&
       e.detail.id !== this.climateEntity.attributes.preset_mode
     ) {
-      event = new CustomEvent('change-preset-mode', {
+      event = new CustomEvent<ModeChange>('change-preset-mode', {
         bubbles: true,
         composed: true,
         detail: {
@@ -468,7 +495,7 @@ export class SciFiRadiator extends LitElement {
     }
 
     if (e.detail.action === 'temperature') {
-      event = new CustomEvent('change-temperature', {
+      event = new CustomEvent<TemperatureChange>('change-temperature', {
         bubbles: true,
         composed: true,
         detail: {

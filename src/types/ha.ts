@@ -22,6 +22,20 @@ export interface HassEntity {
   readonly last_updated: string;
 }
 
+/** A climate entity: each attribute the cards read is absent when the device does not offer it. */
+export interface ClimateEntity extends HassEntity {
+  readonly attributes: HassEntityAttributes & {
+    readonly entity_id?: string;
+    readonly hvac_modes?: readonly string[];
+    readonly preset_modes?: readonly string[];
+    readonly preset_mode?: string;
+    readonly temperature?: number | null;
+    readonly current_temperature?: number | null;
+    readonly min_temp?: number;
+    readonly max_temp?: number;
+  };
+}
+
 export interface HassArea {
   readonly area_id: string;
   readonly name: string;

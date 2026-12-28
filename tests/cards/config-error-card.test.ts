@@ -4,6 +4,7 @@
 // fixture table drives TC-CEC-U-09, TC-CEC-U-15, TC-CEC-U-19 and IT-CEC-I-02/03/05.
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
+import {PowerChart} from '../../src/cards/plugs/power-chart.js';
 import {SciFiBaseCard} from '../../src/utils/base-card.js';
 
 import '../../src/cards/vacuum/sci-fi-vacuum.js';
@@ -358,15 +359,13 @@ describe('config-error-card per-card opt-in', () => {
       ).not.toBeNull()
     );
     // card -> banner -> card again: the chart container is new, the canvas must come back
-    const destroy = vi.fn();
-    el['_chart'] = {destroy, data: {}, update: vi.fn()};
+    const destroy = vi.spyOn(PowerChart.prototype, 'destroy');
     const hass2 = hassOf([]);
     (hass2 as unknown as Record<string, unknown>).callApi = callApi;
     el.hass = hass2;
     await el.updateComplete;
     expect(isBanner(el)).toBe(true);
     expect(destroy).toHaveBeenCalledTimes(1);
-    expect(el['_chart']).toBeNull();
     const hass3 = hassOf(fx.ids);
     (hass3 as unknown as Record<string, unknown>).callApi = callApi;
     el.hass = hass3;

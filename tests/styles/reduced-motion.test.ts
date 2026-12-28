@@ -6,6 +6,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../src/sci-fi.js';
 
+import {PowerChart} from '../../src/cards/plugs/power-chart.js';
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
 import {flattenStyles, foldCss} from './css-equivalence.js';
 
@@ -150,10 +151,11 @@ describe('motion no style sheet stops', () => {
     'reduced motion %s: the chart of the plugs is animated: %s',
     (asked, animated) => {
       reduced = asked;
-      const el = document.createElement('sci-fi-plugs') as any;
-      el.attachShadow({mode: 'open'}).innerHTML =
-        '<div class="chart-container"></div>';
-      el._drawChart([], []);
+      new PowerChart().show(document.createElement('div'), {
+        status: 'loaded',
+        datasets: [],
+        labels: [],
+      });
       expect(drawn).toHaveLength(1);
       expect(Boolean(drawn[0]!.options.animation)).toBe(animated);
     }

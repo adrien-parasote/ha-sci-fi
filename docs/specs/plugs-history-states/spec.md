@@ -3,6 +3,7 @@ spec: docs/specs/plugs-history-states/spec.md
 sources:
   - src/cards/plugs/sci-fi-plugs.ts
   - src/cards/plugs/power-history.ts
+  - src/cards/plugs/power-chart.ts
   - tests/cards/plugs/sci-fi-plugs.test.ts
   - docs/specs/cards/plugs.md
   - docs/reviews/p1-runtime-defects/code-review.md
@@ -28,13 +29,13 @@ The plugs card's 24 h power chart (asked for and read by `PowerHistory` in [powe
 - **FR-8**: A point is a history element that is an object with a string `state` parsing to a finite number (`Number.isFinite(parseFloat(state))`); other elements (`'unavailable'`, `'unknown'`, `'NaN'`, non-objects) are dropped, not mapped to 0. An answer that is not an array, or a non-empty array whose first element is not an array, is a malformed answer: attempt `'error'`, reason `'request'`; an empty array `[]` (no series for the entity) is a successful answer with zero points. At most `HISTORY_MAX_POINTS = 5000` points are kept per record (the most recent). When the request succeeds with zero points, the attempt is `'empty'` and the section renders `msg('No power data to display')` (the existing `.msg-container` text) with the chart container hidden; with ≥1 point it is `'loaded'` and the chart is drawn.
 - **FR-9**: Each attempt carries a monotonically increasing `token`; on settle, the answer writes the attempt record only if `_historyAttempts.get(key)?.token === token`, and draws the chart, sets the section state or shows anything only if, in addition, `key` is the selected plug's current key.
 - **FR-10**: While one plug's attempt is `'loading'`, selecting another plug starts that plug's own request (if never attempted) and never a second concurrent request for the same key; at most one request per key is in flight.
-- **FR-11**: `setConfig` invalidates every attempt whose key is no longer the power entity id of any configured device, destroys `_chart`, and resets `_selected_plug_id` per the existing clamp; an attempt whose key is still configured is kept as-is (same key, same record, no new request), so the chart never shows history of an entity that is not the selected plug's power sensor.
+- **FR-11**: `setConfig` invalidates every attempt whose key is no longer the power entity id of any configured device, destroys the chart, and resets `_selected_plug_id` per the existing clamp; an attempt whose key is still configured is kept as-is (same key, same record, no new request), so the chart never shows history of an entity that is not the selected plug's power sensor.
 - **FR-12**: Re-selecting a plug whose attempt is `'loaded'` or `'empty'` replays its stored datasets without a request, for the card's lifetime — no age bound, no auto-refresh [ACCEPTED-LIMIT: user, 2026-11-05 — no refresh of a loaded chart is a decided scope cut; nothing to test since no refresh behaviour exists, the absence of a call is all TC-PHS-U-10 can pin]; re-selecting a plug whose attempt is `'error'` shows the error state without a request (retry is explicit, FR-7).
 - **FR-13**: The field `fetchedAt`, the field `_chart_generation` and the boolean `_chartLoaded` are removed from the card; the cached datasets and labels live in the `'loaded'`/`'empty'` attempt record, and test fixtures seed `HistoryAttempt` objects of the declared type. The existing cases of `tests/cards/plugs/sci-fi-plugs.test.ts` that seed `_chart_generation` or assert a toast on history error are migrated to seed `_historyAttempts` and assert `.history-error`.
 - **FR-14**: The three new strings of FR-4, FR-6 are added to `xliff/fr.xlf` — `Loading history…` → `Chargement de l'historique…`, `Power history unavailable` → `Historique de puissance indisponible`, `Retry` → `Réessayer` — and built via `npm run localize-build`; `No power data to display` already exists and is unchanged.
 - **FR-15**: `.history-loading` and `.history-error` occupy the same reserved height as `.chart-container` (the chart section has a fixed `min-height` equal to the chart height), so switching loading → error → chart moves no content below the section.
 - **FR-16**: After activating `.history-retry`, focus is moved to the chart section container (`.chart-section`, `tabindex="-1"`), which persists across the state change, so focus never falls to `document.body` when the button is removed.
-- **FR-17**: `disconnectedCallback` stops the history — which clears every pending budget timer and bumps a generation — and destroys `_chart` (a loaded record is drawn again when the card is reattached), so every in-flight token is stale: a late answer after disconnect writes neither record nor UI.
+- **FR-17**: `disconnectedCallback` stops the history — which clears every pending budget timer and bumps a generation — and destroys the chart (a loaded record is drawn again when the card is reattached), so every in-flight token is stale: a late answer after disconnect writes neither record nor UI.
 - **FR-18**: The power entity id is placed in the `history/period` query via `encodeURIComponent(powerEntityId)`.
 - **FR-19**: `docs/specs/cards/plugs.md` is amended in the same lot as listed in § Amendments owed to plugs.md.
 
@@ -115,7 +116,7 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 | TC-PHS-U-16 | `callApi` resolves `{}`, then (retry) `[[42]]`, then (retry) `[[{state:'unavailable'},{state:'NaN'}]]`, then 6000 valid points | FR-8 | `{}` → `'error'` reason `'request'`; `[[42]]` → `'empty'`; all-invalid → `'empty'` with empty text; 6000 → `'loaded'` with 5000 points |
 | TC-PHS-U-17 | Same failure reached once by timeout and once by rejection | FR-6 | `.history-error` text identical in both; equals `Power history unavailable` |
 | TC-PHS-U-18 | Section height in loading, error, loaded states | FR-15 | `.chart-section` computed `min-height` identical and non-zero in all three |
-| TC-PHS-U-19 | `callApi` pending; remove card from DOM; advance 2000 ms; resolve | FR-17 | `vi.getTimerCount()` 0 after disconnect; record not written; no `_drawChart` call |
+| TC-PHS-U-19 | `callApi` pending; remove card from DOM; advance 2000 ms; resolve | FR-17 | `vi.getTimerCount()` 0 after disconnect; record not written; `PowerChart.show` not called |
 | TC-PHS-U-20 | Power entity id `sensor.a&x=1` | FR-18 | `callApi` path contains `filter_entity_id=sensor.a%26x%3D1` |
 | TC-PHS-U-21 | 2 plugs A, B; A pending; select B; select A; select B | FR-10 | exactly 2 calls (one per key); no second call for A |
 | TC-PHS-U-22 | Selected plug without power sensor | FR-2 | 0 calls; no record; no `.history-loading` |
@@ -167,7 +168,7 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 |---|---|
 | Where the timeout lives | `PowerHistory`: a `setTimeout` races the request, cleared on settle |
 | Rendering of states | from template via a `@state() _historyAttempts` (reassign a new Map on each change), not by `textContent` writes |
-| Chart canvas lifetime | destroy `_chart` when the selected key changes or on `setConfig`; draw on `'loaded'` in `updated()` |
+| Chart canvas lifetime | held by `PowerChart` ([power-chart.ts](../../../src/cards/plugs/power-chart.ts)): destroyed when the selected key changes or on `setConfig`; drawn on `'loaded'` in `updated()`, by `show(container, attempt)` |
 | Existing tests | FR-13 / TC-PHS-U-24 |
 | Accessibility roles and focus (agent's call) | loading `role="status"`, error `role="alert"`, focus to `.chart-section` after Retry (FR-4, FR-6, FR-16) |
 | Reserved height (agent's call) | `.chart-section` `min-height` = chart height in every state (FR-15) |
@@ -176,9 +177,9 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 
 | # | Question | Answer |
 |---|---|---|
-| B-1 | Shape of `datasets`/`labels`, `_drawChart` signature | `_drawChart` keeps its current signature; `datasets`/`labels` hold exactly what it takes today (agent's call: smallest diff, no chart rewrite) |
+| B-1 | Shape of `datasets`/`labels` | they hold exactly what Chart.js takes; `PowerChart.show` hands them over as they are |
 | B-2 | Replay of a record loaded while not selected | On every selection of a `'loaded'` key, `updated()` draws from the stored record on a fresh canvas (FR-12; agent's call) |
-| B-3 | Selected plug without power sensor | `_chart` destroyed, `.chart-container` hidden, no history element rendered (agent's call: no stale chart, FR-11 intent) |
+| B-3 | Selected plug without power sensor | chart destroyed, `.chart-container` hidden, no history element rendered (agent's call: no stale chart, FR-11 intent) |
 | B-4 | Containers per state | `.chart-container` is always in the DOM (FR-2 gate) and `display: none` unless `'loaded'`; `.history-loading`, `.history-error`, `.msg-container` text are mutually exclusive by status (agent's call) |
 | B-5 | `setConfig` with kept keys | kept `'loaded'` record of the selected key is redrawn in the next `updated()`; kept `'loading'` record keeps its timer and token; a dropped key's timer is cleared (agent's call) |
 | B-6 | Token vs card generation; reconnect | an answer is current only if token matches AND card generation unchanged; `connectedCallback` deletes every `'loading'` record so FR-2 restarts it (agent's call: otherwise stuck spinner) |

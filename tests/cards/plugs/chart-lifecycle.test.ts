@@ -1,23 +1,39 @@
 // @vitest-environment happy-dom
 /** The power chart lives while its card is on the page. */
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
 
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
+const charts = vi.hoisted(
+  () => [] as Array<{destroy: ReturnType<typeof vi.fn>}>
+);
+vi.mock('chart.js/auto', () => ({
+  default: class {
+    readonly destroy = vi.fn();
+    constructor() {
+      charts.push(this);
+    }
+  },
+}));
+
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('power chart', () => {
-  afterEach(() => document.body.replaceChildren());
+  beforeEach(() => {
+    charts.length = 0;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      {} as never
+    );
+  });
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+  });
 
   const mount = async () => {
     const el = document.createElement('sci-fi-plugs') as any;
-    const charts: Array<{destroy: ReturnType<typeof vi.fn>}> = [];
-    el._drawChart = () => {
-      el._chart = {destroy: vi.fn()};
-      charts.push(el._chart);
-    };
     el.setConfig({
       type: 'custom:sci-fi-plugs',
       devices: [
@@ -52,14 +68,13 @@ describe('power chart', () => {
       };
       el.hass = {...el.hass, states};
     };
-    return {el, charts, callApi, switchOff};
+    return {el, callApi, switchOff};
   };
 
   it('is destroyed with the card, and drawn again without a request when the card comes back', async () => {
-    const {el, charts, callApi} = await mount();
+    const {el, callApi} = await mount();
     el.remove();
     expect(charts[0]!.destroy).toHaveBeenCalledTimes(1);
-    expect(el._chart).toBeNull();
 
     document.body.appendChild(el);
     await settle();
@@ -67,21 +82,35 @@ describe('power chart', () => {
     expect(callApi).toHaveBeenCalledTimes(1);
   });
 
+  it('is destroyed while no plug is found, and drawn again without a request when they are back', async () => {
+    const {el, callApi} = await mount();
+    const {states} = el.hass;
+    el.hass = {...el.hass, states: {}};
+    await el.updateComplete;
+    expect(charts[0]!.destroy).toHaveBeenCalledTimes(1);
+
+    el.hass = {...el.hass, states};
+    await el.updateComplete;
+    expect(charts).toHaveLength(2);
+    expect(charts[1]!.destroy).not.toHaveBeenCalled();
+    expect(callApi).toHaveBeenCalledTimes(1);
+  });
+
   it('is not drawn by an update that reaches a removed card', async () => {
-    const {el, charts, switchOff} = await mount();
+    const {el, switchOff} = await mount();
     el.remove();
     switchOff();
     await el.updateComplete;
     expect(charts).toHaveLength(1);
-    expect(el._chart).toBeNull();
+    expect(charts[0]!.destroy).toHaveBeenCalledTimes(1);
   });
 
   it('is not drawn by an update pending when the card is removed', async () => {
-    const {el, charts, switchOff} = await mount();
+    const {el, switchOff} = await mount();
     switchOff();
     el.remove();
     await el.updateComplete;
     expect(charts).toHaveLength(1);
-    expect(el._chart).toBeNull();
+    expect(charts[0]!.destroy).toHaveBeenCalledTimes(1);
   });
 });

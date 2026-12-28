@@ -58,7 +58,8 @@
 | `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts` |
 | `src/cards/plugs/plug-header.ts` | TS functions | This spec § renderPlugHeader, § renderPlugImage | `plugs/sci-fi-plugs.ts`, `plugs/plug-sensors.ts` |
 | `src/cards/plugs/plug-sensors.ts` | TS functions | This spec § renderPlugSensors | `plugs/sci-fi-plugs.ts` |
-| `src/cards/plugs/power-history.ts` | TS class and functions | [plugs-history-states/spec.md](../plugs-history-states/spec.md) § Declared types | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/power-history.ts` | TS class and functions | [plugs-history-states/spec.md](../plugs-history-states/spec.md) § Declared types | `plugs/sci-fi-plugs.ts`, `plugs/power-chart.ts` |
+| `src/cards/plugs/power-chart.ts` | TS class and function | This spec § PowerChart | `plugs/sci-fi-plugs.ts` |
 | Updated `sci-fi-plugs` card | Web Component | This spec § Full render | Lovelace via `getConfigElement()` (Spec 05) |
 
  ### Consumes
@@ -90,7 +91,7 @@
 | Concept | Status in this spec | Mentioned in |
 |---|---|---|
 | `_selected_plug_id` reactive state | Index into `config.devices[]`; prev/next arrows cycle it | This spec § Footer |
-| `_chart` instance | `Chart` instance stored for update vs init | This spec § Content — chart |
+| `Chart` instance | At most one, held by `PowerChart`: drawn for a loaded attempt, destroyed before the next | This spec § PowerChart |
 | `_historyAttempts` | Map of power entity id → history attempt record | [plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-1 |
 | Sensor type dispatch | `entityId.split('.')[0]` prefix → `'switch'` \| `'select'` \| default | This spec § Content — sensors |
 
@@ -100,10 +101,11 @@
 
 ```
 src/cards/plugs/
-├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: chart + footer, service calls, assembly
+├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: footer, lifecycle, service calls, assembly
 ├── src/cards/plugs/plug-header.ts              [NEW]    — header, plug image, name, icon and offline rule of a plug
 ├── src/cards/plugs/plug-sensors.ts             [NEW]    — sensor list: value, choice, lock
 ├── src/cards/plugs/power-history.ts            [NEW]    — power history: request, 2 s budget, reading, one attempt per sensor
+├── src/cards/plugs/power-chart.ts              [NEW]    — power chart: its states (loading, error with Retry, empty) and the bars of Chart.js
 ├── src/cards/plugs/styles.ts                   [NEW]    — extracted plug CSS (ported from main:src/cards/plugs/style.js)
 └── src/cards/plugs/plug_const.ts               [NEW]    — switch service constants (ported from main:src/helpers/entities/plug/plug_const.js)
 
@@ -373,10 +375,9 @@ export const plugStyles = css`
 ### Imports
 
 ```ts
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
-import Chart from 'chart.js/auto';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
@@ -396,15 +397,13 @@ import {
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
 } from './plug_const.js';
+import { PowerChart, renderPowerSection } from './power-chart.js';
 import {
-  type HistoryAttempt,
   type HistoryAttempts,
-  type PowerDataset,
   PowerHistory,
   powerEntityId,
 } from './power-history.js';
 
-import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import '../../components/sf-toast.js';
 ```
@@ -422,12 +421,12 @@ declare config: SciFiPlugsConfig;
 
 @state() private _selected_plug_id: number = 0;
 @state() private _historyAttempts: HistoryAttempts = new Map(); // published by PowerHistory
-private _chart: Chart | null = null;
+private readonly _powerChart = new PowerChart();
 ```
 
 > The history attempt record, keyed by power entity id, is specified in [plugs-history-states/spec.md](../plugs-history-states/spec.md) (FR-1..FR-12).
 
-> `_chart` is NOT `@state()` — chart updates are driven imperatively after hass update, not by Lit re-render. `_selected_plug_id` IS `@state()` to trigger re-render on navigation.
+> `_powerChart` is NOT `@state()` — the chart is driven imperatively from `updated()`, not by Lit re-render. `_selected_plug_id` IS `@state()` to trigger re-render on navigation.
 
 ### renderCard() — layout structure
 
@@ -472,12 +471,16 @@ renderPlugHeader(hass: HomeAssistantExt, device: SciFiPlugDevice): TemplateResul
 ├── .info
 │   ├── .image   (icon-container + 2× cirle-container)
 │   └── .sensors
-├── .msg-container  (empty or "No power data to display")
-└── .chart-container
+└── .chart-section
+    ├── .history-loading, or .history-error with its Retry button
+    ├── .msg-container  (empty or "No power data to display")
+    └── .chart-container
 ```
 
 ```ts
 private _renderContent(device: SciFiPlugDevice): TemplateResult {
+  const key = powerEntityId(device);
+  const status = key ? this._historyAttempts.get(key)?.status : undefined;
   return html`
     <div class="content">
       <div class="info">
@@ -487,8 +490,7 @@ private _renderContent(device: SciFiPlugDevice): TemplateResult {
           onLockToggle: (id) => this._onLockToggle(id),
         })}
       </div>
-      <div class="msg-container"></div>
-      <div class="chart-container"></div>
+      ${renderPowerSection(status, this._retryHistory)}
     </div>
   `;
 }
@@ -574,20 +576,13 @@ private _renderFooter(): TemplateResult {
   `;
 }
 
-private _clearChart(): void {
-  this._chart?.destroy();
-  this._chart = null;
-}
-
 private _prev = (): void => {
   const len = this.config.devices?.length ?? 0;
-  this._clearChart();
   this._selected_plug_id = this._selected_plug_id === 0 ? len - 1 : this._selected_plug_id - 1;
 };
 
 private _next = (): void => {
   const len = this.config.devices?.length ?? 0;
-  this._clearChart();
   this._selected_plug_id = this._selected_plug_id === len - 1 ? 0 : this._selected_plug_id + 1;
 };
 ```
@@ -614,7 +609,7 @@ Loading, error, empty and loaded states, the 2 s budget, the retry, the per-plug
 attempt record and its ownership invariant are specified in
 [plugs-history-states/spec.md](../plugs-history-states/spec.md) (FR-1..FR-19).
 `updated()` starts the request for a never-attempted key; the section renders
-from the selected key's record; `_drawChart(datasets, labels)` keeps its signature.
+from the selected key's record.
 
 ### readPowerHistory(answer)
 
@@ -624,50 +619,15 @@ from the selected key's record; `_drawChart(datasets, labels)` keeps its signatu
 - The latest 5000 readable points are kept, one bar per minute: the highest value of that minute, rounded to two decimals.
 - The label of a bar is its date and its time; at midnight, its date alone.
 
-### _drawChart
+### PowerChart
 
-```ts
-private _drawChart(datasets: PowerDataset[], labels: string[]): void {
-  const container = this.shadowRoot?.querySelector('.chart-container');
-  if (!container) return;
-  // Guard: reuse existing canvas rather than stacking new ones on each hass update
-  let canvas = container.querySelector('canvas');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    container.appendChild(canvas);
-  }
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  this._chart = new Chart(ctx, {
-    type: 'bar',
-    data: { labels, datasets },
-    options: {
-      animation: {
-        delay: (context) => {
-          if (context.type === 'data' && context.mode === 'default') {
-            return context.dataIndex * 10 + context.datasetIndex * 10;
-          }
-          return 0;
-        },
-      },
-      scales: {
-        y: { display: false, suggestedMin: 0 },
-        x: {
-          ticks: {
-            align: 'start',
-            callback: function (val, index) {
-              return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val as number) : null;
-            },
-            color: 'rgb(102, 156, 210)',
-            font: { size: 10 },
-          },
-        },
-      },
-      plugins: { title: { display: false }, legend: { display: false } },
-    },
-  });
-}
-```
+**File:** `src/cards/plugs/power-chart.ts`
+
+- `renderPowerSection(status, onRetry)` renders the states of the section ([plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-4, FR-6, FR-8).
+- `PowerChart.show(container, attempt)` draws the bars in the canvas of `.chart-container`, created once and used again; an attempt already drawn is left alone. `PowerChart.destroy()` releases the chart.
+- The bars appear one after the other, 10 ms apart; not when the system asks for reduced motion.
+- The vertical axis is hidden and starts at 0 or below. The horizontal axis shows a label at each third of the bars.
+- The tooltip gives `msg('Power')`, the label of the bar and its value. No title, no legend.
 
 ### Toast
 
@@ -713,7 +673,7 @@ private _drawChart(datasets: PowerDataset[], labels: string[]): void {
 | 4 | **Power sensor in `.plug-power` div** | Large font power display above sensors | Power sensor integrated into `.sensors` list (with `entry.power === true`) |
 | 5 | **`header_message` config field** | Showing `this.config.header_message` in header | Header shows device name + area icon from device registry — `header_message` is ignored |
 | 6 | **Chart.js outside `.chart-container`** | Appending canvas to shadowRoot directly | Canvas always appended inside `.chart-container` div |
-| 7 | **Caching `_chart` across plug changes** | Reusing same Chart instance when switching plug | `this._chart.destroy()` then `this._chart = null` on plug switch. The `<canvas>` is deliberately REUSED, not emptied: `destroy()` releases Chart.js's hold on it, and clearing `.chart-container.innerHTML` would drop the element only to recreate an identical one on the next draw. Emptying it is what this row used to prescribe; `_drawChart` reuses the canvas instead, and that is correct. |
+| 7 | **Caching the chart across plug changes** | Reusing same Chart instance when switching plug | `PowerChart` destroys its `Chart` and forgets it on plug switch. The `<canvas>` is deliberately REUSED, not emptied: `destroy()` releases Chart.js's hold on it, and clearing `.chart-container.innerHTML` would drop the element only to recreate an identical one on the next draw. Emptying it is what this row used to prescribe; `PowerChart.show` reuses the canvas instead, and that is correct. |
 | 8 | **Missing null guards on hass.states** | `this.hass.states[entityId].state` (no optional chain) | Always `this.hass.states[entityId]?.state` |
 | 9 | **Removing `sf-toast`** | No user feedback on toggle/chart errors | `<sf-toast>` must be present in `renderCard()` template |
 | 10 | **Sensor sorted by insertion order** | Random order depending on config YAML | Sensors sorted by `entityId.localeCompare()` (matches main) |

@@ -3,10 +3,12 @@
  * Tests RED — Spec 13 § Plugs Card Design Update
  * TC-PLUGS-U-1301 → TC-PLUGS-U-1315 + IT-PLUGS-I-1301 → IT-PLUGS-I-1303 + Consolidated Extended Tests
  */
+import {readFileSync} from 'node:fs';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
 
+import {PowerChart} from '../../../src/cards/plugs/power-chart.js';
 import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {blankComments} from '../../helpers/blank-comments.js';
@@ -326,6 +328,11 @@ describe('sci-fi-plugs — Spec 13 redesign', () => {
     const stylesArray = (SciFiPlugsCard as any).styles;
     expect(Array.isArray(stylesArray)).to.be.true;
     expect(stylesArray.length).to.be.greaterThanOrEqual(2); // sciFiCommonStyles + plugStyles
+  });
+
+  it('sci-fi-plugs.ts stays under its line ceiling', () => {
+    const lines = readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8');
+    expect(lines.split('\n').length - 1).toBeLessThan(400);
   });
 
   // ── Consolidated Extended Tests ────────────────────────────────────────────
@@ -826,7 +833,7 @@ describe('sci-fi-plugs — the power history of the card', () => {
     const card = await mountPlugWithPowerSensor();
     const callApi = vi.fn();
     (card as any).hass.callApi = callApi;
-    const drawSpy = vi.spyOn(card as any, '_drawChart');
+    const drawSpy = vi.spyOn(PowerChart.prototype, 'show');
     (card as any)._historyAttempts = new Map([
       [
         'sensor.tv_power',
@@ -839,7 +846,10 @@ describe('sci-fi-plugs — the power history of the card', () => {
       ],
     ]);
     await card.updateComplete;
-    expect(drawSpy).toHaveBeenCalledWith([{data: [5, 10]}], ['a', 'b']);
+    expect(drawSpy).toHaveBeenCalledWith(
+      card.shadowRoot!.querySelector('.chart-container'),
+      expect.objectContaining({datasets: [{data: [5, 10]}], labels: ['a', 'b']})
+    );
     expect(callApi).not.toHaveBeenCalled();
   });
 

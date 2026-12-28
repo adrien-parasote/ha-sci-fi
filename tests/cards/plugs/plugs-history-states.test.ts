@@ -6,10 +6,19 @@
  */
 import {msg} from '@lit/localize';
 import {readFileSync} from 'node:fs';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {
+  type MockInstance,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
 
+import {PowerChart} from '../../../src/cards/plugs/power-chart.js';
 import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
 import {plugStyles} from '../../../src/cards/plugs/styles.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
@@ -126,12 +135,12 @@ async function clickRetry(card: SciFiPlugsCard): Promise<void> {
 // ── Suite ────────────────────────────────────────────────────────────────────
 
 describe('sci-fi-plugs — power history states', () => {
-  let drawSpy: ReturnType<typeof vi.spyOn>;
+  let drawSpy: MockInstance<PowerChart['show']>;
   let toastSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
-    drawSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_drawChart');
+    drawSpy = vi.spyOn(PowerChart.prototype, 'show');
     toastSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_showToast');
   });
 
@@ -242,7 +251,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callsFor(callApi, 'sensor.tv_power')).to.equal(1);
     expect(callsFor(callApi, 'sensor.lamp_power')).to.equal(1);
     const lastDraw = drawSpy.mock.calls[drawSpy.mock.calls.length - 1]!;
-    expect((lastDraw[0] as any[])[0].data).to.deep.equal([7, 7]);
+    expect(lastDraw[1].datasets[0]!.data).to.deep.equal([7, 7]);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
     expect(q(card, '.header .title')!.textContent).to.include('Lamp Plug');
   });
@@ -278,7 +287,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callsFor(callApi, 'sensor.lamp_power')).to.equal(1);
     expect(q(card, '.header .title')!.textContent).to.include('Lamp Plug');
     for (const call of drawSpy.mock.calls) {
-      expect((call[0] as any[])[0].data).to.deep.equal([7, 7]);
+      expect(call[1].datasets[0]!.data).to.deep.equal([7, 7]);
     }
   });
 

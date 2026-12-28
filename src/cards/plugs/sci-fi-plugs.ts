@@ -1,18 +1,17 @@
 /**
  * <sci-fi-plugs> — v1.0.0
- * Spec 13 § sci-fi-plugs.ts — Full reconstruction: header + image + sensors + chart + footer.
- * Aligned with main branch architecture (single-plug-at-a-time view, footer navigation).
+ * One plug at a time: its header, image, sensors and power chart, each from a
+ * file of its own, and the footer that chooses the plug. The services are called here.
+ * Spec: docs/specs/cards/plugs.md, docs/specs/plugs-history-states/spec.md.
  *
  * ADR-005: sensors = Record<entityId, SciFiPlugSensorEntry> (not {power: string, energy: string}).
  * CSS selectors required by tests: .header, .header .title, .content, .footer, .image, .sensors .sensor
  */
 import {msg} from '@lit/localize';
-import Chart from 'chart.js/auto';
-import {type TemplateResult, html, nothing} from 'lit';
+import {type TemplateResult, html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
 import {sciFiCommonStyles} from '../../styles/common.js';
-import {prefersReducedMotion} from '../../styles/reduced-motion.js';
 import {DOMAIN} from '../../types/domains.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
 import type {SciFiPlugDevice, SciFiPlugsConfig} from './config.js';
@@ -30,16 +29,14 @@ import {
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
 } from './plug_const.js';
+import {PowerChart, renderPowerSection} from './power-chart.js';
 import {
-  type HistoryAttempt,
   type HistoryAttempts,
-  type PowerDataset,
   PowerHistory,
   powerEntityId,
 } from './power-history.js';
 import {plugStyles} from './styles.js';
 
-import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import '../../components/sf-toast.js';
 
@@ -91,10 +88,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     },
   });
 
-  // Chart canvas — driven imperatively from updated(), not by the template.
-  private _chart: Chart | null = null;
-  /** The record the current `_chart` draws; a different record means redraw. */
-  private _drawnAttempt: HistoryAttempt | null = null;
+  /** Driven from updated(), not by the template. */
+  private readonly _powerChart = new PowerChart();
+
   // ── Lifecycle ───────────────────────────────────────────────────────────────
 
   /**
@@ -126,31 +122,19 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     super.updated(changedProperties);
     // Off the page nothing would destroy a chart; connectedCallback asks for this update again.
     if (!this.isConnected) return;
-    if (!this.shadowRoot?.querySelector('.chart-container')) {
-      this._destroyChart();
-      return;
-    }
+    const container = this.shadowRoot?.querySelector('.chart-container');
     const key = this._selectedPowerKey();
-    if (!key) {
-      this._destroyChart();
+    if (!container || !key) {
+      this._powerChart.destroy();
       return;
     }
     if (!this.hass) return;
     const attempt = this._historyAttempts.get(key);
-    if (!attempt) {
-      this._history.start(key);
-      return;
-    }
-    if (attempt.status !== 'loaded') {
-      this._destroyChart();
-      return;
-    }
+    if (!attempt) this._history.start(key);
     // B-2: a loaded record selected anew is drawn from its datasets, no request (FR-12).
-    if (this._drawnAttempt !== attempt || !this._chart) {
-      this._destroyChart();
-      this._drawChart(attempt.datasets, attempt.labels);
-      this._drawnAttempt = attempt;
-    }
+    else if (attempt.status === 'loaded')
+      this._powerChart.show(container, attempt);
+    else this._powerChart.destroy();
   }
 
   /** B-6: an answer lost while detached would leave a spinner forever; restart it. */
@@ -165,7 +149,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._history.stop();
-    this._destroyChart();
+    this._powerChart.destroy();
   }
 
   /**
@@ -182,7 +166,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           .filter((k): k is string => k !== undefined)
       )
     );
-    this._destroyChart();
+    this._powerChart.destroy();
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -209,6 +193,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   // ── Content ────────────────────────────────────────────────────────────────
 
   private _renderContent(device: SciFiPlugDevice): TemplateResult {
+    const key = powerEntityId(device);
+    const status = key ? this._historyAttempts.get(key)?.status : undefined;
     return html`
       <div class="content">
         <div class="info">
@@ -218,7 +204,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
             onLockToggle: (id) => this._onLockToggle(id),
           })}
         </div>
-        ${this._renderChartSection(device)}
+        ${renderPowerSection(status, this._retryHistory)}
       </div>
     `;
   }
@@ -302,50 +288,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     );
   }
 
-  // ── Chart ──────────────────────────────────────────────────────────────────
-
-  /**
-   * FR-4/FR-6/FR-8, B-4: one state per status, mutually exclusive; the
-   * `.chart-container` stays in the DOM (FR-2 reads it) and shows only when
-   * loaded. `.chart-section` persists across states so it can hold focus (FR-16).
-   */
-  private _renderChartSection(device: SciFiPlugDevice): TemplateResult {
-    const key = powerEntityId(device);
-    const status = key ? this._historyAttempts.get(key)?.status : undefined;
-    return html`
-      <div class="chart-bottom chart-section" tabindex="-1">
-        ${
-          status === 'loading'
-            ? html`<div class="history-loading" role="status">${msg('Loading history…')}</div>`
-            : nothing
-        }
-        ${
-          status === 'error'
-            ? html`<div class="history-error" role="alert">
-              <span>${msg('Power history unavailable')}</span>
-              <sf-button
-                class="history-retry"
-                icon="mdi:refresh"
-                label="${msg('Retry')}"
-                @button-click="${this._retryHistory}"
-              ></sf-button>
-            </div>`
-            : nothing
-        }
-        <div class="msg-container">${status === 'empty' ? msg('No power data to display') : ''}</div>
-        <div class="chart-container" style="display: ${status === 'loaded' ? 'block' : 'none'}"></div>
-      </div>
-    `;
-  }
+  // ── Power history ──────────────────────────────────────────────────────────
 
   private _selectedPowerKey(): string | undefined {
     return powerEntityId(this.config?.devices?.[this._selected_plug_id]);
-  }
-
-  private _destroyChart(): void {
-    this._chart?.destroy();
-    this._chart = null;
-    this._drawnAttempt = null;
   }
 
   /**
@@ -360,59 +306,6 @@ export class SciFiPlugsCard extends SciFiBaseCard {
       this.shadowRoot?.querySelector('.chart-section') as HTMLElement | null
     )?.focus();
   };
-
-  private _drawChart(datasets: PowerDataset[], labels: string[]): void {
-    const container = this.shadowRoot?.querySelector('.chart-container');
-    if (!container) return;
-    // Guard: reuse existing canvas rather than stacking new ones on each hass update
-    let canvas = container.querySelector('canvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      container.appendChild(canvas);
-    }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    this._chart = new Chart(ctx, {
-      type: 'bar',
-      data: {labels, datasets},
-      options: {
-        animation: !prefersReducedMotion() && {
-          delay: (context) => {
-            if (context.type === 'data' && context.mode === 'default') {
-              return context.dataIndex * 10 + context.datasetIndex * 10;
-            }
-            return 0;
-          },
-        },
-        scales: {
-          y: {display: false, suggestedMin: 0},
-          x: {
-            ticks: {
-              align: 'start',
-              callback: function (val, index) {
-                return index % Math.floor(this.max / 3) === 0
-                  ? this.getLabelForValue(val as number)
-                  : null;
-              },
-              color: 'rgb(102, 156, 210)',
-              font: {size: 10},
-            },
-          },
-        },
-        plugins: {
-          title: {display: false},
-          legend: {display: false},
-          tooltip: {
-            enabled: true,
-            callbacks: {
-              title: (items) => `${msg('Power')} (${items[0]?.label ?? ''})`,
-              label: (context) => String(context.raw),
-            },
-          },
-        },
-      },
-    });
-  }
 
   // ── Card registration ──────────────────────────────────────────────────────
 

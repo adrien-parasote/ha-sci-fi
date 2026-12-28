@@ -39,6 +39,16 @@ import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 
 import {DOMAIN, type Domain} from '../../types/domains.js';
+import {
+  type SectionKey,
+  addEntry,
+  changeEntry,
+  disableSection,
+  enableSection,
+  patchEntry,
+  patchSection,
+  removeEntry,
+} from './editor/config-edits.js';
 import {bridgeEditorStyles} from './editor/editor-styles.js';
 import {bridgeLabels} from './labels.js';
 
@@ -86,6 +96,13 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   private _dispatch(updated: SciFiBridgeConfig): void {
     this._lastEmitted = updated;
     this._dispatchChange(updated);
+  }
+
+  /** Sends what `change` makes of the config held when the person acts. */
+  private _edit(
+    change: (config: SciFiBridgeConfig) => SciFiBridgeConfig
+  ): void {
+    this._dispatch(change(this._getNewConfig<SciFiBridgeConfig>()));
   }
 
   /** The icon of a section: its default shows, with nothing to clear, while none is configured. */
@@ -320,63 +337,31 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   private _updateAlerts(
     patch: Partial<NonNullable<SciFiBridgeConfig['alerts']>>
   ): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    this._dispatch({...c, alerts: {...(c.alerts ?? {}), ...patch}});
+    this._edit((c) => patchSection(c, 'alerts', patch));
   }
 
   private _addSmoke(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const smoke: BridgeSmokeEntry[] = [
-      ...(c.alerts?.smoke ?? []),
-      {entity: '', name: ''},
-    ];
-    this._dispatch({...c, alerts: {...(c.alerts ?? {}), smoke}});
+    this._edit((c) => addEntry(c, 'alerts', 'smoke', {entity: '', name: ''}));
   }
 
   private _removeSmoke(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const smoke = (c.alerts?.smoke ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({
-      ...c,
-      alerts: {...(c.alerts ?? {}), smoke: smoke.length ? smoke : undefined},
-    });
+    this._edit((c) => removeEntry(c, 'alerts', 'smoke', i));
   }
 
   private _updateSmoke(i: number, patch: Partial<BridgeSmokeEntry>): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const smoke: BridgeSmokeEntry[] = (c.alerts?.smoke ?? []).map((s, idx) =>
-      idx === i ? {...s, ...patch} : s
-    );
-    this._dispatch({...c, alerts: {...(c.alerts ?? {}), smoke}});
+    this._edit((c) => patchEntry(c, 'alerts', 'smoke', i, patch));
   }
 
   private _addToggle(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const toggles: BridgeToggleEntry[] = [
-      ...(c.alerts?.toggles ?? []),
-      {entity: '', name: ''},
-    ];
-    this._dispatch({...c, alerts: {...(c.alerts ?? {}), toggles}});
+    this._edit((c) => addEntry(c, 'alerts', 'toggles', {entity: '', name: ''}));
   }
 
   private _removeToggle(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const toggles = (c.alerts?.toggles ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({
-      ...c,
-      alerts: {
-        ...(c.alerts ?? {}),
-        toggles: toggles.length ? toggles : undefined,
-      },
-    });
+    this._edit((c) => removeEntry(c, 'alerts', 'toggles', i));
   }
 
   private _updateToggle(i: number, patch: Partial<BridgeToggleEntry>): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const toggles: BridgeToggleEntry[] = (c.alerts?.toggles ?? []).map(
-      (t, idx) => (idx === i ? {...t, ...patch} : t)
-    );
-    this._dispatch({...c, alerts: {...(c.alerts ?? {}), toggles}});
+    this._edit((c) => patchEntry(c, 'alerts', 'toggles', i, patch));
   }
 
   // ── ACCESS ──────────────────────────────────────────────────────────────────
@@ -442,29 +427,18 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   }
 
   private _addAccessItem(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeAccessEntry[] = [
-      ...(c.access?.items ?? []),
-      {entity: '', name: ''},
-    ];
-    this._dispatch({...c, access: {...(c.access ?? {}), items}});
+    this._edit((c) => addEntry(c, 'access', 'items', {entity: '', name: ''}));
   }
 
   private _removeAccessItem(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items = (c.access?.items ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({...c, access: {...(c.access ?? {}), items}});
+    this._edit((c) => removeEntry(c, 'access', 'items', i));
   }
 
   private _updateAccessItem(
     i: number,
     patch: Partial<BridgeAccessEntry>
   ): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeAccessEntry[] = (c.access?.items ?? []).map(
-      (item, idx) => (idx === i ? {...item, ...patch} : item)
-    );
-    this._dispatch({...c, access: {...(c.access ?? {}), items}});
+    this._edit((c) => patchEntry(c, 'access', 'items', i, patch));
   }
 
   // ── AUTOMATIONS ─────────────────────────────────────────────────────────────
@@ -558,29 +532,24 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   }
 
   private _addAutoItem(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeAutomationEntry[] = [
-      ...(c.automations?.items ?? []),
-      {entity: '', name: '', type: 'toggle'},
-    ];
-    this._dispatch({...c, automations: {...(c.automations ?? {}), items}});
+    this._edit((c) =>
+      addEntry(c, 'automations', 'items', {
+        entity: '',
+        name: '',
+        type: 'toggle',
+      })
+    );
   }
 
   private _removeAutoItem(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items = (c.automations?.items ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({...c, automations: {...(c.automations ?? {}), items}});
+    this._edit((c) => removeEntry(c, 'automations', 'items', i));
   }
 
   private _updateAutoItem(
     i: number,
     patch: Partial<BridgeAutomationEntry>
   ): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeAutomationEntry[] = (c.automations?.items ?? []).map(
-      (item, idx) => (idx === i ? {...item, ...patch} : item)
-    );
-    this._dispatch({...c, automations: {...(c.automations ?? {}), items}});
+    this._edit((c) => patchEntry(c, 'automations', 'items', i, patch));
   }
 
   // ── APPLIANCES ──────────────────────────────────────────────────────────────
@@ -697,18 +666,12 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
       .split(',')
       .map((s) => s.trim())
       .filter((s) => s !== '');
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const cycles: BridgeCycleEntry[] = (c.appliances?.cycles ?? []).map(
-      (cycle, idx) => {
-        if (idx !== i) return cycle;
-        const rest = withoutRunningStates(cycle);
-        return states.length ? {...rest, running_states: states} : rest;
-      }
+    this._edit((c) =>
+      changeEntry(c, 'appliances', 'cycles', i, (cycle) => ({
+        ...withoutRunningStates(cycle),
+        ...(states.length ? {running_states: states} : {}),
+      }))
     );
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), cycles},
-    });
   }
 
   private _normalizeRunningStates(i: number): void {
@@ -717,85 +680,52 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
 
   private _addCycle(): void {
     this._runningStatesRaw.clear();
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const cycles: BridgeCycleEntry[] = [
-      ...(c.appliances?.cycles ?? []),
-      {entity: '', name: '', icon: 'mdi:washing-machine'},
-    ];
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), cycles},
-    });
+    this._edit((c) =>
+      addEntry(c, 'appliances', 'cycles', {
+        entity: '',
+        name: '',
+        icon: 'mdi:washing-machine',
+      })
+    );
   }
 
   private _removeCycle(i: number): void {
     this._runningStatesRaw.clear();
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const cycles = (c.appliances?.cycles ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), cycles},
-    });
+    this._edit((c) => removeEntry(c, 'appliances', 'cycles', i));
   }
 
   private _updateCycle(i: number, patch: Partial<BridgeCycleEntry>): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
     const leavesSensor =
       patch.entity !== undefined &&
       !patch.entity.startsWith(`${DOMAIN.SENSOR}.`);
     if (leavesSensor) this._runningStatesRaw.delete(i);
-    const cycles: BridgeCycleEntry[] = (c.appliances?.cycles ?? []).map(
-      (cycle, idx) => {
-        if (idx !== i) return cycle;
-        return leavesSensor
-          ? {...withoutRunningStates(cycle), ...patch}
-          : {...cycle, ...patch};
-      }
+    this._edit((c) =>
+      changeEntry(c, 'appliances', 'cycles', i, (cycle) => ({
+        ...(leavesSensor ? withoutRunningStates(cycle) : cycle),
+        ...patch,
+      }))
     );
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), cycles},
-    });
   }
 
   private _addConsumable(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const consumables: BridgeConsumableEntry[] = [
-      ...(c.appliances?.consumables ?? []),
-      {entity: '', name: '', ok_when: 'off'},
-    ];
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), consumables},
-    });
+    this._edit((c) =>
+      addEntry(c, 'appliances', 'consumables', {
+        entity: '',
+        name: '',
+        ok_when: 'off',
+      })
+    );
   }
 
   private _removeConsumable(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const consumables = (c.appliances?.consumables ?? []).filter(
-      (_, idx) => idx !== i
-    );
-    this._dispatch({
-      ...c,
-      appliances: {
-        ...(c.appliances ?? {cycles: []}),
-        consumables: consumables.length ? consumables : undefined,
-      },
-    });
+    this._edit((c) => removeEntry(c, 'appliances', 'consumables', i));
   }
 
   private _updateConsumable(
     i: number,
     patch: Partial<BridgeConsumableEntry>
   ): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const consumables: BridgeConsumableEntry[] = (
-      c.appliances?.consumables ?? []
-    ).map((item, idx) => (idx === i ? {...item, ...patch} : item));
-    this._dispatch({
-      ...c,
-      appliances: {...(c.appliances ?? {cycles: []}), consumables},
-    });
+    this._edit((c) => patchEntry(c, 'appliances', 'consumables', i, patch));
   }
 
   // ── STOVE ───────────────────────────────────────────────────────────────────
@@ -825,54 +755,27 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               required
               .value="${stove.pellet_quantity ?? ''}"
               .items="${sensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
-                const c = this._getNewConfig<SciFiBridgeConfig>();
-                this._dispatch({
-                  ...c,
-                  stove: {...c.stove!, pellet_quantity: e.detail.value},
-                });
-              }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {pellet_quantity: e.detail.value}))}"
             ></sf-editor-dropdown-entity>
             <sf-editor-dropdown-entity
               .label="${this.getLabel('input-bag-counter')}"
               required
               .value="${stove.pellet_stock ?? ''}"
               .items="${counters}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
-                const c = this._getNewConfig<SciFiBridgeConfig>();
-                this._dispatch({
-                  ...c,
-                  stove: {...c.stove!, pellet_stock: e.detail.value},
-                });
-              }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {pellet_stock: e.detail.value}))}"
             ></sf-editor-dropdown-entity>
             <sf-editor-dropdown-entity
               .label="${this.getLabel('input-status-sensor')}"
               required
               .value="${stove.status ?? ''}"
               .items="${statusSensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
-                const c = this._getNewConfig<SciFiBridgeConfig>();
-                this._dispatch({
-                  ...c,
-                  stove: {...c.stove!, status: e.detail.value},
-                });
-              }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {status: e.detail.value}))}"
             ></sf-editor-dropdown-entity>
             <sf-editor-input
               type="number"
               .label="${this.getLabel('input-pellet-low-threshold')}"
               .value="${String(stove.low_threshold ?? 0.3)}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
-                const c = this._getNewConfig<SciFiBridgeConfig>();
-                this._dispatch({
-                  ...c,
-                  stove: {
-                    ...c.stove!,
-                    low_threshold: parseFloat(e.detail.value),
-                  },
-                });
-              }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'stove', {low_threshold: parseFloat(e.detail.value)}))}"
             ></sf-editor-input>
             <div class="btn-row">
               <button class="btn-action" @click="${() => this._disableSection('stove')}">✕ ${this.getLabel('action-disable')}</button>
@@ -906,13 +809,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               required
               .value="${vehicle.power_sensor ?? ''}"
               .items="${sensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
-                const c = this._getNewConfig<SciFiBridgeConfig>();
-                this._dispatch({
-                  ...c,
-                  vehicle: {...c.vehicle, power_sensor: e.detail.value},
-                });
-              }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'vehicle', {power_sensor: e.detail.value}))}"
             ></sf-editor-dropdown-entity>
             <div class="btn-row">
               <button class="btn-action" @click="${() => this._disableSection('vehicle')}">✕ ${this.getLabel('action-disable')}</button>
@@ -984,46 +881,28 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   }
 
   private _addAction(): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeActionItem[] = [
-      ...(c.actions?.items ?? []),
-      {entity: ''},
-    ];
-    this._dispatch({...c, actions: {...(c.actions ?? {}), items}});
+    this._edit((c) => addEntry(c, 'actions', 'items', {entity: ''}));
   }
 
   private _removeAction(i: number): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items = (c.actions?.items ?? []).filter((_, idx) => idx !== i);
-    this._dispatch({
-      ...c,
-      actions: {...(c.actions ?? {}), items: items.length ? items : []},
-    });
+    this._edit((c) => removeEntry(c, 'actions', 'items', i));
   }
 
   private _updateAction(i: number, patch: Partial<BridgeActionItem>): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const items: BridgeActionItem[] = (c.actions?.items ?? []).map(
-      (item, idx) => (idx === i ? {...item, ...patch} : item)
-    );
-    this._dispatch({...c, actions: {...(c.actions ?? {}), items}});
+    this._edit((c) => patchEntry(c, 'actions', 'items', i, patch));
   }
 
   // ── Section enable / disable ────────────────────────────────────────────────
 
-  private _disableSection(key: keyof SciFiBridgeConfig): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    const updated = {...c};
-    delete (updated as Record<string, unknown>)[key as string];
-    this._dispatch(updated);
+  private _disableSection(key: SectionKey): void {
+    this._edit((c) => disableSection(c, key));
   }
 
-  private _enableSection(
-    key: keyof SciFiBridgeConfig,
-    defaultValue: unknown
+  private _enableSection<K extends SectionKey>(
+    key: K,
+    value: NonNullable<SciFiBridgeConfig[K]>
   ): void {
-    const c = this._getNewConfig<SciFiBridgeConfig>();
-    this._dispatch({...c, [key]: defaultValue});
+    this._edit((c) => enableSection(c, key, value));
   }
 }
 

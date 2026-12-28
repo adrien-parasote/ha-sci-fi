@@ -428,6 +428,7 @@ src/cards/bridge/
 ├── bridge-toast.ts             — émission de l'event bridge-toast
 ├── styles.ts                   — CSS exporté
 ├── editor/                     — ce dont l'éditeur est fait
+│   ├── config-edits.ts         — ce qu'il écrit : fonctions pures, d'une config à la suivante
 │   └── editor-styles.ts        — son CSS
 └── sections/
     ├── sf-bridge-crew.ts

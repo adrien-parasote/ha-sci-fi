@@ -3,23 +3,28 @@
  * Hexagonal tile dashboard: weather overview, person presence, custom tiles.
  * ADR-005: tiles use entity/active_icon/inactive_icon/state_on/link (not entity_id/icon/tap_action).
  */
+import {msg, str} from '@lit/localize';
+import {type PropertyValues, type TemplateResult, html, nothing} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import {ref} from 'lit/directives/ref.js';
 
-import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
-import { msg, str } from '@lit/localize';
-import { customElement, state } from 'lit/decorators.js';
-import { ref } from 'lit/directives/ref.js';
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { preventHeldEnter } from '../../components/buttons/sf-button.js';
-import { bareButtonStyles } from '../../styles/bare-button.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import type { SciFiHexaTilesConfig, SciFiHexaTileConfig } from './config.js';
-import type { HassEntity } from '../../types/ha.js';
-import { HexaTileGestures, describeTile, standaloneEntity } from './sci-fi-hexa-tiles-quick-actions.js';
+import {preventHeldEnter} from '../../components/buttons/sf-button.js';
+import {bareButtonStyles} from '../../styles/bare-button.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
+import type {HassEntity} from '../../types/ha.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import type {SciFiHexaTileConfig, SciFiHexaTilesConfig} from './config.js';
+import {
+  HexaTileGestures,
+  describeTile,
+  standaloneEntity,
+} from './sci-fi-hexa-tiles-quick-actions.js';
+
 import '../../components/sf-toast.js';
 
-import { hexaTilesStyles } from './styles.js';
-import { DOMAIN } from '../../types/domains.js';
-import { ENTITY_ID } from '../../types/entity-ids.js';
+import {DOMAIN} from '../../types/domains.js';
+import {ENTITY_ID} from '../../types/entity-ids.js';
+import {hexaTilesStyles} from './styles.js';
 
 const TAG = 'sci-fi-hexa-tiles';
 
@@ -35,7 +40,10 @@ const NO_CHANGE_MARK = 'mdi:alert-circle-outline';
  * Ref: https://lit.dev/docs/templates/directives/#ref
  * Ref: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
  */
-function applyStateColor(el: Element | undefined, color: string | undefined): void {
+function applyStateColor(
+  el: Element | undefined,
+  color: string | undefined
+): void {
   if (!(el instanceof HTMLElement)) return;
   if (color) {
     el.style.setProperty(STATE_COLOR_PROP, color);
@@ -60,8 +68,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
    */
   protected override getConfiguredEntities(): string[] {
     const weather = this.config?.weather;
-    const ids = (this.config?.tiles ?? []).map(t => t.entity);
-    if (weather?.activate) ids.push(weather.weather_entity, weather.weather_alert_entity);
+    const ids = (this.config?.tiles ?? []).map((t) => t.entity);
+    if (weather?.activate)
+      ids.push(weather.weather_entity, weather.weather_alert_entity);
     return ids.filter((id): id is string => !!id);
   }
 
@@ -93,7 +102,10 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     return Array.from(entities);
   }
 
-  private _grouped?: { readonly states: unknown; readonly byDomain: ReadonlyMap<string, readonly HassEntity[]> };
+  private _grouped?: {
+    readonly states: unknown;
+    readonly byDomain: ReadonlyMap<string, readonly HassEntity[]>;
+  };
 
   /** The states of a domain. All are grouped in one pass per hass update: they number in the thousands. */
   private _statesOf(domain: string): readonly HassEntity[] {
@@ -107,7 +119,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
         if (group) group.push(state);
         else byDomain.set(key, [state]);
       }
-      this._grouped = { states, byDomain };
+      this._grouped = {states, byDomain};
     }
     return this._grouped.byDomain.get(domain) ?? [];
   }
@@ -115,7 +127,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   /** The states a kind tile stands for; none for a tile of one entity. */
   private _kindStates(tile: SciFiHexaTileConfig): readonly HassEntity[] {
     if (!tile.entity_kind) return [];
-    return this._statesOf(tile.entity_kind).filter(s => !tile.entities_to_exclude?.includes(s.entity_id));
+    return this._statesOf(tile.entity_kind).filter(
+      (s) => !tile.entities_to_exclude?.includes(s.entity_id)
+    );
   }
 
   @state() private _cols = 2;
@@ -127,7 +141,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     element: this,
     stateOf: (entity) => this.hass?.states[entity]?.state,
     navigate: (path) => this._navigate(path),
-    onMuted: (tile) => this._showToast(true, `${this._tileName(tile)} : ${msg('Unavailable')}`),
+    onMuted: (tile) =>
+      this._showToast(true, `${this._tileName(tile)} : ${msg('Unavailable')}`),
     onPendingChanged: (tile) => {
       const view = this._viewOf(tile);
       const entity = standaloneEntity(tile);
@@ -152,7 +167,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     // A card re-attached after FR-7.4 renders without the pending it forgot.
     this.requestUpdate();
     this.style.setProperty('--cols', String(this._cols));
-    
+
     this._resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const width = entry.contentRect.width;
@@ -184,19 +199,21 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     if (cols < 2) {
       cols = 2;
     }
-    
+
     // Set host style property so :host CSS can read it!
     this.style.setProperty('--cols', String(cols));
-    
+
     // Calculate minRows to fill the screen height
     const headerHeight = 120; // estimated header + margins + alerts
     const tileWidth = width / (cols + 0.5);
     const tileHeight = tileWidth * 1.1547;
     const remainingHeight = window.innerHeight - headerHeight;
     const rowStepHeight = tileHeight * 0.75;
-    
-    const rowsNeeded = Math.ceil((remainingHeight - tileHeight * 0.25) / rowStepHeight);
-    
+
+    const rowsNeeded = Math.ceil(
+      (remainingHeight - tileHeight * 0.25) / rowStepHeight
+    );
+
     this._cols = cols;
     this._minRows = Math.max(rowsNeeded, cols === 2 ? 5 : 2);
   }
@@ -205,7 +222,8 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
 
   override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    if (changedProperties.has('hass') && this.hass && this.config) this._gestures.onHass();
+    if (changedProperties.has('hass') && this.hass && this.config)
+      this._gestures.onHass();
   }
 
   protected override renderCard(): TemplateResult {
@@ -214,12 +232,12 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
 
     // connected user details
     const connectedPerson = this._statesOf(DOMAIN.PERSON).find(
-      state => state.attributes.user_id === this.hass.user?.id
+      (state) => state.attributes.user_id === this.hass.user?.id
     );
     const userId = connectedPerson?.entity_id;
 
     // filter tiles by person visibility
-    const visibleTiles = tiles.filter(tile => {
+    const visibleTiles = tiles.filter((tile) => {
       if (!tile.visibility || tile.visibility.length === 0) return true;
       return userId ? tile.visibility.includes(userId) : true;
     });
@@ -278,7 +296,14 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   private _tileName(tile: SciFiHexaTileConfig): string {
     const entity = standaloneEntity(tile);
     const state = entity ? this.hass?.states[entity] : undefined;
-    return tile.name || state?.attributes.friendly_name || entity || tile.entity_kind || tile.entity || '';
+    return (
+      tile.name ||
+      state?.attributes.friendly_name ||
+      entity ||
+      tile.entity_kind ||
+      tile.entity ||
+      ''
+    );
   }
 
   private _viewOf(tile: SciFiHexaTileConfig) {
@@ -289,21 +314,29 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       standalone: entity !== undefined,
       state: entity ? this.hass.states[entity]?.state : undefined,
       pending: entity !== undefined && this._gestures.isPending(entity),
-      noChangeMark: entity !== undefined && this._gestures.hasNoChangeMark(entity),
+      noChangeMark:
+        entity !== undefined && this._gestures.hasNoChangeMark(entity),
     });
   }
 
-  private _renderHeader(connectedPerson: HassEntity | undefined): TemplateResult {
-    const userName = connectedPerson?.attributes.friendly_name ?? this.hass.user?.name ?? msg('User');
-    const userPicture = connectedPerson?.attributes.entity_picture as string | undefined;
+  private _renderHeader(
+    connectedPerson: HassEntity | undefined
+  ): TemplateResult {
+    const userName =
+      connectedPerson?.attributes.friendly_name ??
+      this.hass.user?.name ??
+      msg('User');
+    const userPicture = connectedPerson?.attributes.entity_picture as
+      string | undefined;
     const personId = connectedPerson?.entity_id;
     const personState = connectedPerson?.state ?? 'home';
 
     let zoneIcon = 'mdi:home';
     if (personId) {
       const activeZone = this._statesOf(DOMAIN.ZONE).find(
-        s => Array.isArray(s.attributes.persons) && 
-             s.attributes.persons.includes(personId)
+        (s) =>
+          Array.isArray(s.attributes.persons) &&
+          s.attributes.persons.includes(personId)
       );
       if (activeZone?.attributes.icon) {
         zoneIcon = activeZone.attributes.icon;
@@ -321,9 +354,10 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
         <div class="avatar-container">
           <div class="avatar">
             <div class="avatar-initials">${userName[0]?.toUpperCase()}</div>
-            ${userPicture 
-              ? html`<img src="${userPicture}" alt="${userName}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" @error="${(e: Event) => (e.target as HTMLElement).style.display = 'none'}" />` 
-              : ''
+            ${
+              userPicture
+                ? html`<img src="${userPicture}" alt="${userName}" style="position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" @error="${(e: Event) => ((e.target as HTMLElement).style.display = 'none')}" />`
+                : ''
             }
           </div>
           <div class="status-badge">
@@ -362,7 +396,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     `;
   }
 
-  private _getAlertLevel(weather: NonNullable<SciFiHexaTilesConfig['weather']>): string {
+  private _getAlertLevel(
+    weather: NonNullable<SciFiHexaTilesConfig['weather']>
+  ): string {
     const alertState = weather.weather_alert_entity
       ? this.hass.states[weather.weather_alert_entity]?.state
       : null;
@@ -381,7 +417,9 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     return 'green';
   }
 
-  private _renderWeatherAlert(weather: NonNullable<SciFiHexaTilesConfig['weather']>): TemplateResult {
+  private _renderWeatherAlert(
+    weather: NonNullable<SciFiHexaTilesConfig['weather']>
+  ): TemplateResult {
     const alertEntity = weather.weather_alert_entity
       ? this.hass.states[weather.weather_alert_entity]
       : null;
@@ -398,7 +436,11 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       (weather.state_red || 'rouge').toLowerCase().trim(),
     ]);
     const activeLabels = Object.keys(alertEntity.attributes)
-      .filter(key => nonGreenValues.has(String(alertEntity.attributes[key]).toLowerCase().trim()))
+      .filter((key) =>
+        nonGreenValues.has(
+          String(alertEntity.attributes[key]).toLowerCase().trim()
+        )
+      )
       .join(', ');
 
     const label = activeLabels || alertEntity.state;
@@ -410,30 +452,50 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     `;
   }
 
-  private _renderWeatherTile(weather: SciFiHexaTilesConfig['weather']): TemplateResult {
+  private _renderWeatherTile(
+    weather: SciFiHexaTilesConfig['weather']
+  ): TemplateResult {
     if (!weather?.weather_entity) return html``;
     const state = this.hass.states[weather.weather_entity];
     if (!state) return html``;
     const name = state.attributes.friendly_name ?? msg('Weather');
     const condition = state.state?.toLowerCase() ?? 'unknown';
-    
+
     // Determine day/night for animated weather icons
     const sunEntity = this.hass?.states[ENTITY_ID.SUN];
     const isDay = sunEntity ? sunEntity.state !== 'below_horizon' : true;
-    
+
     // Default fallback to cloudy if condition is unknown/unsupported by sf icons
     let iconName = `${condition}-${isDay ? 'day' : 'night'}`;
     // Basic check for supported sf weather icons (since we know the list)
-    const supportedConditions = ['clear-night', 'clear', 'cloudy', 'fog', 'hail', 'lightning', 'lightning-rainy', 'partlycloudy', 'pouring', 'rainy', 'snowy', 'snowy-rainy', 'sunny', 'windy', 'windy-variant'];
+    const supportedConditions = [
+      'clear-night',
+      'clear',
+      'cloudy',
+      'fog',
+      'hail',
+      'lightning',
+      'lightning-rainy',
+      'partlycloudy',
+      'pouring',
+      'rainy',
+      'snowy',
+      'snowy-rainy',
+      'sunny',
+      'windy',
+      'windy-variant',
+    ];
     if (!supportedConditions.includes(condition)) {
       iconName = `cloudy-${isDay ? 'day' : 'night'}`;
     }
-    
+
     const icon = `sf:${iconName}`;
     const isActive = condition !== 'clear-night';
 
     // Compute alert level to color the tile border accordingly
-    const alertLevel = weather.weather_alert_entity ? this._getAlertLevel(weather) : 'green';
+    const alertLevel = weather.weather_alert_entity
+      ? this._getAlertLevel(weather)
+      : 'green';
 
     const content = html`
       <svg class="hexa-svg" viewBox="0 0 132 164">
@@ -446,7 +508,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       </span>
     `;
 
-    const { link } = weather;
+    const {link} = weather;
     if (!link) {
       return html`
         <div
@@ -480,7 +542,12 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       if (tile.state_on?.length) {
         if (tile.state_on.includes(entityState)) return true;
         // Special case: if state_on contains 'on', also accept common active states for media_player
-        if (tile.state_on.includes('on') && isMedia && ['playing', 'paused', 'on'].includes(entityState)) return true;
+        if (
+          tile.state_on.includes('on') &&
+          isMedia &&
+          ['playing', 'paused', 'on'].includes(entityState)
+        )
+          return true;
         return false;
       }
       if (isMedia) {
@@ -497,26 +564,36 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       isActive = state ? isEntityActive(state.state, entityId) : false;
     } else if (tile.entity_kind) {
       // Aggregated kind tile logic (aggregates multiple entities of the same type/domain)
-      isActive = this._kindStates(tile).some(s => isEntityActive(s.state, s.entity_id));
+      isActive = this._kindStates(tile).some((s) =>
+        isEntityActive(s.state, s.entity_id)
+      );
     }
 
     const name = this._tileName(tile);
 
     // Spec 07 domain/kind fallbacks
     const kind = tile.entity_kind || (entityId ? entityId.split('.')[0] : '');
-    const defaultIcon = kind === 'light' ? 'mdi:lightbulb' 
-                      : kind === 'switch' ? 'mdi:power'
-                      : kind === 'climate' ? 'mdi:thermometer'
-                      : 'mdi:toggle-switch';
+    const defaultIcon =
+      kind === 'light'
+        ? 'mdi:lightbulb'
+        : kind === 'switch'
+          ? 'mdi:power'
+          : kind === 'climate'
+            ? 'mdi:thermometer'
+            : 'mdi:toggle-switch';
 
     const computedIcon = isActive
-      ? (tile.active_icon || state?.attributes.icon || defaultIcon)
-      : (tile.inactive_icon || state?.attributes.icon || defaultIcon);
+      ? tile.active_icon || state?.attributes.icon || defaultIcon
+      : tile.inactive_icon || state?.attributes.icon || defaultIcon;
 
     const view = this._viewOf(tile);
     const icon = view.entry?.icon || computedIcon;
     const color = view.entry?.color;
-    const mark = view.error ? ERROR_MARK : view.noChange ? NO_CHANGE_MARK : undefined;
+    const mark = view.error
+      ? ERROR_MARK
+      : view.noChange
+        ? NO_CHANGE_MARK
+        : undefined;
     const g = this._gestures;
 
     return html`
@@ -563,13 +640,17 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
       return;
     }
     window.history.pushState(null, '', path);
-    window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+    window.dispatchEvent(
+      new CustomEvent('location-changed', {detail: {replace: false}})
+    );
   }
 
   override getCardSize(): number {
     if (!this.config) return 3;
     // In a 400 px column: two tiles a row, five rows at least, under a header; never less than the window.
-    const tiles = (this.config.tiles?.length ?? 0) + (this.config.weather?.activate ? 1 : 0);
+    const tiles =
+      (this.config.tiles?.length ?? 0) +
+      (this.config.weather?.activate ? 1 : 0);
     const drawn = 160 + 153 * Math.max(5, Math.ceil(tiles / 2));
     return Math.ceil(Math.max(window.innerHeight, drawn) / 50);
   }
@@ -579,7 +660,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
   }
 
   static getStubConfig(): SciFiHexaTilesConfig {
-    return { type: `custom:${TAG}`, tiles: [] };
+    return {type: `custom:${TAG}`, tiles: []};
   }
 }
 

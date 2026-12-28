@@ -5,11 +5,11 @@
  * floors. A template and not an element: the card that draws it styles it, with the
  * sheet of `src/styles/floor-nav.ts`, handed on here, then with its own.
  */
+import {type TemplateResult, html, nothing} from 'lit';
 
-import { html, nothing, type TemplateResult } from 'lit';
-import { preventHeldEnter } from './buttons/sf-button.js';
+import {preventHeldEnter} from './buttons/sf-button.js';
 
-export { floorNavStyles } from '../styles/floor-nav.js';
+export {floorNavStyles} from '../styles/floor-nav.js';
 
 // SVG hexagon points (pointy-top, portrait orientation)
 const HEXA_BG = '66,2 130,42 130,122 66,162 2,122 2,42';

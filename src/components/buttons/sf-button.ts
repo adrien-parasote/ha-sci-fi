@@ -1,8 +1,16 @@
-import { msg, str } from '@lit/localize';
-import { LitElement, css, html, nothing, type TemplateResult, type CSSResultGroup } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { bareButtonStyles } from '../../styles/bare-button.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
+import {msg, str} from '@lit/localize';
+import {
+  type CSSResultGroup,
+  LitElement,
+  type TemplateResult,
+  css,
+  html,
+  nothing,
+} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {bareButtonStyles} from '../../styles/bare-button.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
 
 /** « label: text », or the one that is not empty. */
 export function joinLabel(label: string, text: string): string {
@@ -78,24 +86,24 @@ export class SciFiButton extends LitElement {
     `,
   ];
 
-  @property({ type: Boolean, attribute: 'has-border' })
+  @property({type: Boolean, attribute: 'has-border'})
   hasBorder = false;
 
-  @property({ type: String })
+  @property({type: String})
   icon = '';
 
   /** Name of the button for a screen reader, and its tooltip. Not drawn. */
-  @property({ type: String })
+  @property({type: String})
   label = '';
 
   /** Marks the button of the element shown, among a set. */
-  @property({ type: Boolean })
+  @property({type: Boolean})
   current = false;
 
-  @property({ type: Boolean })
+  @property({type: Boolean})
   disabled = false;
 
-  @property({ type: Boolean })
+  @property({type: Boolean})
   rounded = false;
 
   protected override render(): TemplateResult {
@@ -109,7 +117,10 @@ export class SciFiButton extends LitElement {
   }
 
   /** The native button of every shared button: its icon, then what the component adds. */
-  protected renderBtn(classes: string, content: TemplateResult | typeof nothing = nothing): TemplateResult {
+  protected renderBtn(
+    classes: string,
+    content: TemplateResult | typeof nothing = nothing
+  ): TemplateResult {
     const expanded = this.menuExpanded();
     return html`
       <button

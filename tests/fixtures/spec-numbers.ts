@@ -1,14 +1,15 @@
 /** Contrôle d'unicité des numéros de spec (lot spec-12-renumber, bead ha-sci-fi-b8g). */
 
 /** Les specs titrées : docs/specs/*.md et docs/specs/cards/*.md. */
-export const isTitledSpec = (f: string): boolean => /^docs\/specs\/(cards\/)?[^/]+\.md$/.test(f);
+export const isTitledSpec = (f: string): boolean =>
+  /^docs\/specs\/(cards\/)?[^/]+\.md$/.test(f);
 
-export type SpecText = { path: string; text: string };
+export type SpecText = {path: string; text: string};
 
 /** Numéro (entier) du premier titre `# Spec N` de chaque fichier ; sans titre numéroté, ignoré. */
 export function specNumbers(files: SpecText[]): Map<number, string[]> {
   const out = new Map<number, string[]>();
-  for (const { path, text } of files) {
+  for (const {path, text} of files) {
     const m = /^#[ \t]+Spec[ \t]+(\d+)/m.exec(text);
     if (m === null) continue;
     const n = parseInt(m[1]!, 10);

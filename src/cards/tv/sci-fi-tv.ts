@@ -2,20 +2,20 @@
  * <sci-fi-tv> — v1.1
  * Futuristic TV remote control with orbital volume dial and bridge D-pad.
  */
+import {msg, str} from '@lit/localize';
+import {type TemplateResult, html, nothing, svg} from 'lit';
+import {customElement, query, state} from 'lit/decorators.js';
 
-import { html, nothing, svg, type TemplateResult } from 'lit';
-import { customElement, state, query } from 'lit/decorators.js';
-import { msg, str } from '@lit/localize';
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { preventHeldEnter } from '../../components/buttons/sf-button.js';
-import { bareButtonStyles } from '../../styles/bare-button.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import { tvStyles } from './style.js';
-import { fireHassAction } from '../../utils/action.js';
-import type { HassEntity } from '../../types/ha.js';
-import type { SciFiTVConfig } from './config.js';
-import { DOMAIN } from '../../types/domains.js';
-import { ENTITY_ID } from '../../types/entity-ids.js';
+import {preventHeldEnter} from '../../components/buttons/sf-button.js';
+import {bareButtonStyles} from '../../styles/bare-button.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
+import {DOMAIN} from '../../types/domains.js';
+import {ENTITY_ID} from '../../types/entity-ids.js';
+import type {HassEntity} from '../../types/ha.js';
+import {fireHassAction} from '../../utils/action.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import type {SciFiTVConfig} from './config.js';
+import {tvStyles} from './style.js';
 
 const TAG = 'sci-fi-tv';
 
@@ -41,15 +41,22 @@ type TvSource = NonNullable<SciFiTVConfig['sources']>[number];
 
 /** An attribute as text: an integration may give a number, which has no text method. */
 function asText(value: unknown): string | undefined {
-  return value === undefined || value === null || value === '' ? undefined : String(value);
+  return value === undefined || value === null || value === ''
+    ? undefined
+    : String(value);
 }
 
 /** The usable entries of a hand-written `sources`: a name, or an action object. */
 function usableSources(sources: unknown): TvSource[] {
   if (!Array.isArray(sources)) return [];
   return sources
-    .filter((src: unknown) => (typeof src === 'object' ? src !== null : asText(src) !== undefined))
-    .map((src: unknown) => (typeof src === 'object' ? src : String(src)) as TvSource);
+    .filter((src: unknown) =>
+      typeof src === 'object' ? src !== null : asText(src) !== undefined
+    )
+    .map(
+      (src: unknown) =>
+        (typeof src === 'object' ? src : String(src)) as TvSource
+    );
 }
 
 /** Volume-arc geometry for the orbital dial. */
@@ -81,7 +88,10 @@ interface TvViewModel {
  * 353.43 (0%) down to 0 (100%). A muted-but-on dial keeps a 3-degree arc
  * (3/270 = 0.011) so it never collapses to zero length.
  */
-function computeDialGeometry(displayVolume: number, isOn: boolean): DialGeometry {
+function computeDialGeometry(
+  displayVolume: number,
+  isOn: boolean
+): DialGeometry {
   const strokeLength = (270 / 360) * (2 * Math.PI * 75);
   const normalizedVol = displayVolume <= 0.0 && isOn ? 0.011 : displayVolume;
   const angleRad = ((225 - normalizedVol * 270) * Math.PI) / 180;
@@ -95,11 +105,7 @@ function computeDialGeometry(displayVolume: number, isOn: boolean): DialGeometry
 
 @customElement(TAG)
 export class SciFiTVCard extends SciFiBaseCard {
-  static override styles = [
-    sciFiCommonStyles,
-    bareButtonStyles,
-    tvStyles,
-  ];
+  static override styles = [sciFiCommonStyles, bareButtonStyles, tvStyles];
 
   @query('.dial-svg') private _dialSvg!: SVGSVGElement | null;
 
@@ -125,7 +131,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       this.config.remote_entity,
       // _readViewModel reads app_entity for the source/app metadata; leaving it
       // out here means shouldUpdate suppresses the repaint when it changes.
-      this.config.app_entity
+      this.config.app_entity,
     ].filter((e): e is string => e !== undefined && e !== null && e !== '');
   }
 
@@ -157,9 +163,11 @@ export class SciFiTVCard extends SciFiBaseCard {
             ${this._renderControls(vm)}
           </div>
           ${this._renderSourcesPanel(vm)}
-          ${vm.isUnavailable
-            ? html`<div class="offline-banner">${msg('TACTICAL BRIDGE DISCONNECTED')}</div>`
-            : ''}
+          ${
+            vm.isUnavailable
+              ? html`<div class="offline-banner">${msg('TACTICAL BRIDGE DISCONNECTED')}</div>`
+              : ''
+          }
         </div>
         <sf-toast></sf-toast>
       </ha-card>
@@ -182,12 +190,14 @@ export class SciFiTVCard extends SciFiBaseCard {
 
     // Volume comes from volume_entity when configured, otherwise the main entity.
     const volState = this.hass.states[this.config.volume_entity || entityId];
-    const currentVolume = volState?.attributes?.volume_level !== undefined
-      ? Number(volState.attributes.volume_level)
-      : 0.0;
-    const displayVolume = this._isDragging && this._localVolume !== null
-      ? this._localVolume
-      : currentVolume;
+    const currentVolume =
+      volState?.attributes?.volume_level !== undefined
+        ? Number(volState.attributes.volume_level)
+        : 0.0;
+    const displayVolume =
+      this._isDragging && this._localVolume !== null
+        ? this._localVolume
+        : currentVolume;
 
     const appState = this.hass.states[this.config.app_entity || entityId];
 
@@ -199,10 +209,18 @@ export class SciFiTVCard extends SciFiBaseCard {
 
     // …and if it provides nothing (e.g. idle cast), fall back to volume/main entity.
     if (!sourceLabel && !mediaTitle && !appName && !appId) {
-      sourceLabel = asText(volState?.attributes?.source) ?? asText(tvState.attributes.source);
-      mediaTitle = asText(volState?.attributes?.media_title) ?? asText(tvState.attributes.media_title);
-      appName = asText(volState?.attributes?.app_name) ?? asText(tvState.attributes.app_name);
-      appId = asText(volState?.attributes?.app_id) ?? asText(tvState.attributes.app_id);
+      sourceLabel =
+        asText(volState?.attributes?.source) ??
+        asText(tvState.attributes.source);
+      mediaTitle =
+        asText(volState?.attributes?.media_title) ??
+        asText(tvState.attributes.media_title);
+      appName =
+        asText(volState?.attributes?.app_name) ??
+        asText(tvState.attributes.app_name);
+      appId =
+        asText(volState?.attributes?.app_id) ??
+        asText(tvState.attributes.app_id);
     }
 
     let subtext = msg('SYSTEM ONLINE');
@@ -251,7 +269,11 @@ export class SciFiTVCard extends SciFiBaseCard {
   }
 
   private _renderTelemetryBar(vm: TvViewModel): TemplateResult {
-    const indicator = vm.isUnavailable ? 'is-offline' : (vm.isOff ? 'is-standby' : 'is-active');
+    const indicator = vm.isUnavailable
+      ? 'is-offline'
+      : vm.isOff
+        ? 'is-standby'
+        : 'is-active';
     return html`
       <div class="telemetry-status-bar">
         <div class="status-segment segment-left">
@@ -304,19 +326,21 @@ export class SciFiTVCard extends SciFiBaseCard {
             class="dial-active ${dimmed ? 'is-off' : ''}"
             stroke-dasharray="${vm.dial.strokeLength}"
             stroke-dashoffset="${vm.dial.dashOffset}"
-            opacity="${dimmed ? 0.2 : (vm.displayVolume <= 0.0 ? 0.4 : 1.0)}"
+            opacity="${dimmed ? 0.2 : vm.displayVolume <= 0.0 ? 0.4 : 1.0}"
           />
 
           <!-- Orbit satellite marker -->
-          ${vm.isOn
-            ? svg`<circle cx="${vm.dial.satelliteX}" cy="${vm.dial.satelliteY}" r="5" class="dial-satellite" />`
-            : ''}
+          ${
+            vm.isOn
+              ? svg`<circle cx="${vm.dial.satelliteX}" cy="${vm.dial.satelliteY}" r="5" class="dial-satellite" />`
+              : ''
+          }
         </svg>
 
         <!-- Core volume state reading -->
         <div class="dial-label-container">
           <span class="dial-value ${dimmed ? 'is-off' : ''}">
-            ${vm.isUnavailable ? '---' : (vm.isOff ? msg('OFF') : `${vm.volumePercent}%`)}
+            ${vm.isUnavailable ? '---' : vm.isOff ? msg('OFF') : `${vm.volumePercent}%`}
           </span>
           <span class="dial-title">${vm.subtext}</span>
         </div>
@@ -342,11 +366,13 @@ export class SciFiTVCard extends SciFiBaseCard {
         ['right', 'btn-right', 'mdi:chevron-right'],
         ['down', 'btn-down', 'mdi:chevron-down'],
       ] as const
-    ).map(([key, cls, icon]) => html`
+    ).map(
+      ([key, cls, icon]) => html`
       <button class="dpad-btn ${cls}" data-key="${key}" ?disabled="${!vm.isOn}" @click="${() => this._handleDpadClick(key)}">
         <sf-icon icon="${icon}"></sf-icon>
       </button>
-    `);
+    `
+    );
 
     return html`
       <div class="control-section">
@@ -367,14 +393,19 @@ export class SciFiTVCard extends SciFiBaseCard {
     if (sources.length === 0) return '';
 
     const activeLabels = [vm.appName, vm.sourceLabel, vm.appId, vm.mediaTitle]
-      .filter(v => v !== undefined)
-      .map(v => v.toLowerCase());
-    const nameOf = (src: TvSource) => asText(typeof src === 'string' ? src : src.name);
+      .filter((v) => v !== undefined)
+      .map((v) => v.toLowerCase());
+    const nameOf = (src: TvSource) =>
+      asText(typeof src === 'string' ? src : src.name);
 
-    const activeSourceIndex = sources.findIndex(src => {
-      const mediaId = typeof src === 'object' && (src.data?.media_content_id || src.service_data?.media_content_id);
-      const names = [nameOf(src), asText(mediaId || undefined)].map(v => v?.toLowerCase());
-      return activeLabels.some(val => names.includes(val));
+    const activeSourceIndex = sources.findIndex((src) => {
+      const mediaId =
+        typeof src === 'object' &&
+        (src.data?.media_content_id || src.service_data?.media_content_id);
+      const names = [nameOf(src), asText(mediaId || undefined)].map((v) =>
+        v?.toLowerCase()
+      );
+      return activeLabels.some((val) => names.includes(val));
     });
 
     return html`
@@ -404,7 +435,6 @@ export class SciFiTVCard extends SciFiBaseCard {
       </div>
     `;
   }
-
 
   // ── Drag & Trigonometry Math ───────────────────────────────────────────────
 
@@ -463,7 +493,7 @@ export class SciFiTVCard extends SciFiBaseCard {
     if (bbox.width === 0 || bbox.height === 0) return;
     const svgX = ((e.clientX - bbox.left) / bbox.width) * 200;
     const svgY = ((e.clientY - bbox.top) / bbox.height) * 200;
-    
+
     const cx = 100;
     const cy = 100;
 
@@ -474,13 +504,14 @@ export class SciFiTVCard extends SciFiBaseCard {
 
     // Angle math & clamp
     const thetaDeg = Math.atan2(svgY - cy, svgX - cx) * (180 / Math.PI);
-    
+
     // Shift origin so +135deg (bottom-left, the arc start in SVG coordinates, y down) corresponds to 0deg
     const shiftedDeg = (thetaDeg - 135 + 360) % 360;
-    
+
     // Dead-zone clamp: if pointer lands in bottom 90-degree gap, snap to nearest end
-    const clampedDeg = shiftedDeg > 270 ? (shiftedDeg > 315 ? 0 : 270) : shiftedDeg;
-    
+    const clampedDeg =
+      shiftedDeg > 270 ? (shiftedDeg > 315 ? 0 : 270) : shiftedDeg;
+
     const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100;
 
     this._localVolume = volumeLevel;
@@ -491,7 +522,8 @@ export class SciFiTVCard extends SciFiBaseCard {
   /** The volume the dial shows at the end of a drag, when the throttle kept it back. */
   private _sendReleasedVolume(): void {
     const volume = this._localVolume;
-    if (volume !== null && volume !== this._sentVolume && this._takesVolume()) this._setVolume(volume);
+    if (volume !== null && volume !== this._sentVolume && this._takesVolume())
+      this._setVolume(volume);
   }
 
   private _setVolume(volume: number): void {
@@ -509,20 +541,23 @@ export class SciFiTVCard extends SciFiBaseCard {
     // The editor has always written `enter` for the button this card renders as
     // `confirm`, and docs/cards/tv.md advertises both. A dashboard carrying
     // either spelling must fire its action.
-    const customAction = this.config.custom_actions?.[btn]
-      ?? (btn === 'confirm' ? this.config.custom_actions?.enter : undefined);
+    const customAction =
+      this.config.custom_actions?.[btn] ??
+      (btn === 'confirm' ? this.config.custom_actions?.enter : undefined);
 
     if (customAction) {
       // Lovelace Tap Action mode
-      fireHassAction(this, { tap_action: customAction }, 'tap');
+      fireHassAction(this, {tap_action: customAction}, 'tap');
     } else if (this.config.remote_entity) {
       // Default remote mapping mode (PascalCase command strings)
-      void this.hass.callService(DOMAIN.REMOTE, 'send_command', {
-        entity_id: this.config.remote_entity,
-        command: D_PAD_KEYS[btn],
-      }).catch(() => {
-        this._showToast(true, msg('Remote command failed'));
-      });
+      void this.hass
+        .callService(DOMAIN.REMOTE, 'send_command', {
+          entity_id: this.config.remote_entity,
+          command: D_PAD_KEYS[btn],
+        })
+        .catch(() => {
+          this._showToast(true, msg('Remote command failed'));
+        });
     }
   }
 
@@ -536,12 +571,13 @@ export class SciFiTVCard extends SciFiBaseCard {
   private _handleMuteClick(): void {
     const customAction = this.config.custom_actions?.volume_mute;
     if (customAction) {
-      fireHassAction(this, { tap_action: customAction }, 'tap');
+      fireHassAction(this, {tap_action: customAction}, 'tap');
       return;
     }
 
     const entityId = this.config.volume_entity || this.config.entity;
-    const isMuted = this.hass.states[entityId]?.attributes?.is_volume_muted === true;
+    const isMuted =
+      this.hass.states[entityId]?.attributes?.is_volume_muted === true;
     void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_mute', {
       entity_id: entityId,
       is_volume_muted: !isMuted,
@@ -557,20 +593,27 @@ export class SciFiTVCard extends SciFiBaseCard {
       });
     } else {
       // Direct service execution for 'call-service' or 'perform-action'
-      if (source.action === 'call-service' || source.action === 'perform-action') {
-        const [domain, srv] = (source.service || source.perform_action || '').split('.');
+      if (
+        source.action === 'call-service' ||
+        source.action === 'perform-action'
+      ) {
+        const [domain, srv] = (
+          source.service ||
+          source.perform_action ||
+          ''
+        ).split('.');
         if (domain && srv) {
-          const payload = { 
+          const payload = {
             ...(source.data || source.service_data || {}),
-            ...(source.target || {})
+            ...(source.target || {}),
           };
           void this._callService(domain, srv, payload);
           return;
         }
       }
-      
+
       // Fallback for other actions (navigate, url, etc.)
-      fireHassAction(this, { tap_action: source }, 'tap');
+      fireHassAction(this, {tap_action: source}, 'tap');
     }
   }
 
@@ -579,7 +622,7 @@ export class SciFiTVCard extends SciFiBaseCard {
     // branch the binding was writable, saved, and silently ignored.
     const customAction = this.config.custom_actions?.power;
     if (customAction) {
-      fireHassAction(this, { tap_action: customAction }, 'tap');
+      fireHassAction(this, {tap_action: customAction}, 'tap');
       return;
     }
 
@@ -592,7 +635,10 @@ export class SciFiTVCard extends SciFiBaseCard {
     return [msg('Turn On'), msg('Turn Off')][isOn ? 1 : 0] as string;
   }
 
-  private _getTransmissionStatus(isUnavailable: boolean, isOff: boolean): string {
+  private _getTransmissionStatus(
+    isUnavailable: boolean,
+    isOff: boolean
+  ): string {
     if (isUnavailable) {
       return msg('OFFLINE');
     }

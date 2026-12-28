@@ -1,11 +1,26 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach, afterEach, vi, type Mock } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {
+  type Mock,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import '../../../src/cards/water/sci-fi-water-management.js';
-import { setLocale } from '../../../src/locales/localization.js';
-import { makeMockHass, makeMockFloor, makeMockArea, makeMockEntityEntry, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import {setLocale} from '../../../src/locales/localization.js';
+import {
+  makeMockArea,
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockFloor,
+  makeMockHass,
+} from '../../fixtures/mock-hass.js';
 
 // Water history offline display — docs/specs/water-offline/spec.md
 const ROOT = resolve(__dirname, '../../..');
@@ -22,40 +37,97 @@ interface Ctl {
   callWS: Mock<WsFn>;
 }
 
-function historyResult(entityId: string, rows: number, names: string[]): Record<string, any[]> {
+function historyResult(
+  entityId: string,
+  rows: number,
+  names: string[]
+): Record<string, any[]> {
   const base = Math.floor(Date.now() / 1000);
-  const states = Array.from({ length: rows }, (_, i) => ({ s: i % 2 ? 'off' : 'on', lu: base - i * 60 }));
+  const states = Array.from({length: rows}, (_, i) => ({
+    s: i % 2 ? 'off' : 'on',
+    lu: base - i * 60,
+  }));
   void names;
-  return { [entityId]: states };
+  return {[entityId]: states};
 }
 
 /** A hass whose callWS obeys `ctl.mode` for the two history endpoints. */
-function makeHass(ctl: Ctl, opts: { twoFloors?: boolean; entityName?: string } = {}) {
-  const floors: Record<string, any> = { ground: makeMockFloor({ floor_id: 'ground', level: 0 }) };
-  const areas: Record<string, any> = { living_room: makeMockArea({ area_id: 'living_room', floor_id: 'ground' }) };
+function makeHass(
+  ctl: Ctl,
+  opts: {twoFloors?: boolean; entityName?: string} = {}
+) {
+  const floors: Record<string, any> = {
+    ground: makeMockFloor({floor_id: 'ground', level: 0}),
+  };
+  const areas: Record<string, any> = {
+    living_room: makeMockArea({area_id: 'living_room', floor_id: 'ground'}),
+  };
   const entities: Record<string, any> = {
-    'switch.valve': makeMockEntityEntry({ entity_id: 'switch.valve', area_id: 'living_room', domain: 'switch', labels: ['water'] }),
+    'switch.valve': makeMockEntityEntry({
+      entity_id: 'switch.valve',
+      area_id: 'living_room',
+      domain: 'switch',
+      labels: ['water'],
+    }),
   };
   const states: Record<string, any> = {
-    'switch.valve': makeMockEntity({ entity_id: 'switch.valve', state: 'off', attributes: { friendly_name: opts.entityName ?? 'Valve A' } }),
+    'switch.valve': makeMockEntity({
+      entity_id: 'switch.valve',
+      state: 'off',
+      attributes: {friendly_name: opts.entityName ?? 'Valve A'},
+    }),
   };
   if (opts.twoFloors) {
-    floors.first = makeMockFloor({ floor_id: 'first', name: 'First Floor', level: 1 });
-    areas.bedroom = makeMockArea({ area_id: 'bedroom', name: 'Bedroom', floor_id: 'first' });
-    entities['switch.valve_b'] = makeMockEntityEntry({ entity_id: 'switch.valve_b', area_id: 'bedroom', domain: 'switch', labels: ['water'] });
-    states['switch.valve_b'] = makeMockEntity({ entity_id: 'switch.valve_b', state: 'off', attributes: { friendly_name: 'Valve B' } });
+    floors.first = makeMockFloor({
+      floor_id: 'first',
+      name: 'First Floor',
+      level: 1,
+    });
+    areas.bedroom = makeMockArea({
+      area_id: 'bedroom',
+      name: 'Bedroom',
+      floor_id: 'first',
+    });
+    entities['switch.valve_b'] = makeMockEntityEntry({
+      entity_id: 'switch.valve_b',
+      area_id: 'bedroom',
+      domain: 'switch',
+      labels: ['water'],
+    });
+    states['switch.valve_b'] = makeMockEntity({
+      entity_id: 'switch.valve_b',
+      state: 'off',
+      attributes: {friendly_name: 'Valve B'},
+    });
   }
-  const hass: any = makeMockHass({ floors, areas, entities, states, language: 'en' });
+  const hass: any = makeMockHass({
+    floors,
+    areas,
+    entities,
+    states,
+    language: 'en',
+  });
   ctl.callWS = vi.fn<WsFn>((message: any) => {
     if (message.type === HIST || message.type === LOGBOOK) {
       if (ctl.mode === 'pending') return new Promise(() => {});
       if (ctl.mode === 'fail') return Promise.reject(new Error('offline'));
       if (ctl.mode === 'logbook-only') {
-        if (message.type === HIST) return Promise.reject(new Error('no recorder'));
+        if (message.type === HIST)
+          return Promise.reject(new Error('no recorder'));
         const id = message.entity_ids[0];
-        return Promise.resolve([{ entity_id: id, state: 'on', when: new Date().toISOString(), name: 'Logbook row' }]);
+        return Promise.resolve([
+          {
+            entity_id: id,
+            state: 'on',
+            when: new Date().toISOString(),
+            name: 'Logbook row',
+          },
+        ]);
       }
-      if (message.type === HIST) return Promise.resolve(historyResult(message.entity_ids[0], ctl.rows, ctl.names));
+      if (message.type === HIST)
+        return Promise.resolve(
+          historyResult(message.entity_ids[0], ctl.rows, ctl.names)
+        );
       return Promise.resolve([]);
     }
     return Promise.resolve([]);
@@ -65,14 +137,23 @@ function makeHass(ctl: Ctl, opts: { twoFloors?: boolean; entityName?: string } =
 }
 
 function newCtl(mode: Mode = 'ok', rows = 2): Ctl {
-  return { mode, rows, names: [], callWS: vi.fn<WsFn>() };
+  return {mode, rows, names: [], callWS: vi.fn<WsFn>()};
 }
 
-const flush = async (ms = 0) => { await vi.advanceTimersByTimeAsync(ms); };
+const flush = async (ms = 0) => {
+  await vi.advanceTimersByTimeAsync(ms);
+};
 
-async function mount(ctl: Ctl, opts: { twoFloors?: boolean; entityName?: string } = {}): Promise<any> {
+async function mount(
+  ctl: Ctl,
+  opts: {twoFloors?: boolean; entityName?: string} = {}
+): Promise<any> {
   const el = document.createElement('sci-fi-water-management') as any;
-  el.setConfig({ type: 'custom:sci-fi-water-management', filter_label: 'water', first_floor_to_render: 'ground' });
+  el.setConfig({
+    type: 'custom:sci-fi-water-management',
+    filter_label: 'water',
+    first_floor_to_render: 'ground',
+  });
   el.hass = makeHass(ctl, opts);
   document.body.appendChild(el);
   await el.updateComplete;
@@ -87,10 +168,15 @@ async function openLog(el: any): Promise<void> {
   await el.updateComplete;
 }
 
-const histCalls = (ctl: Ctl) => ctl.callWS.mock.calls.filter((c: any[]) => c[0].type === HIST).length;
-const allHistoryCalls = (ctl: Ctl) => ctl.callWS.mock.calls.filter((c: any[]) => c[0].type === HIST || c[0].type === LOGBOOK).length;
+const histCalls = (ctl: Ctl) =>
+  ctl.callWS.mock.calls.filter((c: any[]) => c[0].type === HIST).length;
+const allHistoryCalls = (ctl: Ctl) =>
+  ctl.callWS.mock.calls.filter(
+    (c: any[]) => c[0].type === HIST || c[0].type === LOGBOOK
+  ).length;
 const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel);
-const qa = (el: any, sel: string) => Array.from(el.shadowRoot.querySelectorAll(sel)) as Element[];
+const qa = (el: any, sel: string) =>
+  Array.from(el.shadowRoot.querySelectorAll(sel)) as Element[];
 
 async function goOffline(el: any, ctl: Ctl): Promise<void> {
   ctl.mode = 'fail';
@@ -101,7 +187,7 @@ async function goOffline(el: any, ctl: Ctl): Promise<void> {
 
 describe('water history offline display', () => {
   beforeEach(async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
     vi.setSystemTime(new Date(2026, 10, 5, 14, 32, 0));
     await setLocale('en');
   });
@@ -134,7 +220,8 @@ describe('water history offline display', () => {
   });
 
   it('TC-WO-U-03: offline rows are dimmed orange and the header wraps', async () => {
-    const css = (await import('../../../src/cards/water/styles.js')).waterStyles.cssText;
+    const css = (await import('../../../src/cards/water/styles.js')).waterStyles
+      .cssText;
     const block = (sel: string) => {
       const i = css.indexOf(sel + ' {');
       expect(i).toBeGreaterThanOrEqual(0);
@@ -192,7 +279,7 @@ describe('water history offline display', () => {
   it('TC-WO-U-07: a floor change or a removal cancels the pending retry', async () => {
     // (a) floor change
     const ctl = newCtl('ok', 2);
-    const el = await mount(ctl, { twoFloors: true });
+    const el = await mount(ctl, {twoFloors: true});
     await goOffline(el, ctl);
     ctl.mode = 'pending';
     el._activeFloorId = 'first';
@@ -216,9 +303,11 @@ describe('water history offline display', () => {
 
   it('TC-WO-U-08: a superseded rejection leaves the new floor online', async () => {
     const ctl = newCtl('ok', 2);
-    const el = await mount(ctl, { twoFloors: true });
+    const el = await mount(ctl, {twoFloors: true});
     let rejectA: (e: Error) => void = () => {};
-    const pendingA = new Promise((_r, rej) => { rejectA = rej; });
+    const pendingA = new Promise((_r, rej) => {
+      rejectA = rej;
+    });
     ctl.callWS.mockImplementationOnce(() => pendingA);
     q(el, '.floor-sync-btn').click();
     ctl.mode = 'ok';
@@ -234,35 +323,58 @@ describe('water history offline display', () => {
 
   it('TC-WO-U-09: without hass nothing is loaded, waited for or offline', async () => {
     const el = document.createElement('sci-fi-water-management') as any;
-    el.setConfig({ type: 'custom:sci-fi-water-management', filter_label: 'water' });
+    el.setConfig({
+      type: 'custom:sci-fi-water-management',
+      filter_label: 'water',
+    });
     el.entityIds = ['switch.valve_1'];
     await el._fetchHistoryLogs();
     expect(vi.getTimerCount()).toBe(0);
-    expect([el._rawLogs, el._historyLogsLoading, el._historyOffline]).toEqual([[], false, false]);
+    expect([el._rawLogs, el._historyLogsLoading, el._historyOffline]).toEqual([
+      [],
+      false,
+      false,
+    ]);
   });
 
   it('TC-WO-U-10: the card specs state the offline behaviour', () => {
-    const hist = readFileSync(resolve(ROOT, 'docs/specs/cards/water_history.md'), 'utf8');
-    const water = readFileSync(resolve(ROOT, 'docs/specs/cards/water.md'), 'utf8');
-    const offlineRow = hist.split('\n').find(l => l.includes('**HA API timeout / offline**')) ?? '';
+    const hist = readFileSync(
+      resolve(ROOT, 'docs/specs/cards/water_history.md'),
+      'utf8'
+    );
+    const water = readFileSync(
+      resolve(ROOT, 'docs/specs/cards/water.md'),
+      'utf8'
+    );
+    const offlineRow =
+      hist
+        .split('\n')
+        .find((l) => l.includes('**HA API timeout / offline**')) ?? '';
     expect(offlineRow).toContain('[ OFFLINE');
-    const d12 = hist.split('\n').find(l => l.startsWith('| D12')) ?? '';
+    const d12 = hist.split('\n').find((l) => l.startsWith('| D12')) ?? '';
     expect(d12).toContain('resolved');
     expect(d12).toContain('water-offline');
     // the rewritten history case row (FR-8, FR-14)
     expect(hist).toContain('| A fetch keeps the old logs while it runs |');
     expect(hist).not.toContain('Logs cleared when a fetch starts');
-    const apiFailure = water.split('\n').find(l => l.startsWith('| API Failure')) ?? '';
+    const apiFailure =
+      water.split('\n').find((l) => l.startsWith('| API Failure')) ?? '';
     expect(apiFailure).toMatch(/history log/i);
   });
 
   it('TC-WO-U-11: OFFLINE and History unavailable are localised', () => {
-    const card = readFileSync(resolve(ROOT, 'src/cards/water/sci-fi-water-management.ts'), 'utf8');
+    const card = readFileSync(
+      resolve(ROOT, 'src/cards/water/sci-fi-water-management.ts'),
+      'utf8'
+    );
     expect(card).toContain("msg('OFFLINE')");
     expect(card).toContain("msg('History unavailable')");
     const xlf = readFileSync(resolve(ROOT, 'xliff/fr.xlf'), 'utf8');
     const fr = readFileSync(resolve(ROOT, 'src/locales/locales/fr.js'), 'utf8');
-    for (const [src, tgt] of [['OFFLINE', 'HORS LIGNE'], ['History unavailable', 'Historique indisponible']]) {
+    for (const [src, tgt] of [
+      ['OFFLINE', 'HORS LIGNE'],
+      ['History unavailable', 'Historique indisponible'],
+    ]) {
       expect(xlf).toContain(`<source>${src}</source>`);
       expect(xlf).toContain(`<target>${tgt}</target>`);
       expect(fr).toContain(tgt);
@@ -299,16 +411,20 @@ describe('water history offline display', () => {
     const ctl = newCtl('ok', 2);
     const el = await mount(ctl);
     await goOffline(el, ctl);
-    expect(q(el, '.log-offline').textContent.trim()).toBe('[ OFFLINE · 14:32 ]');
+    expect(q(el, '.log-offline').textContent.trim()).toBe(
+      '[ OFFLINE · 14:32 ]'
+    );
     await setLocale('fr');
     el.requestUpdate();
     await el.updateComplete;
-    expect(q(el, '.log-offline').textContent.trim()).toBe('[ HORS LIGNE · 14:32 ]');
+    expect(q(el, '.log-offline').textContent.trim()).toBe(
+      '[ HORS LIGNE · 14:32 ]'
+    );
   });
 
   it('TC-WO-U-15: cached names render as text', async () => {
     const ctl = newCtl('ok', 1);
-    const el = await mount(ctl, { entityName: '<img src=x onerror=alert(1)>' });
+    const el = await mount(ctl, {entityName: '<img src=x onerror=alert(1)>'});
     await goOffline(el, ctl);
     expect(q(el, '.log-console img')).toBeNull();
     expect(q(el, '.log-entry').textContent).toContain('<img src=x');
@@ -352,7 +468,7 @@ describe('water history offline display', () => {
 
   it('IT-WO-I-03: switching floor drops the offline cache and the retry', async () => {
     const ctl = newCtl('ok', 2);
-    const el = await mount(ctl, { twoFloors: true });
+    const el = await mount(ctl, {twoFloors: true});
     await goOffline(el, ctl);
     ctl.mode = 'ok';
     ctl.rows = 1;

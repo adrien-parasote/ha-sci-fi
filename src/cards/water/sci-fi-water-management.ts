@@ -1,22 +1,30 @@
-import { html, nothing, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { repeat } from 'lit/directives/repeat.js';
-import { msg } from '@lit/localize';
-import { getLocale } from '../../locales/localization.js';
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import { floorNavStyles, renderNavHexa } from '../../components/nav-hexa.js';
-import type { SciFiWaterManagementConfig } from './config.js';
-import type { HassFloor, HassDeviceEntry, HassEntityEntry } from '../../types/ha.js';
-import { fireHassAction } from '../../utils/action.js';
-import { getFloors, getAreasByFloor } from '../../selectors/house.js';
-import { weatherIcon } from '../../components/sf-icon/weather-icon.js';
+import {msg} from '@lit/localize';
+import {type TemplateResult, html, nothing} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import {repeat} from 'lit/directives/repeat.js';
+
+import {floorNavStyles, renderNavHexa} from '../../components/nav-hexa.js';
+import {weatherIcon} from '../../components/sf-icon/weather-icon.js';
+import {getLocale} from '../../locales/localization.js';
+import {getAreasByFloor, getFloors} from '../../selectors/house.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
+import type {
+  HassDeviceEntry,
+  HassEntityEntry,
+  HassFloor,
+} from '../../types/ha.js';
+import {fireHassAction} from '../../utils/action.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import type {SciFiWaterManagementConfig} from './config.js';
+
 import '../../components/editor-inputs/sf-editor-accordion.js';
-import { waterStyles } from './styles.js';
-import { DOMAIN } from '../../types/domains.js';
-import { isEntityActive, toggleService } from './water-control.js';
-import { callWS } from '../../utils/ws.js';
-import { ENTITY_ID } from '../../types/entity-ids.js';
+
+import {DOMAIN} from '../../types/domains.js';
+import {ENTITY_ID} from '../../types/entity-ids.js';
+import {callWS} from '../../utils/ws.js';
+import {waterStyles} from './styles.js';
+import {isEntityActive, toggleService} from './water-control.js';
+
 const TAG = 'sci-fi-water-management';
 
 /** A recorded state as Home Assistant sends it: `s` and `lu` in the short form, the long names otherwise. */
@@ -92,21 +100,31 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     this._activeFloorId = config.first_floor_to_render ?? null;
   }
 
-  override willUpdate(changedProperties: Map<string | number | symbol, unknown>): void {
+  override willUpdate(
+    changedProperties: Map<string | number | symbol, unknown>
+  ): void {
     super.willUpdate(changedProperties);
     if (changedProperties.has('hass') || changedProperties.has('config')) {
       this._waterEntities = this.config ? this._findWaterEntities() : [];
     }
-    if (changedProperties.has('_activeFloorId') || changedProperties.has('hass') || changedProperties.has('config')) {
+    if (
+      changedProperties.has('_activeFloorId') ||
+      changedProperties.has('hass') ||
+      changedProperties.has('config')
+    ) {
       // Before the entities are listed: their history is fetched on the same update.
-      if (this.config && this.hass) this._activeFloorId = this._resolveFloorId();
+      if (this.config && this.hass)
+        this._activeFloorId = this._resolveFloorId();
       if (changedProperties.has('_activeFloorId')) {
         // Floor changed: drop the cache of the previous floor and reset accordion states
         this._resetHistoryCache();
         this._expandedMap = new Map();
       }
-      const waterEntities = this.hass && this._activeFloorId ? this._getWaterEntitiesForFloor(this._activeFloorId) : [];
-      const newEntityIds = waterEntities.map(e => e.entity_id);
+      const waterEntities =
+        this.hass && this._activeFloorId
+          ? this._getWaterEntitiesForFloor(this._activeFloorId)
+          : [];
+      const newEntityIds = waterEntities.map((e) => e.entity_id);
       if (JSON.stringify(this.entityIds) !== JSON.stringify(newEntityIds)) {
         this.entityIds = newEntityIds;
         // Another entity set must never show the previous set's rows (water-offline FR-6)
@@ -123,12 +141,17 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     this._clearOfflineRetry();
   }
 
-  protected override updated(changedProperties: Map<string | number | symbol, unknown>): void {
+  protected override updated(
+    changedProperties: Map<string | number | symbol, unknown>
+  ): void {
     super.updated(changedProperties);
 
     // Fetch once per floor load (water.md AP "Fetch on accordion open"); the
     // sync button is the only other trigger. ha-sci-fi-xrc
-    if (changedProperties.has('_activeFloorId') || changedProperties.has('entityIds')) {
+    if (
+      changedProperties.has('_activeFloorId') ||
+      changedProperties.has('entityIds')
+    ) {
       void this._fetchHistoryLogs();
     }
   }
@@ -137,7 +160,6 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     void this._fetchHistoryLogs();
   }
 
-
   /**
    * Domains that produce meaningful execution events for water management.
    * sensor IS included: when switch/automation are excluded from recorder (a
@@ -145,7 +167,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
    * (e.g. water heater on/off).
    */
   private static readonly MEANINGFUL_DOMAINS = new Set<string>([
-    DOMAIN.SWITCH, DOMAIN.VALVE, DOMAIN.AUTOMATION, DOMAIN.BINARY_SENSOR, DOMAIN.INPUT_BOOLEAN, DOMAIN.SENSOR,
+    DOMAIN.SWITCH,
+    DOMAIN.VALVE,
+    DOMAIN.AUTOMATION,
+    DOMAIN.BINARY_SENSOR,
+    DOMAIN.INPUT_BOOLEAN,
+    DOMAIN.SENSOR,
   ]);
 
   async _fetchHistoryLogs(isRetry = false): Promise<void> {
@@ -167,11 +194,15 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         return;
       }
 
-      const startTime = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const startTime = new Date(
+        Date.now() - 7 * 24 * 60 * 60 * 1000
+      ).toISOString();
 
       // Query only the domains that carry meaningful events.
-      const queryIds = this.entityIds.filter(
-        id => SciFiWaterManagementCard.MEANINGFUL_DOMAINS.has(id.split('.')[0] as string)
+      const queryIds = this.entityIds.filter((id) =>
+        SciFiWaterManagementCard.MEANINGFUL_DOMAINS.has(
+          id.split('.')[0] as string
+        )
       );
 
       if (queryIds.length === 0) {
@@ -183,15 +214,19 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       try {
         logs = await this._queryHistory(startTime, queryIds);
       } catch (histErr) {
-        console.warn('[SciWater] history API failed, falling back to logbook:', histErr);
+        console.warn(
+          '[SciWater] history API failed, falling back to logbook:',
+          histErr
+        );
         logs = await this._queryLogbook(startTime, queryIds);
       }
 
       if (this._fetchId !== currentFetchId) return; // Discard superseded response
-      this._rawLogs = logs.sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime());
+      this._rawLogs = logs.sort(
+        (a, b) => new Date(b.when).getTime() - new Date(a.when).getTime()
+      );
       this._historyOffline = false;
       this._cachedAt = Date.now();
-
     } catch (err) {
       console.warn('Sci-Fi Water: Failed to fetch history', err);
       if (this._fetchId === currentFetchId) this._markOffline(isRetry);
@@ -218,7 +253,11 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   /** Badge text: `[ OFFLINE · HH:MM ]`, or `[ OFFLINE ]` with no success yet (FR-10). */
   private _offlineLabel(): string {
     if (this._cachedAt === null) return `[ ${msg('OFFLINE')} ]`;
-    const time = new Date(this._cachedAt).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+    const time = new Date(this._cachedAt).toLocaleTimeString(getLocale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
     return `[ ${msg('OFFLINE')} · ${time} ]`;
   }
 
@@ -228,7 +267,10 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
    * meaningful threshold crossings come back (e.g. water heater power:
    * 5W standby -> 2000W heating).
    */
-  private async _queryHistory(startTime: string, queryIds: string[]): Promise<RuntimeLog[]> {
+  private async _queryHistory(
+    startTime: string,
+    queryIds: string[]
+  ): Promise<RuntimeLog[]> {
     const result = await callWS<Record<string, HistoryRow[]>>(this.hass, {
       type: 'history/history_during_period',
       start_time: startTime,
@@ -250,20 +292,37 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         const state = entry.s ?? entry.state ?? '';
         const when = entry.lu
           ? new Date(entry.lu * 1000).toISOString()
-          : (entry.last_changed || entry.last_updated || '');
-        if (typeof state === 'string' && state && typeof when === 'string' && when) {
-          logs.push({ entity_id: entityId, state, when, name, device_class: deviceClass });
+          : entry.last_changed || entry.last_updated || '';
+        if (
+          typeof state === 'string' &&
+          state &&
+          typeof when === 'string' &&
+          when
+        ) {
+          logs.push({
+            entity_id: entityId,
+            state,
+            when,
+            name,
+            device_class: deviceClass,
+          });
         } else {
           skipped += 1;
         }
       }
     }
-    if (skipped > 0) console.warn(`[SciWater] ignored ${skipped} history row(s) without state or time`);
+    if (skipped > 0)
+      console.warn(
+        `[SciWater] ignored ${skipped} history row(s) without state or time`
+      );
     return logs;
   }
 
   /** Fallback for older HA, or when the history API is unavailable. */
-  private async _queryLogbook(startTime: string, queryIds: string[]): Promise<RuntimeLog[]> {
+  private async _queryLogbook(
+    startTime: string,
+    queryIds: string[]
+  ): Promise<RuntimeLog[]> {
     const events = await callWS<unknown>(this.hass, {
       type: 'logbook/get_events',
       start_time: startTime,
@@ -272,19 +331,30 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     if (!Array.isArray(events)) return [];
     // Logbook entries of automations and scripts carry no state: a row is kept
     // only when it names an entity, a state and a time. ha-sci-fi-5aw
-    const valid = (events as (Partial<LogbookEvent> | null)[]).filter((e): e is LogbookEvent =>
-      typeof e?.entity_id === 'string' && typeof e.state === 'string' && e.state !== '' &&
-      typeof e.when === 'string' && e.when !== ''
+    const valid = (events as (Partial<LogbookEvent> | null)[]).filter(
+      (e): e is LogbookEvent =>
+        typeof e?.entity_id === 'string' &&
+        typeof e.state === 'string' &&
+        e.state !== '' &&
+        typeof e.when === 'string' &&
+        e.when !== ''
     );
     if (valid.length < events.length) {
-      console.warn(`[SciWater] ignored ${events.length - valid.length} logbook row(s) without entity, state or time`);
+      console.warn(
+        `[SciWater] ignored ${events.length - valid.length} logbook row(s) without entity, state or time`
+      );
     }
-    return valid.map(e => ({
+    return valid.map((e) => ({
       entity_id: e.entity_id,
       state: e.state,
       when: e.when,
-      name: e.name || this.hass.states[e.entity_id]?.attributes?.friendly_name || e.entity_id,
-      device_class: e.device_class || this.hass.states[e.entity_id]?.attributes?.device_class,
+      name:
+        e.name ||
+        this.hass.states[e.entity_id]?.attributes?.friendly_name ||
+        e.entity_id,
+      device_class:
+        e.device_class ||
+        this.hass.states[e.entity_id]?.attributes?.device_class,
     }));
   }
 
@@ -296,8 +366,8 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   _visibleLogs(entityIds: string[]): RuntimeLog[] {
     const ids = new Set(entityIds);
     return this._rawLogs
-      .filter(log => ids.has(log.entity_id))
-      .filter(log => this._activeFilter !== 'alerts' || this._isAlertLog(log))
+      .filter((log) => ids.has(log.entity_id))
+      .filter((log) => this._activeFilter !== 'alerts' || this._isAlertLog(log))
       .slice(0, 50);
   }
 
@@ -306,9 +376,17 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   private _isAlertLog(log: RuntimeLog): boolean {
-    const isWarningState = ['unavailable', 'unknown', 'problem'].includes(log.state);
-    const deviceClass = this.hass?.states[log.entity_id]?.attributes?.device_class || log.device_class;
-    const isMoistureAlert = (log.entity_id.startsWith(`${DOMAIN.BINARY_SENSOR}.`) || log.entity_id.startsWith(`${DOMAIN.SENSOR}.`)) && deviceClass === 'moisture' && log.state === 'on';
+    const isWarningState = ['unavailable', 'unknown', 'problem'].includes(
+      log.state
+    );
+    const deviceClass =
+      this.hass?.states[log.entity_id]?.attributes?.device_class ||
+      log.device_class;
+    const isMoistureAlert =
+      (log.entity_id.startsWith(`${DOMAIN.BINARY_SENSOR}.`) ||
+        log.entity_id.startsWith(`${DOMAIN.SENSOR}.`)) &&
+      deviceClass === 'moisture' &&
+      log.state === 'on';
     return isWarningState || isMoistureAlert;
   }
 
@@ -361,16 +439,21 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
           </div>
         </div>
         
-        ${this._historyLogsLoading ? html`
+        ${
+          this._historyLogsLoading
+            ? html`
           <div class="log-scanner">
             <div class="scanner-bar"></div>
-            <span>${msg("SYSTEM SCANNING...")}</span>
+            <span>${msg('SYSTEM SCANNING...')}</span>
           </div>
-        ` : logs.length === 0 ? html`
+        `
+            : logs.length === 0
+              ? html`
           <div class="empty-log">${this._historyOffline ? msg('History unavailable') : msg('No events recorded.')}</div>
-        ` : html`
+        `
+              : html`
           <div class="log-timeline">
-            ${logs.map(log => {
+            ${logs.map((log) => {
               const status = this._getLogStatus(log);
               const badge = this._getLogBadge(log);
               return html`
@@ -386,38 +469,45 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
               `;
             })}
           </div>
-        `}
+        `
+        }
       </div>
     `;
   }
-
 
   protected override get usesRegistries(): boolean {
     return true;
   }
 
   protected override getRelevantEntities(): string[] {
-    return [ENTITY_ID.SUN, ...this._waterEntities.map(e => e.entity_id)];
+    return [ENTITY_ID.SUN, ...this._waterEntities.map((e) => e.entity_id)];
   }
 
   /** The enabled entities that carry the label, by themselves or through their device. */
   private _findWaterEntities(): HassEntityEntry[] {
     const label = this.config.filter_label || 'water';
     const ignored = this.config.ignored_entities || [];
-    return Object.values(this.hass?.entities ?? {}).filter(e =>
-      !e.disabled_by && !ignored.includes(e.entity_id) &&
-      (e.labels?.includes(label) || this._deviceOf(e)?.labels?.includes(label))
+    return Object.values(this.hass?.entities ?? {}).filter(
+      (e) =>
+        !e.disabled_by &&
+        !ignored.includes(e.entity_id) &&
+        (e.labels?.includes(label) ||
+          this._deviceOf(e)?.labels?.includes(label))
     );
   }
 
   private _deviceOf(entity: HassEntityEntry): HassDeviceEntry | undefined {
-    return entity.device_id ? this.hass?.devices?.[entity.device_id] : undefined;
+    return entity.device_id
+      ? this.hass?.devices?.[entity.device_id]
+      : undefined;
   }
 
   /** Those whose area, or their device's, is on the floor. */
   private _getWaterEntitiesForFloor(floorId: string): HassEntityEntry[] {
-    const floorAreas = getAreasByFloor(this.hass, floorId).map(a => a.area_id);
-    return this._waterEntities.filter(e => {
+    const floorAreas = getAreasByFloor(this.hass, floorId).map(
+      (a) => a.area_id
+    );
+    return this._waterEntities.filter((e) => {
       const areaId = e.area_id || this._deviceOf(e)?.area_id;
       return !!areaId && floorAreas.includes(areaId);
     });
@@ -425,7 +515,9 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   /** The floors the selector offers: those with a water entity. */
   private _getWaterFloors(): HassFloor[] {
-    return getFloors(this.hass).filter(f => this._getWaterEntitiesForFloor(f.floor_id).length > 0);
+    return getFloors(this.hass).filter(
+      (f) => this._getWaterEntitiesForFloor(f.floor_id).length > 0
+    );
   }
 
   /**
@@ -434,9 +526,16 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
    */
   private _resolveFloorId(): string | null {
     const floors = this._getWaterFloors();
-    if (floors.length === 0 || floors.some(f => f.floor_id === this._activeFloorId)) return this._activeFloorId;
+    if (
+      floors.length === 0 ||
+      floors.some((f) => f.floor_id === this._activeFloorId)
+    )
+      return this._activeFloorId;
     const target = this.config.first_floor_to_render?.toLowerCase();
-    const configured = floors.find(f => f.floor_id.toLowerCase() === target || f.name?.toLowerCase() === target);
+    const configured = floors.find(
+      (f) =>
+        f.floor_id.toLowerCase() === target || f.name?.toLowerCase() === target
+    );
     return (configured ?? floors[0])?.floor_id ?? null;
   }
 
@@ -446,21 +545,30 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       return html`<ha-card><div class="empty-state">${msg('No floor configured')}</div></ha-card>`;
     }
 
-    const currentFloor = this._activeFloorId ? (this.hass.floors?.[this._activeFloorId] ?? null) : null;
-    const waterEntities = this._activeFloorId ? this._getWaterEntitiesForFloor(this._activeFloorId) : [];
+    const currentFloor = this._activeFloorId
+      ? (this.hass.floors?.[this._activeFloorId] ?? null)
+      : null;
+    const waterEntities = this._activeFloorId
+      ? this._getWaterEntitiesForFloor(this._activeFloorId)
+      : [];
 
     return html`
       <ha-card>
         <div class="container">
           ${this._renderHeader()}
           <div class="floors">
-            ${repeat(floors, f => f.floor_id, f => this._renderFloorHexa(f))}
+            ${repeat(
+              floors,
+              (f) => f.floor_id,
+              (f) => this._renderFloorHexa(f)
+            )}
           </div>
           ${currentFloor ? this._renderFloorInfo(currentFloor) : ''}
           <div class="entities-section">
-            ${waterEntities.length > 0 
-              ? this._renderEntitiesGrouped(waterEntities)
-              : html`<div class="empty-state">${msg("No water equipment configured for this floor")}</div>`
+            ${
+              waterEntities.length > 0
+                ? this._renderEntitiesGrouped(waterEntities)
+                : html`<div class="empty-state">${msg('No water equipment configured for this floor')}</div>`
             }
           </div>
         </div>
@@ -498,10 +606,12 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
   private _renderFloorHexa(floor: HassFloor): TemplateResult {
     const isSelected = floor.floor_id === this._activeFloorId;
-    const isActive = this._getWaterEntitiesForFloor(floor.floor_id).some(e => {
-      const stateObj = this.hass.states[e.entity_id];
-      return isEntityActive(e.entity_id, stateObj?.state);
-    });
+    const isActive = this._getWaterEntitiesForFloor(floor.floor_id).some(
+      (e) => {
+        const stateObj = this.hass.states[e.entity_id];
+        return isEntityActive(e.entity_id, stateObj?.state);
+      }
+    );
 
     return renderNavHexa({
       className: 'floor-hexa',
@@ -509,7 +619,9 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
       icon: floor.icon ?? DEFAULT_FLOOR_ICON,
       isSelected,
       isActive,
-      onSelect: () => { this._activeFloorId = floor.floor_id; },
+      onSelect: () => {
+        this._activeFloorId = floor.floor_id;
+      },
     });
   }
 
@@ -543,7 +655,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     }
 
     const groups: TemplateResult[] = [];
-    
+
     // Sort so devices come first, then standalone entities
     const sortedDeviceIds = Array.from(grouped.keys()).sort((a, b) => {
       if (a === 'no_device') return 1;
@@ -555,25 +667,35 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
 
     for (const devId of sortedDeviceIds) {
       const groupEntities = grouped.get(devId)!;
-      const groupEntityIds = groupEntities.map(e => e.entity_id);
+      const groupEntityIds = groupEntities.map((e) => e.entity_id);
       const isExpanded = this._expandedMap.get(devId) ?? false;
 
-      const title = devId === 'no_device' ? msg('Automations') : devicesSource[devId]?.name || msg('Device');
+      const title =
+        devId === 'no_device'
+          ? msg('Automations')
+          : devicesSource[devId]?.name || msg('Device');
       groups.push(html`
         <sf-editor-accordion
           title=${title}
           ?open="${isExpanded}"
           @sf-accordion-toggle="${(e: CustomEvent<{open: boolean}>) => {
-            this._expandedMap = new Map(this._expandedMap).set(devId, e.detail.open);
+            this._expandedMap = new Map(this._expandedMap).set(
+              devId,
+              e.detail.open
+            );
           }}"
           class="device-accordion"
         >
-          ${repeat(groupEntities, e => e.entity_id, e => this._renderEntityRow(e))}
+          ${repeat(
+            groupEntities,
+            (e) => e.entity_id,
+            (e) => this._renderEntityRow(e)
+          )}
           ${isExpanded ? this._renderHistoryLogs(groupEntityIds) : nothing}
         </sf-editor-accordion>
       `);
     }
-    
+
     return html`${groups}`;
   }
 
@@ -584,7 +706,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     const isSensor = domain === DOMAIN.SENSOR || domain === DOMAIN.NUMBER;
     const isSelect = domain === DOMAIN.SELECT;
     const name = stateObj?.attributes?.friendly_name || entityEntry.entity_id;
-    
+
     // Formatting sensor values
     let stateDisplay = stateObj?.state || msg('Unknown');
     if (isSensor && stateObj?.attributes?.unit_of_measurement) {
@@ -594,9 +716,10 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
     return html`
       <div class="entity-row ${isOn || isSensor || isSelect ? '' : 'row-off'}">
         <div class="entity-info">
-          ${stateObj
-            ? html`<ha-state-icon .hass="${this.hass}" .stateObj="${stateObj}"></ha-state-icon>`
-            : html`<sf-icon .icon="${this.config.default_icon || 'mdi:water'}"></sf-icon>`
+          ${
+            stateObj
+              ? html`<ha-state-icon .hass="${this.hass}" .stateObj="${stateObj}"></ha-state-icon>`
+              : html`<sf-icon .icon="${this.config.default_icon || 'mdi:water'}"></sf-icon>`
           }
           <div class="entity-text">
             <span class="entity-name">${name}</span>
@@ -605,29 +728,38 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
         </div>
         
         <div class="entity-controls">
-          ${isSensor ? html`
+          ${
+            isSensor
+              ? html`
             <span class="entity-state">${stateDisplay}</span>
-          ` : isSelect ? html`
+          `
+              : isSelect
+                ? html`
             <select class="sf-select" @change="${(e: Event) => this._changeSelectEntity(entityEntry.entity_id, e)}" ?disabled="${!stateObj || stateObj.state === 'unavailable'}">
-              ${!stateObj || stateObj.state === 'unavailable'
-                ? html`<option value="">${msg('Unavailable')}</option>`
-                : (Array.isArray(stateObj.attributes?.options) 
-                  ? html`
+              ${
+                !stateObj || stateObj.state === 'unavailable'
+                  ? html`<option value="">${msg('Unavailable')}</option>`
+                  : Array.isArray(stateObj.attributes?.options)
+                    ? html`
                       ${stateObj.state === 'unknown' ? html`<option value="" disabled selected>${msg('Select...')}</option>` : ''}
-                      ${stateObj.attributes.options.map((opt: string) => html`
+                      ${stateObj.attributes.options.map(
+                        (opt: string) => html`
                         <option value="${opt}" ?selected="${opt === stateObj.state}">${opt}</option>
-                      `)}
+                      `
+                      )}
                     `
-                  : html`<option value="">${msg('Unknown')}</option>`)
+                    : html`<option value="">${msg('Unknown')}</option>`
               }
             </select>
-          ` : html`
+          `
+                : html`
             <span class="entity-state ${isOn ? 'state-active' : ''}">${this._getStateLabel(isOn)}</span>
             <sf-toggle-switch
               .checked="${isOn}"
               @sf-toggle-change="${() => this._toggleEntity(entityEntry.entity_id, isOn, domain)}"
             ></sf-toggle-switch>
-          `}
+          `
+          }
         </div>
       </div>
     `;
@@ -638,21 +770,36 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   private _toggleEntity(entityId: string, isOn: boolean, domain: string): void {
-    const serviceDomain = new Set<string>([DOMAIN.SWITCH, DOMAIN.VALVE, DOMAIN.AUTOMATION, DOMAIN.INPUT_BOOLEAN]).has(domain) ? domain : DOMAIN.HOMEASSISTANT;
-    
-    const toastText = [msg('Turned on'), msg('Turned off')][isOn ? 1 : 0] as string;
-    void this._callService(serviceDomain, toggleService(domain, isOn), { entity_id: entityId }, toastText);
+    const serviceDomain = new Set<string>([
+      DOMAIN.SWITCH,
+      DOMAIN.VALVE,
+      DOMAIN.AUTOMATION,
+      DOMAIN.INPUT_BOOLEAN,
+    ]).has(domain)
+      ? domain
+      : DOMAIN.HOMEASSISTANT;
+
+    const toastText = [msg('Turned on'), msg('Turned off')][
+      isOn ? 1 : 0
+    ] as string;
+    void this._callService(
+      serviceDomain,
+      toggleService(domain, isOn),
+      {entity_id: entityId},
+      toastText
+    );
   }
 
   private _changeSelectEntity(entityId: string, e: Event): void {
     const target = e.target as HTMLSelectElement;
     if (!target) return;
     const domain = entityId.split('.')[0];
-    const serviceDomain = domain === DOMAIN.INPUT_SELECT ? DOMAIN.INPUT_SELECT : DOMAIN.SELECT;
+    const serviceDomain =
+      domain === DOMAIN.INPUT_SELECT ? DOMAIN.INPUT_SELECT : DOMAIN.SELECT;
     void this._callService(
       serviceDomain,
       'select_option',
-      { entity_id: entityId, option: target.value },
+      {entity_id: entityId, option: target.value},
       msg('Option changed')
     );
   }
@@ -662,7 +809,7 @@ export class SciFiWaterManagementCard extends SciFiBaseCard {
   }
 
   static getStubConfig(): SciFiWaterManagementConfig {
-    return { type: `custom:${TAG}` };
+    return {type: `custom:${TAG}`};
   }
 
   override getCardSize(): number {

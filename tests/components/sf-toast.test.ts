@@ -4,7 +4,7 @@
  * Covers: addMessage (success), addMessage (error), container missing guard,
  * auto-remove on click close.
  */
-import { expect, describe, it, afterEach, vi } from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 async function createElement(): Promise<any> {
   await import('../../src/components/sf-toast.js');
@@ -74,8 +74,8 @@ describe('sf-toast', () => {
     toastEl.appendChild(closeDiv);
 
     // The onclick handler checks if the target has .toast-close ancestor
-    const event = new MouseEvent('click', { bubbles: true });
-    Object.defineProperty(event, 'target', { value: closeDiv });
+    const event = new MouseEvent('click', {bubbles: true});
+    Object.defineProperty(event, 'target', {value: closeDiv});
     toastEl.onclick!(event as unknown as PointerEvent);
 
     expect(container.children.length).toBe(0);
@@ -111,24 +111,35 @@ describe('sf-toast', () => {
     vi.useRealTimers();
   });
 
-  it.each([['success', false, 5000], ['error', true, 8000]] as const)('a %s toast fades out as it is removed, not before', async (_, error, life) => {
-    vi.useFakeTimers();
-    const el = await createElement();
-    el.addMessage('Message', error);
-    const container = el.shadowRoot!.getElementById('toast')!;
-    const fade = /fadeOut linear (\d+)ms (\d+)ms/.exec((container.children[0] as HTMLElement).style.animation);
-    expect(Number(fade?.[1]) + Number(fade?.[2])).toBe(life);
+  it.each([
+    ['success', false, 5000],
+    ['error', true, 8000],
+  ] as const)(
+    'a %s toast fades out as it is removed, not before',
+    async (_, error, life) => {
+      vi.useFakeTimers();
+      const el = await createElement();
+      el.addMessage('Message', error);
+      const container = el.shadowRoot!.getElementById('toast')!;
+      const fade = /fadeOut linear (\d+)ms (\d+)ms/.exec(
+        (container.children[0] as HTMLElement).style.animation
+      );
+      expect(Number(fade?.[1]) + Number(fade?.[2])).toBe(life);
 
-    vi.advanceTimersByTime(life - 1);
-    expect(container.children.length).toBe(1);
-    vi.advanceTimersByTime(1);
-    expect(container.children.length).toBe(0);
-    vi.useRealTimers();
-  });
+      vi.advanceTimersByTime(life - 1);
+      expect(container.children.length).toBe(1);
+      vi.advanceTimersByTime(1);
+      expect(container.children.length).toBe(0);
+      vi.useRealTimers();
+    }
+  );
 
   it('shows the whole of a long message', async () => {
     const el = await createElement();
-    const css = [el.constructor.styles].flat().map((sheet: { cssText: string }) => sheet.cssText).join('');
+    const css = [el.constructor.styles]
+      .flat()
+      .map((sheet: {cssText: string}) => sheet.cssText)
+      .join('');
     expect(css).not.toMatch(/white-space:\s*nowrap|text-overflow/);
     expect(css).toContain('overflow-wrap: anywhere');
   });

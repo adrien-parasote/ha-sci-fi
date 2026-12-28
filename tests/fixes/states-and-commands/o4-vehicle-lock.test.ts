@@ -1,13 +1,20 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
-import '../../../src/cards/vehicles/sf-landspeeder.js';
-import { makeMockHass } from '../../fixtures/mock-hass.js';
-import { entity, mount } from './fixture.js';
+import {afterEach, describe, expect, it} from 'vitest';
 
-async function lockPanel(id: string, state?: string): Promise<'locked' | 'open' | 'hidden'> {
+import '../../../src/cards/vehicles/sf-landspeeder.js';
+
+import {makeMockHass} from '../../fixtures/mock-hass.js';
+import {entity, mount} from './fixture.js';
+
+async function lockPanel(
+  id: string,
+  state?: string
+): Promise<'locked' | 'open' | 'hidden'> {
   const el = await mount('sf-landspeeder', {
-    vehicle: { id: 'v', name: 'V', lock_status: id },
-    hass: makeMockHass({ states: state === undefined ? {} : { [id]: entity(id, state) } } as any),
+    vehicle: {id: 'v', name: 'V', lock_status: id},
+    hass: makeMockHass({
+      states: state === undefined ? {} : {[id]: entity(id, state)},
+    } as any),
   });
   const panel = el.shadowRoot.querySelector('.lock');
   if (!panel) return 'hidden';

@@ -1,4 +1,5 @@
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import CUSTOM_ICONS from '../../../../src/components/sf-icon/data/sf-icons.js';
 
 describe('sf-icons data', () => {

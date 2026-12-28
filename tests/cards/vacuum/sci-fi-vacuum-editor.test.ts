@@ -1,20 +1,24 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import '../../../src/cards/vacuum/sci-fi-vacuum-editor.js';
-import type { SciFiVacuumEditor } from '../../../src/cards/vacuum/sci-fi-vacuum-editor.js';
-import type { HomeAssistantExt } from '../../../src/types/ha.js';
-import { makeMockHass } from '../../fixtures/mock-hass.js';
+
+import type {SciFiVacuumEditor} from '../../../src/cards/vacuum/sci-fi-vacuum-editor.js';
+import type {HomeAssistantExt} from '../../../src/types/ha.js';
+import {makeMockHass} from '../../fixtures/mock-hass.js';
 
 function makeConfig(overrides: Record<string, unknown> = {}) {
-  return { type: 'custom:sci-fi-vacuum', ...overrides };
+  return {type: 'custom:sci-fi-vacuum', ...overrides};
 }
 
 function makeVacuum(overrides: Record<string, unknown> = {}) {
-  return { entity: 'vacuum.robot', ...overrides };
+  return {entity: 'vacuum.robot', ...overrides};
 }
 
 async function createElement(): Promise<SciFiVacuumEditor> {
-  const el = document.createElement('sci-fi-vacuum-editor') as SciFiVacuumEditor;
+  const el = document.createElement(
+    'sci-fi-vacuum-editor'
+  ) as SciFiVacuumEditor;
   document.body.appendChild(el);
   await el.updateComplete;
   return el;
@@ -29,7 +33,7 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders editor structure when config is set with no vacuums', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
     await el.updateComplete;
     const card = el.shadowRoot!.querySelector('.card');
     expect(card).not.toBeNull();
@@ -37,7 +41,7 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders tab-btn to add vacuum', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
     await el.updateComplete;
     const btns = el.shadowRoot!.querySelectorAll('.tab-btn');
     expect(btns.length).toBeGreaterThan(0);
@@ -45,11 +49,13 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('dispatches config-changed when add-vacuum tab-btn clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const btn = el.shadowRoot!.querySelector('.tab-btn') as HTMLButtonElement;
     btn.click();
@@ -61,7 +67,7 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders vacuum panel when vacuums list is non-empty', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const sections = el.shadowRoot!.querySelectorAll('section');
@@ -70,7 +76,7 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders action toggles for default actions', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const toggles = el.shadowRoot!.querySelectorAll('sf-toggle-switch');
@@ -79,7 +85,7 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders "no vacuum" text when vacuums is empty', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
     await el.updateComplete;
 
     const text = el.shadowRoot!.textContent;
@@ -88,7 +94,14 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('switches active tab when tab-btn clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum({ entity: 'vacuum.r1' }), makeVacuum({ entity: 'vacuum.r2' })] }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({entity: 'vacuum.r1'}),
+          makeVacuum({entity: 'vacuum.r2'}),
+        ],
+      })
+    );
     await el.updateComplete;
 
     const tabs = el.shadowRoot!.querySelectorAll('.tab-btn');
@@ -101,18 +114,22 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('dispatches config-changed on vacuum field update (entity dropdown)', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const dropdown = el.shadowRoot!.querySelector('sf-editor-dropdown-entity')!;
-    dropdown.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'entity', kind: 'vacuum-entity', value: 'vacuum.new' },
-    }));
+    dropdown.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'entity', kind: 'vacuum-entity', value: 'vacuum.new'},
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.vacuums[0].entity).toBe('vacuum.new');
@@ -120,39 +137,49 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('dispatches config-changed when action toggle is changed', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const toggle = el.shadowRoot!.querySelector('sf-toggle-switch')!;
-    toggle.dispatchEvent(new CustomEvent('sf-toggle-change', {
-      bubbles: true,
-      composed: true,
-      detail: { checked: true },
-    }));
+    toggle.dispatchEvent(
+      new CustomEvent('sf-toggle-change', {
+        bubbles: true,
+        composed: true,
+        detail: {checked: true},
+      })
+    );
 
     expect(received).toHaveLength(1);
   });
 
   it('dispatches config-changed on sensor field update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const sensorInput = el.shadowRoot!.querySelector('sf-editor-input')!;
-    sensorInput.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'battery', kind: 'vacuum-sensor', value: 'sensor.battery' },
-    }));
+    sensorInput.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'battery', kind: 'vacuum-sensor', value: 'sensor.battery'},
+      })
+    );
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.vacuums[0].sensors?.battery).toBe('sensor.battery');
+    expect(received[0]!.detail.config.vacuums[0].sensors?.battery).toBe(
+      'sensor.battery'
+    );
   });
 
   it('TC-VACUUM-U-1536: renders a non-empty label for every sensor field', async () => {
@@ -161,7 +188,7 @@ describe('sci-fi-vacuum-editor', () => {
     // 'input-current-clean_area' — a key no dictionary defines. getLabel()
     // returns '' for an unknown key, so those two fields rendered unlabelled.
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum()] }));
+    el.setConfig(makeConfig({vacuums: [makeVacuum()]}));
     await el.updateComplete;
 
     const sensorInputs = Array.from(
@@ -170,36 +197,51 @@ describe('sci-fi-vacuum-editor', () => {
     expect(sensorInputs.length).toBeGreaterThan(0);
 
     const unlabelled = sensorInputs
-      .map(input => ({
+      .map((input) => ({
         field: input.getAttribute('element-id'),
         label: input.getAttribute('label'),
       }))
-      .filter(entry => !entry.label);
+      .filter((entry) => !entry.label);
 
-    expect(unlabelled, `sensor fields with no label: ${JSON.stringify(unlabelled)}`).toEqual([]);
+    expect(
+      unlabelled,
+      `sensor fields with no label: ${JSON.stringify(unlabelled)}`
+    ).toEqual([]);
   });
 
   it('dispatches config-changed when add-shortcut clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum({ shortcuts: { description: [] } })] }));
+    el.setConfig(
+      makeConfig({vacuums: [makeVacuum({shortcuts: {description: []}})]})
+    );
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const addBtn = el.shadowRoot!.querySelector('.add-btn') as HTMLButtonElement;
+    const addBtn = el.shadowRoot!.querySelector(
+      '.add-btn'
+    ) as HTMLButtonElement;
     addBtn.click();
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.vacuums[0].shortcuts.description.length).toBe(1);
+    expect(
+      received[0]!.detail.config.vacuums[0].shortcuts.description.length
+    ).toBe(1);
   });
 
   it('enters shortcut edit mode when add-shortcut clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [makeVacuum({ shortcuts: { description: [] } })] }));
+    el.setConfig(
+      makeConfig({vacuums: [makeVacuum({shortcuts: {description: []}})]})
+    );
     await el.updateComplete;
 
-    const addBtn = el.shadowRoot!.querySelector('.add-btn') as HTMLButtonElement;
+    const addBtn = el.shadowRoot!.querySelector(
+      '.add-btn'
+    ) as HTMLButtonElement;
     addBtn.click();
     await el.updateComplete;
 
@@ -209,9 +251,15 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('renders shortcut edit view when in edit mode', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Zone 1', segments: [1, 2] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({
+            shortcuts: {description: [{name: 'Zone 1', segments: [1, 2]}]},
+          }),
+        ],
+      })
+    );
     await el.updateComplete;
 
     // Enter edit mode for shortcut 0
@@ -225,9 +273,15 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('exits shortcut edit mode when back button clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Zone 1', segments: [] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({
+            shortcuts: {description: [{name: 'Zone 1', segments: []}]},
+          }),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -235,7 +289,9 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const sfButton = el.shadowRoot!.querySelector('.editor sf-button')!;
-    sfButton.dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true }));
+    sfButton.dispatchEvent(
+      new CustomEvent('button-click', {bubbles: true, composed: true})
+    );
     await el.updateComplete;
 
     expect((el as any)._edit).toBe(false);
@@ -244,9 +300,13 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('dispatches config-changed on shortcut name update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Old', segments: [] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({shortcuts: {description: [{name: 'Old', segments: []}]}}),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -254,40 +314,56 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const nameInput = el.shadowRoot!.querySelector('.editor sf-editor-input')!;
-    nameInput.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'name', kind: 'shortcut-name', value: 'New Name' },
-    }));
+    nameInput.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'name', kind: 'shortcut-name', value: 'New Name'},
+      })
+    );
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.vacuums[0].shortcuts.description[0].name).toBe('New Name');
+    expect(
+      received[0]!.detail.config.vacuums[0].shortcuts.description[0].name
+    ).toBe('New Name');
   });
 
   it('dispatches config-changed on shortcuts-top service update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [], service: '' } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [makeVacuum({shortcuts: {description: [], service: ''}})],
+      })
+    );
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // shortcuts-top inputs are in the accordion, get the service input
     const inputs = el.shadowRoot!.querySelectorAll('sf-editor-input');
     // First sf-editor-input in the shortcuts accordion has kind='shortcuts-top'
     let handled = false;
-    inputs.forEach(input => {
+    inputs.forEach((input) => {
       if (!handled && (input as any).elementId === 'service') {
-        input.dispatchEvent(new CustomEvent('input-update', {
-          bubbles: true,
-          composed: true,
-          detail: { id: 'service', kind: 'shortcuts-top', value: 'vacuum.send_command' },
-        }));
+        input.dispatchEvent(
+          new CustomEvent('input-update', {
+            bubbles: true,
+            composed: true,
+            detail: {
+              id: 'service',
+              kind: 'shortcuts-top',
+              value: 'vacuum.send_command',
+            },
+          })
+        );
         handled = true;
       }
     });
@@ -296,11 +372,17 @@ describe('sci-fi-vacuum-editor', () => {
       // Fallback: trigger via any input-update to validate _updateShortcutsTop exists
       const firstInput = inputs[0];
       if (firstInput) {
-        firstInput.dispatchEvent(new CustomEvent('input-update', {
-          bubbles: true,
-          composed: true,
-          detail: { id: 'service', kind: 'shortcuts-top', value: 'vacuum.send_command' },
-        }));
+        firstInput.dispatchEvent(
+          new CustomEvent('input-update', {
+            bubbles: true,
+            composed: true,
+            detail: {
+              id: 'service',
+              kind: 'shortcuts-top',
+              value: 'vacuum.send_command',
+            },
+          })
+        );
       }
     }
 
@@ -310,15 +392,19 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('loads vacuum entities from hass', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
 
     const mockHass = {
       ...makeMockHass(),
       states: {
-        'vacuum.robot': { entity_id: 'vacuum.robot', state: 'docked', attributes: { friendly_name: 'Robot' } },
-        'light.salon': { entity_id: 'light.salon', state: 'on', attributes: {} },
+        'vacuum.robot': {
+          entity_id: 'vacuum.robot',
+          state: 'docked',
+          attributes: {friendly_name: 'Robot'},
+        },
+        'light.salon': {entity_id: 'light.salon', state: 'on', attributes: {}},
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     el.hass = mockHass;
@@ -330,14 +416,18 @@ describe('sci-fi-vacuum-editor', () => {
 
   it('does not reload vacuum entities if already populated', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ vacuums: [] }));
+    el.setConfig(makeConfig({vacuums: []}));
 
     const mockHass = {
       ...makeMockHass(),
       states: {
-        'vacuum.robot': { entity_id: 'vacuum.robot', state: 'docked', attributes: {} },
+        'vacuum.robot': {
+          entity_id: 'vacuum.robot',
+          state: 'docked',
+          attributes: {},
+        },
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     el.hass = mockHass;
@@ -352,9 +442,17 @@ describe('sci-fi-vacuum-editor', () => {
   // TC-VACUUM-U-1528: _updateShortcutField (icon) dispatches config-changed
   it('TC-VACUUM-U-1528: dispatches config-changed on shortcut icon update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Zone 1', icon: '', segments: [] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({
+            shortcuts: {
+              description: [{name: 'Zone 1', icon: '', segments: []}],
+            },
+          }),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -362,26 +460,38 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const iconDropdown = el.shadowRoot!.querySelector('.editor sf-editor-dropdown-icon')!;
+    const iconDropdown = el.shadowRoot!.querySelector(
+      '.editor sf-editor-dropdown-icon'
+    )!;
     expect(iconDropdown).not.toBeNull();
-    iconDropdown.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'icon', kind: 'shortcut-icon', value: 'mdi:broom' },
-    }));
+    iconDropdown.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'icon', kind: 'shortcut-icon', value: 'mdi:broom'},
+      })
+    );
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.vacuums[0].shortcuts.description[0].icon).toBe('mdi:broom');
+    expect(
+      received[0]!.detail.config.vacuums[0].shortcuts.description[0].icon
+    ).toBe('mdi:broom');
   });
 
   // TC-VACUUM-U-1529: _addShortcutSegment appends a segment
   it('TC-VACUUM-U-1529: dispatches config-changed with new segment when add-segment clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Z1', segments: [1] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({shortcuts: {description: [{name: 'Z1', segments: [1]}]}}),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -389,14 +499,19 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const addBtn = el.shadowRoot!.querySelector('.editor .add-btn') as HTMLButtonElement;
+    const addBtn = el.shadowRoot!.querySelector(
+      '.editor .add-btn'
+    ) as HTMLButtonElement;
     expect(addBtn).not.toBeNull();
     addBtn.click();
 
     expect(received).toHaveLength(1);
-    const segs = received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
+    const segs =
+      received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
     expect(segs).toHaveLength(2);
     expect(segs[1]).toBe(0); // new segment value
   });
@@ -404,9 +519,15 @@ describe('sci-fi-vacuum-editor', () => {
   // TC-VACUUM-U-1530: _removeShortcutSegment removes the correct segment
   it('TC-VACUUM-U-1530: dispatches config-changed with segment removed when delete-btn clicked', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Z1', segments: [10, 20] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({
+            shortcuts: {description: [{name: 'Z1', segments: [10, 20]}]},
+          }),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -414,15 +535,22 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // First delete-btn in editor is for segment index 0
-    const deleteBtn = el.shadowRoot!.querySelector('.editor .delete-btn sf-button')!;
+    const deleteBtn = el.shadowRoot!.querySelector(
+      '.editor .delete-btn sf-button'
+    )!;
     expect(deleteBtn).not.toBeNull();
-    deleteBtn.dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true }));
+    deleteBtn.dispatchEvent(
+      new CustomEvent('button-click', {bubbles: true, composed: true})
+    );
 
     expect(received).toHaveLength(1);
-    const segs = received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
+    const segs =
+      received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
     expect(segs).toHaveLength(1);
     expect(segs[0]).toBe(20); // only segment 20 remains
   });
@@ -430,9 +558,13 @@ describe('sci-fi-vacuum-editor', () => {
   // TC-VACUUM-U-1531: _updateShortcutSegment updates segment value
   it('TC-VACUUM-U-1531: dispatches config-changed with updated segment value', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Z1', segments: [5] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({shortcuts: {description: [{name: 'Z1', segments: [5]}]}}),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -440,27 +572,38 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const segInput = el.shadowRoot!.querySelector('.editor sf-editor-input[element-id="segment_0"]')!;
+    const segInput = el.shadowRoot!.querySelector(
+      '.editor sf-editor-input[element-id="segment_0"]'
+    )!;
     expect(segInput).not.toBeNull();
-    segInput.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'segment_0', kind: 'segment', value: '42' },
-    }));
+    segInput.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'segment_0', kind: 'segment', value: '42'},
+      })
+    );
 
     expect(received).toHaveLength(1);
-    const segs = received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
+    const segs =
+      received[0]!.detail.config.vacuums[0].shortcuts.description[0].segments;
     expect(segs[0]).toBe(42);
   });
 
   // TC-VACUUM-U-1532: _deleteShortcut removes shortcut and exits edit mode
   it('TC-VACUUM-U-1532: dispatches config-changed and exits edit mode when shortcut deleted', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { description: [{ name: 'Z1', segments: [] }] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({shortcuts: {description: [{name: 'Z1', segments: []}]}}),
+        ],
+      })
+    );
     await el.updateComplete;
 
     (el as any)._shortcutId = 0;
@@ -468,16 +611,22 @@ describe('sci-fi-vacuum-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // Last delete button in editor = "Delete shortcut" sf-button
     const deleteBtns = el.shadowRoot!.querySelectorAll('.editor sf-button');
     const lastDeleteBtn = deleteBtns[deleteBtns.length - 1]!;
-    lastDeleteBtn.dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true }));
+    lastDeleteBtn.dispatchEvent(
+      new CustomEvent('button-click', {bubbles: true, composed: true})
+    );
     await el.updateComplete;
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.vacuums[0].shortcuts.description).toHaveLength(0);
+    expect(
+      received[0]!.detail.config.vacuums[0].shortcuts.description
+    ).toHaveLength(0);
     expect((el as any)._edit).toBe(false);
     expect((el as any)._shortcutId).toBeNull();
   });
@@ -485,29 +634,46 @@ describe('sci-fi-vacuum-editor', () => {
   // TC-VACUUM-U-1533: _updateShortcutsTop updates the command field
   it('TC-VACUUM-U-1533: dispatches config-changed on shortcuts command field update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      vacuums: [makeVacuum({ shortcuts: { service: 'vacuum.send_command', command: '', description: [] } })],
-    }));
+    el.setConfig(
+      makeConfig({
+        vacuums: [
+          makeVacuum({
+            shortcuts: {
+              service: 'vacuum.send_command',
+              command: '',
+              description: [],
+            },
+          }),
+        ],
+      })
+    );
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // Find sf-editor-input with element-id="command" (shortcuts-top)
     const inputs = el.shadowRoot!.querySelectorAll('sf-editor-input');
     let commandInput: Element | null = null;
-    inputs.forEach(i => {
-      if ((i as any).getAttribute?.('element-id') === 'command') commandInput = i;
+    inputs.forEach((i) => {
+      if ((i as any).getAttribute?.('element-id') === 'command')
+        commandInput = i;
     });
 
     if (commandInput) {
-      (commandInput as Element).dispatchEvent(new CustomEvent('input-update', {
-        bubbles: true,
-        composed: true,
-        detail: { id: 'command', kind: 'shortcuts-top', value: 'clean_spot' },
-      }));
+      (commandInput as Element).dispatchEvent(
+        new CustomEvent('input-update', {
+          bubbles: true,
+          composed: true,
+          detail: {id: 'command', kind: 'shortcuts-top', value: 'clean_spot'},
+        })
+      );
       expect(received).toHaveLength(1);
-      expect(received[0]!.detail.config.vacuums[0].shortcuts.command).toBe('clean_spot');
+      expect(received[0]!.detail.config.vacuums[0].shortcuts.command).toBe(
+        'clean_spot'
+      );
     } else {
       // Acceptable if element-id attribute is not reflected (happy-dom limitation)
       expect(el.config).toBeDefined();
@@ -517,30 +683,46 @@ describe('sci-fi-vacuum-editor', () => {
   describe('removing a vacuum', () => {
     async function mount(...entities: string[]) {
       const el = await createElement();
-      el.setConfig(makeConfig({ vacuums: entities.map((entity) => makeVacuum({ entity })) }));
+      el.setConfig(
+        makeConfig({vacuums: entities.map((entity) => makeVacuum({entity}))})
+      );
       el.hass = makeMockHass();
       const left: string[][] = [];
       el.addEventListener('config-changed', (e) => {
-        const { config } = (e as CustomEvent).detail;
-        left.push(config.vacuums.map((v: { entity: string }) => v.entity));
+        const {config} = (e as CustomEvent).detail;
+        left.push(config.vacuums.map((v: {entity: string}) => v.entity));
         el.setConfig(config); // as the dashboard does
       });
       await el.updateComplete;
-      const tabs = () => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.tab-btn')];
-      const open = async (index: number) => { tabs()[index]!.click(); await el.updateComplete; };
-      const remove = async () => {
-        const button = [...el.shadowRoot!.querySelectorAll('.delete-btn')]
-          .find((row) => row.textContent!.includes('Supprimer l’aspirateur'))?.querySelector('sf-button');
-        expect(button, 'the delete button of the vacuum').toBeTruthy();
-        button!.dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true }));
+      const tabs = () => [
+        ...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.tab-btn'),
+      ];
+      const open = async (index: number) => {
+        tabs()[index]!.click();
         await el.updateComplete;
       };
-      const shown = () => (el.shadowRoot!.querySelector('sf-editor-dropdown-entity') as any)?.value;
-      return { left, open, remove, shown };
+      const remove = async () => {
+        const button = [...el.shadowRoot!.querySelectorAll('.delete-btn')]
+          .find((row) => row.textContent!.includes('Supprimer l’aspirateur'))
+          ?.querySelector('sf-button');
+        expect(button, 'the delete button of the vacuum').toBeTruthy();
+        button!.dispatchEvent(
+          new CustomEvent('button-click', {bubbles: true, composed: true})
+        );
+        await el.updateComplete;
+      };
+      const shown = () =>
+        (el.shadowRoot!.querySelector('sf-editor-dropdown-entity') as any)
+          ?.value;
+      return {left, open, remove, shown};
     }
 
     it('opens the vacuum that takes its place, else the previous one', async () => {
-      const { left, open, remove, shown } = await mount('vacuum.a', 'vacuum.b', 'vacuum.c');
+      const {left, open, remove, shown} = await mount(
+        'vacuum.a',
+        'vacuum.b',
+        'vacuum.c'
+      );
       await open(1);
       await remove();
       expect(left).toEqual([['vacuum.a', 'vacuum.c']]);
@@ -551,7 +733,7 @@ describe('sci-fi-vacuum-editor', () => {
     });
 
     it('removes the last one', async () => {
-      const { left, remove, shown } = await mount('vacuum.a');
+      const {left, remove, shown} = await mount('vacuum.a');
       await remove();
       expect(left).toEqual([[]]);
       expect(shown()).toBeUndefined();

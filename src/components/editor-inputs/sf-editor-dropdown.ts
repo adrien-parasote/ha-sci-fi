@@ -8,11 +8,18 @@
  *
  * Spec 10 § sf-editor-dropdown
  */
+import {msg} from '@lit/localize';
+import {
+  type CSSResultGroup,
+  type PropertyValues,
+  type TemplateResult,
+  css,
+  html,
+  nothing,
+} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
 
-import { html, css, nothing, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
-import { SfEditorInput } from './sf-editor-input.js';
+import {SfEditorInput} from './sf-editor-input.js';
 
 /** Same as `max-height` of the menu. */
 const MENU_MAX_PX = 240;
@@ -22,10 +29,11 @@ const MENU_GAP_PX = 4;
 export class SfEditorDropdown extends SfEditorInput {
   // Use `any[]` to handle both string[] and object[] (HassEntity[], etc.)
   // without TypeScript inheritance conflicts when subclasses override items type.
-  @property({ attribute: false }) items: unknown[] = [];
-  @property({ attribute: 'disabled-filter', type: Boolean }) disabledFilter = false;
+  @property({attribute: false}) items: unknown[] = [];
+  @property({attribute: 'disabled-filter', type: Boolean}) disabledFilter =
+    false;
   /** The configuration makes no sense without this value: the menu does not offer to clear it. */
-  @property({ type: Boolean }) required = false;
+  @property({type: Boolean}) required = false;
 
   @state() protected _open = false;
   @state() protected _filterQuery = '';
@@ -138,7 +146,9 @@ export class SfEditorDropdown extends SfEditorInput {
 
   private _followPage(follow: boolean): void {
     // Captured: the scroll of the dialog or panel that holds the editor does not bubble.
-    const listen = follow ? window.addEventListener : window.removeEventListener;
+    const listen = follow
+      ? window.addEventListener
+      : window.removeEventListener;
     listen.call(window, 'scroll', this._placeMenu, true);
     listen.call(window, 'resize', this._placeMenu);
   }
@@ -146,16 +156,21 @@ export class SfEditorDropdown extends SfEditorInput {
   /** Under the field, or above it when the window leaves more room there. */
   private readonly _placeMenu = (): void => {
     const menu = this.shadowRoot?.querySelector<HTMLElement>('.dropdown-menu');
-    const field = this.shadowRoot?.querySelector('.container')?.getBoundingClientRect();
+    const field = this.shadowRoot
+      ?.querySelector('.container')
+      ?.getBoundingClientRect();
     if (!menu?.showPopover || !field) return;
     if (!menu.matches(':popover-open')) menu.showPopover();
     const below = window.innerHeight - field.bottom - 2 * MENU_GAP_PX;
     const above = field.top - 2 * MENU_GAP_PX;
-    const up = below < Math.min(menu.scrollHeight, MENU_MAX_PX) && above > below;
+    const up =
+      below < Math.min(menu.scrollHeight, MENU_MAX_PX) && above > below;
     menu.style.left = `${field.left}px`;
     menu.style.width = `${field.width}px`;
     menu.style.top = up ? 'auto' : `${field.bottom + MENU_GAP_PX}px`;
-    menu.style.bottom = up ? `${window.innerHeight - field.top + MENU_GAP_PX}px` : 'auto';
+    menu.style.bottom = up
+      ? `${window.innerHeight - field.top + MENU_GAP_PX}px`
+      : 'auto';
     menu.style.maxHeight = `${Math.max(0, Math.min(MENU_MAX_PX, up ? above : below))}px`;
   };
 
@@ -191,7 +206,7 @@ export class SfEditorDropdown extends SfEditorInput {
       return;
     }
     const q = this._filterQuery.toUpperCase();
-    this._filteredItems = this.items.filter(item =>
+    this._filteredItems = this.items.filter((item) =>
       this._itemMatchesQuery(item, q)
     );
   }
@@ -216,7 +231,10 @@ export class SfEditorDropdown extends SfEditorInput {
       <div
         class="dropdown-item"
         data-index="${index}"
-        @mousedown="${(e: Event) => { e.preventDefault(); this._selectItem(label); }}"
+        @mousedown="${(e: Event) => {
+          e.preventDefault();
+          this._selectItem(label);
+        }}"
       >
         <span class="item-name">${label}</span>
       </div>
@@ -238,7 +256,10 @@ export class SfEditorDropdown extends SfEditorInput {
     return html`
       <div
         class="dropdown-item clear-item"
-        @mousedown="${(e: Event) => { e.preventDefault(); this._selectItem(''); }}"
+        @mousedown="${(e: Event) => {
+          e.preventDefault();
+          this._selectItem('');
+        }}"
       >${msg('Clear')}</div>
     `;
   }
@@ -246,7 +267,7 @@ export class SfEditorDropdown extends SfEditorInput {
   /** The field and its menu; `shown` is the text of the input, `before` what comes ahead of it. */
   protected _renderField(
     shown: string,
-    has: { readonly icon: boolean; readonly value: boolean },
+    has: {readonly icon: boolean; readonly value: boolean},
     before: TemplateResult | typeof nothing = nothing
   ): TemplateResult {
     return html`

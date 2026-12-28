@@ -5,8 +5,7 @@
  * sf-radiator.__displayImage() by ADR-017 step 7 (it was a 131-line function,
  * over the 100-line ceiling in .sentrux/rules.toml). An asset, not logic.
  */
-
-import { html, type TemplateResult } from 'lit';
+import {type TemplateResult, html} from 'lit';
 
 export const RADIATOR_SVG: TemplateResult = html`
 <?xml version="1.0" encoding="utf-8"?>

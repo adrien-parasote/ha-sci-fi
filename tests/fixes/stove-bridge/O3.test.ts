@@ -1,9 +1,12 @@
 /** Fix lot stove-bridge, O3 (bead ha-sci-fi-e9r): the editor spec describes the shipped stove editor. */
-import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
+import {describe, expect, it} from 'vitest';
 
 const spec = fs.readFileSync('docs/specs/10_card_editors.md', 'utf8');
-const editor = fs.readFileSync('src/cards/stove/sci-fi-stove-editor.ts', 'utf8');
+const editor = fs.readFileSync(
+  'src/cards/stove/sci-fi-stove-editor.ts',
+  'utf8'
+);
 
 describe('O3', () => {
   it('test_O3_editor_spec_matches_the_shipped_stove_editor', () => {

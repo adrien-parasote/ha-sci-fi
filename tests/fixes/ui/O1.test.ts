@@ -5,15 +5,17 @@
  * climates and vehicles is styled — `.empty-message` has a rule in each card's
  * resolved stylesheet.
  */
-import { describe, it, expect } from 'vitest';
-import { SciFiClimatesCard } from '../../../src/cards/climates/sci-fi-climates.js';
-import { SciFiVehiclesCard } from '../../../src/cards/vehicles/sci-fi-vehicles.js';
-import type { CSSResultGroup } from 'lit';
+import type {CSSResultGroup} from 'lit';
+import {describe, expect, it} from 'vitest';
+
+import {SciFiClimatesCard} from '../../../src/cards/climates/sci-fi-climates.js';
+import {SciFiVehiclesCard} from '../../../src/cards/vehicles/sci-fi-vehicles.js';
 
 function cssText(styles: CSSResultGroup | undefined): string {
   if (!styles) return '';
-  if (Array.isArray(styles)) return styles.map(s => cssText(s as CSSResultGroup)).join('\n');
-  return (styles as { cssText: string }).cssText;
+  if (Array.isArray(styles))
+    return styles.map((s) => cssText(s as CSSResultGroup)).join('\n');
+  return (styles as {cssText: string}).cssText;
 }
 
 describe('O1', () => {

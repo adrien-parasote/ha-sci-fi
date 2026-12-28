@@ -382,7 +382,7 @@ La coloration conditionnelle est donc portée par la classe que
 `STATUS_ICONS[status].color` choisit, sur `.status`, et non par une classe
 d'état sur le libellé :
 
-| Classe rendue | Couleur appliquée (`styles.ts:240-284`) | États concernés (§ Vocabulaire de statut) |
+| Classe rendue | Couleur appliquée (`styles.ts:291-306`) | États concernés (§ Vocabulaire de statut) |
 |---|---|---|
 | `.status.off` | `var(--sf-text-secondary, #7ca8c9)` | `off`, `cold_start_off`, et le repli `N/A` |
 | `.status.amber` | `rgb(250, 146, 29)` | `pre_heating`, `ignition`, `cold_start`, `hybrid_init`, `wood_start` |
@@ -393,7 +393,7 @@ d'état sur le libellé :
 La même classe colore l'icône (`--icon-color`) et le libellé
 (`div:last-child`). `.stove-status` est le seul sélecteur de cette zone que la
 spec gèle : il porte le libellé lisible, et `display: inline`
-(`styles.ts:296-299`) est tout son style.
+(`styles.ts:345-347`) est tout son style.
 
 ---
 
@@ -442,7 +442,7 @@ Un seul sélecteur de cette feuille est un contrat : **`.stove-status`**, nommé
 en tête du module (`sci-fi-stove.ts:12` — « CSS selector required by tests »).
 Les quatre classes que cette spec gelait autrefois — `.sensor-tile`,
 `.sensor-tile.warn`, `.bar-fill.pellet`, `.bar-fill.storage` — ont été
-supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`), et `styles.ts:300-305` porte
+supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`), et `styles.ts:349-353` porte
 le commentaire qui dit pourquoi : elles n'étaient rendues par aucun template et
 aucun test ne les lisait.
 
@@ -515,8 +515,8 @@ ha-card
 
 > ⚠ Les deux noms de classe sont contre-intuitifs et c'est le code qui
 > tranche : `_renderTopZone` — les jauges — rend `class="e bottom-path"`
-> (`sci-fi-stove.ts:166`), et `_renderPowerZone` rend `class="e top-path"`
-> (`:314`). Le nom décrit le tracé décoratif qui relie la zone au reste, pas sa
+> (`sci-fi-stove.ts:290`), et `_renderPowerZone` rend `class="e top-path"`
+> (`:572`). Le nom décrit le tracé décoratif qui relie la zone au reste, pas sa
 > position. La première rédaction de cet arbre, le 2026-11-01, les avait
 > inversés — réintroduisant dans la correction la classe de défaut que ce lot
 > existe pour supprimer. Un cas épingle désormais chaque zone sur la classe que
@@ -536,7 +536,7 @@ une tuile masquée.
 > l'Error Handling Matrix : tout correctif porté sur elle l'aurait été contre
 > aucune spécification.
 
-`_renderBottom` (`sci-fi-stove.ts:353-397`) rend trois contrôles dans `.bottom`.
+`_renderBottom` (`sci-fi-stove.ts:619-671`) rend trois contrôles dans `.bottom`.
 Les trois écrivent, et chacun confirme par un `sf-toast` — succès ou message
 d'erreur du service.
 

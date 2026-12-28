@@ -7,60 +7,142 @@
  *
  * Spec 10 § sf-editor-dropdown-icon
  */
+import {type TemplateResult, css, html, nothing} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
-import { html, css, nothing, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { SfEditorDropdown } from './sf-editor-dropdown.js';
-import { STATIC_ICON_NAMES } from '../sf-icon/icon-names.js';
+import {STATIC_ICON_NAMES} from '../sf-icon/icon-names.js';
+import {SfEditorDropdown} from './sf-editor-dropdown.js';
+
 import '../sf-icon/sf-icon.js';
 
 const MAX_VISIBLE = 200;
 
 /** Common MDI icons used in sci-fi cards (curated list, not the full 7000+ MDI set) */
 const COMMON_MDI_ICONS: readonly string[] = [
-  'mdi:home', 'mdi:home-outline', 'mdi:lightbulb', 'mdi:lightbulb-outline',
-  'mdi:lightbulb-off', 'mdi:lightbulb-off-outline', 'mdi:power', 'mdi:power-off',
-  'mdi:power-plug', 'mdi:power-plug-off', 'mdi:thermometer', 'mdi:thermometer-low',
-  'mdi:thermometer-high', 'mdi:snowflake', 'mdi:fire', 'mdi:leaf',
-  'mdi:fan', 'mdi:fan-off', 'mdi:weather-sunny', 'mdi:weather-cloudy',
-  'mdi:weather-rainy', 'mdi:weather-snowy', 'mdi:weather-windy', 'mdi:weather-fog',
-  'mdi:weather-night', 'mdi:weather-partly-cloudy', 'mdi:weather-lightning',
-  'mdi:weather-lightning-rainy', 'mdi:weather-pouring', 'mdi:weather-hail',
-  'mdi:car', 'mdi:car-electric', 'mdi:car-battery', 'mdi:car-key',
-  'mdi:car-door-lock', 'mdi:ev-station', 'mdi:gas-station',
-  'mdi:robot-vacuum', 'mdi:robot-vacuum-variant', 'mdi:broom',
-  'mdi:battery', 'mdi:battery-charging', 'mdi:battery-outline',
-  'mdi:battery-10', 'mdi:battery-20', 'mdi:battery-50', 'mdi:battery-80',
-  'mdi:lock', 'mdi:lock-open', 'mdi:lock-outline', 'mdi:lock-open-outline',
-  'mdi:map-marker', 'mdi:map-marker-outline', 'mdi:navigation',
-  'mdi:speedometer', 'mdi:fuel', 'mdi:flash', 'mdi:flash-off',
-  'mdi:checkbox-marked-circle', 'mdi:close-circle', 'mdi:alert-circle',
-  'mdi:check-circle', 'mdi:information', 'mdi:information-outline',
-  'mdi:cog', 'mdi:cog-outline', 'mdi:wrench', 'mdi:hammer',
-  'mdi:water', 'mdi:water-off', 'mdi:water-boiler', 'mdi:water-pump',
-  'mdi:radiator', 'mdi:radiator-off', 'mdi:heat-pump', 'mdi:heat-pump-outline',
-  'mdi:air-conditioner', 'mdi:hvac', 'mdi:hvac-off',
-  'mdi:television', 'mdi:television-off', 'mdi:speaker', 'mdi:speaker-off',
-  'mdi:volume-high', 'mdi:volume-off', 'mdi:music', 'mdi:music-off',
-  'mdi:moon-waning-crescent', 'mdi:brightness-5', 'mdi:brightness-7',
-  'mdi:motion-sensor', 'mdi:motion-sensor-off', 'mdi:door', 'mdi:door-open',
-  'mdi:window-closed', 'mdi:window-open', 'mdi:garage', 'mdi:garage-open',
-  'mdi:eye', 'mdi:eye-off', 'mdi:account', 'mdi:account-outline',
-  'mdi:security', 'mdi:shield', 'mdi:shield-outline', 'mdi:shield-off',
-  'mdi:alert', 'mdi:alert-outline', 'mdi:bell', 'mdi:bell-off',
-  'mdi:stove', 'mdi:fireplace', 'mdi:fireplace-off',
+  'mdi:home',
+  'mdi:home-outline',
+  'mdi:lightbulb',
+  'mdi:lightbulb-outline',
+  'mdi:lightbulb-off',
+  'mdi:lightbulb-off-outline',
+  'mdi:power',
+  'mdi:power-off',
+  'mdi:power-plug',
+  'mdi:power-plug-off',
+  'mdi:thermometer',
+  'mdi:thermometer-low',
+  'mdi:thermometer-high',
+  'mdi:snowflake',
+  'mdi:fire',
+  'mdi:leaf',
+  'mdi:fan',
+  'mdi:fan-off',
+  'mdi:weather-sunny',
+  'mdi:weather-cloudy',
+  'mdi:weather-rainy',
+  'mdi:weather-snowy',
+  'mdi:weather-windy',
+  'mdi:weather-fog',
+  'mdi:weather-night',
+  'mdi:weather-partly-cloudy',
+  'mdi:weather-lightning',
+  'mdi:weather-lightning-rainy',
+  'mdi:weather-pouring',
+  'mdi:weather-hail',
+  'mdi:car',
+  'mdi:car-electric',
+  'mdi:car-battery',
+  'mdi:car-key',
+  'mdi:car-door-lock',
+  'mdi:ev-station',
+  'mdi:gas-station',
+  'mdi:robot-vacuum',
+  'mdi:robot-vacuum-variant',
+  'mdi:broom',
+  'mdi:battery',
+  'mdi:battery-charging',
+  'mdi:battery-outline',
+  'mdi:battery-10',
+  'mdi:battery-20',
+  'mdi:battery-50',
+  'mdi:battery-80',
+  'mdi:lock',
+  'mdi:lock-open',
+  'mdi:lock-outline',
+  'mdi:lock-open-outline',
+  'mdi:map-marker',
+  'mdi:map-marker-outline',
+  'mdi:navigation',
+  'mdi:speedometer',
+  'mdi:fuel',
+  'mdi:flash',
+  'mdi:flash-off',
+  'mdi:checkbox-marked-circle',
+  'mdi:close-circle',
+  'mdi:alert-circle',
+  'mdi:check-circle',
+  'mdi:information',
+  'mdi:information-outline',
+  'mdi:cog',
+  'mdi:cog-outline',
+  'mdi:wrench',
+  'mdi:hammer',
+  'mdi:water',
+  'mdi:water-off',
+  'mdi:water-boiler',
+  'mdi:water-pump',
+  'mdi:radiator',
+  'mdi:radiator-off',
+  'mdi:heat-pump',
+  'mdi:heat-pump-outline',
+  'mdi:air-conditioner',
+  'mdi:hvac',
+  'mdi:hvac-off',
+  'mdi:television',
+  'mdi:television-off',
+  'mdi:speaker',
+  'mdi:speaker-off',
+  'mdi:volume-high',
+  'mdi:volume-off',
+  'mdi:music',
+  'mdi:music-off',
+  'mdi:moon-waning-crescent',
+  'mdi:brightness-5',
+  'mdi:brightness-7',
+  'mdi:motion-sensor',
+  'mdi:motion-sensor-off',
+  'mdi:door',
+  'mdi:door-open',
+  'mdi:window-closed',
+  'mdi:window-open',
+  'mdi:garage',
+  'mdi:garage-open',
+  'mdi:eye',
+  'mdi:eye-off',
+  'mdi:account',
+  'mdi:account-outline',
+  'mdi:security',
+  'mdi:shield',
+  'mdi:shield-outline',
+  'mdi:shield-off',
+  'mdi:alert',
+  'mdi:alert-outline',
+  'mdi:bell',
+  'mdi:bell-off',
+  'mdi:stove',
+  'mdi:fireplace',
+  'mdi:fireplace-off',
 ];
 
 /** All available icons for the picker — loaded once at module level */
 const ALL_ICONS: readonly string[] = [
-  ...STATIC_ICON_NAMES.map(k => `sci:${k}`),
+  ...STATIC_ICON_NAMES.map((k) => `sci:${k}`),
   ...COMMON_MDI_ICONS,
 ];
 
 @customElement('sf-editor-dropdown-icon')
 export class SfEditorDropdownIcon extends SfEditorDropdown {
-
-  static override styles: import("lit").CSSResultGroup = [
+  static override styles: import('lit').CSSResultGroup = [
     SfEditorDropdown.styles,
     css`
       .dropdown-item {
@@ -119,7 +201,10 @@ export class SfEditorDropdownIcon extends SfEditorDropdown {
       <div
         class="dropdown-item"
         data-index="${index}"
-        @mousedown="${(e: Event) => { e.preventDefault(); this._selectItem(iconName); }}"
+        @mousedown="${(e: Event) => {
+          e.preventDefault();
+          this._selectItem(iconName);
+        }}"
       >
         <div class="icon-preview">
           <sf-icon icon="${iconName}" style="--icon-width:18px;--icon-height:18px;"></sf-icon>

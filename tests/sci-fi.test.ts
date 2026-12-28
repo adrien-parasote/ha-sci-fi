@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { CARD_REGISTRATIONS } from '../src/sci-fi.js';
+import {beforeEach, describe, expect, it} from 'vitest';
+
+import {CARD_REGISTRATIONS} from '../src/sci-fi.js';
 
 describe('sci-fi entry point', () => {
   it('TC-114: registers custom cards to window.customCards with documentationURL', () => {
@@ -12,13 +13,17 @@ describe('sci-fi entry point', () => {
     expect(window.customCards).to.exist;
     expect(window.customCards!.length).to.be.greaterThan(0);
 
-    const hexaCard = window.customCards!.find(c => c.type === 'sci-fi-hexa-tiles');
+    const hexaCard = window.customCards!.find(
+      (c) => c.type === 'sci-fi-hexa-tiles'
+    );
     expect(hexaCard).to.exist;
     expect(hexaCard!.name).to.equal('Sci-Fi Hexa Tiles');
 
     // Assert every card has documentationURL and correct type format
     for (const card of window.customCards!) {
-      expect(card.documentationURL).to.equal('https://github.com/adrien-parasote/ha-sci-fi');
+      expect(card.documentationURL).to.equal(
+        'https://github.com/adrien-parasote/ha-sci-fi'
+      );
       expect(card.type).to.not.contain('custom:');
     }
   });
@@ -46,7 +51,10 @@ describe('sci-fi entry point', () => {
     await import('../src/sci-fi.js');
     expect(CARD_REGISTRATIONS.length).to.be.greaterThan(0);
     for (const card of CARD_REGISTRATIONS) {
-      expect(customElements.get(card.type), `${card.type} must be defined`).to.be.a('function');
+      expect(
+        customElements.get(card.type),
+        `${card.type} must be defined`
+      ).to.be.a('function');
     }
   });
 
@@ -58,21 +66,29 @@ describe('sci-fi entry point', () => {
     // what the entry point registers with HA.
     const w = window as any;
     expect(w.customIconsets, 'customIconsets must exist').to.exist;
-    expect(w.customIconsets['sci'], 'sci: resolver for <ha-icon>').to.be.a('function');
+    expect(w.customIconsets['sci'], 'sci: resolver for <ha-icon>').to.be.a(
+      'function'
+    );
     expect(w.customIcons, 'customIcons must exist').to.exist;
-    expect(w.customIcons['sci'].getIcon, 'icon-picker getIcon').to.be.a('function');
-    expect(w.customIcons['sci'].getIconList, 'icon-picker getIconList').to.be.a('function');
+    expect(w.customIcons['sci'].getIcon, 'icon-picker getIcon').to.be.a(
+      'function'
+    );
+    expect(w.customIcons['sci'].getIconList, 'icon-picker getIconList').to.be.a(
+      'function'
+    );
   });
 
   it('TC-605, IT-601: locales are imported statically so the bundle never fetches them at runtime', () => {
     const localization = fs.readFileSync(
       path.resolve(__dirname, '../src/locales/localization.ts'),
-      'utf8',
+      'utf8'
     );
     // A static `import { templates } from './locales/fr.js'` is what puts the translations
     // inside sci-fi.min.js. A dynamic import() or a fetch() here would mean a network round
     // trip from the HA dashboard — the failure IT-601 guards against.
-    expect(localization).toMatch(/^import\s+{\s*templates[^}]*}\s+from\s+'\.\/locales\/fr\.js';/m);
+    expect(localization).toMatch(
+      /^import\s+{\s*templates[^}]*}\s+from\s+'\.\/locales\/fr\.js';/m
+    );
     expect(localization).to.not.match(/\bfetch\s*\(/);
     expect(localization).to.not.match(/\bimport\s*\(/);
   });

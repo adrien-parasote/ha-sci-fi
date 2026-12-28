@@ -1,6 +1,7 @@
-import { LitElement, css, html, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { sciFiCommonStyles } from '../styles/common.js';
+import {LitElement, type TemplateResult, css, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../styles/common.js';
 
 const SVG_VIEWBOX_WIDTH = 132;
 const SVG_VIEWBOX_HEIGHT = 164;
@@ -78,10 +79,10 @@ export class SciFiHexaTile extends LitElement {
     `,
   ];
 
-  @property({ type: Boolean, attribute: 'active-tile' })
+  @property({type: Boolean, attribute: 'active-tile'})
   activeTile = false;
 
-  @property({ type: String })
+  @property({type: String})
   state = 'off';
 
   protected override render(): TemplateResult {

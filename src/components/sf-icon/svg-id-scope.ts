@@ -20,10 +20,15 @@ const IDREF_LIST_ATTRS = new Set(['aria-labelledby', 'aria-describedby']);
 function rewriteTiming(value: string, renamed: Map<string, string>): string {
   return value
     .split(';')
-    .map((item) => item.replace(SYNCBASE_REF, (whole, lead: string, ref: string, kind: string) => {
-      const scoped = renamed.get(ref);
-      return scoped ? `${lead}${scoped}.${kind}` : whole;
-    }))
+    .map((item) =>
+      item.replace(
+        SYNCBASE_REF,
+        (whole, lead: string, ref: string, kind: string) => {
+          const scoped = renamed.get(ref);
+          return scoped ? `${lead}${scoped}.${kind}` : whole;
+        }
+      )
+    )
     .join(';');
 }
 
@@ -42,22 +47,28 @@ export function scopeSvgIds(root: Element, suffix: string): void {
       const value = attr.value;
       if (TIMING_ATTRS.has(attr.localName)) {
         const next = rewriteTiming(value, renamed);
-        if (next !== value) el.setAttributeNS(attr.namespaceURI, attr.name, next);
+        if (next !== value)
+          el.setAttributeNS(attr.namespaceURI, attr.name, next);
         continue;
       }
       if (IDREF_LIST_ATTRS.has(attr.localName)) {
-        const next = value.split(/\s+/).map((ref) => renamed.get(ref) ?? ref).join(' ');
-        if (next !== value) el.setAttributeNS(attr.namespaceURI, attr.name, next);
+        const next = value
+          .split(/\s+/)
+          .map((ref) => renamed.get(ref) ?? ref)
+          .join(' ');
+        if (next !== value)
+          el.setAttributeNS(attr.namespaceURI, attr.name, next);
         continue;
       }
       if (!value.includes('#')) continue;
       const isHref = attr.localName === 'href';
-      const next = isHref && value.startsWith('#')
-        ? `#${renamed.get(value.slice(1)) ?? value.slice(1)}`
-        : value.replace(URL_REF, (whole, ref: string) => {
-            const scoped = renamed.get(ref);
-            return scoped ? `url(#${scoped})` : whole;
-          });
+      const next =
+        isHref && value.startsWith('#')
+          ? `#${renamed.get(value.slice(1)) ?? value.slice(1)}`
+          : value.replace(URL_REF, (whole, ref: string) => {
+              const scoped = renamed.get(ref);
+              return scoped ? `url(#${scoped})` : whole;
+            });
       if (next !== value) el.setAttributeNS(attr.namespaceURI, attr.name, next);
     }
   }

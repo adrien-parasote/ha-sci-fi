@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const lightStyles = css`
   /* ── Host / Card shell ───────────────────────────────── */

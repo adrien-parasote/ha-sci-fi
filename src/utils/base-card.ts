@@ -9,27 +9,36 @@
  * - MUST implement `static getConfigElement()` and `static getStubConfig()`
  * - MUST call `this.validateConfig(config)` inside `setConfig()` before storing
  */
+import {msg, str, updateWhenLocaleChanges} from '@lit/localize';
+import {
+  LitElement,
+  type PropertyValues,
+  type TemplateResult,
+  html,
+  nothing,
+} from 'lit';
+import {property, state} from 'lit/decorators.js';
 
-import { msg, str, updateWhenLocaleChanges } from '@lit/localize';
-import { LitElement, html, nothing, type TemplateResult, type PropertyValues } from 'lit';
-import { property, state } from 'lit/decorators.js';
-import type { HomeAssistantExt } from '../types/ha.js';
-import type { SciFiBaseConfig } from '../types/config.js';
-import { syncLocale } from '../locales/sync-locale.js';
-import { registriesChanged } from '../selectors/house.js';
-import type { SfToast } from '../components/sf-toast.js';
-import { errorMessage } from './error-message.js';
+import type {SfToast} from '../components/sf-toast.js';
+import {syncLocale} from '../locales/sync-locale.js';
+import {registriesChanged} from '../selectors/house.js';
+import type {SciFiBaseConfig} from '../types/config.js';
+import type {HomeAssistantExt} from '../types/ha.js';
+import {errorMessage} from './error-message.js';
 
 // Control (C0, DEL, C1) and bidi characters never reach the screen: an entity id
 // comes from user YAML and is displayed verbatim in the banner.
-// eslint-disable-next-line no-control-regex
-const HIDDEN_CHARS = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+const HIDDEN_CHARS =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
 const MAX_SHOWN_IDS = 3;
 const MAX_ID_CODE_POINTS = 64;
 
 function displayId(id: string): string {
   const points = Array.from(id.replace(HIDDEN_CHARS, ''));
-  return points.length > MAX_ID_CODE_POINTS ? `${points.slice(0, MAX_ID_CODE_POINTS).join('')}…` : points.join('');
+  return points.length > MAX_ID_CODE_POINTS
+    ? `${points.slice(0, MAX_ID_CODE_POINTS).join('')}…`
+    : points.join('');
 }
 
 export interface LovelaceCard extends HTMLElement {
@@ -45,7 +54,7 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
     return this._hass;
   }
 
-  @property({ attribute: false })
+  @property({attribute: false})
   set hass(hass: HomeAssistantExt) {
     this._hass = hass;
     syncLocale(hass);
@@ -62,7 +71,10 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
   // ─── Lit lifecycle ──────────────────────────────────────────────────────────
 
   override shouldUpdate(changedProps: PropertyValues): boolean {
-    if (changedProps.size > 1 || (changedProps.size === 1 && !changedProps.has('hass'))) {
+    if (
+      changedProps.size > 1 ||
+      (changedProps.size === 1 && !changedProps.has('hass'))
+    ) {
       return true;
     }
     // Banner state (FR-1): subclasses' getRelevantEntities() read this.config unguarded.
@@ -84,7 +96,7 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
         }
 
         return relevantEntities.some(
-          entity => oldHass.states[entity] !== this.hass.states[entity]
+          (entity) => oldHass.states[entity] !== this.hass.states[entity]
         );
       }
     }
@@ -117,11 +129,19 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
   override render(): TemplateResult | typeof nothing {
     // HA sets `hass` after `setConfig`: no hass is a normal first-render state.
     if (!this.hass) return nothing;
-    if (!this.config) return this._renderErrorCard(msg('Card setup required: configuration is missing.'));
+    if (!this.config)
+      return this._renderErrorCard(
+        msg('Card setup required: configuration is missing.')
+      );
     try {
       const configured = this._configuredIds();
-      if (configured.length > 0 && this.getMissingEntities().length === configured.length) {
-        return this._renderErrorCard(msg(str`Entity not found: ${this._missingIdsLabel()}`));
+      if (
+        configured.length > 0 &&
+        this.getMissingEntities().length === configured.length
+      ) {
+        return this._renderErrorCard(
+          msg(str`Entity not found: ${this._missingIdsLabel()}`)
+        );
       }
       return this.renderCard();
     } catch (err) {
@@ -146,14 +166,20 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
     const states: unknown = this.hass?.states;
     if (states === null || typeof states !== 'object') return [];
     return this._configuredIds().filter(
-      id => !Object.prototype.hasOwnProperty.call(states, id) || (states as Record<string, unknown>)[id] === undefined
+      (id) =>
+        !Object.prototype.hasOwnProperty.call(states, id) ||
+        (states as Record<string, unknown>)[id] === undefined
     );
   }
 
   private _configuredIds(): string[] {
     const raw: unknown = this.getConfiguredEntities();
     if (!Array.isArray(raw)) return [];
-    return Array.from(new Set(raw.filter((id): id is string => typeof id === 'string' && id !== '')));
+    return Array.from(
+      new Set(
+        raw.filter((id): id is string => typeof id === 'string' && id !== '')
+      )
+    );
   }
 
   /** `a, b, c` then `, … (+N)` for the missing ids beyond the third. */
@@ -171,7 +197,9 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
 
   /** Shows a message in the card's own `<sf-toast>`. */
   protected _showToast(error: boolean, text: string): void {
-    this.shadowRoot?.querySelector<SfToast>('sf-toast')?.addMessage?.(text, error);
+    this.shadowRoot
+      ?.querySelector<SfToast>('sf-toast')
+      ?.addMessage?.(text, error);
   }
 
   /**
@@ -210,10 +238,12 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
 
   setConfig(config: SciFiBaseConfig): void {
     if (!config || typeof config !== 'object') {
-      throw new Error(`[${this.constructor.name}] setConfig: config must be an object`);
+      throw new Error(
+        `[${this.constructor.name}] setConfig: config must be an object`
+      );
     }
     this.validateConfig(config);
-    this.config = Object.freeze({ ...config });
+    this.config = Object.freeze({...config});
   }
 
   /**
@@ -222,7 +252,9 @@ export abstract class SciFiBaseCard extends LitElement implements LovelaceCard {
    */
   protected validateConfig(config: SciFiBaseConfig): void {
     if (!config.type || typeof config.type !== 'string') {
-      throw new Error(`[${this.constructor.name}] Config must include a valid 'type' string`);
+      throw new Error(
+        `[${this.constructor.name}] Config must include a valid 'type' string`
+      );
     }
   }
 

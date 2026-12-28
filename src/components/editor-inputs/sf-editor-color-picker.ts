@@ -7,14 +7,13 @@
  *
  * Spec 10 § sf-editor-color-picker
  */
+import {type CSSResultGroup, type TemplateResult, css, html} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
-import { html, css, type CSSResultGroup, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { SfEditorInput } from './sf-editor-input.js';
+import {SfEditorInput} from './sf-editor-input.js';
 
 @customElement('sf-editor-color-picker')
 export class SfEditorColorPicker extends SfEditorInput {
-
   static override styles: CSSResultGroup = [
     SfEditorInput.styles,
     css`

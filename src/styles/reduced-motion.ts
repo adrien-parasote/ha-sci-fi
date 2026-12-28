@@ -3,7 +3,7 @@
  * The sheet is for a shadow root that animates by CSS; one whose element rests off its place
  * without its animation gives that place itself. What a script starts asks the function.
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const reducedMotionStyles = css`
   @media (prefers-reduced-motion: reduce) {

@@ -9,18 +9,19 @@
  *   const toast = this.shadowRoot.querySelector('sf-toast');
  *   toast.addMessage('Message text', false); // false = success, true = error
  */
-
-import { LitElement, html, css, render, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import {LitElement, type TemplateResult, css, html, render} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
 import './sf-icon/sf-icon.js';
-import { reducedMotionStyles } from '../styles/reduced-motion.js';
+
+import {reducedMotionStyles} from '../styles/reduced-motion.js';
 
 const FADE_MS = 1000;
 
 @customElement('sf-toast')
 export class SfToast extends LitElement {
-  static override styles = [css`
+  static override styles = [
+    css`
     :host {
       --toast-green: #47d864;
       --toast-red: #ff623d;
@@ -84,7 +85,9 @@ export class SfToast extends LitElement {
     .toast-close sf-icon {
       --icon-color: rgba(255,255,255,0.6);
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
   override render(): TemplateResult {
     return html`<div id="toast"></div>`;
@@ -115,8 +118,7 @@ export class SfToast extends LitElement {
 
     toastEl.classList.add('toast', error ? 'error' : 'success');
     // The fade ends as the toast is removed: faded out, it would still catch the clicks.
-    toastEl.style.animation =
-      `slideInRight ease .3s, fadeOut linear ${FADE_MS}ms ${autoDelay - FADE_MS}ms forwards`;
+    toastEl.style.animation = `slideInRight ease .3s, fadeOut linear ${FADE_MS}ms ${autoDelay - FADE_MS}ms forwards`;
 
     render(
       html`

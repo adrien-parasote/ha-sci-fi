@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 /** What the weather card repaints, and what its chart decodes. */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+
 import '../../../src/cards/weather/sci-fi-weather.js';
-import { makeMockEntity, makeMockHass } from '../../fixtures/mock-hass.js';
+
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 const charts: any[] = [];
 vi.mock('chart.js', () => {
@@ -10,16 +12,36 @@ vi.mock('chart.js', () => {
   return {
     Chart: class {
       static register() {}
-      data: any; options: any; update = vi.fn(); destroy = vi.fn();
-      constructor(readonly canvas: any, config: any) { this.data = config.data; this.options = config.options; charts.push(this); }
+      data: any;
+      options: any;
+      update = vi.fn();
+      destroy = vi.fn();
+      constructor(
+        readonly canvas: any,
+        config: any
+      ) {
+        this.data = config.data;
+        this.options = config.options;
+        charts.push(this);
+      }
     },
-    LineController: Part, BarController: Part, LineElement: Part, BarElement: Part, PointElement: Part,
-    LinearScale: Part, CategoryScale: Part, Filler: Part, Tooltip: Part,
+    LineController: Part,
+    BarController: Part,
+    LineElement: Part,
+    BarElement: Part,
+    PointElement: Part,
+    LinearScale: Part,
+    CategoryScale: Part,
+    Filler: Part,
+    Tooltip: Part,
   };
 });
 
 let el: any;
-const settle = async () => { await vi.advanceTimersByTimeAsync(0); await el.updateComplete; };
+const settle = async () => {
+  await vi.advanceTimersByTimeAsync(0);
+  await el.updateComplete;
+};
 
 describe('weather card', () => {
   beforeEach(async () => {
@@ -27,8 +49,18 @@ describe('weather card', () => {
     vi.setSystemTime(new Date(2026, 11, 27, 14, 32, 5));
     charts.length = 0;
     el = document.createElement('sci-fi-weather');
-    el.setConfig({ type: 'custom:sci-fi-weather', weather_entity: 'weather.home' });
-    el.hass = makeMockHass({ states: { 'weather.home': makeMockEntity({ entity_id: 'weather.home', state: 'sunny' }) } });
+    el.setConfig({
+      type: 'custom:sci-fi-weather',
+      weather_entity: 'weather.home',
+    });
+    el.hass = makeMockHass({
+      states: {
+        'weather.home': makeMockEntity({
+          entity_id: 'weather.home',
+          state: 'sunny',
+        }),
+      },
+    });
     document.body.appendChild(el);
     await settle();
   });
@@ -62,27 +94,42 @@ describe('weather card', () => {
   });
 
   const withState = (entity_id: string, state: string) => {
-    el.hass = { ...el.hass, states: { ...el.hass.states, [entity_id]: makeMockEntity({ entity_id, state }) } };
+    el.hass = {
+      ...el.hass,
+      states: {
+        ...el.hass.states,
+        [entity_id]: makeMockEntity({entity_id, state}),
+      },
+    };
   };
 
-  it.each(['before', 'after'])('draws no chart for an update given just %s its removal', async (when) => {
-    if (when === 'before') withState('weather.home', 'rainy');
-    el.remove();
-    if (when === 'after') withState('weather.home', 'rainy');
-    await settle();
-    expect(charts).toHaveLength(1);
-    expect(charts[0].destroy).toHaveBeenCalledTimes(1);
-  });
-
-  it.each(['cloud_cover', 'daily_precipitation', 'rain_chance', 'freeze_chance', 'snow_chance'])(
-    'shows a new %s at once', async (suffix) => {
-      withState(`sensor.home_${suffix}`, '73');
-      await el.updateComplete;
-      const values = [...el.shadowRoot.querySelectorAll('.sensor .label:last-child')].map(v => v.textContent);
-      expect(values).toHaveLength(5);
-      expect(values.filter(v => v === '73')).toHaveLength(1);
+  it.each(['before', 'after'])(
+    'draws no chart for an update given just %s its removal',
+    async (when) => {
+      if (when === 'before') withState('weather.home', 'rainy');
+      el.remove();
+      if (when === 'after') withState('weather.home', 'rainy');
+      await settle();
+      expect(charts).toHaveLength(1);
+      expect(charts[0].destroy).toHaveBeenCalledTimes(1);
     }
   );
+
+  it.each([
+    'cloud_cover',
+    'daily_precipitation',
+    'rain_chance',
+    'freeze_chance',
+    'snow_chance',
+  ])('shows a new %s at once', async (suffix) => {
+    withState(`sensor.home_${suffix}`, '73');
+    await el.updateComplete;
+    const values = [
+      ...el.shadowRoot.querySelectorAll('.sensor .label:last-child'),
+    ].map((v) => v.textContent);
+    expect(values).toHaveLength(5);
+    expect(values.filter((v) => v === '73')).toHaveLength(1);
+  });
 
   it('does not animate its chart', () => {
     expect(charts[0].options.animation).toBe(false);
@@ -95,19 +142,32 @@ describe('weather card', () => {
     const chartWith = (weather: string[]) => {
       const plugin = el._getChartPlugins();
       const chart: any = {
-        ctx: { save: vi.fn(), restore: vi.fn(), drawImage: vi.fn() },
-        data: { datasets: [{ weather }] },
-        chartArea: { top: 30 },
-        getDatasetMeta: () => ({ data: weather.map((_, i) => ({ x: i * 100 })) }),
+        ctx: {save: vi.fn(), restore: vi.fn(), drawImage: vi.fn()},
+        data: {datasets: [{weather}]},
+        chartArea: {top: 30},
+        getDatasetMeta: () => ({data: weather.map((_, i) => ({x: i * 100}))}),
         draw: vi.fn(() => plugin.afterDatasetsDraw(chart)),
       };
       return chart;
     };
-    const decode = async (outcome: 'onload' | 'onerror') => { images.forEach(i => i[outcome]()); await settle(); };
+    const decode = async (outcome: 'onload' | 'onerror') => {
+      images.forEach((i) => i[outcome]());
+      await settle();
+    };
 
     beforeEach(() => {
       images = [];
-      vi.stubGlobal('Image', class { onload = null; onerror = null; src = ''; constructor() { images.push(this); } });
+      vi.stubGlobal(
+        'Image',
+        class {
+          onload = null;
+          onerror = null;
+          src = '';
+          constructor() {
+            images.push(this);
+          }
+        }
+      );
     });
 
     it('decodes each icon once, whatever the frames, the hours and the charts', async () => {
@@ -121,7 +181,9 @@ describe('weather card', () => {
       chart.ctx.drawImage.mockClear();
       chart.draw();
       expect(chart.ctx.drawImage.mock.calls).toEqual([
-        [images[0], -10, 5, 20, 20], [images[1], 90, 5, 20, 20], [images[0], 190, 5, 20, 20],
+        [images[0], -10, 5, 20, 20],
+        [images[1], 90, 5, 20, 20],
+        [images[0], 190, 5, 20, 20],
       ]);
       const other = chartWith(['rainy-day']);
       other.draw();
@@ -166,7 +228,9 @@ describe('weather card', () => {
       const chart = chartWith(Array(10).fill('windy-day'));
       chart.draw();
       await decode('onload');
-      expect(chart.ctx.drawImage.mock.calls.map((c: number[]) => c[1])).toEqual([-10, 190, 390, 590, 790]);
+      expect(chart.ctx.drawImage.mock.calls.map((c: number[]) => c[1])).toEqual(
+        [-10, 190, 390, 590, 790]
+      );
     });
   });
 });

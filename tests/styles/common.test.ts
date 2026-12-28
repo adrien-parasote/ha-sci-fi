@@ -1,5 +1,6 @@
-import { expect, describe, it, beforeEach } from 'vitest';
-import { sciFiCommonStyles } from '../../src/styles/common.js';
+import {beforeEach, describe, expect, it} from 'vitest';
+
+import {sciFiCommonStyles} from '../../src/styles/common.js';
 
 describe('common styles', () => {
   it('exports css tagged template literals', () => {

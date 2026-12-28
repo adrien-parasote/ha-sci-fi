@@ -28,11 +28,17 @@
  * Restent quelques cas de présence, pour les affirmations que l'extraction ne
  * sait pas porter (« la spec DOIT mentionner X »). Ils sont marqués comme tels.
  */
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { resolve, dirname, isAbsolute } from 'node:path';
-import { collidingNumbers, collisionReport, isTitledSpec, specNumbers } from '../fixtures/spec-numbers';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {dirname, isAbsolute, resolve} from 'node:path';
+import {describe, expect, it} from 'vitest';
+
+import {
+  collidingNumbers,
+  collisionReport,
+  isTitledSpec,
+  specNumbers,
+} from '../fixtures/spec-numbers';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -70,25 +76,31 @@ function sourceWithoutComments(): string {
     .map((f) =>
       read(f)
         .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/(?<!:)\/\/[^\n]*/g, ''),
+        .replace(/(?<!:)\/\/[^\n]*/g, '')
     )
     .join('\n');
 }
 
-type Id = { kind: string; name: string };
+type Id = {kind: string; name: string};
 
 /** Tout identifiant qu'une spec nomme entre accents graves. */
 function identifiers(text: string): Id[] {
   const out = new Map<string, Id>();
-  const add = (kind: string, name: string) => out.set(`${kind}:${name}`, { kind, name });
+  const add = (kind: string, name: string) =>
+    out.set(`${kind}:${name}`, {kind, name});
 
-  for (const m of text.matchAll(/`(\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*)`/g)) {
+  for (const m of text.matchAll(
+    /`(\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*)`/g
+  )) {
     // `.a.b` est un composé : chaque segment est un nom à lui seul.
     for (const part of m[1]!.replace(/^\./, '').split('.')) add('classe', part);
   }
-  for (const m of text.matchAll(/`(_[a-zA-Z][a-zA-Z0-9]*)\(?\)?`/g)) add('méthode', m[1]!);
-  for (const m of text.matchAll(/`(sf-[a-z][a-z0-9-]*)`/g)) add('composant', m[1]!);
-  for (const m of text.matchAll(/`([a-z][a-zA-Z0-9]*Styles(?:Part\d+)?)`/g)) add('feuille', m[1]!);
+  for (const m of text.matchAll(/`(_[a-zA-Z][a-zA-Z0-9]*)\(?\)?`/g))
+    add('méthode', m[1]!);
+  for (const m of text.matchAll(/`(sf-[a-z][a-z0-9-]*)`/g))
+    add('composant', m[1]!);
+  for (const m of text.matchAll(/`([a-z][a-zA-Z0-9]*Styles(?:Part\d+)?)`/g))
+    add('feuille', m[1]!);
 
   return [...out.values()];
 }
@@ -116,8 +128,11 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
   it('chaque spec couverte a sa section dans la liste de retraits', () => {
     const parSpec = retiredBySpec();
     // Témoin : le fichier a bien été lu comme un tableau, pas comme du texte.
-    expect([...parSpec.values()].reduce((n, m) => n + m.size, 0)).toBeGreaterThan(10);
-    for (const s of SPECS) expect(parSpec.has(s), `${s} n’a pas de section`).toBe(true);
+    expect(
+      [...parSpec.values()].reduce((n, m) => n + m.size, 0)
+    ).toBeGreaterThan(10);
+    for (const s of SPECS)
+      expect(parSpec.has(s), `${s} n’a pas de section`).toBe(true);
   });
 
   it('aucun identifiant nommé n’est absent de src/ sans exemption déclarée', () => {
@@ -151,7 +166,8 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
     const perimees: string[] = [];
     for (const [spec, retires] of retiredBySpec()) {
       for (const name of retires.keys()) {
-        if (blob.includes(name)) perimees.push(`${spec}: ${name} existe à nouveau`);
+        if (blob.includes(name))
+          perimees.push(`${spec}: ${name} existe à nouveau`);
       }
     }
     expect(perimees).toEqual([]);
@@ -161,7 +177,8 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
     const maigres: string[] = [];
     for (const [spec, retires] of retiredBySpec()) {
       for (const [name, raison] of retires) {
-        if (raison.replace(/[`*]/g, '').trim().length < 30) maigres.push(`${spec}: ${name}`);
+        if (raison.replace(/[`*]/g, '').trim().length < 30)
+          maigres.push(`${spec}: ${name}`);
       }
     }
     expect(maigres).toEqual([]);
@@ -186,7 +203,8 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
      * (« la feuille déclare `.sensors-grid` ») passerait encore. Le mode d'une
      * phrase n'est pas mesurable au regex, et je n'ai pas de sonde pour ça.
      */
-    const imperatif = /\bMUST\b|\bSHALL\b|\bDOIT\b|\bDOIVENT\b|\bdoit\b|\bdoivent\b/;
+    const imperatif =
+      /\bMUST\b|\bSHALL\b|\bDOIT\b|\bDOIVENT\b|\bdoit\b|\bdoivent\b/;
     const fautives: string[] = [];
     for (const [spec, retires] of retiredBySpec()) {
       if (!SPECS.includes(spec)) continue;
@@ -200,7 +218,8 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
         const ligne = brute.replace(/~~[\s\S]*?~~/g, '');
         if (!imperatif.test(ligne)) continue;
         for (const id of identifiers(ligne)) {
-          if (retires.has(id.name)) fautives.push(`${spec}: « ${ligne.trim().slice(0, 90)} »`);
+          if (retires.has(id.name))
+            fautives.push(`${spec}: « ${ligne.trim().slice(0, 90)} »`);
         }
       }
     }
@@ -238,21 +257,33 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
     const src = read('src/cards/stove/sci-fi-stove.ts');
     const spec = read('docs/specs/cards/stove.md');
 
-    const zones = [...src.matchAll(/private (_render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g)]
-      .map((m) => ({ methode: m[1]!, classe: m[2]! }));
+    const zones = [
+      ...src.matchAll(
+        /private (_render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g
+      ),
+    ].map((m) => ({methode: m[1]!, classe: m[2]!}));
     // Témoin dérivé : le module porte bien plusieurs zones.
     expect(zones.length).toBeGreaterThan(2);
 
     const faux: string[] = [];
-    for (const { methode, classe } of zones) {
+    for (const {methode, classe} of zones) {
       // La ligne de l'arbre qui nomme cette méthode doit nommer SA classe.
-      const ligne = spec.split('\n').find((l) => l.includes(methode) && l.includes('├──') || (l.includes(methode) && l.includes('└──')));
+      const ligne = spec
+        .split('\n')
+        .find(
+          (l) =>
+            (l.includes(methode) && l.includes('├──')) ||
+            (l.includes(methode) && l.includes('└──'))
+        );
       if (ligne === undefined) {
         faux.push(`${methode} n’apparaît dans aucune ligne de l’arbre`);
         continue;
       }
       const attendue = classe.split(' ').pop()!;
-      if (!ligne.includes(attendue)) faux.push(`${methode} documenté sur « ${ligne.trim()} », rend .${attendue}`);
+      if (!ligne.includes(attendue))
+        faux.push(
+          `${methode} documenté sur « ${ligne.trim()} », rend .${attendue}`
+        );
     }
     expect(faux).toEqual([]);
   });
@@ -260,9 +291,11 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
   it('l’arbre nomme les six lignes de `.temperatures` dans l’ordre rendu', () => {
     const src = read('src/cards/stove/sci-fi-stove.ts');
     const zone = src.slice(src.indexOf('<div class="temperatures">'));
-    const appels = [...zone.slice(0, zone.indexOf('</div>')).matchAll(/this\.(_render\w+)\(/g)].map(
-      (m) => m[1]!,
-    );
+    const appels = [
+      ...zone
+        .slice(0, zone.indexOf('</div>'))
+        .matchAll(/this\.(_render\w+)\(/g),
+    ].map((m) => m[1]!);
     // stove-diagnostics: .diagnostics joins the five lines (FR-6).
     expect(appels.length).toBe(6);
 
@@ -285,7 +318,7 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
 
 describe('Présence — ce que l’extraction ne sait pas porter', () => {
   it('le numéro des specs ne collisionne avec aucune autre', () => {
-    const files = titledSpecFiles().map((f) => ({ path: f, text: read(f) }));
+    const files = titledSpecFiles().map((f) => ({path: f, text: read(f)}));
     // Témoin : la sonde a bien lu des numéros sur l'ENSEMBLE des specs.
     expect(specNumbers(files).size).toBeGreaterThan(8);
     expect(collisionReport(collidingNumbers(files))).toEqual([]);
@@ -293,9 +326,13 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
 
   it('chaque sélecteur gelé par stove.md est lu par le test cité — tous les noms de la ligne', () => {
     // The power-level, fan-speed, diagnostics, wear and pellet-cost selectors are read by their own lots' test files.
-    const test = read('tests/cards/stove/sci-fi-stove.test.ts') + read('tests/cards/stove/sci-fi-stove-power-level.test.ts')
-      + read('tests/cards/stove/sci-fi-stove-fan-speed.test.ts') + read('tests/cards/stove/sci-fi-stove-diagnostics.test.ts')
-      + read('tests/cards/stove/sci-fi-stove-wear-counters.test.ts') + read('tests/cards/stove/sci-fi-stove-pellet-cost.test.ts');
+    const test =
+      read('tests/cards/stove/sci-fi-stove.test.ts') +
+      read('tests/cards/stove/sci-fi-stove-power-level.test.ts') +
+      read('tests/cards/stove/sci-fi-stove-fan-speed.test.ts') +
+      read('tests/cards/stove/sci-fi-stove-diagnostics.test.ts') +
+      read('tests/cards/stove/sci-fi-stove-wear-counters.test.ts') +
+      read('tests/cards/stove/sci-fi-stove-pellet-cost.test.ts');
     const lines = read('docs/specs/cards/stove.md').split('\n');
     const i = lines.findIndex((l) => /^##\s+Test Selectors/.test(l));
     const j = lines.findIndex((l, k) => k > i && /^##\s/.test(l));
@@ -305,7 +342,9 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
     // la première rédaction ne lisait que le premier, ce qui laissait les cinq
     // classes de couleur et deux composants sur trois hors de vue.
     const rows = section.filter((l) => /^\|\s*`/.test(l));
-    const noms = rows.flatMap((l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]!));
+    const noms = rows.flatMap((l) =>
+      [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]!)
+    );
     expect(rows.length).toBeGreaterThan(2);
     expect(noms.length).toBeGreaterThan(rows.length);
 
@@ -323,7 +362,9 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
 
     const casses: string[] = [];
     for (const s of SPECS) {
-      const cibles = [...read(s).matchAll(/\]\((\.{1,2}\/[^)#]+)(#[^)]*)?\)/g)].map((m) => m[1]!);
+      const cibles = [
+        ...read(s).matchAll(/\]\((\.{1,2}\/[^)#]+)(#[^)]*)?\)/g),
+      ].map((m) => m[1]!);
       expect(cibles.length).toBeGreaterThan(3);
       for (const c of cibles) {
         const abs = resolve(dirname(resolve(ROOT, s)), c);
@@ -338,7 +379,11 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
     const src = read('src/cards/stove/sci-fi-stove.ts');
     const services = [
       ...new Set(
-        [...src.matchAll(/_callService\(\s*(?:'(\w+)'|DOMAIN\.(\w+)),\s*'(\w+)'/g)].map((m) => `${m[1] ?? m[2]!.toLowerCase()}.${m[3]}`),
+        [
+          ...src.matchAll(
+            /_callService\(\s*(?:'(\w+)'|DOMAIN\.(\w+)),\s*'(\w+)'/g
+          ),
+        ].map((m) => `${m[1] ?? m[2]!.toLowerCase()}.${m[3]}`)
       ),
     ];
     expect(services.length).toBeGreaterThan(2);
@@ -347,7 +392,9 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
   });
 
   it('les deux cas d’icône personnalisée du bridge lisent `sf-icon`, et la spec les suit', () => {
-    const alertes = read('tests/cards/bridge/sections/sf-bridge-alerts.test.ts');
+    const alertes = read(
+      'tests/cards/bridge/sections/sf-bridge-alerts.test.ts'
+    );
     const acces = read('tests/cards/bridge/sections/sf-bridge-access.test.ts');
     expect(alertes).toContain('TC-BRIDGE-U-17:');
     expect(acces).toContain('TC-BRIDGE-U-18:');
@@ -364,12 +411,16 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
 
   it('l’anti-patron de couleur de stove.md n’interdit pas ce qu’ADR-018 légalise', () => {
     const adr = read('docs/adr/ADR-018_palette-fixed-identity.md');
-    expect(adr).toMatch(/illustrations and domain palettes[^|]*\|[^|]*bespoke literals/);
+    expect(adr).toMatch(
+      /illustrations and domain palettes[^|]*\|[^|]*bespoke literals/
+    );
     expect(adr).toContain('No theme-chained token replaces a hardcoded colour');
 
     const litteraux = read('src/cards/stove/styles.ts')
       .split('\n')
-      .filter((l) => /#[0-9a-fA-F]{3,6}|rgba?\(/.test(l) && !l.includes('var(--'));
+      .filter(
+        (l) => /#[0-9a-fA-F]{3,6}|rgba?\(/.test(l) && !l.includes('var(--')
+      );
     expect(litteraux.length).toBeGreaterThan(5);
 
     const ligne = read('docs/specs/cards/stove.md')
@@ -385,7 +436,9 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
     // Mesure : aucune branche de carte ne lit ces deux états.
     const branches = src
       .split('\n')
-      .filter((l) => /'unavailable'|=== 'unknown'/.test(l) && !/^\s*\w+:\s*'/.test(l));
+      .filter(
+        (l) => /'unavailable'|=== 'unknown'/.test(l) && !/^\s*\w+:\s*'/.test(l)
+      );
     expect(branches).toEqual([]);
 
     const lignes = read('docs/specs/cards/stove.md')
@@ -393,7 +446,9 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
       .filter((l) => l.includes('Offline') || /unavailable/.test(l));
     expect(lignes.length).toBeGreaterThan(0);
     // Chacune doit porter la marque de non-livraison plutôt qu'un impératif.
-    const promesses = lignes.filter((l) => /\bMUST\b|\bDOIT\b/.test(l) && !l.includes('⬜'));
+    const promesses = lignes.filter(
+      (l) => /\bMUST\b|\bDOIT\b/.test(l) && !l.includes('⬜')
+    );
     expect(promesses).toEqual([]);
   });
 });

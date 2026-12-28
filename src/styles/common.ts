@@ -2,9 +2,9 @@
  * Shared CSS design tokens for all sci-fi cards.
  * Uses CSS custom properties for theming compatibility with HA frontend.
  */
+import {css} from 'lit';
 
-import { css } from 'lit';
-import { reducedMotionStyles } from './reduced-motion.js';
+import {reducedMotionStyles} from './reduced-motion.js';
 
 export const sciFiCommonStyles = css`
   :host {

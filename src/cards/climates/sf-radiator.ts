@@ -1,14 +1,17 @@
-import { msg, updateWhenLocaleChanges } from '@lit/localize';
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
+import {msg, updateWhenLocaleChanges} from '@lit/localize';
+import {LitElement, type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../styles/common.js';
+
 import '../../components/sf-wheel.js';
 import '../../components/buttons/sf-button-card-select.js';
-import { RADIATOR_SVG } from './radiator-svg.js';
-import { DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS } from './config.js';
-import { ownValue } from '../../components/sf-icon/icon-names.js';
-import { temperatureChoices } from './temperature-wheel.js';
-import type { ClimateEntity } from '../../types/ha.js';
+
+import {ownValue} from '../../components/sf-icon/icon-names.js';
+import type {ClimateEntity} from '../../types/ha.js';
+import {DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS} from './config.js';
+import {RADIATOR_SVG} from './radiator-svg.js';
+import {temperatureChoices} from './temperature-wheel.js';
 
 /** What `change-hvac-mode` and `change-preset-mode` carry: the radiator and the mode picked for it. */
 export interface ModeChange {
@@ -23,17 +26,28 @@ export interface TemperatureChange {
 }
 
 /** What a list or the wheel of the radiator offers, and what picking it changes. */
-type RadiatorChoice = { readonly id: string; readonly text: string; readonly color?: string; readonly icon?: string } & (
-  | { readonly action: 'mode' | 'preset' }
-  | { readonly action: 'temperature'; readonly value: number }
-  | { readonly action?: undefined }
+type RadiatorChoice = {
+  readonly id: string;
+  readonly text: string;
+  readonly color?: string;
+  readonly icon?: string;
+} & (
+  | {readonly action: 'mode' | 'preset'}
+  | {readonly action: 'temperature'; readonly value: number}
+  | {readonly action?: undefined}
 );
 
 /** The icons and the colours of a card configuration, by state and by mode. */
 type ConfiguredStyles = Readonly<Record<string, string>>;
 interface RadiatorStyles {
-  readonly mode?: { readonly colors?: ConfiguredStyles; readonly icons?: ConfiguredStyles };
-  readonly state?: { readonly colors?: ConfiguredStyles; readonly icons?: ConfiguredStyles };
+  readonly mode?: {
+    readonly colors?: ConfiguredStyles;
+    readonly icons?: ConfiguredStyles;
+  };
+  readonly state?: {
+    readonly colors?: ConfiguredStyles;
+    readonly icons?: ConfiguredStyles;
+  };
 }
 
 const STATE_CLIMATE_HEAT = 'heat';
@@ -92,7 +106,8 @@ function lookupModeStyle(
     ? PRESET_STYLE_KEYS[mode]
     : undefined;
   for (const key of aliases ?? [mode]) {
-    if (Object.prototype.hasOwnProperty.call(map, key) && map[key]) return map[key];
+    if (Object.prototype.hasOwnProperty.call(map, key) && map[key])
+      return map[key];
   }
   return undefined;
 }
@@ -103,7 +118,8 @@ function stateStyle(
   defaults: ConfiguredStyles,
   state: string
 ): string {
-  const own = (key: string) => ownValue(configured ?? {}, key) || ownValue(defaults, key);
+  const own = (key: string) =>
+    ownValue(configured ?? {}, key) || ownValue(defaults, key);
   return own(state) || own(STATE_CLIMATE_OFF)!;
 }
 
@@ -243,19 +259,19 @@ export class SciFiRadiator extends LitElement {
     `,
   ];
 
-  @property({ type: Object })
+  @property({type: Object})
   climateEntity = {} as ClimateEntity;
 
-  @property({ type: Object })
+  @property({type: Object})
   cardStyles: RadiatorStyles = {
-    mode: { colors: {}, icons: {} },
-    state: { colors: {}, icons: {} },
+    mode: {colors: {}, icons: {}},
+    state: {colors: {}, icons: {}},
   };
 
-  @property({ type: String })
+  @property({type: String})
   unit = '°C';
 
-  @property({ type: Array, attribute: 'excluded-modes' })
+  @property({type: Array, attribute: 'excluded-modes'})
   excludedModes = [
     HASS_CLIMATE_PRESET_MODE_NONE,
     HASS_CLIMATE_PRESET_MODE_EXTERNAL,
@@ -263,7 +279,7 @@ export class SciFiRadiator extends LitElement {
     HASS_CLIMATE_PRESET_MODE_AUTO,
   ];
 
-  @property({ type: Array, attribute: 'excluded-hvac' })
+  @property({type: Array, attribute: 'excluded-hvac'})
   excludeHvac = [STATE_CLIMATE_OFF];
 
   protected override render(): TemplateResult | typeof nothing {
@@ -295,8 +311,12 @@ export class SciFiRadiator extends LitElement {
           .items=${this.__getTemperatureItems(choices)}
           selected-id="${String(Number(this.climateEntity.attributes.temperature))}"
           @wheel-change="${this.__select}"
-          ?disabled=${choices.length === 0 ||
-          [STATE_CLIMATE_AUTO, STATE_CLIMATE_OFF].includes(this.climateEntity.state)}
+          ?disabled=${
+            choices.length === 0 ||
+            [STATE_CLIMATE_AUTO, STATE_CLIMATE_OFF].includes(
+              this.climateEntity.state
+            )
+          }
           in-line
           no-wrap
         ></sf-wheel>
@@ -307,9 +327,10 @@ export class SciFiRadiator extends LitElement {
 
   private __getCurrentTemperature(): TemplateResult | typeof nothing {
     if (!this.climateEntity.attributes.current_temperature) return nothing;
-    const currTemp = this.climateEntity.attributes.current_temperature.toFixed(1);
+    const currTemp =
+      this.climateEntity.attributes.current_temperature.toFixed(1);
     const parts = currTemp.split('.');
-    
+
     return html` <div class="temperature">
       <div class="temperature-label">
         <div class="display">
@@ -355,19 +376,33 @@ export class SciFiRadiator extends LitElement {
    * and colour — not a generic placeholder.
    */
   private __modeIcon(mode: string): string {
-    return lookupModeStyle(this.cardStyles?.mode?.icons, mode) ?? this.__stateIcon(STATE_CLIMATE_OFF);
+    return (
+      lookupModeStyle(this.cardStyles?.mode?.icons, mode) ??
+      this.__stateIcon(STATE_CLIMATE_OFF)
+    );
   }
 
   private __modeColor(mode: string): string {
-    return lookupModeStyle(this.cardStyles?.mode?.colors, mode) ?? this.__stateColor(STATE_CLIMATE_OFF);
+    return (
+      lookupModeStyle(this.cardStyles?.mode?.colors, mode) ??
+      this.__stateColor(STATE_CLIMATE_OFF)
+    );
   }
 
   private __stateIcon(state: string): string {
-    return stateStyle(this.cardStyles?.state?.icons, DEFAULT_STATE_ICONS, state);
+    return stateStyle(
+      this.cardStyles?.state?.icons,
+      DEFAULT_STATE_ICONS,
+      state
+    );
   }
 
   private __stateColor(state: string): string {
-    return stateStyle(this.cardStyles?.state?.colors, DEFAULT_STATE_COLORS, state);
+    return stateStyle(
+      this.cardStyles?.state?.colors,
+      DEFAULT_STATE_COLORS,
+      state
+    );
   }
 
   private __displayRight(): TemplateResult {
@@ -377,7 +412,7 @@ export class SciFiRadiator extends LitElement {
     const hvac_color = this.__stateColor(hvacMode) + ';';
     const preset_icon = this.__modeIcon(presetMode);
     const hvac_icon = this.__stateIcon(hvacMode);
-    
+
     return html`
       <sf-button-card-select
         position="bottom"
@@ -452,7 +487,7 @@ export class SciFiRadiator extends LitElement {
   }
 
   private __getTemperatureItems(choices: readonly number[]): RadiatorChoice[] {
-    if (choices.length === 0) return [{ id: 'none', text: '--' }];
+    if (choices.length === 0) return [{id: 'none', text: '--'}];
     return choices.map((value) => ({
       id: String(value),
       action: 'temperature',

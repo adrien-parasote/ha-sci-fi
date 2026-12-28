@@ -1,17 +1,20 @@
- 
 // @vitest-environment happy-dom
 // TC-BTG-U-16 (guard, no new test): after this lot only the two tv rows that need the built bundle or the workbench keep their no-test marker in
 // docs/specs/cards/tv.md; the guards tests/specs/ids-cas-uniques.test.ts and blueprint-traceability.test.ts enforce it.
-import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/tv/sci-fi-tv.js';
-import { SciFiTVCard } from '../../../src/cards/tv/sci-fi-tv.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import {SciFiTVCard} from '../../../src/cards/tv/sci-fi-tv.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 if (!customElements.get('sf-toast')) {
-  customElements.define('sf-toast', class extends HTMLElement {
-    addMessage() {}
-  });
+  customElements.define(
+    'sf-toast',
+    class extends HTMLElement {
+      addMessage() {}
+    }
+  );
 }
 
 describe('sci-fi-tv', () => {
@@ -42,7 +45,7 @@ describe('sci-fi-tv', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
     expect(() => {
       el.setConfig({
-        type: 'custom:sci-fi-tv'
+        type: 'custom:sci-fi-tv',
       } as any);
     }).to.throw('Missing entity configuration parameter.');
   });
@@ -53,29 +56,37 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      remote_entity: 'remote.bravia_4k_vh22'
+      remote_entity: 'remote.bravia_4k_vh22',
     });
 
     const callServiceMock = vi.fn().mockResolvedValue({} as any);
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' }),
-        'remote.bravia_4k_vh22': makeMockEntity({ entity_id: 'remote.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+        'remote.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'remote.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
     // Trigger D-pad Up click
-    const upBtn = el.shadowRoot!.querySelector('[data-key="up"]') as HTMLElement;
+    const upBtn = el.shadowRoot!.querySelector(
+      '[data-key="up"]'
+    ) as HTMLElement;
     expect(upBtn).to.exist;
     upBtn.click();
 
     expect(callServiceMock).toHaveBeenCalledWith('remote', 'send_command', {
       entity_id: 'remote.bravia_4k_vh22',
-      command: 'Up'
+      command: 'Up',
     });
   });
 
@@ -89,15 +100,18 @@ describe('sci-fi-tv', () => {
       custom_actions: {
         home: {
           action: 'call-service',
-          service: 'script.warp_speed_home'
-        }
-      }
+          service: 'script.warp_speed_home',
+        },
+      },
     });
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -106,14 +120,18 @@ describe('sci-fi-tv', () => {
     const actionSpy = vi.fn();
     el.addEventListener('hass-action', actionSpy);
 
-    const homeBtn = el.shadowRoot!.querySelector('[data-key="home"]') as HTMLElement;
+    const homeBtn = el.shadowRoot!.querySelector(
+      '[data-key="home"]'
+    ) as HTMLElement;
     expect(homeBtn).to.exist;
     homeBtn.click();
 
     expect(actionSpy).toHaveBeenCalledOnce();
     const event = actionSpy.mock.calls[0]![0] as CustomEvent;
     expect(event.detail.action).toBe('tap');
-    expect(event.detail.config.tap_action.service).toBe('script.warp_speed_home');
+    expect(event.detail.config.tap_action.service).toBe(
+      'script.warp_speed_home'
+    );
   });
 
   // TC-TV-U-704: Hex grid renders all configured source names
@@ -122,13 +140,17 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: ['HDMI 1', 'Netflix', 'YouTube']
+      sources: ['HDMI 1', 'Netflix', 'YouTube'],
     });
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on', attributes: { source: 'Netflix' } })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+          attributes: {source: 'Netflix'},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -147,7 +169,7 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      remote_entity: 'remote.bravia_4k_vh22'
+      remote_entity: 'remote.bravia_4k_vh22',
     });
     const entities = (el as any).getRelevantEntities();
     expect(entities).to.include('media_player.bravia_4k_vh22');
@@ -164,8 +186,11 @@ describe('sci-fi-tv', () => {
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -187,8 +212,11 @@ describe('sci-fi-tv', () => {
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'off' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'off',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -214,16 +242,18 @@ describe('sci-fi-tv', () => {
           state: 'on',
           attributes: {
             app_name: 'Netflix',
-            friendly_name: 'Bravia 4K TV'
-          }
-        })
-      }
+            friendly_name: 'Bravia 4K TV',
+          },
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const playingSegment = el.shadowRoot!.querySelector('.segment-right .segment-value');
+    const playingSegment = el.shadowRoot!.querySelector(
+      '.segment-right .segment-value'
+    );
     expect(playingSegment).to.exist;
     expect(playingSegment!.textContent).to.equal('Netflix');
 
@@ -247,16 +277,18 @@ describe('sci-fi-tv', () => {
           state: 'on',
           attributes: {
             app_id: 'com.netflix.ninja',
-            friendly_name: 'Bravia 4K TV'
-          }
-        })
-      }
+            friendly_name: 'Bravia 4K TV',
+          },
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const playingSegment = el.shadowRoot!.querySelector('.segment-right .segment-value');
+    const playingSegment = el.shadowRoot!.querySelector(
+      '.segment-right .segment-value'
+    );
     expect(playingSegment).to.exist;
     expect(playingSegment!.textContent).to.equal('com.netflix.ninja');
 
@@ -270,7 +302,7 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.sony_kd_55x75wl',
-      app_entity: 'media_player.television'
+      app_entity: 'media_player.television',
     });
 
     el.hass = makeMockHass({
@@ -280,23 +312,25 @@ describe('sci-fi-tv', () => {
           state: 'on',
           attributes: {
             source: 'HDMI 1',
-            media_title: 'Smart TV'
-          }
+            media_title: 'Smart TV',
+          },
         }),
         'media_player.television': makeMockEntity({
           entity_id: 'media_player.television',
           state: 'playing',
           attributes: {
-            app_name: 'Netflix'
-          }
-        })
-      }
+            app_name: 'Netflix',
+          },
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const playingSegment = el.shadowRoot!.querySelector('.segment-right .segment-value');
+    const playingSegment = el.shadowRoot!.querySelector(
+      '.segment-right .segment-value'
+    );
     expect(playingSegment).to.exist;
     expect(playingSegment!.textContent).to.equal('Netflix');
   });
@@ -308,7 +342,7 @@ describe('sci-fi-tv', () => {
       type: 'custom:sci-fi-tv',
       entity: 'media_player.sony_kd_55x75wl',
       app_entity: 'media_player.television',
-      sources: ['Netflix', 'HDMI 1']
+      sources: ['Netflix', 'HDMI 1'],
     });
 
     el.hass = makeMockHass({
@@ -316,14 +350,14 @@ describe('sci-fi-tv', () => {
         'media_player.sony_kd_55x75wl': makeMockEntity({
           entity_id: 'media_player.sony_kd_55x75wl',
           state: 'on',
-          attributes: { source: 'HDMI 1' }
+          attributes: {source: 'HDMI 1'},
         }),
         'media_player.television': makeMockEntity({
           entity_id: 'media_player.television',
           state: 'playing',
-          attributes: { app_name: 'Netflix' }
-        })
-      }
+          attributes: {app_name: 'Netflix'},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -331,11 +365,11 @@ describe('sci-fi-tv', () => {
 
     const sourceHexas = el.shadowRoot!.querySelectorAll('.source-hexa');
     expect(sourceHexas.length).to.equal(2);
-    
+
     // Netflix should be active (prioritized)
     expect(sourceHexas[0]!.textContent).to.include('Netflix');
     expect(sourceHexas[0]!.getAttribute('data-active')).to.equal('true');
-    
+
     // HDMI 1 should NOT be active, even though sourceLabel matches
     expect(sourceHexas[1]!.textContent).to.include('HDMI 1');
     expect(sourceHexas[1]!.getAttribute('data-active')).to.equal('false');
@@ -352,8 +386,11 @@ describe('sci-fi-tv', () => {
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'unavailable' }),
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'unavailable',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -374,7 +411,14 @@ describe('sci-fi-tv', () => {
     });
 
     // partial absence: the generic banner only shows when ALL configured entities are absent
-    el.hass = makeMockHass({ states: { 'media_player.present_vol': makeMockEntity({ entity_id: 'media_player.present_vol', state: 'on' }) } });
+    el.hass = makeMockHass({
+      states: {
+        'media_player.present_vol': makeMockEntity({
+          entity_id: 'media_player.present_vol',
+          state: 'on',
+        }),
+      },
+    });
 
     document.body.appendChild(el);
     await el.updateComplete;
@@ -396,18 +440,25 @@ describe('sci-fi-tv', () => {
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const powerBtn = el.shadowRoot!.querySelector('.header-power') as HTMLElement;
+    const powerBtn = el.shadowRoot!.querySelector(
+      '.header-power'
+    ) as HTMLElement;
     expect(powerBtn).to.exist;
     powerBtn.click();
 
-    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'turn_off', { entity_id: 'media_player.bravia_4k_vh22' });
+    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'turn_off', {
+      entity_id: 'media_player.bravia_4k_vh22',
+    });
   });
 
   // ── TC-TV-U-723: _togglePower turn_on when off ─────────────────────────────────
@@ -423,50 +474,97 @@ describe('sci-fi-tv', () => {
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'off' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'off',
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const powerBtn = el.shadowRoot!.querySelector('.header-power') as HTMLElement;
+    const powerBtn = el.shadowRoot!.querySelector(
+      '.header-power'
+    ) as HTMLElement;
     expect(powerBtn).to.exist;
     powerBtn.click();
 
-    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'turn_on', { entity_id: 'media_player.bravia_4k_vh22' });
+    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'turn_on', {
+      entity_id: 'media_player.bravia_4k_vh22',
+    });
   });
 
   // ── TC-TV-U-724: _getPlayingStatus covers all branches ─────────────────────────
 
   it('TC-TV-U-724: _getPlayingStatus returns a truthy string when unavailable', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
-    const result = (el as any)._getPlayingStatus(true, false, undefined, undefined, undefined, undefined);
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
+    const result = (el as any)._getPlayingStatus(
+      true,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      undefined
+    );
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
   });
 
   it('TC-TV-U-740: _getPlayingStatus returns a standby string when off', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
-    const result = (el as any)._getPlayingStatus(false, true, undefined, undefined, undefined, undefined);
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
+    const result = (el as any)._getPlayingStatus(
+      false,
+      true,
+      undefined,
+      undefined,
+      undefined,
+      undefined
+    );
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
   });
 
   it('TC-TV-U-741: _getPlayingStatus returns idle string when no metadata', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
-    const result = (el as any)._getPlayingStatus(false, false, undefined, undefined, undefined, undefined);
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
+    const result = (el as any)._getPlayingStatus(
+      false,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      undefined
+    );
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
   });
 
   it('TC-TV-U-742: _getPlayingStatus returns sourceLabel when mediaTitle and appName are absent', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
-    const result = (el as any)._getPlayingStatus(false, false, undefined, undefined, 'HDMI 2', undefined);
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
+    const result = (el as any)._getPlayingStatus(
+      false,
+      false,
+      undefined,
+      undefined,
+      'HDMI 2',
+      undefined
+    );
     expect(result).to.equal('HDMI 2');
   });
 
@@ -474,7 +572,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-725: _getTransmissionStatus returns a truthy string when unavailable', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     const result = (el as any)._getTransmissionStatus(true, false);
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
@@ -482,7 +583,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-743: _getTransmissionStatus returns a truthy string when on', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     const result = (el as any)._getTransmissionStatus(false, false);
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
@@ -490,7 +594,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-744: _getTransmissionStatus returns a truthy string when off', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     const result = (el as any)._getTransmissionStatus(false, true);
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
@@ -500,7 +607,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-726: _getPowerButtonTitle returns a truthy string when on', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     const result = (el as any)._getPowerButtonTitle(true);
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
@@ -508,7 +618,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-745: _getPowerButtonTitle returns a truthy string when off', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     const result = (el as any)._getPowerButtonTitle(false);
     expect(result).toBeTruthy();
     expect(typeof result).toBe('string');
@@ -522,14 +635,17 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: ['Netflix']
+      sources: ['Netflix'],
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'off' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'off',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -551,14 +667,17 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: ['HDMI 1']
+      sources: ['HDMI 1'],
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -568,10 +687,14 @@ describe('sci-fi-tv', () => {
     expect(hexa).to.exist;
     hexa.click();
 
-    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'select_source', {
-      entity_id: 'media_player.bravia_4k_vh22',
-      source: 'HDMI 1'
-    });
+    expect(callServiceMock).toHaveBeenCalledWith(
+      'media_player',
+      'select_source',
+      {
+        entity_id: 'media_player.bravia_4k_vh22',
+        source: 'HDMI 1',
+      }
+    );
   });
 
   // ── TC-TV-U-729: _selectSource string → uses volume_entity when set ────────────
@@ -583,15 +706,22 @@ describe('sci-fi-tv', () => {
       type: 'custom:sci-fi-tv',
       entity: 'media_player.sony',
       volume_entity: 'media_player.sony_vol',
-      sources: ['Netflix']
+      sources: ['Netflix'],
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.sony': makeMockEntity({ entity_id: 'media_player.sony', state: 'on' }),
-        'media_player.sony_vol': makeMockEntity({ entity_id: 'media_player.sony_vol', state: 'on', attributes: { volume_level: 0.5 } })
-      }
+        'media_player.sony': makeMockEntity({
+          entity_id: 'media_player.sony',
+          state: 'on',
+        }),
+        'media_player.sony_vol': makeMockEntity({
+          entity_id: 'media_player.sony_vol',
+          state: 'on',
+          attributes: {volume_level: 0.5},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -600,10 +730,14 @@ describe('sci-fi-tv', () => {
     const hexa = el.shadowRoot!.querySelector('.source-hexa') as HTMLElement;
     hexa.click();
 
-    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'select_source', {
-      entity_id: 'media_player.sony_vol',
-      source: 'Netflix'
-    });
+    expect(callServiceMock).toHaveBeenCalledWith(
+      'media_player',
+      'select_source',
+      {
+        entity_id: 'media_player.sony_vol',
+        source: 'Netflix',
+      }
+    );
   });
 
   // ── TC-TV-U-730: _selectSource object call-service path ────────────────────────
@@ -614,19 +748,24 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: [{
-        name: 'Netflix',
-        action: 'call-service',
-        service: 'media_player.play_media',
-        data: { media_content_id: 'netflix://home', media_content_type: 'app' }
-      }]
+      sources: [
+        {
+          name: 'Netflix',
+          action: 'call-service',
+          service: 'media_player.play_media',
+          data: {media_content_id: 'netflix://home', media_content_type: 'app'},
+        },
+      ],
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -637,7 +776,7 @@ describe('sci-fi-tv', () => {
 
     expect(callServiceMock).toHaveBeenCalledWith('media_player', 'play_media', {
       media_content_id: 'netflix://home',
-      media_content_type: 'app'
+      media_content_type: 'app',
     });
   });
 
@@ -649,19 +788,24 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: [{
-        name: 'Netflix',
-        action: 'perform-action',
-        perform_action: 'script.start_netflix',
-        service_data: { room: 'living' }
-      }]
+      sources: [
+        {
+          name: 'Netflix',
+          action: 'perform-action',
+          perform_action: 'script.start_netflix',
+          service_data: {room: 'living'},
+        },
+      ],
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -670,7 +814,9 @@ describe('sci-fi-tv', () => {
     const hexa = el.shadowRoot!.querySelector('.source-hexa') as HTMLElement;
     hexa.click();
 
-    expect(callServiceMock).toHaveBeenCalledWith('script', 'start_netflix', { room: 'living' });
+    expect(callServiceMock).toHaveBeenCalledWith('script', 'start_netflix', {
+      room: 'living',
+    });
   });
 
   // ── TC-TV-U-732: _selectSource object with navigate action ─────────────────────
@@ -680,17 +826,22 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      sources: [{
-        name: 'Dashboard',
-        action: 'navigate',
-        navigation_path: '/lovelace/0'
-      }]
+      sources: [
+        {
+          name: 'Dashboard',
+          action: 'navigate',
+          navigation_path: '/lovelace/0',
+        },
+      ],
     });
 
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -709,7 +860,10 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-733: disconnectedCallback resets drag state', () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     // Simulate drag state
     (el as any)._isDragging = true;
     (el as any)._activePointerId = 42;
@@ -722,16 +876,22 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-734: _onPointerDown does nothing when TV state is off', async () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'off' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'off',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    (el as any)._onPointerDown(new PointerEvent('pointerdown', { pointerId: 1 }));
+    (el as any)._onPointerDown(new PointerEvent('pointerdown', {pointerId: 1}));
     expect((el as any)._isDragging).to.be.false;
   });
 
@@ -739,11 +899,17 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-735: _onPointerMove does nothing when pointerId does not match', async () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -751,7 +917,9 @@ describe('sci-fi-tv', () => {
     (el as any)._isDragging = true;
     (el as any)._activePointerId = 1;
     const initialVolume = (el as any)._localVolume;
-    (el as any)._onPointerMove(new PointerEvent('pointermove', { pointerId: 99 }));
+    (el as any)._onPointerMove(
+      new PointerEvent('pointermove', {pointerId: 99})
+    );
     // No change expected
     expect((el as any)._localVolume).to.equal(initialVolume);
   });
@@ -760,11 +928,17 @@ describe('sci-fi-tv', () => {
 
   it('TC-TV-U-736: _onPointerUp resets drag state when pointerId matches', async () => {
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
     el.hass = makeMockHass({
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -772,7 +946,7 @@ describe('sci-fi-tv', () => {
     (el as any)._isDragging = true;
     (el as any)._activePointerId = 5;
     (el as any)._localVolume = 0.7;
-    (el as any)._onPointerUp(new PointerEvent('pointerup', { pointerId: 5 }));
+    (el as any)._onPointerUp(new PointerEvent('pointerup', {pointerId: 5}));
 
     expect((el as any)._isDragging).to.be.false;
     expect((el as any)._activePointerId).to.be.null;
@@ -786,7 +960,7 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.sony',
-      volume_entity: 'media_player.sony_vol'
+      volume_entity: 'media_player.sony_vol',
     });
     const ids = (el as any).getRelevantEntities();
     expect(ids).to.include('media_player.sony');
@@ -800,14 +974,22 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.sony',
-      volume_entity: 'media_player.sony_vol'
+      volume_entity: 'media_player.sony_vol',
     });
 
     el.hass = makeMockHass({
       states: {
-        'media_player.sony': makeMockEntity({ entity_id: 'media_player.sony', state: 'on', attributes: { volume_level: 0.1 } }),
-        'media_player.sony_vol': makeMockEntity({ entity_id: 'media_player.sony_vol', state: 'on', attributes: { volume_level: 0.75 } })
-      }
+        'media_player.sony': makeMockEntity({
+          entity_id: 'media_player.sony',
+          state: 'on',
+          attributes: {volume_level: 0.1},
+        }),
+        'media_player.sony_vol': makeMockEntity({
+          entity_id: 'media_player.sony_vol',
+          state: 'on',
+          attributes: {volume_level: 0.75},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -825,15 +1007,21 @@ describe('sci-fi-tv', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-tv',
       entity: 'media_player.bravia_4k_vh22',
-      remote_entity: 'remote.bravia'
+      remote_entity: 'remote.bravia',
     });
 
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({ entity_id: 'media_player.bravia_4k_vh22', state: 'on' }),
-        'remote.bravia': makeMockEntity({ entity_id: 'remote.bravia', state: 'on' })
-      }
+        'media_player.bravia_4k_vh22': makeMockEntity({
+          entity_id: 'media_player.bravia_4k_vh22',
+          state: 'on',
+        }),
+        'remote.bravia': makeMockEntity({
+          entity_id: 'remote.bravia',
+          state: 'on',
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -846,10 +1034,14 @@ describe('sci-fi-tv', () => {
     // The mute button is a volume control, not a D-pad key: it goes to
     // media_player.volume_mute (the service docs/cards/tv.md itself shows) and
     // never to remote.send_command, where its command string would be undefined.
-    expect(callServiceMock).toHaveBeenCalledWith('media_player', 'volume_mute', {
-      entity_id: 'media_player.bravia_4k_vh22',
-      is_volume_muted: true,
-    });
+    expect(callServiceMock).toHaveBeenCalledWith(
+      'media_player',
+      'volume_mute',
+      {
+        entity_id: 'media_player.bravia_4k_vh22',
+        is_volume_muted: true,
+      }
+    );
   });
 
   // ── Dial drag: real pointer events on .dial-svg (TC-BTG-U-01.., IT-BTG-I-01/02) ──
@@ -859,41 +1051,79 @@ describe('sci-fi-tv', () => {
 
   describe('dial drag (pointer events)', () => {
     const TV = 'media_player.bravia_4k_vh22';
-    type Box = { left: number; top: number; width: number; height: number };
-    const BOX: Box = { left: 0, top: 0, width: 200, height: 200 };
+    type Box = {left: number; top: number; width: number; height: number};
+    const BOX: Box = {left: 0, top: 0, width: 200, height: 200};
 
-    const hassFor = (callService: ReturnType<typeof vi.fn>, state = 'on', extra: Record<string, unknown> = {}) =>
+    const hassFor = (
+      callService: ReturnType<typeof vi.fn>,
+      state = 'on',
+      extra: Record<string, unknown> = {}
+    ) =>
       makeMockHass({
         callService,
-        states: { [TV]: makeMockEntity({ entity_id: TV, state, attributes: { volume_level: 0.2 } }), ...extra },
+        states: {
+          [TV]: makeMockEntity({
+            entity_id: TV,
+            state,
+            attributes: {volume_level: 0.2},
+          }),
+          ...extra,
+        },
       } as any);
 
-    const mountDial = async (config: Record<string, unknown> = {}, state = 'on') => {
+    const mountDial = async (
+      config: Record<string, unknown> = {},
+      state = 'on'
+    ) => {
       const callService = vi.fn().mockResolvedValue({} as any);
       const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-      (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: TV, ...config });
+      (el as any).setConfig({type: 'custom:sci-fi-tv', entity: TV, ...config});
       el.hass = hassFor(callService, state);
       document.body.appendChild(el);
       await el.updateComplete;
       const svg = el.shadowRoot!.querySelector('.dial-svg') as SVGSVGElement;
       expect(svg).to.exist;
-      let box: Box = { ...BOX };
+      let box: Box = {...BOX};
       svg.getBoundingClientRect = () =>
-        ({ ...box, right: box.left + box.width, bottom: box.top + box.height, x: box.left, y: box.top }) as DOMRect;
-      if (typeof (svg as any).setPointerCapture !== 'function') (svg as any).setPointerCapture = () => {};
-      if (typeof (svg as any).releasePointerCapture !== 'function') (svg as any).releasePointerCapture = () => {};
-      return { el, svg, callService, setBox: (b: Box) => { box = b; } };
+        ({
+          ...box,
+          right: box.left + box.width,
+          bottom: box.top + box.height,
+          x: box.left,
+          y: box.top,
+        }) as DOMRect;
+      if (typeof (svg as any).setPointerCapture !== 'function')
+        (svg as any).setPointerCapture = () => {};
+      if (typeof (svg as any).releasePointerCapture !== 'function')
+        (svg as any).releasePointerCapture = () => {};
+      return {
+        el,
+        svg,
+        callService,
+        setBox: (b: Box) => {
+          box = b;
+        },
+      };
     };
 
     // Pointer at SVG units (x, y) of the 200x200 viewBox, mapped into the current box.
-    const fire = (svg: SVGSVGElement, type: string, x: number, y: number, box: Box = BOX, pointerId = 1) =>
-      svg.dispatchEvent(new PointerEvent(type, {
-        pointerId,
-        bubbles: true,
-        cancelable: true,
-        clientX: box.left + (x / 200) * box.width,
-        clientY: box.top + (y / 200) * box.height,
-      }));
+    const fire = (
+      svg: SVGSVGElement,
+      type: string,
+      x: number,
+      y: number,
+      box: Box = BOX,
+      pointerId = 1
+    ) =>
+      svg.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId,
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + (x / 200) * box.width,
+          clientY: box.top + (y / 200) * box.height,
+        })
+      );
 
     // Point at angle theta (degrees, atan2 convention, y down) on a circle of radius 80 around (100,100).
     const polar = (thetaDeg: number): [number, number] => {
@@ -903,7 +1133,7 @@ describe('sci-fi-tv', () => {
 
     // Volume resolved by a fresh drag start at the given SVG point.
     const volumeAt = async (x: number, y: number, box: Box = BOX) => {
-      const { svg, callService, setBox } = await mountDial();
+      const {svg, callService, setBox} = await mountDial();
       setBox(box);
       fire(svg, 'pointerdown', x, y, box);
       expect(callService).toHaveBeenCalledTimes(1);
@@ -932,7 +1162,7 @@ describe('sci-fi-tv', () => {
 
     // Mutant: drop bbox.left / bbox.top; scale 200 -> 100; bbox.left used for y
     it('TC-BTG-U-02: DOM to SVG conversion is the same on a square, an offset and a rescaled box (TC-TV-U-707)', async () => {
-      const offset: Box = { left: 50, top: 20, width: 400, height: 400 };
+      const offset: Box = {left: 50, top: 20, width: 400, height: 400};
       for (const theta of [-90, 0, 20, 160, -150]) {
         const [x, y] = polar(theta);
         const base = await volumeAt(x, y, BOX);
@@ -947,11 +1177,11 @@ describe('sci-fi-tv', () => {
 
     // Mutant: remove the zero-size guard of _handleDrag
     it('TC-BTG-U-20: a collapsed dial box (zero width or height) makes no call and shows no NaN', async () => {
-      const { el, svg, callService, setBox } = await mountDial();
+      const {el, svg, callService, setBox} = await mountDial();
       for (const b of [
-        { ...BOX, width: 0 },
-        { ...BOX, height: 0 },
-        { ...BOX, width: 0, height: 0 },
+        {...BOX, width: 0},
+        {...BOX, height: 0},
+        {...BOX, width: 0, height: 0},
       ]) {
         setBox(b);
         fire(svg, 'pointerdown', 100, 20, BOX, 1);
@@ -959,17 +1189,19 @@ describe('sci-fi-tv', () => {
         fire(svg, 'pointerup', 100, 20, BOX, 1);
         await el.updateComplete;
         expect(callService).not.toHaveBeenCalled();
-        expect(el.shadowRoot!.querySelector('.dial-value')!.textContent).not.to.match(/NaN|Infinity/);
+        expect(
+          el.shadowRoot!.querySelector('.dial-value')!.textContent
+        ).not.to.match(/NaN|Infinity/);
       }
       // Normal box restored: the drag works, so the guard (not a dead drag) caused the zeros.
-      setBox({ ...BOX });
+      setBox({...BOX});
       fire(svg, 'pointerdown', 100, 20, BOX, 1);
       expect(callService).toHaveBeenCalledTimes(1);
     });
 
     // Mutant: drop the move-time liveness guard of _onPointerMove
     it('TC-BTG-U-21: a pointermove after the TV went off, unavailable or vanished makes no volume call', async () => {
-      const { el, svg, callService } = await mountDial();
+      const {el, svg, callService} = await mountDial();
       fire(svg, 'pointerdown', ...polar(-90), BOX, 1);
       expect(callService).toHaveBeenCalledTimes(1);
       await el.updateComplete;
@@ -987,12 +1219,15 @@ describe('sci-fi-tv', () => {
         await el.updateComplete;
         expect(callService, state).toHaveBeenCalledTimes(1);
         expect((el as any)._localVolume, state).to.equal(localBefore);
-        expect(el.shadowRoot!.querySelector('.dial-value')!.textContent, state).to.equal(shown);
+        expect(
+          el.shadowRoot!.querySelector('.dial-value')!.textContent,
+          state
+        ).to.equal(shown);
       }
 
       // Entity removed: only asserted if .dial-svg is still rendered; with the
       // config-error banner no pointer event is possible (case n/a).
-      el.hass = makeMockHass({ callService, states: {} } as any);
+      el.hass = makeMockHass({callService, states: {}} as any);
       await el.updateComplete;
       const still = el.shadowRoot!.querySelector('.dial-svg');
       if (still) {
@@ -1003,8 +1238,14 @@ describe('sci-fi-tv', () => {
 
     // Mutant: remove the radial guard (bead ha-sci-fi-9zpl) — the readout taps resolve to 1 / 1 / 0 again
     it('test_O4_radial_guard_ignores_readout_and_outside_taps (TC-BTG-U-22)', async () => {
-      for (const [x, y] of [[100, 152], [110, 152], [90, 152], [100, 100], [0, 0]] as const) {
-        const { svg, callService } = await mountDial();
+      for (const [x, y] of [
+        [100, 152],
+        [110, 152],
+        [90, 152],
+        [100, 100],
+        [0, 0],
+      ] as const) {
+        const {svg, callService} = await mountDial();
         fire(svg, 'pointerdown', x, y);
         expect(callService, `(${x},${y})`).not.toHaveBeenCalled();
         document.body.replaceChildren();
@@ -1016,22 +1257,30 @@ describe('sci-fi-tv', () => {
     it('IT-BTG-I-01: dragging to 60 % calls media_player.volume_set on volume_entity ?? entity; nothing when the TV is off (IT-TV-I-703)', async () => {
       const sixty: [number, number] = [134.05, 33.17];
 
-      const withVol = await mountDial({ volume_entity: 'media_player.sony_vol' });
+      const withVol = await mountDial({volume_entity: 'media_player.sony_vol'});
       fire(withVol.svg, 'pointerdown', ...sixty);
       expect(withVol.callService).toHaveBeenCalledTimes(1);
-      expect(withVol.callService).toHaveBeenCalledWith('media_player', 'volume_set', {
-        entity_id: 'media_player.sony_vol',
-        volume_level: 0.6,
-      });
+      expect(withVol.callService).toHaveBeenCalledWith(
+        'media_player',
+        'volume_set',
+        {
+          entity_id: 'media_player.sony_vol',
+          volume_level: 0.6,
+        }
+      );
       document.body.replaceChildren();
 
       const plain = await mountDial();
       fire(plain.svg, 'pointerdown', ...sixty);
       expect(plain.callService).toHaveBeenCalledTimes(1);
-      expect(plain.callService).toHaveBeenCalledWith('media_player', 'volume_set', {
-        entity_id: TV,
-        volume_level: 0.6,
-      });
+      expect(plain.callService).toHaveBeenCalledWith(
+        'media_player',
+        'volume_set',
+        {
+          entity_id: TV,
+          volume_level: 0.6,
+        }
+      );
       document.body.replaceChildren();
 
       for (const state of ['off', 'unavailable']) {
@@ -1044,7 +1293,7 @@ describe('sci-fi-tv', () => {
 
     // Mutant: window 80 -> 40 (2nd call at T+40), 80 -> 0 (11 calls), throttle removed
     it('IT-BTG-I-02: a burst of pointermove inside one 80 ms window yields exact call counts (IT-TV-I-704)', async () => {
-      const { svg, callService } = await mountDial();
+      const {svg, callService} = await mountDial();
       const T = 1_000_000;
       const nowSpy = vi.spyOn(Date, 'now');
       try {
@@ -1059,10 +1308,14 @@ describe('sci-fi-tv', () => {
         nowSpy.mockReturnValue(T + 80);
         fire(svg, 'pointermove', ...polar(0));
         expect(callService).toHaveBeenCalledTimes(2);
-        expect(callService).toHaveBeenLastCalledWith('media_player', 'volume_set', {
-          entity_id: TV,
-          volume_level: 0.83,
-        });
+        expect(callService).toHaveBeenLastCalledWith(
+          'media_player',
+          'volume_set',
+          {
+            entity_id: TV,
+            volume_level: 0.83,
+          }
+        );
       } finally {
         nowSpy.mockRestore();
       }
@@ -1072,49 +1325,61 @@ describe('sci-fi-tv', () => {
   describe('volume at the end of a drag', () => {
     const TV = 'media_player.tv';
     const tvIn = (state: string) =>
-      makeMockEntity({ entity_id: TV, state, attributes: { volume_level: 0.2 } });
+      makeMockEntity({entity_id: TV, state, attributes: {volume_level: 0.2}});
 
     /** A dial 200 px wide, a clock that stands still, and what the card sends. */
     async function dial() {
       vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
       const callService = vi.fn().mockResolvedValue({});
       const el = document.createElement('sci-fi-tv') as any;
-      el.setConfig({ type: 'custom:sci-fi-tv', entity: TV });
-      el.hass = makeMockHass({ callService, states: { [TV]: tvIn('on') } });
+      el.setConfig({type: 'custom:sci-fi-tv', entity: TV});
+      el.hass = makeMockHass({callService, states: {[TV]: tvIn('on')}});
       document.body.appendChild(el);
       await el.updateComplete;
       const svg = el.shadowRoot.querySelector('.dial-svg');
-      svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
+      svg.getBoundingClientRect = () =>
+        ({left: 0, top: 0, width: 200, height: 200}) as DOMRect;
       svg.setPointerCapture = () => {};
       svg.releasePointerCapture = () => {};
       const pointer = (type: string, clientX: number, clientY: number) =>
-        svg.dispatchEvent(new PointerEvent(type, { pointerId: 1, bubbles: true, clientX, clientY }));
-      const sent = () => callService.mock.calls.map((call) => call[2].volume_level);
-      return { el, pointer, sent, callService };
+        svg.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: 1,
+            bubbles: true,
+            clientX,
+            clientY,
+          })
+        );
+      const sent = () =>
+        callService.mock.calls.map((call) => call[2].volume_level);
+      return {el, pointer, sent, callService};
     }
 
-    it.each(['pointerup', 'pointercancel'])('sends on %s the volume the throttle kept back, once', async (end) => {
-      const { pointer, sent } = await dial();
-      pointer('pointerdown', 100, 20);
-      pointer('pointermove', 180, 100);
-      expect(sent()).toEqual([0.5]);
+    it.each(['pointerup', 'pointercancel'])(
+      'sends on %s the volume the throttle kept back, once',
+      async (end) => {
+        const {pointer, sent} = await dial();
+        pointer('pointerdown', 100, 20);
+        pointer('pointermove', 180, 100);
+        expect(sent()).toEqual([0.5]);
 
-      pointer(end, 180, 100);
-      expect(sent()).toEqual([0.5, 0.83]);
+        pointer(end, 180, 100);
+        expect(sent()).toEqual([0.5, 0.83]);
 
-      pointer(end, 180, 100);
-      expect(sent()).toEqual([0.5, 0.83]);
-    });
+        pointer(end, 180, 100);
+        expect(sent()).toEqual([0.5, 0.83]);
+      }
+    );
 
     it('sends nothing more when the last volume already left', async () => {
-      const { pointer, sent } = await dial();
+      const {pointer, sent} = await dial();
       pointer('pointerdown', 100, 20);
       pointer('pointerup', 100, 20);
       expect(sent()).toEqual([0.5]);
     });
 
     it('sends nothing at the end of a tap that set no volume', async () => {
-      const { pointer, sent } = await dial();
+      const {pointer, sent} = await dial();
       pointer('pointerdown', 100, 20);
       pointer('pointerup', 100, 20);
       pointer('pointerdown', 100, 100);
@@ -1123,7 +1388,7 @@ describe('sci-fi-tv', () => {
     });
 
     it('forgets the volume of a drag the card left the page in', async () => {
-      const { el, pointer, sent } = await dial();
+      const {el, pointer, sent} = await dial();
       pointer('pointerdown', 100, 20);
       pointer('pointermove', 180, 100);
       el.remove();
@@ -1135,7 +1400,7 @@ describe('sci-fi-tv', () => {
     });
 
     it('sends the same volume again for a second gesture', async () => {
-      const { pointer, sent } = await dial();
+      const {pointer, sent} = await dial();
       for (let i = 0; i < 2; i++) {
         pointer('pointerdown', 100, 20);
         pointer('pointerup', 100, 20);
@@ -1144,89 +1409,159 @@ describe('sci-fi-tv', () => {
     });
 
     it('sends nothing at the release once the TV is gone', async () => {
-      const { el, pointer, sent, callService } = await dial();
+      const {el, pointer, sent, callService} = await dial();
       pointer('pointerdown', 100, 20);
       pointer('pointermove', 180, 100);
-      el.hass = makeMockHass({ callService, states: {} });
+      el.hass = makeMockHass({callService, states: {}});
       pointer('pointerup', 180, 100);
       expect(sent()).toEqual([0.5]);
     });
 
-    it.each(['off', 'unavailable'])('sends nothing at the release once the TV is %s', async (state) => {
-      const { el, pointer, sent, callService } = await dial();
-      pointer('pointerdown', 100, 20);
-      pointer('pointermove', 180, 100);
-      el.hass = makeMockHass({ callService, states: { [TV]: tvIn(state) } });
-      await el.updateComplete;
-      pointer('pointerup', 180, 100);
-      expect(sent()).toEqual([0.5]);
-    });
+    it.each(['off', 'unavailable'])(
+      'sends nothing at the release once the TV is %s',
+      async (state) => {
+        const {el, pointer, sent, callService} = await dial();
+        pointer('pointerdown', 100, 20);
+        pointer('pointermove', 180, 100);
+        el.hass = makeMockHass({callService, states: {[TV]: tvIn(state)}});
+        await el.updateComplete;
+        pointer('pointerup', 180, 100);
+        expect(sent()).toEqual([0.5]);
+      }
+    );
   });
 
   it('draws the marker of the volume dial', async () => {
     const el = document.createElement('sci-fi-tv') as any;
-    el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv' });
+    el.setConfig({type: 'custom:sci-fi-tv', entity: 'media_player.tv'});
     el.hass = makeMockHass({
-      states: { 'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes: { volume_level: 0.5 } }) },
+      states: {
+        'media_player.tv': makeMockEntity({
+          entity_id: 'media_player.tv',
+          state: 'on',
+          attributes: {volume_level: 0.5},
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
     // An element of the HTML namespace is in the tree, and never painted.
-    expect(el.shadowRoot.querySelector('.dial-satellite').namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(el.shadowRoot.querySelector('.dial-satellite').namespaceURI).toBe(
+      'http://www.w3.org/2000/svg'
+    );
   });
 
   describe('sources and metadata written by hand or by an integration', () => {
-    async function mount(sources: unknown, attributes: Record<string, unknown> = {}) {
+    async function mount(
+      sources: unknown,
+      attributes: Record<string, unknown> = {}
+    ) {
       const el = document.createElement('sci-fi-tv') as any;
-      el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv', sources });
+      el.setConfig({
+        type: 'custom:sci-fi-tv',
+        entity: 'media_player.tv',
+        sources,
+      });
       const callService = vi.fn().mockResolvedValue({});
       el.hass = makeMockHass({
         callService,
-        states: { 'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes }) },
+        states: {
+          'media_player.tv': makeMockEntity({
+            entity_id: 'media_player.tv',
+            state: 'on',
+            attributes,
+          }),
+        },
       });
       document.body.appendChild(el);
       await el.updateComplete;
-      const hexagons = [...el.shadowRoot.querySelectorAll('.source-hexa')] as HTMLElement[];
-      return { el, callService, hexagons, names: hexagons.map((h) => h.textContent!.trim()) };
+      const hexagons = [
+        ...el.shadowRoot.querySelectorAll('.source-hexa'),
+      ] as HTMLElement[];
+      return {
+        el,
+        callService,
+        hexagons,
+        names: hexagons.map((h) => h.textContent!.trim()),
+      };
     }
     const active = (hexagons: HTMLElement[]) =>
-      hexagons.map((h) => h.classList.contains('active') || h.dataset['active'] === 'true');
+      hexagons.map(
+        (h) => h.classList.contains('active') || h.dataset['active'] === 'true'
+      );
 
     it('renders a source without a name, and one whose media id is a number', async () => {
-      const { names, hexagons } = await mount(
-        [{ action: 'call-service' }, { name: 'Radio', data: { media_content_id: 42 } }],
-        { app_id: 42 },
+      const {names, hexagons} = await mount(
+        [
+          {action: 'call-service'},
+          {name: 'Radio', data: {media_content_id: 42}},
+        ],
+        {app_id: 42}
       );
       expect(names).toEqual(['Source 1', 'Radio']);
       expect(active(hexagons)).toEqual([false, true]);
     });
 
     it('renders numeric metadata, and matches a source named by a number', async () => {
-      const { el, names, hexagons, callService } = await mount([1984, 'HDMI 1'], { media_title: 1984 });
+      const {el, names, hexagons, callService} = await mount([1984, 'HDMI 1'], {
+        media_title: 1984,
+      });
       expect(names).toEqual(['1984', 'HDMI 1']);
       expect(active(hexagons)).toEqual([true, false]);
       expect(el.shadowRoot.textContent).toContain('1984');
       hexagons[0]!.click();
-      expect(callService).toHaveBeenCalledWith('media_player', 'select_source', { entity_id: 'media_player.tv', source: '1984' });
+      expect(callService).toHaveBeenCalledWith(
+        'media_player',
+        'select_source',
+        {entity_id: 'media_player.tv', source: '1984'}
+      );
     });
 
-    it.each(['source', 'media_title', 'app_name', 'app_id'])('reads a numeric %s from the TV when the app and volume entities have none', async (attribute) => {
-      const el = document.createElement('sci-fi-tv') as any;
-      el.setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.tv', app_entity: 'media_player.cast', volume_entity: 'media_player.amp', sources: ['1984'] });
-      el.hass = makeMockHass({
-        states: {
-          'media_player.tv': makeMockEntity({ entity_id: 'media_player.tv', state: 'on', attributes: { [attribute]: 1984 } }),
-          'media_player.amp': makeMockEntity({ entity_id: 'media_player.amp', state: 'on', attributes: {} }),
-          'media_player.cast': makeMockEntity({ entity_id: 'media_player.cast', state: 'idle', attributes: {} }),
-        },
-      });
-      document.body.appendChild(el);
-      await el.updateComplete;
-      expect(active([...el.shadowRoot.querySelectorAll('.source-hexa')] as HTMLElement[])).toEqual([true]);
-    });
+    it.each(['source', 'media_title', 'app_name', 'app_id'])(
+      'reads a numeric %s from the TV when the app and volume entities have none',
+      async (attribute) => {
+        const el = document.createElement('sci-fi-tv') as any;
+        el.setConfig({
+          type: 'custom:sci-fi-tv',
+          entity: 'media_player.tv',
+          app_entity: 'media_player.cast',
+          volume_entity: 'media_player.amp',
+          sources: ['1984'],
+        });
+        el.hass = makeMockHass({
+          states: {
+            'media_player.tv': makeMockEntity({
+              entity_id: 'media_player.tv',
+              state: 'on',
+              attributes: {[attribute]: 1984},
+            }),
+            'media_player.amp': makeMockEntity({
+              entity_id: 'media_player.amp',
+              state: 'on',
+              attributes: {},
+            }),
+            'media_player.cast': makeMockEntity({
+              entity_id: 'media_player.cast',
+              state: 'idle',
+              attributes: {},
+            }),
+          },
+        });
+        document.body.appendChild(el);
+        await el.updateComplete;
+        expect(
+          active([
+            ...el.shadowRoot.querySelectorAll('.source-hexa'),
+          ] as HTMLElement[])
+        ).toEqual([true]);
+      }
+    );
 
-    it.each([['no list', 'HDMI 1'], ['empty entries only', [null, undefined, '']]])('shows no panel for %s', async (_, sources) => {
-      const { el, hexagons } = await mount(sources, { app_name: 'x' });
+    it.each([
+      ['no list', 'HDMI 1'],
+      ['empty entries only', [null, undefined, '']],
+    ])('shows no panel for %s', async (_, sources) => {
+      const {el, hexagons} = await mount(sources, {app_name: 'x'});
       expect(hexagons).toEqual([]);
       expect(el.shadowRoot.querySelector('.dial-svg')).not.toBeNull();
     });
@@ -1237,16 +1572,20 @@ describe('sci-fi-tv', () => {
   it('TC-BTG-U-33: a hostile media title renders as text, never as markup', async () => {
     const hostile = '<img src=x onerror=alert(1)>';
     const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-tv', entity: 'media_player.bravia_4k_vh22' });
-    const mk = (title: string) => makeMockHass({
-      states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({
-          entity_id: 'media_player.bravia_4k_vh22',
-          state: 'on',
-          attributes: { media_title: title, friendly_name: hostile },
-        }),
-      },
-    } as any);
+    (el as any).setConfig({
+      type: 'custom:sci-fi-tv',
+      entity: 'media_player.bravia_4k_vh22',
+    });
+    const mk = (title: string) =>
+      makeMockHass({
+        states: {
+          'media_player.bravia_4k_vh22': makeMockEntity({
+            entity_id: 'media_player.bravia_4k_vh22',
+            state: 'on',
+            attributes: {media_title: title, friendly_name: hostile},
+          }),
+        },
+      } as any);
     document.body.appendChild(el);
 
     // Benign marker first: the field does reach the DOM.
@@ -1279,23 +1618,26 @@ describe('sci-fi-tv', () => {
             entity_id: 'media_player.bravia_4k_vh22',
             state: 'on',
           }),
-          'remote.bravia': makeMockEntity({ entity_id: 'remote.bravia', state: 'on' }),
+          'remote.bravia': makeMockEntity({
+            entity_id: 'remote.bravia',
+            state: 'on',
+          }),
           ...extraStates,
         },
       });
       el.addEventListener('hass-action', fireMock);
       document.body.appendChild(el);
       await el.updateComplete;
-      return { el, callServiceMock, fireMock };
+      return {el, callServiceMock, fireMock};
     };
 
     // The editor writes `enter`; the card renders the button as `confirm`.
     // Both spellings reach real dashboards, so both must fire the action.
     it('fires the custom action bound to enter on the confirm button', async () => {
-      const { el, callServiceMock } = await mount({
+      const {el, callServiceMock} = await mount({
         remote_entity: 'remote.bravia',
         custom_actions: {
-          enter: { action: 'call-service', service: 'script.my_confirm' },
+          enter: {action: 'call-service', service: 'script.my_confirm'},
         },
       });
 
@@ -1311,7 +1653,9 @@ describe('sci-fi-tv', () => {
     });
 
     it('still sends the Confirm remote command when nothing is bound', async () => {
-      const { el, callServiceMock } = await mount({ remote_entity: 'remote.bravia' });
+      const {el, callServiceMock} = await mount({
+        remote_entity: 'remote.bravia',
+      });
 
       (el.shadowRoot!.querySelector('.btn-confirm') as HTMLElement).click();
 
@@ -1322,9 +1666,9 @@ describe('sci-fi-tv', () => {
     });
 
     it('honours the custom action bound to power instead of toggling the entity', async () => {
-      const { el, callServiceMock } = await mount({
+      const {el, callServiceMock} = await mount({
         custom_actions: {
-          power: { action: 'call-service', service: 'script.my_power' },
+          power: {action: 'call-service', service: 'script.my_power'},
         },
       });
 
@@ -1338,32 +1682,36 @@ describe('sci-fi-tv', () => {
     });
 
     it('unmutes when the entity reports itself muted', async () => {
-      const { el, callServiceMock } = await mount(
-        { volume_entity: 'media_player.soundbar' },
+      const {el, callServiceMock} = await mount(
+        {volume_entity: 'media_player.soundbar'},
         {
           'media_player.soundbar': makeMockEntity({
             entity_id: 'media_player.soundbar',
             state: 'on',
-            attributes: { volume_level: 0.4, is_volume_muted: true },
+            attributes: {volume_level: 0.4, is_volume_muted: true},
           }),
         }
       );
 
       (el.shadowRoot!.querySelector('.mute-btn') as HTMLElement).click();
 
-      expect(callServiceMock).toHaveBeenCalledWith('media_player', 'volume_mute', {
-        entity_id: 'media_player.soundbar',
-        is_volume_muted: false,
-      });
+      expect(callServiceMock).toHaveBeenCalledWith(
+        'media_player',
+        'volume_mute',
+        {
+          entity_id: 'media_player.soundbar',
+          is_volume_muted: false,
+        }
+      );
     });
 
     // Review round 1: the custom-action arm of _handleMuteClick had no probe —
     // its mutant survived. A binding on volume_mute must take the action path
     // and send no service call of the card's own.
     it('fires the custom action bound to volume_mute instead of muting', async () => {
-      const { el, callServiceMock } = await mount({
+      const {el, callServiceMock} = await mount({
         custom_actions: {
-          volume_mute: { action: 'call-service', service: 'script.my_mute' },
+          volume_mute: {action: 'call-service', service: 'script.my_mute'},
         },
       });
 
@@ -1377,18 +1725,20 @@ describe('sci-fi-tv', () => {
     });
 
     it('repaints when app_entity changes, since the card reads it', async () => {
-      const { el } = await mount(
-        { app_entity: 'media_player.chromecast' },
+      const {el} = await mount(
+        {app_entity: 'media_player.chromecast'},
         {
           'media_player.chromecast': makeMockEntity({
             entity_id: 'media_player.chromecast',
             state: 'playing',
-            attributes: { app_name: 'Netflix' },
+            attributes: {app_name: 'Netflix'},
           }),
         }
       );
 
-      expect((el as any).getRelevantEntities()).to.include('media_player.chromecast');
+      expect((el as any).getRelevantEntities()).to.include(
+        'media_player.chromecast'
+      );
     });
   });
 });

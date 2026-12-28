@@ -2,9 +2,13 @@
  * Shared toggle switch of the bridge sections (alerts toggles, automations).
  * An absent entity renders it disabled (spec bridge-error-matrix FR-6.2).
  */
-import { html, type TemplateResult } from 'lit';
+import {type TemplateResult, html} from 'lit';
 
-export function renderSfToggle(absent: boolean, isOn: boolean, onClick: () => void): TemplateResult {
+export function renderSfToggle(
+  absent: boolean,
+  isOn: boolean,
+  onClick: () => void
+): TemplateResult {
   return html`
     <button
       class="sf-toggle"

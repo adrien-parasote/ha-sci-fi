@@ -1,5 +1,6 @@
-import { expect, describe, it } from 'vitest';
-import { sciFiEditorCommonStyles } from '../../src/styles/editor-common.js';
+import {describe, expect, it} from 'vitest';
+
+import {sciFiEditorCommonStyles} from '../../src/styles/editor-common.js';
 
 describe('editor-common styles', () => {
   it('IT-302: is a valid Lit CSSResult', () => {

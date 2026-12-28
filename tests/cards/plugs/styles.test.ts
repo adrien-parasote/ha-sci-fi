@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
-import { CSSResult } from 'lit';
+import {CSSResult} from 'lit';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../src/cards/plugs/sci-fi-plugs.js';
-import { SciFiPlugsCard } from '../../../src/cards/plugs/sci-fi-plugs.js';
-import { plugStyles } from '../../../src/cards/plugs/styles.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
+import {plugStyles} from '../../../src/cards/plugs/styles.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 describe('plugs styles', () => {
   afterEach(() => {
@@ -16,11 +18,15 @@ describe('plugs styles', () => {
     const el = document.createElement('sci-fi-plugs') as SciFiPlugsCard;
     (el as any).setConfig({
       type: 'custom:sci-fi-plugs',
-      devices: [{ device_id: 'plug1', entity_id: 'switch.tv', name: 'TV Plug' }],
+      devices: [{device_id: 'plug1', entity_id: 'switch.tv', name: 'TV Plug'}],
     });
     el.hass = makeMockHass({
       states: {
-        'switch.tv': makeMockEntity({ entity_id: 'switch.tv', state: 'on', attributes: { friendly_name: 'TV' } }),
+        'switch.tv': makeMockEntity({
+          entity_id: 'switch.tv',
+          state: 'on',
+          attributes: {friendly_name: 'TV'},
+        }),
       },
     });
     document.body.appendChild(el);
@@ -32,12 +38,15 @@ describe('plugs styles', () => {
     expect(css).toContain(':host');
 
     // Two class names read from the rendered shadow root, never typed here.
-    const classes = Array.from(el.shadowRoot!.querySelectorAll('[class]'))
-      .flatMap(node => Array.from(node.classList));
+    const classes = Array.from(
+      el.shadowRoot!.querySelectorAll('[class]')
+    ).flatMap((node) => Array.from(node.classList));
     const picked = Array.from(new Set(classes)).slice(0, 2);
     expect(picked.length).toBe(2);
     for (const cls of picked) {
-      expect(css, `.${cls} must be styled`).toMatch(new RegExp(`\\.${cls}(?![\\w-])`));
+      expect(css, `.${cls} must be styled`).toMatch(
+        new RegExp(`\\.${cls}(?![\\w-])`)
+      );
     }
   });
 });

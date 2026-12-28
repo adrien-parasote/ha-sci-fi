@@ -28,7 +28,7 @@ export type FoldedCss = Record<RuleKey, Record<string, string>>;
 export function flattenStyles(styles: unknown): string {
   if (styles === null || styles === undefined) return '';
   if (Array.isArray(styles)) return styles.map(flattenStyles).join('\n');
-  const text = (styles as { cssText?: string }).cssText;
+  const text = (styles as {cssText?: string}).cssText;
   return typeof text === 'string' ? text : '';
 }
 
@@ -65,7 +65,11 @@ function collectBlocks(css: string, context = ''): Block[] {
         blocks.push(...collectBlocks(body, nested));
       } else if (prelude) {
         for (const sel of prelude.split(',')) {
-          blocks.push({ context, selector: sel.trim().replace(/\s+/g, ' '), body });
+          blocks.push({
+            context,
+            selector: sel.trim().replace(/\s+/g, ' '),
+            body,
+          });
         }
       }
       i = j;
@@ -98,7 +102,13 @@ function parseDeclarations(body: string): Array<[string, string]> {
     if (!decl) return;
     const colon = decl.indexOf(':');
     if (colon < 0) return;
-    out.push([decl.slice(0, colon).trim(), decl.slice(colon + 1).trim().replace(/\s+/g, ' ')]);
+    out.push([
+      decl.slice(0, colon).trim(),
+      decl
+        .slice(colon + 1)
+        .trim()
+        .replace(/\s+/g, ' '),
+    ]);
   };
 
   for (const ch of body) {
@@ -107,11 +117,18 @@ function parseDeclarations(body: string): Array<[string, string]> {
       if (ch === quote) quote = null;
       continue;
     }
-    if (ch === '"' || ch === "'") { quote = ch; current += ch; continue; }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
     if (ch === '(') depth++;
     if (ch === ')') depth--;
-    if (ch === ';' && depth === 0) { flush(); continue; }
-    if (ch === '{' || ch === '}') continue;   // nested rule, handled by collectBlocks
+    if (ch === ';' && depth === 0) {
+      flush();
+      continue;
+    }
+    if (ch === '{' || ch === '}') continue; // nested rule, handled by collectBlocks
     current += ch;
   }
   flush();
@@ -125,7 +142,7 @@ function parseDeclarations(body: string): Array<[string, string]> {
  */
 export function foldCss(css: string): FoldedCss {
   const folded: FoldedCss = {};
-  for (const { context, selector, body } of collectBlocks(stripComments(css))) {
+  for (const {context, selector, body} of collectBlocks(stripComments(css))) {
     const key = context ? `${context} :: ${selector}` : selector;
     folded[key] ??= {};
     for (const [prop, value] of parseDeclarations(body)) {
@@ -147,13 +164,20 @@ export function diffFolded(before: FoldedCss, after: FoldedCss): string[] {
   for (const key of [...keys].sort()) {
     const b = before[key];
     const a = after[key];
-    if (!b) { problems.push(`ADDED rule: ${key}`); continue; }
-    if (!a) { problems.push(`REMOVED rule: ${key}`); continue; }
+    if (!b) {
+      problems.push(`ADDED rule: ${key}`);
+      continue;
+    }
+    if (!a) {
+      problems.push(`REMOVED rule: ${key}`);
+      continue;
+    }
     const props = new Set([...Object.keys(b), ...Object.keys(a)]);
     for (const p of [...props].sort()) {
       if (!(p in b)) problems.push(`ADDED   ${key} { ${p}: ${a[p]} }`);
       else if (!(p in a)) problems.push(`REMOVED ${key} { ${p}: ${b[p]} }`);
-      else if (b[p] !== a[p]) problems.push(`CHANGED ${key} { ${p} }: "${b[p]}" -> "${a[p]}"`);
+      else if (b[p] !== a[p])
+        problems.push(`CHANGED ${key} { ${p} }: "${b[p]}" -> "${a[p]}"`);
     }
   }
   return problems;

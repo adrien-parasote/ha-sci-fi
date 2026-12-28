@@ -1,7 +1,15 @@
-import { LitElement, css, html, type TemplateResult, type CSSResultGroup } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import {
+  type CSSResultGroup,
+  LitElement,
+  type TemplateResult,
+  css,
+  html,
+} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
+
 import './sf-icon/sf-icon.js';
-import { reducedMotionStyles } from '../styles/reduced-motion.js';
+
+import {reducedMotionStyles} from '../styles/reduced-motion.js';
 
 export interface DropdownItem {
   id: string;
@@ -12,7 +20,8 @@ export interface DropdownItem {
 
 @customElement('sf-dropdown')
 export class SciFiDropdown extends LitElement {
-  static override styles: CSSResultGroup = [css`
+  static override styles: CSSResultGroup = [
+    css`
     :host {
       display: inline-flex;
       position: relative;
@@ -79,11 +88,13 @@ export class SciFiDropdown extends LitElement {
       --icon-width: var(--sf-icon-size-sm, 16px);
       --icon-height: var(--sf-icon-size-sm, 16px);
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
-  @property({ type: String }) text = '';
-  @property({ type: String }) icon = '';
-  @property({ type: Array }) items: DropdownItem[] = [];
+  @property({type: String}) text = '';
+  @property({type: String}) icon = '';
+  @property({type: Array}) items: DropdownItem[] = [];
 
   @state() private _open = false;
 

@@ -1,16 +1,25 @@
- 
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/lights/sci-fi-lights.js';
-import { SciFiLightsCard } from '../../../src/cards/lights/sci-fi-lights.js';
-import { makeMockHass, makeMockFloor, makeMockArea, makeMockEntityEntry, makeMockEntity } from '../../fixtures/mock-hass.js';
-import { setLocale } from '../../../src/locales/localization.js';
+
+import {SciFiLightsCard} from '../../../src/cards/lights/sci-fi-lights.js';
+import {setLocale} from '../../../src/locales/localization.js';
+import {
+  makeMockArea,
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockFloor,
+  makeMockHass,
+} from '../../fixtures/mock-hass.js';
 
 if (!customElements.get('sf-toast')) {
-  customElements.define('sf-toast', class extends HTMLElement {
-    addMessage() {}
-  });
+  customElements.define(
+    'sf-toast',
+    class extends HTMLElement {
+      addMessage() {}
+    }
+  );
 }
 
 describe('sci-fi-lights', () => {
@@ -47,7 +56,7 @@ describe('sci-fi-lights', () => {
     await setLocale('fr');
     const el = document.createElement('sci-fi-lights') as SciFiLightsCard;
     (el as any).setConfig(SciFiLightsCard.getStubConfig());
-    el.hass = makeMockHass({ floors: {} });
+    el.hass = makeMockHass({floors: {}});
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.textContent).to.include('Aucun étage configuré');
@@ -62,30 +71,70 @@ describe('sci-fi-lights', () => {
       ignored_entities: ['light.ignored'],
       // ADR-005: custom_entities (not entity_overrides)
       custom_entities: {
-        'light.salon': { name: 'Salon Custom', icon_on: 'mdi:lamp-on', icon_off: 'mdi:lamp-off' }
-      }
-} as unknown as unknown as any);
+        'light.salon': {
+          name: 'Salon Custom',
+          icon_on: 'mdi:lamp-on',
+          icon_off: 'mdi:lamp-off',
+        },
+      },
+    } as unknown as unknown as any);
 
     el.hass = makeMockHass({
       floors: {
-        'ground': makeMockFloor({ floor_id: 'ground', name: 'Ground Floor', level: 0 }),
-        'first': makeMockFloor({ floor_id: 'first', name: 'First Floor', level: 1 }),
+        ground: makeMockFloor({
+          floor_id: 'ground',
+          name: 'Ground Floor',
+          level: 0,
+        }),
+        first: makeMockFloor({
+          floor_id: 'first',
+          name: 'First Floor',
+          level: 1,
+        }),
       },
       areas: {
-        'living': makeMockArea({ area_id: 'living', name: 'Living Room', floor_id: 'ground' }),
-        'kitchen': makeMockArea({ area_id: 'kitchen', name: 'Kitchen', floor_id: 'ground' }),
-        'bed': makeMockArea({ area_id: 'bed', name: 'Bedroom', floor_id: 'first' }),
+        living: makeMockArea({
+          area_id: 'living',
+          name: 'Living Room',
+          floor_id: 'ground',
+        }),
+        kitchen: makeMockArea({
+          area_id: 'kitchen',
+          name: 'Kitchen',
+          floor_id: 'ground',
+        }),
+        bed: makeMockArea({area_id: 'bed', name: 'Bedroom', floor_id: 'first'}),
       },
       entities: {
-        'light.salon': makeMockEntityEntry({ entity_id: 'light.salon', area_id: 'living', domain: 'light' }),
-        'light.cuisine': makeMockEntityEntry({ entity_id: 'light.cuisine', area_id: 'kitchen', domain: 'light' }),
-        'light.chambre': makeMockEntityEntry({ entity_id: 'light.chambre', area_id: 'bed', domain: 'light' }),
-        'light.ignored': makeMockEntityEntry({ entity_id: 'light.ignored', area_id: 'living', domain: 'light' }),
+        'light.salon': makeMockEntityEntry({
+          entity_id: 'light.salon',
+          area_id: 'living',
+          domain: 'light',
+        }),
+        'light.cuisine': makeMockEntityEntry({
+          entity_id: 'light.cuisine',
+          area_id: 'kitchen',
+          domain: 'light',
+        }),
+        'light.chambre': makeMockEntityEntry({
+          entity_id: 'light.chambre',
+          area_id: 'bed',
+          domain: 'light',
+        }),
+        'light.ignored': makeMockEntityEntry({
+          entity_id: 'light.ignored',
+          area_id: 'living',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }),
-        'light.cuisine': makeMockEntity({ entity_id: 'light.cuisine', state: 'off', attributes: { friendly_name: undefined } }),
-      }
+        'light.salon': makeMockEntity({entity_id: 'light.salon', state: 'on'}),
+        'light.cuisine': makeMockEntity({
+          entity_id: 'light.cuisine',
+          state: 'off',
+          attributes: {friendly_name: undefined},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -124,7 +173,9 @@ describe('sci-fi-lights', () => {
     lightBtns = el.shadowRoot!.querySelectorAll('.light-btn');
     expect(lightBtns.length).to.equal(1);
     expect(lightBtns[0]!.textContent).to.include('light.cuisine'); // fallback name
-    expect((lightBtns[0]!.querySelector('sf-icon') as unknown as any).icon).to.equal('mdi:lightbulb-outline'); // default off icon
+    expect(
+      (lightBtns[0]!.querySelector('sf-icon') as unknown as any).icon
+    ).to.equal('mdi:lightbulb-outline'); // default off icon
 
     // Click on First floor
     floorHexas = el.shadowRoot!.querySelectorAll('.floor-hexa');
@@ -151,13 +202,13 @@ describe('sci-fi-lights', () => {
     } as unknown as unknown as any);
     el.hass = makeMockHass({
       floors: {
-        'ground': makeMockFloor({ floor_id: 'ground', level: 0 }),
-        'first': makeMockFloor({ floor_id: 'first', level: 1 }),
+        ground: makeMockFloor({floor_id: 'ground', level: 0}),
+        first: makeMockFloor({floor_id: 'first', level: 1}),
       },
       areas: {
-        'bed': makeMockArea({ area_id: 'bed', floor_id: 'first' }),
-      }
-} as unknown as unknown as any);
+        bed: makeMockArea({area_id: 'bed', floor_id: 'first'}),
+      },
+    } as unknown as unknown as any);
     document.body.appendChild(el);
     await el.updateComplete;
 
@@ -171,8 +222,8 @@ describe('sci-fi-lights', () => {
     (el as any).setConfig(SciFiLightsCard.getStubConfig());
     el.hass = makeMockHass({
       floors: {
-        'ground': makeMockFloor({ floor_id: 'ground' }),
-      }
+        ground: makeMockFloor({floor_id: 'ground'}),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -187,26 +238,32 @@ describe('sci-fi-lights', () => {
   it('uses default icon_on (mdi:lightbulb-on-outline) when no custom_entities override', async () => {
     const el = document.createElement('sci-fi-lights') as SciFiLightsCard;
     // Branch coverage: icon_on fallback chain — no override, no haIcon, no default_icon_on config
-    (el as any).setConfig({ type: 'custom:sci-fi-lights' });
+    (el as any).setConfig({type: 'custom:sci-fi-lights'});
 
     el.hass = makeMockHass({
-      floors: { 'g': makeMockFloor({ floor_id: 'g', level: 0 }) },
-      areas: { 'a': makeMockArea({ area_id: 'a', floor_id: 'g' }) },
+      floors: {g: makeMockFloor({floor_id: 'g', level: 0})},
+      areas: {a: makeMockArea({area_id: 'a', floor_id: 'g'})},
       entities: {
-        'light.on_no_override': makeMockEntityEntry({ entity_id: 'light.on_no_override', area_id: 'a', domain: 'light' })
+        'light.on_no_override': makeMockEntityEntry({
+          entity_id: 'light.on_no_override',
+          area_id: 'a',
+          domain: 'light',
+        }),
       },
       states: {
         'light.on_no_override': makeMockEntity({
           entity_id: 'light.on_no_override',
           state: 'on',
-          attributes: { friendly_name: 'Living' }
-        })
-      }
+          attributes: {friendly_name: 'Living'},
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const icon = el.shadowRoot!.querySelector('.light-btn sf-icon') as unknown as any;
+    const icon = el.shadowRoot!.querySelector(
+      '.light-btn sf-icon'
+    ) as unknown as any;
     // No custom_entities, no default_icon_on config → falls back to 'mdi:lightbulb-on-outline'
     expect(icon.icon).to.equal('mdi:lightbulb-on-outline');
   });
@@ -214,24 +271,36 @@ describe('sci-fi-lights', () => {
   it('handles light, area, floor, and global power toggle interactions', async () => {
     const el = document.createElement('sci-fi-lights') as SciFiLightsCard;
     (el as any).setConfig({
-      type: 'custom:sci-fi-lights'
+      type: 'custom:sci-fi-lights',
     });
 
     const callServiceMock = vi.fn().mockResolvedValue({} as any);
     el.hass = makeMockHass({
       callService: callServiceMock,
       floors: {
-        'ground': makeMockFloor({ floor_id: 'ground', name: 'Ground Floor', level: 0 }),
+        ground: makeMockFloor({
+          floor_id: 'ground',
+          name: 'Ground Floor',
+          level: 0,
+        }),
       },
       areas: {
-        'living': makeMockArea({ area_id: 'living', name: 'Living Room', floor_id: 'ground' }),
+        living: makeMockArea({
+          area_id: 'living',
+          name: 'Living Room',
+          floor_id: 'ground',
+        }),
       },
       entities: {
-        'light.salon': makeMockEntityEntry({ entity_id: 'light.salon', area_id: 'living', domain: 'light' }),
+        'light.salon': makeMockEntityEntry({
+          entity_id: 'light.salon',
+          area_id: 'living',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }),
-      }
+        'light.salon': makeMockEntity({entity_id: 'light.salon', state: 'on'}),
+      },
     });
 
     document.body.appendChild(el);
@@ -241,32 +310,46 @@ describe('sci-fi-lights', () => {
     const lightBtn = el.shadowRoot!.querySelector('.light-btn') as HTMLElement;
     expect(lightBtn).to.exist;
     lightBtn.click();
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', { entity_id: 'light.salon' });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', {
+      entity_id: 'light.salon',
+    });
     // Toast shown for individual light toggle
     const toast = el.shadowRoot!.querySelector('sf-toast') as any;
     expect(toast).to.exist;
 
     // 2. Area Power toggle (currently ON -> should trigger turn_off)
-    const areaPowerBtn = el.shadowRoot!.querySelector('.area-title .power-btn') as HTMLElement;
+    const areaPowerBtn = el.shadowRoot!.querySelector(
+      '.area-title .power-btn'
+    ) as HTMLElement;
     expect(areaPowerBtn).to.exist;
     areaPowerBtn.click();
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', { entity_id: ['light.salon'] });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', {
+      entity_id: ['light.salon'],
+    });
 
     // 3. Floor Power toggle (currently ON -> should trigger turn_off)
-    const floorPowerBtn = el.shadowRoot!.querySelector('.floor-title .power-btn') as HTMLElement;
+    const floorPowerBtn = el.shadowRoot!.querySelector(
+      '.floor-title .power-btn'
+    ) as HTMLElement;
     expect(floorPowerBtn).to.exist;
     floorPowerBtn.click();
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', { entity_id: ['light.salon'] });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', {
+      entity_id: ['light.salon'],
+    });
 
     // 4. Global Power toggle (currently ON -> should trigger turn_off)
-    const globalPowerBtn = el.shadowRoot!.querySelector('.header-power') as HTMLElement;
+    const globalPowerBtn = el.shadowRoot!.querySelector(
+      '.header-power'
+    ) as HTMLElement;
     expect(globalPowerBtn).to.exist;
     globalPowerBtn.click();
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', { entity_id: ['light.salon'] });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenLastCalledWith('light', 'turn_off', {
+      entity_id: ['light.salon'],
+    });
   });
 
   it('handles card-level tap_action when header text is clicked', async () => {
@@ -276,20 +359,26 @@ describe('sci-fi-lights', () => {
       header_message: 'House Lights Custom',
       tap_action: {
         action: 'navigate',
-        navigation_path: '/lovelace/home'
-      }
+        navigation_path: '/lovelace/home',
+      },
     });
 
     el.hass = makeMockHass({
       floors: {
-        'ground': makeMockFloor({ floor_id: 'ground', name: 'Ground Floor', level: 0 })
-      }
+        ground: makeMockFloor({
+          floor_id: 'ground',
+          name: 'Ground Floor',
+          level: 0,
+        }),
+      },
     });
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const headerText = el.shadowRoot!.querySelector('.header-text') as HTMLElement;
+    const headerText = el.shadowRoot!.querySelector(
+      '.header-text'
+    ) as HTMLElement;
     expect(headerText).to.exist;
     expect(headerText.style.cursor).to.equal('pointer');
 
@@ -302,20 +391,21 @@ describe('sci-fi-lights', () => {
     const event = spy.mock.calls[0]![0] as CustomEvent;
     expect(event.detail.action).toBe('tap');
     expect(event.detail.config.tap_action.action).toBe('navigate');
-    expect(event.detail.config.tap_action.navigation_path).toBe('/lovelace/home');
+    expect(event.detail.config.tap_action.navigation_path).toBe(
+      '/lovelace/home'
+    );
   });
 });
-
 
 // ─── behavioural-test-gaps (famille D) : TC-LIGHTS-U-001..005, IT-LIGHTS-I-001/002 ───
 
 describe('lights behavioural gaps', () => {
   const light = (id: string, areaId: string) =>
-    makeMockEntityEntry({ entity_id: id, area_id: areaId, domain: 'light' });
+    makeMockEntityEntry({entity_id: id, area_id: areaId, domain: 'light'});
 
   const mountCard = async (config: Record<string, unknown>, hass: any) => {
     const el = document.createElement('sci-fi-lights') as any;
-    el.setConfig({ type: 'custom:sci-fi-lights', ...config });
+    el.setConfig({type: 'custom:sci-fi-lights', ...config});
     el.hass = hass;
     document.body.appendChild(el);
     await el.updateComplete;
@@ -331,17 +421,32 @@ describe('lights behavioural gaps', () => {
   it('TC-BTG-U-10 TC-LIGHTS-U-001: every light ignored, or a floor with no lights, renders the empty state', async () => {
     await setLocale('fr');
     const el = await mountCard(
-      { ignored_entities: ['light.salon'] },
+      {ignored_entities: ['light.salon']},
       makeMockHass({
-        floors: { ground: makeMockFloor({ floor_id: 'ground', name: 'Ground', level: 0 }) },
-        areas: { living: makeMockArea({ area_id: 'living', name: 'Living', floor_id: 'ground' }) },
-        entities: { 'light.salon': light('light.salon', 'living') },
-        states: { 'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }) },
+        floors: {
+          ground: makeMockFloor({floor_id: 'ground', name: 'Ground', level: 0}),
+        },
+        areas: {
+          living: makeMockArea({
+            area_id: 'living',
+            name: 'Living',
+            floor_id: 'ground',
+          }),
+        },
+        entities: {'light.salon': light('light.salon', 'living')},
+        states: {
+          'light.salon': makeMockEntity({
+            entity_id: 'light.salon',
+            state: 'on',
+          }),
+        },
       })
     );
     const empty = el.shadowRoot.querySelector('.areas-section .empty-state');
     expect(empty).to.not.equal(null);
-    expect(empty.textContent.trim()).to.equal('Aucune lumière configurée pour cet étage');
+    expect(empty.textContent.trim()).to.equal(
+      'Aucune lumière configurée pour cet étage'
+    );
     expect(el.shadowRoot.querySelector('.area-list')).to.equal(null);
     expect(el.shadowRoot.querySelectorAll('.light-btn').length).to.equal(0);
     document.body.replaceChildren();
@@ -350,29 +455,44 @@ describe('lights behavioural gaps', () => {
     const bare = await mountCard(
       {},
       makeMockHass({
-        floors: { ground: makeMockFloor({ floor_id: 'ground', name: 'Ground', level: 0 }) },
-        areas: { living: makeMockArea({ area_id: 'living', name: 'Living', floor_id: 'ground' }) },
+        floors: {
+          ground: makeMockFloor({floor_id: 'ground', name: 'Ground', level: 0}),
+        },
+        areas: {
+          living: makeMockArea({
+            area_id: 'living',
+            name: 'Living',
+            floor_id: 'ground',
+          }),
+        },
       })
     );
-    expect(bare.shadowRoot.querySelector('.areas-section .empty-state')).to.not.equal(null);
+    expect(
+      bare.shadowRoot.querySelector('.areas-section .empty-state')
+    ).to.not.equal(null);
     expect(bare.shadowRoot.querySelectorAll('.light-btn').length).to.equal(0);
   });
 
   // Mutant: the floor is selected by light count (the floor with lights wins over the configured one).
   it('TC-BTG-U-11 TC-LIGHTS-U-002: first_floor_to_render resolves by id even when that floor holds no light', async () => {
     const el = await mountCard(
-      { first_floor_to_render: 'rdc' },
+      {first_floor_to_render: 'rdc'},
       makeMockHass({
         floors: {
-          etage: makeMockFloor({ floor_id: 'etage', name: 'Etage', level: 1 }),
-          rdc: makeMockFloor({ floor_id: 'rdc', name: 'Rdc', level: 0 }),
+          etage: makeMockFloor({floor_id: 'etage', name: 'Etage', level: 1}),
+          rdc: makeMockFloor({floor_id: 'rdc', name: 'Rdc', level: 0}),
         },
         areas: {
-          hall: makeMockArea({ area_id: 'hall', name: 'Hall', floor_id: 'rdc' }),
-          bed: makeMockArea({ area_id: 'bed', name: 'Bed', floor_id: 'etage' }),
+          hall: makeMockArea({area_id: 'hall', name: 'Hall', floor_id: 'rdc'}),
+          bed: makeMockArea({area_id: 'bed', name: 'Bed', floor_id: 'etage'}),
         },
-        entities: { 'light.chambre': light('light.chambre', 'bed') },
-        states: { 'light.chambre': makeMockEntity({ entity_id: 'light.chambre', state: 'on' }) },
+        entities: {'light.chambre': light('light.chambre', 'bed')},
+        states: {
+          'light.chambre': makeMockEntity({
+            entity_id: 'light.chambre',
+            state: 'on',
+          }),
+        },
       })
     );
     const selected = [...el.shadowRoot.querySelectorAll('.floor-hexa')]
@@ -388,13 +508,21 @@ describe('lights behavioural gaps', () => {
       {
         ignored_entities: ['light.hidden'],
         custom_entities: {
-          'light.custom': { name: 'Custom Name', icon_on: 'mdi:lamp-on', icon_off: 'mdi:lamp-off' },
-          'light.custom_off': { name: 'Custom Off', icon_on: 'mdi:lamp-on', icon_off: 'mdi:lamp-off' },
+          'light.custom': {
+            name: 'Custom Name',
+            icon_on: 'mdi:lamp-on',
+            icon_off: 'mdi:lamp-off',
+          },
+          'light.custom_off': {
+            name: 'Custom Off',
+            icon_on: 'mdi:lamp-on',
+            icon_off: 'mdi:lamp-off',
+          },
         },
       },
       makeMockHass({
-        floors: { ground: makeMockFloor({ floor_id: 'ground', level: 0 }) },
-        areas: { living: makeMockArea({ area_id: 'living', floor_id: 'ground' }) },
+        floors: {ground: makeMockFloor({floor_id: 'ground', level: 0})},
+        areas: {living: makeMockArea({area_id: 'living', floor_id: 'ground'})},
         entities: {
           'light.custom': light('light.custom', 'living'),
           'light.custom_off': light('light.custom_off', 'living'),
@@ -403,24 +531,46 @@ describe('lights behavioural gaps', () => {
           'light.hidden': light('light.hidden', 'living'),
         },
         states: {
-          'light.custom': makeMockEntity({ entity_id: 'light.custom', state: 'on', attributes: { friendly_name: 'Friendly Of Custom' } }),
-          'light.custom_off': makeMockEntity({ entity_id: 'light.custom_off', state: 'off', attributes: { friendly_name: 'Friendly Of Custom Off' } }),
-          'light.friendly': makeMockEntity({ entity_id: 'light.friendly', state: 'on', attributes: { friendly_name: 'Friendly Name' } }),
-          'light.bare': makeMockEntity({ entity_id: 'light.bare', state: 'on', attributes: { friendly_name: undefined } }),
-          'light.hidden': makeMockEntity({ entity_id: 'light.hidden', state: 'on', attributes: { friendly_name: 'Hidden Light' } }),
+          'light.custom': makeMockEntity({
+            entity_id: 'light.custom',
+            state: 'on',
+            attributes: {friendly_name: 'Friendly Of Custom'},
+          }),
+          'light.custom_off': makeMockEntity({
+            entity_id: 'light.custom_off',
+            state: 'off',
+            attributes: {friendly_name: 'Friendly Of Custom Off'},
+          }),
+          'light.friendly': makeMockEntity({
+            entity_id: 'light.friendly',
+            state: 'on',
+            attributes: {friendly_name: 'Friendly Name'},
+          }),
+          'light.bare': makeMockEntity({
+            entity_id: 'light.bare',
+            state: 'on',
+            attributes: {friendly_name: undefined},
+          }),
+          'light.hidden': makeMockEntity({
+            entity_id: 'light.hidden',
+            state: 'on',
+            attributes: {friendly_name: 'Hidden Light'},
+          }),
         },
       })
     );
-    const buttons = [...el.shadowRoot.querySelectorAll('.light-btn')] as HTMLElement[];
-    const rendered = buttons.map(b => ({
+    const buttons = [
+      ...el.shadowRoot.querySelectorAll('.light-btn'),
+    ] as HTMLElement[];
+    const rendered = buttons.map((b) => ({
       label: b.querySelector('.light-label')!.textContent!.trim(),
       icon: (b.querySelector('sf-icon') as any).icon,
     }));
     expect(rendered).to.deep.equal([
-      { label: 'Custom Name', icon: 'mdi:lamp-on' },
-      { label: 'Custom Off', icon: 'mdi:lamp-off' },
-      { label: 'Friendly Name', icon: 'mdi:lightbulb-on-outline' },
-      { label: 'light.bare', icon: 'mdi:lightbulb-on-outline' },
+      {label: 'Custom Name', icon: 'mdi:lamp-on'},
+      {label: 'Custom Off', icon: 'mdi:lamp-off'},
+      {label: 'Friendly Name', icon: 'mdi:lightbulb-on-outline'},
+      {label: 'light.bare', icon: 'mdi:lightbulb-on-outline'},
     ]);
     expect(el.shadowRoot.textContent).to.not.include('Hidden Light');
     expect(el.shadowRoot.textContent).to.not.include('light.hidden');
@@ -429,27 +579,44 @@ describe('lights behavioural gaps', () => {
   // Mutant: getRelevantEntities returns every domain (or forgets ignored_entities).
   it('TC-BTG-U-13 TC-LIGHTS-U-005: getRelevantEntities returns only light.* entities that are not ignored (plus sun.sun, read by the header)', async () => {
     const el = await mountCard(
-      { ignored_entities: ['light.hidden'] },
+      {ignored_entities: ['light.hidden']},
       makeMockHass({
-        floors: { ground: makeMockFloor({ floor_id: 'ground', level: 0 }) },
-        areas: { living: makeMockArea({ area_id: 'living', floor_id: 'ground' }) },
+        floors: {ground: makeMockFloor({floor_id: 'ground', level: 0})},
+        areas: {living: makeMockArea({area_id: 'living', floor_id: 'ground'})},
         entities: {
           'light.a': light('light.a', 'living'),
           'light.hidden': light('light.hidden', 'living'),
         },
         states: {
-          'light.a': makeMockEntity({ entity_id: 'light.a', state: 'on' }),
-          'light.b': makeMockEntity({ entity_id: 'light.b', state: 'off' }),
-          'light.hidden': makeMockEntity({ entity_id: 'light.hidden', state: 'on' }),
-          'switch.prise': makeMockEntity({ entity_id: 'switch.prise', state: 'on' }),
-          'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat' }),
-          'sensor.temp': makeMockEntity({ entity_id: 'sensor.temp', state: '20' }),
+          'light.a': makeMockEntity({entity_id: 'light.a', state: 'on'}),
+          'light.b': makeMockEntity({entity_id: 'light.b', state: 'off'}),
+          'light.hidden': makeMockEntity({
+            entity_id: 'light.hidden',
+            state: 'on',
+          }),
+          'switch.prise': makeMockEntity({
+            entity_id: 'switch.prise',
+            state: 'on',
+          }),
+          'climate.salon': makeMockEntity({
+            entity_id: 'climate.salon',
+            state: 'heat',
+          }),
+          'sensor.temp': makeMockEntity({
+            entity_id: 'sensor.temp',
+            state: '20',
+          }),
         },
       })
     );
     const relevant: string[] = el.getRelevantEntities();
-    expect(relevant.filter(id => id !== 'sun.sun').sort()).to.deep.equal(['light.a', 'light.b']);
-    expect(relevant.every(id => id === 'sun.sun' || id.startsWith('light.'))).to.equal(true);
+    expect(relevant.filter((id) => id !== 'sun.sun').sort()).to.deep.equal([
+      'light.a',
+      'light.b',
+    ]);
+    expect(
+      relevant.every((id) => id === 'sun.sun' || id.startsWith('light.'))
+    ).to.equal(true);
   });
 
   // Mutant: the floor click is ignored (the area list keeps the previous floor).
@@ -458,13 +625,25 @@ describe('lights behavioural gaps', () => {
       {},
       makeMockHass({
         floors: {
-          ground: makeMockFloor({ floor_id: 'ground', name: 'Ground', level: 0 }),
-          first: makeMockFloor({ floor_id: 'first', name: 'First', level: 1 }),
+          ground: makeMockFloor({floor_id: 'ground', name: 'Ground', level: 0}),
+          first: makeMockFloor({floor_id: 'first', name: 'First', level: 1}),
         },
         areas: {
-          living: makeMockArea({ area_id: 'living', name: 'Living', floor_id: 'ground' }),
-          kitchen: makeMockArea({ area_id: 'kitchen', name: 'Kitchen', floor_id: 'ground' }),
-          bed: makeMockArea({ area_id: 'bed', name: 'Bedroom', floor_id: 'first' }),
+          living: makeMockArea({
+            area_id: 'living',
+            name: 'Living',
+            floor_id: 'ground',
+          }),
+          kitchen: makeMockArea({
+            area_id: 'kitchen',
+            name: 'Kitchen',
+            floor_id: 'ground',
+          }),
+          bed: makeMockArea({
+            area_id: 'bed',
+            name: 'Bedroom',
+            floor_id: 'first',
+          }),
         },
         entities: {
           'light.salon': light('light.salon', 'living'),
@@ -472,43 +651,66 @@ describe('lights behavioural gaps', () => {
           'light.chambre': light('light.chambre', 'bed'),
         },
         states: {
-          'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }),
-          'light.cuisine': makeMockEntity({ entity_id: 'light.cuisine', state: 'off' }),
-          'light.chambre': makeMockEntity({ entity_id: 'light.chambre', state: 'off' }),
+          'light.salon': makeMockEntity({
+            entity_id: 'light.salon',
+            state: 'on',
+          }),
+          'light.cuisine': makeMockEntity({
+            entity_id: 'light.cuisine',
+            state: 'off',
+          }),
+          'light.chambre': makeMockEntity({
+            entity_id: 'light.chambre',
+            state: 'off',
+          }),
         },
       })
     );
     const areaTitles = () =>
-      [...el.shadowRoot.querySelectorAll('.area-hexa')].map((a: Element) => a.getAttribute('title'));
+      [...el.shadowRoot.querySelectorAll('.area-hexa')].map((a: Element) =>
+        a.getAttribute('title')
+      );
     expect(areaTitles()).to.deep.equal(['Living', 'Kitchen']);
 
     (el.shadowRoot.querySelectorAll('.floor-hexa')[1] as HTMLElement).click();
     await el.updateComplete;
 
     expect(areaTitles()).to.deep.equal(['Bedroom']);
-    expect(el.shadowRoot.querySelector('.area-title')!.textContent).to.include('Bedroom');
+    expect(el.shadowRoot.querySelector('.area-title')!.textContent).to.include(
+      'Bedroom'
+    );
   });
 
   // Mutant: no re-render on a hass change (stale light state).
   it('IT-LIGHTS-I-002: a second hass with a light turned on is reflected in the DOM', async () => {
     const hassWith = (state: string) =>
       makeMockHass({
-        floors: { ground: makeMockFloor({ floor_id: 'ground', level: 0 }) },
-        areas: { living: makeMockArea({ area_id: 'living', floor_id: 'ground' }) },
-        entities: { 'light.salon': light('light.salon', 'living') },
-        states: { 'light.salon': makeMockEntity({ entity_id: 'light.salon', state }) },
+        floors: {ground: makeMockFloor({floor_id: 'ground', level: 0})},
+        areas: {living: makeMockArea({area_id: 'living', floor_id: 'ground'})},
+        entities: {'light.salon': light('light.salon', 'living')},
+        states: {
+          'light.salon': makeMockEntity({entity_id: 'light.salon', state}),
+        },
       });
     const el = await mountCard({}, hassWith('off'));
     const btn = () => el.shadowRoot.querySelector('.light-btn') as HTMLElement;
     expect(btn().classList.contains('light-off')).to.equal(true);
-    expect((btn().querySelector('sf-icon') as any).icon).to.equal('mdi:lightbulb-outline');
-    expect(el.shadowRoot.querySelector('.area-hexa')!.getAttribute('data-active')).to.equal('false');
+    expect((btn().querySelector('sf-icon') as any).icon).to.equal(
+      'mdi:lightbulb-outline'
+    );
+    expect(
+      el.shadowRoot.querySelector('.area-hexa')!.getAttribute('data-active')
+    ).to.equal('false');
 
     el.hass = hassWith('on');
     await el.updateComplete;
 
     expect(btn().classList.contains('light-off')).to.equal(false);
-    expect((btn().querySelector('sf-icon') as any).icon).to.equal('mdi:lightbulb-on-outline');
-    expect(el.shadowRoot.querySelector('.area-hexa')!.getAttribute('data-active')).to.equal('true');
+    expect((btn().querySelector('sf-icon') as any).icon).to.equal(
+      'mdi:lightbulb-on-outline'
+    );
+    expect(
+      el.shadowRoot.querySelector('.area-hexa')!.getAttribute('data-active')
+    ).to.equal('true');
   });
 });

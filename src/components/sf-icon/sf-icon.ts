@@ -14,14 +14,14 @@
  * - Never fetches from unpkg/jsdelivr CDN
  * - Always falls back gracefully (help-circle placeholder)
  */
+import {LitElement, type TemplateResult, html, nothing, svg} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
 
-import { LitElement, html, svg, nothing, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import {prefersReducedMotion} from '../../styles/reduced-motion.js';
 import CUSTOM_ICONS from './data/sf-icons.js';
 import WEATHER_ICONS from './data/sf-weather-icons.js';
-import { ownValue } from './icon-names.js';
-import { scopeSvgIds } from './svg-id-scope.js';
-import { prefersReducedMotion } from '../../styles/reduced-motion.js';
+import {ownValue} from './icon-names.js';
+import {scopeSvgIds} from './svg-id-scope.js';
 
 /** A moment at which every animated icon is recognisable: at the start its drops, flakes and lightning are not drawn. */
 const STILL_FRAME_S = 0.4;
@@ -59,15 +59,25 @@ ensureCustomIcons();
  * a weather template. Then a string path under window.customIcons[prefix], by
  * own key. Any other foreign value is ignored.
  */
-function lookupCustomIcon(prefix: string, name: string): string | TemplateResult | undefined {
+function lookupCustomIcon(
+  prefix: string,
+  name: string
+): string | TemplateResult | undefined {
   if (prefix === 'sci' || prefix === 'sf') {
-    const builtIn = ownValue<string | TemplateResult>(CUSTOM_ICONS, name) ?? ownValue<TemplateResult>(WEATHER_ICONS, name);
+    const builtIn =
+      ownValue<string | TemplateResult>(CUSTOM_ICONS, name) ??
+      ownValue<TemplateResult>(WEATHER_ICONS, name);
     if (builtIn) return builtIn;
   }
   // The prefix is looked up by own key too: `constructor:name` must not reach Object.name.
-  const foreignMap = window.customIcons ? ownValue<unknown>(window.customIcons, prefix) : undefined;
+  const foreignMap = window.customIcons
+    ? ownValue<unknown>(window.customIcons, prefix)
+    : undefined;
   if (!foreignMap || typeof foreignMap !== 'object') return undefined;
-  const foreign = ownValue<unknown>(foreignMap as Record<string, unknown>, name);
+  const foreign = ownValue<unknown>(
+    foreignMap as Record<string, unknown>,
+    name
+  );
   return typeof foreign === 'string' && foreign ? foreign : undefined;
 }
 
@@ -76,7 +86,8 @@ const FALLBACK_MDI_PATH =
   'M11.5,2C6.81,2 3,5.81 3,10.5S6.81,19 11.5,19H12V22C16.86,18.92 21,15.44 21,10.5C21,5.81 17.19,2 11.5,2M12.5,16.5H10.5V14.5H12.5V16.5M12.5,13H10.5C10.5,9.75 13.5,10 13.5,8C13.5,6.9 12.6,6 11.5,6C10.4,6 9.5,6.9 9.5,8H7.5C7.5,5.79 9.29,4 11.5,4C13.71,4 15.5,5.79 15.5,8C15.5,10.5 12.5,10.75 12.5,13Z';
 
 /** The names Home Assistant's own <ha-icon> draws. */
-const isMdi = (icon: string): boolean => Boolean(icon) && icon.split(':')[0] === 'mdi';
+const isMdi = (icon: string): boolean =>
+  Boolean(icon) && icon.split(':')[0] === 'mdi';
 
 @customElement('sf-icon')
 export class SfIcon extends LitElement {
@@ -91,7 +102,7 @@ export class SfIcon extends LitElement {
   }
 
   /** Icon string in format "prefix:name" e.g. "mdi:home" or "sf:radiator" */
-  @property({ type: String })
+  @property({type: String})
   icon = '';
 
   @state()
@@ -125,7 +136,8 @@ export class SfIcon extends LitElement {
     ensureCustomIcons();
     const icon = prefix ? lookupCustomIcon(prefix, name) : undefined;
     if (icon) return icon;
-    if (prefix && name) console.warn(`${this.logPrefix} Unknown icon namespace '${prefix}'`);
+    if (prefix && name)
+      console.warn(`${this.logPrefix} Unknown icon namespace '${prefix}'`);
     return FALLBACK_MDI_PATH;
   }
 

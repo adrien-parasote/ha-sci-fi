@@ -4,15 +4,16 @@
  * TC-PHS-U-01 → TC-PHS-U-28, IT-PHS-I-01 → IT-PHS-I-04.
  * Each regression of the three earlier attempts (bead ha-sci-fi-8ap) has its own case.
  */
-import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
+import {readFileSync} from 'node:fs';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
-import { SciFiPlugsCard } from '../../../src/cards/plugs/sci-fi-plugs.js';
-import { plugStyles } from '../../../src/cards/plugs/styles.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
-import { clickButton } from '../../helpers/controls.js';
+
+import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
+import {plugStyles} from '../../../src/cards/plugs/styles.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
+import {clickButton} from '../../helpers/controls.js';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -20,37 +21,52 @@ const TV = {
   device_id: 'plug1',
   entity_id: 'switch.tv',
   name: 'TV Plug',
-  sensors: { 'sensor.tv_power': { power: true, show: true } },
+  sensors: {'sensor.tv_power': {power: true, show: true}},
 };
 
 const LAMP = {
   device_id: 'plug2',
   entity_id: 'switch.lamp',
   name: 'Lamp Plug',
-  sensors: { 'sensor.lamp_power': { power: true, show: true } },
+  sensors: {'sensor.lamp_power': {power: true, show: true}},
 };
 
-const NO_POWER = { device_id: 'plug3', entity_id: 'switch.lamp', name: 'Bare Plug' };
+const NO_POWER = {
+  device_id: 'plug3',
+  entity_id: 'switch.lamp',
+  name: 'Bare Plug',
+};
 
 const STATES = {
-  'switch.tv': makeMockEntity({ entity_id: 'switch.tv', state: 'on' }),
-  'sensor.tv_power': makeMockEntity({ entity_id: 'sensor.tv_power', state: '45', attributes: { unit_of_measurement: 'W' } }),
-  'switch.lamp': makeMockEntity({ entity_id: 'switch.lamp', state: 'off' }),
-  'sensor.lamp_power': makeMockEntity({ entity_id: 'sensor.lamp_power', state: '0', attributes: { unit_of_measurement: 'W' } }),
+  'switch.tv': makeMockEntity({entity_id: 'switch.tv', state: 'on'}),
+  'sensor.tv_power': makeMockEntity({
+    entity_id: 'sensor.tv_power',
+    state: '45',
+    attributes: {unit_of_measurement: 'W'},
+  }),
+  'switch.lamp': makeMockEntity({entity_id: 'switch.lamp', state: 'off'}),
+  'sensor.lamp_power': makeMockEntity({
+    entity_id: 'sensor.lamp_power',
+    state: '0',
+    attributes: {unit_of_measurement: 'W'},
+  }),
 };
 
-const CONFIG = (devices: object[]) => ({ type: 'custom:sci-fi-plugs', devices });
+const CONFIG = (devices: object[]) => ({type: 'custom:sci-fi-plugs', devices});
 
 function makeHass(callApi: unknown): any {
-  const hass = makeMockHass({ states: STATES }) as any;
+  const hass = makeMockHass({states: STATES}) as any;
   hass.callApi = callApi;
   return hass;
 }
 
 /** `n` valid points, one per minute, values 1..n (distinct minute buckets). */
-function points(n: number, value = (i: number) => String(i + 1)): Array<{ last_changed: string; state: string }> {
+function points(
+  n: number,
+  value = (i: number) => String(i + 1)
+): Array<{last_changed: string; state: string}> {
   const start = Date.parse('2026-11-04T00:00:00.000Z');
-  return Array.from({ length: n }, (_, i) => ({
+  return Array.from({length: n}, (_, i) => ({
     last_changed: new Date(start + i * 60_000).toISOString(),
     state: value(i),
   }));
@@ -59,8 +75,11 @@ function points(n: number, value = (i: number) => String(i + 1)): Array<{ last_c
 function deferred<T>() {
   let resolve!: (v: T) => void;
   let reject!: (e: unknown) => void;
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
-  return { promise, resolve, reject };
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return {promise, resolve, reject};
 }
 
 const never = () => new Promise<never>(() => {});
@@ -72,7 +91,10 @@ async function flush(card: SciFiPlugsCard): Promise<void> {
   await card.updateComplete;
 }
 
-async function mount(devices: object[], callApi: unknown): Promise<SciFiPlugsCard> {
+async function mount(
+  devices: object[],
+  callApi: unknown
+): Promise<SciFiPlugsCard> {
   const card = document.createElement('sci-fi-plugs') as SciFiPlugsCard;
   (card as any).setConfig(CONFIG(devices));
   card.hass = makeHass(callApi);
@@ -86,10 +108,14 @@ async function select(card: SciFiPlugsCard, idx: number): Promise<void> {
   await flush(card);
 }
 
-const q = (card: SciFiPlugsCard, sel: string) => card.shadowRoot!.querySelector(sel) as HTMLElement | null;
-const attempt = (card: SciFiPlugsCard, key: string) => (card as any)._historyAttempts.get(key);
+const q = (card: SciFiPlugsCard, sel: string) =>
+  card.shadowRoot!.querySelector(sel) as HTMLElement | null;
+const attempt = (card: SciFiPlugsCard, key: string) =>
+  (card as any)._historyAttempts.get(key);
 const callsFor = (callApi: ReturnType<typeof vi.fn>, key: string) =>
-  callApi.mock.calls.filter(c => String(c[1]).includes(`filter_entity_id=${encodeURIComponent(key)}`)).length;
+  callApi.mock.calls.filter((c) =>
+    String(c[1]).includes(`filter_entity_id=${encodeURIComponent(key)}`)
+  ).length;
 
 async function clickRetry(card: SciFiPlugsCard): Promise<void> {
   clickButton(q(card, 'sf-button.history-retry')!);
@@ -103,7 +129,7 @@ describe('sci-fi-plugs — power history states', () => {
   let toastSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
     drawSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_drawChart');
     toastSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_showToast');
   });
@@ -121,7 +147,13 @@ describe('sci-fi-plugs — power history states', () => {
       const prev = card.hass as any;
       card.hass = {
         ...prev,
-        states: { ...prev.states, 'sensor.tv_power': makeMockEntity({ entity_id: 'sensor.tv_power', state: String(50 + i) }) },
+        states: {
+          ...prev.states,
+          'sensor.tv_power': makeMockEntity({
+            entity_id: 'sensor.tv_power',
+            state: String(50 + i),
+          }),
+        },
       };
       await flush(card);
     }
@@ -132,7 +164,9 @@ describe('sci-fi-plugs — power history states', () => {
 
   it('TC-PHS-U-02 — a pending request renders the loading state', async () => {
     const card = await mount([TV], vi.fn(never));
-    expect(q(card, '.history-loading')!.textContent!.trim()).to.equal(msg('Loading history…'));
+    expect(q(card, '.history-loading')!.textContent!.trim()).to.equal(
+      msg('Loading history…')
+    );
     expect(q(card, '.chart-container')!.style.display).to.equal('none');
     expect(q(card, '.msg-container')!.textContent!.trim()).to.equal('');
   });
@@ -147,11 +181,15 @@ describe('sci-fi-plugs — power history states', () => {
     expect(attempt(card, 'sensor.tv_power').status).to.equal('error');
     expect(attempt(card, 'sensor.tv_power').reason).to.equal('timeout');
     expect(q(card, '.history-error')).to.exist;
-    expect(card.shadowRoot!.textContent).not.to.include(msg('No power data to display'));
+    expect(card.shadowRoot!.textContent).not.to.include(
+      msg('No power data to display')
+    );
   });
 
   it('TC-PHS-U-04 — an answer at 1999 ms is accepted', async () => {
-    const callApi = vi.fn(() => new Promise(r => setTimeout(() => r([points(3)]), 1999)));
+    const callApi = vi.fn(
+      () => new Promise((r) => setTimeout(() => r([points(3)]), 1999))
+    );
     const card = await mount([TV], callApi);
     await vi.advanceTimersByTimeAsync(1999);
     await flush(card);
@@ -161,7 +199,10 @@ describe('sci-fi-plugs — power history states', () => {
   });
 
   it('TC-PHS-U-05 — retry recovers a single-device dashboard (round 1)', async () => {
-    const callApi = vi.fn().mockRejectedValueOnce(new Error('500')).mockResolvedValueOnce([points(3)]);
+    const callApi = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('500'))
+      .mockResolvedValueOnce([points(3)]);
     const card = await mount([TV], callApi);
     expect(q(card, '.history-error')).to.exist;
     await clickRetry(card);
@@ -173,18 +214,25 @@ describe('sci-fi-plugs — power history states', () => {
   it('TC-PHS-U-06 — an empty answer renders the empty state', async () => {
     const card = await mount([TV], vi.fn().mockResolvedValue([[]]));
     expect(attempt(card, 'sensor.tv_power').status).to.equal('empty');
-    expect(q(card, '.msg-container')!.textContent!.trim()).to.equal(msg('No power data to display'));
+    expect(q(card, '.msg-container')!.textContent!.trim()).to.equal(
+      msg('No power data to display')
+    );
     expect(q(card, '.chart-container')!.style.display).to.equal('none');
     document.body.replaceChildren();
     const bare = await mount([TV], vi.fn().mockResolvedValue([]));
     expect(attempt(bare, 'sensor.tv_power').status).to.equal('empty');
-    expect(q(bare, '.msg-container')!.textContent!.trim()).to.equal(msg('No power data to display'));
+    expect(q(bare, '.msg-container')!.textContent!.trim()).to.equal(
+      msg('No power data to display')
+    );
   });
 
   it('TC-PHS-U-07 — a late answer of plug 0 never paints plug 1 (round 4b)', async () => {
     const tv = deferred<unknown>();
     const callApi = vi.fn((_m: string, path: string) =>
-      path.includes('sensor.tv_power') ? tv.promise : Promise.resolve([points(2, () => '7')]));
+      path.includes('sensor.tv_power')
+        ? tv.promise
+        : Promise.resolve([points(2, () => '7')])
+    );
     const card = await mount([TV, LAMP], callApi);
     await select(card, 1);
     tv.resolve([points(3, () => '99')]);
@@ -201,7 +249,10 @@ describe('sci-fi-plugs — power history states', () => {
   it('TC-PHS-U-08 — a late rejection of plug 0 never touches plug 1', async () => {
     const tv = deferred<unknown>();
     const callApi = vi.fn((_m: string, path: string) =>
-      path.includes('sensor.tv_power') ? tv.promise : Promise.resolve([points(2)]));
+      path.includes('sensor.tv_power')
+        ? tv.promise
+        : Promise.resolve([points(2)])
+    );
     const card = await mount([TV, LAMP], callApi);
     await select(card, 1);
     tv.reject(new Error('late'));
@@ -211,9 +262,12 @@ describe('sci-fi-plugs — power history states', () => {
     expect(toastSpy).not.toHaveBeenCalled();
   });
 
-  it('TC-PHS-U-09 — a config edit drops the removed plug\'s history (round 5)', async () => {
+  it("TC-PHS-U-09 — a config edit drops the removed plug's history (round 5)", async () => {
     const callApi = vi.fn((_m: string, path: string) =>
-      Promise.resolve([points(2, () => (path.includes('sensor.tv_power') ? '99' : '7'))]));
+      Promise.resolve([
+        points(2, () => (path.includes('sensor.tv_power') ? '99' : '7')),
+      ])
+    );
     const card = await mount([TV, LAMP], callApi);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
     drawSpy.mockClear();
@@ -242,7 +296,10 @@ describe('sci-fi-plugs — power history states', () => {
 
   it('TC-PHS-U-11 — a plug in error shows its error again without a request', async () => {
     const callApi = vi.fn((_m: string, path: string) =>
-      path.includes('sensor.tv_power') ? Promise.reject(new Error('500')) : Promise.resolve([points(2)]));
+      path.includes('sensor.tv_power')
+        ? Promise.reject(new Error('500'))
+        : Promise.resolve([points(2)])
+    );
     const card = await mount([TV, LAMP], callApi);
     await select(card, 1);
     await select(card, 0);
@@ -252,11 +309,13 @@ describe('sci-fi-plugs — power history states', () => {
 
   it('TC-PHS-U-12 — _withTimeout resolves in budget, rejects with timeout after it', async () => {
     const card = await mount([NO_POWER], vi.fn());
-    await expect((card as any)._withTimeout(Promise.resolve(1), 2000)).resolves.to.equal(1);
+    await expect(
+      (card as any)._withTimeout(Promise.resolve(1), 2000)
+    ).resolves.to.equal(1);
     const late = (card as any)._withTimeout(never(), 2000);
     const settled = late.catch((e: unknown) => e);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(await settled).toMatchObject({ reason: 'timeout' });
+    expect(await settled).toMatchObject({reason: 'timeout'});
   });
 
   it('TC-PHS-U-13 — fr.xlf carries the three new targets', () => {
@@ -267,14 +326,25 @@ describe('sci-fi-plugs — power history states', () => {
       ['Retry', 'Réessayer'],
     ];
     for (const [source, target] of pairs) {
-      const re = new RegExp(`<source>${source}</source>\\s*<target>${target}</target>`);
+      const re = new RegExp(
+        `<source>${source}</source>\\s*<target>${target}</target>`
+      );
       expect(xlf, source).to.match(re);
     }
   });
 
   it('TC-PHS-U-14 — roles, and focus moved to the section after retry', async () => {
-    const card = await mount([TV], vi.fn().mockReturnValueOnce(never()).mockRejectedValueOnce(new Error('x')).mockReturnValue(never()));
-    expect(q(card, '.history-loading')!.getAttribute('role')).to.equal('status');
+    const card = await mount(
+      [TV],
+      vi
+        .fn()
+        .mockReturnValueOnce(never())
+        .mockRejectedValueOnce(new Error('x'))
+        .mockReturnValue(never())
+    );
+    expect(q(card, '.history-loading')!.getAttribute('role')).to.equal(
+      'status'
+    );
     (card as any)._historyAttempts = new Map();
     await flush(card);
     expect(q(card, '.history-error')!.getAttribute('role')).to.equal('alert');
@@ -285,7 +355,10 @@ describe('sci-fi-plugs — power history states', () => {
   });
 
   it('TC-PHS-U-15 — two retry clicks in the same tick start one request', async () => {
-    const callApi = vi.fn().mockRejectedValueOnce(new Error('500')).mockReturnValue(never());
+    const callApi = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('500'))
+      .mockReturnValue(never());
     const card = await mount([TV], callApi);
     const btn = q(card, 'sf-button.history-retry')!;
     clickButton(btn);
@@ -298,14 +371,27 @@ describe('sci-fi-plugs — power history states', () => {
   it.each([
     ['{} is malformed', {}, 'error', 0],
     ['[[42]] holds no point', [[42]], 'empty', 0],
-    ['non-finite states are dropped', [[{ last_changed: '2026-11-04T00:00:00.000Z', state: 'unavailable' }, { last_changed: '2026-11-04T00:01:00.000Z', state: 'NaN' }]], 'empty', 0],
+    [
+      'non-finite states are dropped',
+      [
+        [
+          {last_changed: '2026-11-04T00:00:00.000Z', state: 'unavailable'},
+          {last_changed: '2026-11-04T00:01:00.000Z', state: 'NaN'},
+        ],
+      ],
+      'empty',
+      0,
+    ],
     ['6000 points keep the latest 5000', [points(6000)], 'loaded', 5000],
   ])('TC-PHS-U-16 — %s', async (_t, answer, status, count) => {
     const card = await mount([TV], vi.fn().mockResolvedValue(answer));
     const rec = attempt(card, 'sensor.tv_power');
     expect(rec.status).to.equal(status);
     if (status === 'error') expect(rec.reason).to.equal('request');
-    if (status === 'empty') expect(q(card, '.msg-container')!.textContent!.trim()).to.equal(msg('No power data to display'));
+    if (status === 'empty')
+      expect(q(card, '.msg-container')!.textContent!.trim()).to.equal(
+        msg('No power data to display')
+      );
     if (status === 'loaded') {
       const data = (rec.datasets as any[])[0].data as number[];
       expect(data).to.have.length(count);
@@ -318,7 +404,10 @@ describe('sci-fi-plugs — power history states', () => {
     const timedOut = await mount([TV], vi.fn(never));
     await vi.advanceTimersByTimeAsync(2000);
     await flush(timedOut);
-    const rejected = await mount([TV], vi.fn().mockRejectedValue(new Error('500')));
+    const rejected = await mount(
+      [TV],
+      vi.fn().mockRejectedValue(new Error('500'))
+    );
     const a = q(timedOut, '.history-error')!.textContent!.trim();
     const b = q(rejected, '.history-error')!.textContent!.trim();
     expect(a).to.equal(b);
@@ -326,11 +415,16 @@ describe('sci-fi-plugs — power history states', () => {
   });
 
   it('TC-PHS-U-18 — the section reserves the same height in every state', async () => {
-    const rule = /\.chart-section\s*\{[^}]*min-height:\s*(\d+)px/.exec(plugStyles.cssText);
+    const rule = /\.chart-section\s*\{[^}]*min-height:\s*(\d+)px/.exec(
+      plugStyles.cssText
+    );
     expect(rule, '.chart-section must declare a min-height').to.exist;
     expect(Number(rule![1])).to.be.greaterThan(0);
     const d = deferred<unknown>();
-    const callApi = vi.fn().mockReturnValueOnce(d.promise).mockResolvedValueOnce([points(3)]);
+    const callApi = vi
+      .fn()
+      .mockReturnValueOnce(d.promise)
+      .mockResolvedValueOnce([points(3)]);
     const card = await mount([TV], callApi);
     const loading = q(card, '.chart-section');
     d.reject(new Error('x'));
@@ -346,7 +440,10 @@ describe('sci-fi-plugs — power history states', () => {
 
   it('TC-PHS-U-19 — disconnect clears timers and discards the late answer', async () => {
     const d = deferred<unknown>();
-    const card = await mount([TV], vi.fn(() => d.promise));
+    const card = await mount(
+      [TV],
+      vi.fn(() => d.promise)
+    );
     card.remove();
     expect(vi.getTimerCount()).to.equal(0);
     await vi.advanceTimersByTimeAsync(2000);
@@ -357,10 +454,12 @@ describe('sci-fi-plugs — power history states', () => {
   });
 
   it('TC-PHS-U-20 — the entity id is URL-encoded in the query', async () => {
-    const odd = { ...TV, sensors: { 'sensor.a&x=1': { power: true, show: true } } };
+    const odd = {...TV, sensors: {'sensor.a&x=1': {power: true, show: true}}};
     const callApi = vi.fn(never);
     await mount([odd], callApi);
-    expect(String((callApi.mock.calls[0] as unknown[])[1])).to.include('filter_entity_id=sensor.a%26x%3D1');
+    expect(String((callApi.mock.calls[0] as unknown[])[1])).to.include(
+      'filter_entity_id=sensor.a%26x%3D1'
+    );
   });
 
   it('TC-PHS-U-21 — at most one request per key in flight', async () => {
@@ -387,7 +486,7 @@ describe('sci-fi-plugs — power history states', () => {
     await select(card, 1);
     const tvRec = attempt(card, 'sensor.tv_power');
     const lampRec = attempt(card, 'sensor.lamp_power');
-    (card as any).setConfig(CONFIG([{ ...TV }, { ...LAMP }]));
+    (card as any).setConfig(CONFIG([{...TV}, {...LAMP}]));
     await flush(card);
     expect(callApi).toHaveBeenCalledTimes(2);
     expect(attempt(card, 'sensor.tv_power')).to.equal(tvRec);
@@ -410,10 +509,11 @@ describe('sci-fi-plugs — power history states', () => {
     expect(timers.size).to.equal(0);
   });
 
-  it('TC-PHS-U-27 — a config edit leaves a dropped plug\'s budget running to its end', async () => {
+  it("TC-PHS-U-27 — a config edit leaves a dropped plug's budget running to its end", async () => {
     const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     const callApi = vi.fn((_m: string, path: string) =>
-      path.includes('sensor.tv_power') ? never() : Promise.resolve([points(2)]));
+      path.includes('sensor.tv_power') ? never() : Promise.resolve([points(2)])
+    );
     const card = await mount([TV, LAMP], callApi);
     const timers = (card as any)._historyTimers as Set<unknown>;
     expect(timers.size).to.equal(1);
@@ -421,7 +521,7 @@ describe('sci-fi-plugs — power history states', () => {
     clearSpy.mockClear();
     (card as any).setConfig(CONFIG([LAMP]));
     await flush(card);
-    expect(clearSpy.mock.calls.map(c => c[0])).not.to.include(tvTimer);
+    expect(clearSpy.mock.calls.map((c) => c[0])).not.to.include(tvTimer);
     expect(timers.has(tvTimer)).to.be.true;
     await vi.advanceTimersByTimeAsync(2000);
     await flush(card);
@@ -429,7 +529,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect((card as any)._historyAttempts.has('sensor.tv_power')).to.be.false;
   });
 
-  it('TC-PHS-U-28 — the history request is a typed hass.callApi(\'GET\', path)', async () => {
+  it("TC-PHS-U-28 — the history request is a typed hass.callApi('GET', path)", async () => {
     const callApi = vi.fn().mockResolvedValue([points(2)]);
     await mount([TV], callApi);
     expect(callApi).toHaveBeenCalledTimes(1);
@@ -476,7 +576,10 @@ describe('sci-fi-plugs — power history states', () => {
 
   it('IT-PHS-I-03 — loading → timeout error → retry → chart', async () => {
     const d = deferred<unknown>();
-    const callApi = vi.fn().mockReturnValueOnce(never()).mockReturnValueOnce(d.promise);
+    const callApi = vi
+      .fn()
+      .mockReturnValueOnce(never())
+      .mockReturnValueOnce(d.promise);
     const card = await mount([TV], callApi);
     expect(q(card, '.history-loading')).to.exist;
     await vi.advanceTimersByTimeAsync(2000);

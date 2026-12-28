@@ -5,8 +5,7 @@
  *
  * Co-located with the card by ADR-017 — this card is the only consumer.
  */
-
-import type { SciFiBaseConfig } from '../../types/config.js';
+import type {SciFiBaseConfig} from '../../types/config.js';
 
 export interface SciFiEntityOverride {
   readonly name?: string;
@@ -20,6 +19,6 @@ export interface SciFiLightsConfig extends SciFiBaseConfig {
   readonly default_icon_off?: string;
   readonly first_floor_to_render?: string;
   readonly first_area_to_render?: string;
-  readonly ignored_entities?: readonly string[];                             // ADR-005: was ignored_entity_ids
+  readonly ignored_entities?: readonly string[]; // ADR-005: was ignored_entity_ids
   readonly custom_entities?: Readonly<Record<string, SciFiEntityOverride>>; // ADR-005: was entity_overrides
 }

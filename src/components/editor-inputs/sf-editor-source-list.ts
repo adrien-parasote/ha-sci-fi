@@ -1,33 +1,46 @@
-import { LitElement, html, css, type CSSResultGroup, type TemplateResult } from 'lit';
-import { msg, updateWhenLocaleChanges } from '@lit/localize';
-import { customElement, property } from 'lit/decorators.js';
-import { editorPanelStyles } from '../../styles/editor-inputs-shared.js';
-import type { ActionConfig } from '../../types/config.js';
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { InputUpdateDetail } from './sf-editor-input.js';
+import {msg, updateWhenLocaleChanges} from '@lit/localize';
+import {
+  type CSSResultGroup,
+  LitElement,
+  type TemplateResult,
+  css,
+  html,
+} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {editorPanelStyles} from '../../styles/editor-inputs-shared.js';
+import type {ActionConfig} from '../../types/config.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {InputUpdateDetail} from './sf-editor-input.js';
+
 import '../sf-icon/sf-icon.js';
 import './sf-editor-input.js';
 import './sf-editor-action.js';
-import { reducedMotionStyles } from '../../styles/reduced-motion.js';
+
+import {reducedMotionStyles} from '../../styles/reduced-motion.js';
 
 /** A source that runs an action, under the name it shows. */
-type ActionSource = ActionConfig & { readonly name?: string };
+type ActionSource = ActionConfig & {readonly name?: string};
 /** A source as the configuration writes it. */
 type SourceEntry = string | ActionSource;
 
 /** The name of a source written as text (a number counts as one), or undefined for an action object. */
 function textSource(source: unknown): string | undefined {
-  return typeof source === 'object' && source !== null ? undefined : String(source ?? '');
+  return typeof source === 'object' && source !== null
+    ? undefined
+    : String(source ?? '');
 }
 
 @customElement('sf-editor-source-list')
 export class SfEditorSourceList extends LitElement {
-  @property({ attribute: false }) hass?: HomeAssistantExt;
-  @property({ type: String }) label = '';
-  @property({ type: Array }) values: SourceEntry[] = [];
-  @property({ attribute: 'element-id', type: String }) elementId = '';
+  @property({attribute: false}) hass?: HomeAssistantExt;
+  @property({type: String}) label = '';
+  @property({type: Array}) values: SourceEntry[] = [];
+  @property({attribute: 'element-id', type: String}) elementId = '';
 
-  static override styles: CSSResultGroup = [editorPanelStyles, css`
+  static override styles: CSSResultGroup = [
+    editorPanelStyles,
+    css`
     .label {
       margin-bottom: 12px;
     }
@@ -88,7 +101,9 @@ export class SfEditorSourceList extends LitElement {
       background: var(--editor-accent-border, rgba(0, 210, 255, 0.2));
       border-color: var(--editor-accent-strong, rgba(0, 210, 255, 0.8));
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
   constructor() {
     super();
@@ -111,7 +126,10 @@ export class SfEditorSourceList extends LitElement {
   }
 
   private _addSource(): void {
-    this.values = [...(this.values || []), { name: msg('New source'), action: 'call-service' }];
+    this.values = [
+      ...(this.values || []),
+      {name: msg('New source'), action: 'call-service'},
+    ];
     this._dispatch();
   }
 
@@ -126,7 +144,10 @@ export class SfEditorSourceList extends LitElement {
     const source = this.values[index];
     const newValues = [...this.values];
     // The TV selects a source written as text by that very text.
-    newValues[index] = textSource(source) === undefined ? { ...(source as ActionSource), name: newName } : newName;
+    newValues[index] =
+      textSource(source) === undefined
+        ? {...(source as ActionSource), name: newName}
+        : newName;
     this.values = newValues;
     this._dispatch();
   }
@@ -134,7 +155,10 @@ export class SfEditorSourceList extends LitElement {
   private _updateSourceAction(index: number, newAction: ActionConfig): void {
     const source = this.values[index];
     const newValues = [...this.values];
-    newValues[index] = { ...newAction, name: textSource(source) ?? (source as ActionSource).name };
+    newValues[index] = {
+      ...newAction,
+      name: textSource(source) ?? (source as ActionSource).name,
+    };
     this.values = newValues;
     this._dispatch();
   }
@@ -147,7 +171,8 @@ export class SfEditorSourceList extends LitElement {
         ${(this.values || []).map((src, index) => {
           const text = textSource(src);
           const name = text ?? ((src as ActionSource).name || '');
-          const actionConfig = text === undefined ? { ...(src as ActionSource) } : null;
+          const actionConfig =
+            text === undefined ? {...(src as ActionSource)} : null;
           // Remove name from action config for the ha-selector
           if (actionConfig) delete actionConfig.name;
 
@@ -172,7 +197,9 @@ export class SfEditorSourceList extends LitElement {
                 label=${msg('Action')}
                 .hass=${this.hass}
                 .value=${actionConfig}
-                @input-update=${(e: CustomEvent<InputUpdateDetail<ActionConfig>>) => {
+                @input-update=${(
+                  e: CustomEvent<InputUpdateDetail<ActionConfig>>
+                ) => {
                   e.stopPropagation();
                   this._updateSourceAction(index, e.detail.value);
                 }}

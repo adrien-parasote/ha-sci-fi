@@ -6,9 +6,8 @@
 // a side-effecting entry module with no exports, so the behaviour spec row IT-906
 // describes could not be reached by a test. Same shape as view-modes.js: module
 // state, an exported setter, an exported getter.
-
-import { log } from './console.js';
-import { getViewMode } from './view-modes.js';
+import {log} from './console.js';
+import {getViewMode} from './view-modes.js';
 
 let workMode = localStorage.getItem('wb-work-mode') || 'view';
 
@@ -35,8 +34,12 @@ export function initWorkMode() {
 export function setWorkMode(mode, onApplied) {
   workMode = mode;
   localStorage.setItem('wb-work-mode', mode);
-  document.getElementById('btn-work-view').classList.toggle('active', mode === 'view');
-  document.getElementById('btn-work-edit').classList.toggle('active', mode === 'edit');
+  document
+    .getElementById('btn-work-view')
+    .classList.toggle('active', mode === 'view');
+  document
+    .getElementById('btn-work-edit')
+    .classList.toggle('active', mode === 'edit');
 
   const deviceViewport = document.getElementById('device-viewport');
   const editViewport = document.getElementById('edit-viewport');

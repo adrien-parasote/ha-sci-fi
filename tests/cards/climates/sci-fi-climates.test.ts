@@ -1,17 +1,26 @@
- 
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach, vi, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/climates/sci-fi-climates.js';
-import { SciFiClimatesCard } from '../../../src/cards/climates/sci-fi-climates.js';
-import { makeMockHass, makeMockEntity, makeMockEntityEntry, makeMockFloor, makeMockArea } from '../../fixtures/mock-hass.js';
+
+import {SciFiClimatesCard} from '../../../src/cards/climates/sci-fi-climates.js';
+import {
+  makeMockArea,
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockFloor,
+  makeMockHass,
+} from '../../fixtures/mock-hass.js';
 
 if (!customElements.get('sf-toast')) {
-  customElements.define('sf-toast', class extends HTMLElement {
-    addMessage() {}
-  });
+  customElements.define(
+    'sf-toast',
+    class extends HTMLElement {
+      addMessage() {}
+    }
+  );
 }
 
 describe('sci-fi-climates', () => {
@@ -46,27 +55,40 @@ describe('sci-fi-climates', () => {
     el.hass = makeMockHass({
       callService: mockCallService,
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }),
-        'climate.chambre': makeMockEntityEntry({ entity_id: 'climate.chambre', domain: 'climate' }),
-        'climate.sdb': makeMockEntityEntry({ entity_id: 'climate.sdb', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
+        'climate.chambre': makeMockEntityEntry({
+          entity_id: 'climate.chambre',
+          domain: 'climate',
+        }),
+        'climate.sdb': makeMockEntityEntry({
+          entity_id: 'climate.sdb',
+          domain: 'climate',
+        }),
       },
       states: {
         'climate.salon': makeMockEntity({
           entity_id: 'climate.salon',
           state: 'heat',
-          attributes: { friendly_name: 'Salon', current_temperature: 21.5, temperature: 22 }
+          attributes: {
+            friendly_name: 'Salon',
+            current_temperature: 21.5,
+            temperature: 22,
+          },
         }),
         'climate.chambre': makeMockEntity({
           entity_id: 'climate.chambre',
           state: 'off',
-          attributes: { current_temperature: null, temperature: null } // testing fallback --
+          attributes: {current_temperature: null, temperature: null}, // testing fallback --
         }),
         'climate.sdb': makeMockEntity({
           entity_id: 'climate.sdb',
           state: 'unknown',
-          attributes: {}
+          attributes: {},
         }),
-      }
+      },
     });
 
     document.body.appendChild(el);
@@ -79,7 +101,9 @@ describe('sci-fi-climates', () => {
     const salonRadiator = radiators[0] as any;
     expect(salonRadiator.climateEntity.entity_id).to.equal('climate.salon');
     expect(salonRadiator.climateEntity.state).to.equal('heat');
-    expect(salonRadiator.climateEntity.attributes.friendly_name).to.equal('Salon');
+    expect(salonRadiator.climateEntity.attributes.friendly_name).to.equal(
+      'Salon'
+    );
 
     // Chambre (Off, null temp)
     const chambreRadiator = radiators[1] as any;
@@ -92,52 +116,75 @@ describe('sci-fi-climates', () => {
     expect(sdbRadiator.climateEntity.state).to.equal('unknown');
 
     // Test toggle / event triggers on set_temperature
-    salonRadiator.dispatchEvent(new CustomEvent('change-temperature', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.salon', temperature: 22 }
-    }));
-    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_temperature', { entity_id: 'climate.salon', temperature: 22 });
+    salonRadiator.dispatchEvent(
+      new CustomEvent('change-temperature', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.salon', temperature: 22},
+      })
+    );
+    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_temperature', {
+      entity_id: 'climate.salon',
+      temperature: 22,
+    });
 
     // Test change-hvac-mode
-    chambreRadiator.dispatchEvent(new CustomEvent('change-hvac-mode', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.chambre', mode: 'heat' }
-    }));
-    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_hvac_mode', { entity_id: 'climate.chambre', hvac_mode: 'heat' });
+    chambreRadiator.dispatchEvent(
+      new CustomEvent('change-hvac-mode', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.chambre', mode: 'heat'},
+      })
+    );
+    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_hvac_mode', {
+      entity_id: 'climate.chambre',
+      hvac_mode: 'heat',
+    });
 
     // Test change-preset-mode
-    salonRadiator.dispatchEvent(new CustomEvent('change-preset-mode', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.salon', mode: 'eco' }
-    }));
-    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_preset_mode', { entity_id: 'climate.salon', preset_mode: 'eco' });
+    salonRadiator.dispatchEvent(
+      new CustomEvent('change-preset-mode', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.salon', mode: 'eco'},
+      })
+    );
+    expect(mockCallService).toHaveBeenCalledWith('climate', 'set_preset_mode', {
+      entity_id: 'climate.salon',
+      preset_mode: 'eco',
+    });
 
     // Test rejection/error toast handling
-    const mockCallServiceReject = vi.fn().mockRejectedValue(new Error('Service failed'));
+    const mockCallServiceReject = vi
+      .fn()
+      .mockRejectedValue(new Error('Service failed'));
     el.hass.callService = mockCallServiceReject;
 
-    salonRadiator.dispatchEvent(new CustomEvent('change-temperature', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.salon', temperature: 24 }
-    }));
+    salonRadiator.dispatchEvent(
+      new CustomEvent('change-temperature', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.salon', temperature: 24},
+      })
+    );
 
-    chambreRadiator.dispatchEvent(new CustomEvent('change-hvac-mode', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.chambre', mode: 'heat' }
-    }));
+    chambreRadiator.dispatchEvent(
+      new CustomEvent('change-hvac-mode', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.chambre', mode: 'heat'},
+      })
+    );
 
-    salonRadiator.dispatchEvent(new CustomEvent('change-preset-mode', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'climate.salon', mode: 'eco' }
-    }));
+    salonRadiator.dispatchEvent(
+      new CustomEvent('change-preset-mode', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'climate.salon', mode: 'eco'},
+      })
+    );
 
-    await new Promise(r => setTimeout(r, 10)); // Flush promises
+    await new Promise((r) => setTimeout(r, 10)); // Flush promises
   });
 
   it('renders header with winter season icon', async () => {
@@ -147,22 +194,33 @@ describe('sci-fi-climates', () => {
       header: {
         display: true,
         icon_winter_state: 'mdi:thermometer-chevron-up',
-        message_winter_state: 'Winter Mode'
-      }
+        message_winter_state: 'Winter Mode',
+      },
     } as any);
     el.hass = makeMockHass({
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
       },
       states: {
-        'sensor.season': makeMockEntity({ entity_id: 'sensor.season', state: 'winter' }),
-        'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'off' }) // not active
-      }
+        'sensor.season': makeMockEntity({
+          entity_id: 'sensor.season',
+          state: 'winter',
+        }),
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'off',
+        }), // not active
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const icon = el.shadowRoot!.querySelector('.actions sf-icon') as unknown as any;
+    const icon = el.shadowRoot!.querySelector(
+      '.actions sf-icon'
+    ) as unknown as any;
     expect(icon?.icon).to.equal('mdi:thermometer-chevron-up');
     expect(el.shadowRoot!.textContent).to.include('Winter Mode');
   });
@@ -174,37 +232,64 @@ describe('sci-fi-climates', () => {
       header: {
         display: true,
         icon_summer_state: 'mdi:thermometer-chevron-down',
-        message_summer_state: 'Summer Mode'
-      }
+        message_summer_state: 'Summer Mode',
+      },
     } as any);
     el.hass = makeMockHass({
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
       },
       states: {
-        'sensor.season': makeMockEntity({ entity_id: 'sensor.season', state: 'summer' }),
-        'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat' }) // active
-      }
+        'sensor.season': makeMockEntity({
+          entity_id: 'sensor.season',
+          state: 'summer',
+        }),
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'heat',
+        }), // active
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const icon = el.shadowRoot!.querySelector('.actions sf-icon') as unknown as any;
+    const icon = el.shadowRoot!.querySelector(
+      '.actions sf-icon'
+    ) as unknown as any;
     expect(icon?.icon).to.equal('mdi:thermometer-chevron-down');
   });
 
   it('TC-CLIMATES-U-002: respects entities_to_exclude config', async () => {
     const el = document.createElement('sci-fi-climates') as SciFiClimatesCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-climates', header: { display: false }, entities_to_exclude: ['climate.hidden'] });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-climates',
+      header: {display: false},
+      entities_to_exclude: ['climate.hidden'],
+    });
     el.hass = makeMockHass({
       entities: {
-        'climate.shown': makeMockEntityEntry({ entity_id: 'climate.shown', domain: 'climate' }),
-        'climate.hidden': makeMockEntityEntry({ entity_id: 'climate.hidden', domain: 'climate' }),
+        'climate.shown': makeMockEntityEntry({
+          entity_id: 'climate.shown',
+          domain: 'climate',
+        }),
+        'climate.hidden': makeMockEntityEntry({
+          entity_id: 'climate.hidden',
+          domain: 'climate',
+        }),
       },
       states: {
-        'climate.shown': makeMockEntity({ entity_id: 'climate.shown', state: 'heat' }),
-        'climate.hidden': makeMockEntity({ entity_id: 'climate.hidden', state: 'heat' }),
-      }
+        'climate.shown': makeMockEntity({
+          entity_id: 'climate.shown',
+          state: 'heat',
+        }),
+        'climate.hidden': makeMockEntity({
+          entity_id: 'climate.hidden',
+          state: 'heat',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -219,10 +304,17 @@ describe('sci-fi-climates', () => {
     el.setConfig(SciFiClimatesCard.getStubConfig());
     el.hass = makeMockHass({
       entities: {
-        'light.salon': { entity_id: 'light.salon', area_id: 'living_room', device_id: null,
-          disabled_by: null, domain: 'light', platform: 'hue', labels: [] },
+        'light.salon': {
+          entity_id: 'light.salon',
+          area_id: 'living_room',
+          device_id: null,
+          disabled_by: null,
+          domain: 'light',
+          platform: 'hue',
+          labels: [],
+        },
       },
-      states: {}
+      states: {},
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -238,13 +330,29 @@ describe('sci-fi-climates', () => {
 
     el.hass = makeMockHass({
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', area_id: 'living_room', domain: 'climate' }),
-        'climate.chambre': makeMockEntityEntry({ entity_id: 'climate.chambre', area_id: 'bedroom', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          area_id: 'living_room',
+          domain: 'climate',
+        }),
+        'climate.chambre': makeMockEntityEntry({
+          entity_id: 'climate.chambre',
+          area_id: 'bedroom',
+          domain: 'climate',
+        }),
       },
       states: {
-        'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat', attributes: { current_temperature: 21.5 } }),
-        'climate.chambre': makeMockEntity({ entity_id: 'climate.chambre', state: 'off', attributes: { current_temperature: 18.0 } }),
-      }
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'heat',
+          attributes: {current_temperature: 21.5},
+        }),
+        'climate.chambre': makeMockEntity({
+          entity_id: 'climate.chambre',
+          state: 'off',
+          attributes: {current_temperature: 18.0},
+        }),
+      },
     });
 
     document.body.appendChild(el);
@@ -254,17 +362,21 @@ describe('sci-fi-climates', () => {
     expect((el as any)._active_floor_id).to.equal('ground');
 
     const floorsRow = el.shadowRoot!.querySelector('.floors sf-hexa-row')!;
-    floorsRow.dispatchEvent(new CustomEvent('cell-selected', {
-      detail: { cell: { id: 'first' } }
-    }));
+    floorsRow.dispatchEvent(
+      new CustomEvent('cell-selected', {
+        detail: {cell: {id: 'first'}},
+      })
+    );
     await el.updateComplete;
 
     expect((el as any)._active_floor_id).to.equal('first');
     expect((el as any)._active_area_id).to.equal('bedroom');
 
-    floorsRow.dispatchEvent(new CustomEvent('cell-selected', {
-      detail: { cell: { id: 'ground' } }
-    }));
+    floorsRow.dispatchEvent(
+      new CustomEvent('cell-selected', {
+        detail: {cell: {id: 'ground'}},
+      })
+    );
     await el.updateComplete;
     expect((el as any)._active_floor_id).to.equal('ground');
     expect((el as any)._active_area_id).to.equal('living_room');
@@ -276,11 +388,19 @@ describe('sci-fi-climates', () => {
     el.setConfig(SciFiClimatesCard.getStubConfig());
     el.hass = makeMockHass({
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', area_id: 'living_room', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          area_id: 'living_room',
+          domain: 'climate',
+        }),
       },
       states: {
-        'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat', attributes: { current_temperature: 21.5 } }),
-      }
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'heat',
+          attributes: {current_temperature: 21.5},
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -295,19 +415,33 @@ describe('sci-fi-climates', () => {
     // Drop the hex and a theme without --sf-season-* silently renders an uncoloured icon.
     const css = fs.readFileSync(
       path.resolve(__dirname, '../../../src/cards/climates/styles.ts'),
-      'utf8',
+      'utf8'
     );
     for (const tone of ['blue', 'green', 'yellow', 'orange']) {
-      expect(css, `--sf-season-${tone} must keep a hex fallback`)
-        .toMatch(new RegExp(`--sf-season-${tone},\\s*#[0-9a-fA-F]{3,6}`));
+      expect(css, `--sf-season-${tone} must keep a hex fallback`).toMatch(
+        new RegExp(`--sf-season-${tone},\\s*#[0-9a-fA-F]{3,6}`)
+      );
     }
 
     const el = document.createElement('sci-fi-climates') as SciFiClimatesCard;
     el.setConfig(SciFiClimatesCard.getStubConfig());
     el.hass = makeMockHass({
-      entities: { 'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }) },
+      entities: {
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
+      },
       states: {
-        'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat', attributes: { friendly_name: 'Salon', current_temperature: 21, temperature: 22 } }),
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'heat',
+          attributes: {
+            friendly_name: 'Salon',
+            current_temperature: 21,
+            temperature: 22,
+          },
+        }),
       }, // no sensor.season
     });
     document.body.appendChild(el);
@@ -322,17 +456,24 @@ describe('sci-fi-climates', () => {
     const el = document.createElement('sci-fi-climates') as SciFiClimatesCard;
     el.setConfig({
       ...SciFiClimatesCard.getStubConfig(),
-      state_icons: { heat: 'mdi:fire' },
+      state_icons: {heat: 'mdi:fire'},
     } as any);
     el.hass = makeMockHass({
       entities: {
-        'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }),
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
       },
       states: {
         'climate.salon': makeMockEntity({
           entity_id: 'climate.salon',
           state: 'heat',
-          attributes: { friendly_name: 'Salon', current_temperature: 21.5, temperature: 22 },
+          attributes: {
+            friendly_name: 'Salon',
+            current_temperature: 21.5,
+            temperature: 22,
+          },
         }),
       },
     });
@@ -348,15 +489,22 @@ describe('sci-fi-climates', () => {
 
   it('O4: lists sensor.season among its relevant entities', async () => {
     const el = document.createElement('sci-fi-climates') as any;
-    el.setConfig({ type: 'custom:sci-fi-climates' });
+    el.setConfig({type: 'custom:sci-fi-climates'});
     el.hass = makeMockHass({
       states: {
         'climate.salon': makeMockEntity({
           entity_id: 'climate.salon',
           state: 'heat',
-          attributes: { friendly_name: 'Salon', current_temperature: 21, temperature: 22 },
+          attributes: {
+            friendly_name: 'Salon',
+            current_temperature: 21,
+            temperature: 22,
+          },
         }),
-        'sensor.season': makeMockEntity({ entity_id: 'sensor.season', state: 'winter' }),
+        'sensor.season': makeMockEntity({
+          entity_id: 'sensor.season',
+          state: 'winter',
+        }),
       },
     });
     document.body.appendChild(el);
@@ -376,11 +524,14 @@ describe('sci-fi-climates', () => {
    */
   it('O4: returns no relevant entity at all when no climate exists', async () => {
     const el = document.createElement('sci-fi-climates') as any;
-    el.setConfig({ type: 'custom:sci-fi-climates' });
+    el.setConfig({type: 'custom:sci-fi-climates'});
     el.hass = makeMockHass({
       states: {
-        'sensor.season': makeMockEntity({ entity_id: 'sensor.season', state: 'winter' }),
-        'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }),
+        'sensor.season': makeMockEntity({
+          entity_id: 'sensor.season',
+          state: 'winter',
+        }),
+        'light.salon': makeMockEntity({entity_id: 'light.salon', state: 'on'}),
       },
     });
     document.body.appendChild(el);
@@ -393,22 +544,25 @@ describe('sci-fi-climates', () => {
   });
 });
 
-
-
 // ─── climates-floor-fallback (bead ha-sci-fi-r9a) ─────────────────────────────
 
 describe('climates floor/area fallback', () => {
   const root = path.resolve(__dirname, '../../..');
-  const read = (rel: string): string => fs.readFileSync(path.join(root, rel), 'utf8');
+  const read = (rel: string): string =>
+    fs.readFileSync(path.join(root, rel), 'utf8');
 
   const floor = (id: string, name: string, level: number) =>
-    makeMockFloor({ floor_id: id, name, level });
+    makeMockFloor({floor_id: id, name, level});
   const area = (id: string, name: string, floorId: string | null) =>
-    makeMockArea({ area_id: id, name, floor_id: floorId });
+    makeMockArea({area_id: id, name, floor_id: floorId});
   const rad = (id: string, areaId: string | null) =>
-    makeMockEntityEntry({ entity_id: id, area_id: areaId, domain: 'climate' });
+    makeMockEntityEntry({entity_id: id, area_id: areaId, domain: 'climate'});
   const heat = (id: string) =>
-    makeMockEntity({ entity_id: id, state: 'heat', attributes: { friendly_name: id, current_temperature: 20 } });
+    makeMockEntity({
+      entity_id: id,
+      state: 'heat',
+      attributes: {friendly_name: id, current_temperature: 20},
+    });
 
   type Spec = {
     floors: Record<string, any>;
@@ -420,46 +574,64 @@ describe('climates floor/area fallback', () => {
     makeMockHass({
       floors: s.floors,
       areas: s.areas,
-      entities: { 'climate.r1': rad('climate.r1', s.radAreaId) },
-      states: { 'climate.r1': heat('climate.r1') },
+      entities: {'climate.r1': rad('climate.r1', s.radAreaId)},
+      states: {'climate.r1': heat('climate.r1')},
     });
 
   // A: radiator in unfloored `salon`, floor `ground` holds only `cave`
-  const scenarioA = (order: 'salon' | 'cave' = 'salon', radAreaId: string | null = 'salon'): Spec => ({
-    floors: { ground: floor('ground', 'Ground', 0) },
+  const scenarioA = (
+    order: 'salon' | 'cave' = 'salon',
+    radAreaId: string | null = 'salon'
+  ): Spec => ({
+    floors: {ground: floor('ground', 'Ground', 0)},
     areas:
       order === 'salon'
-        ? { salon: area('salon', 'Salon', null), cave: area('cave', 'Cave', 'ground') }
-        : { cave: area('cave', 'Cave', 'ground'), salon: area('salon', 'Salon', null) },
+        ? {
+            salon: area('salon', 'Salon', null),
+            cave: area('cave', 'Cave', 'ground'),
+          }
+        : {
+            cave: area('cave', 'Cave', 'ground'),
+            salon: area('salon', 'Salon', null),
+          },
     radAreaId,
   });
   const scenarioB: Spec = {
     floors: {},
-    areas: { salon: area('salon', 'Salon', null) },
+    areas: {salon: area('salon', 'Salon', null)},
     radAreaId: 'salon',
   };
   const scenarioC: Spec = {
-    floors: { ground: floor('ground', 'Ground', 0) },
-    areas: { cave: area('cave', 'Cave', 'ground') },
+    floors: {ground: floor('ground', 'Ground', 0)},
+    areas: {cave: area('cave', 'Cave', 'ground')},
     radAreaId: null,
   };
   const scenarioD: Spec = {
-    floors: { ground: floor('ground', 'Ground', 0) },
-    areas: { salon: area('salon', 'Salon', 'ground') },
+    floors: {ground: floor('ground', 'Ground', 0)},
+    areas: {salon: area('salon', 'Salon', 'ground')},
     radAreaId: 'salon',
   };
   const scenarioE: Spec = {
-    floors: { ground: floor('ground', 'Ground', 0) },
-    areas: { garage: area('garage', 'Garage', null), salon: area('salon', 'Salon', 'ground') },
+    floors: {ground: floor('ground', 'Ground', 0)},
+    areas: {
+      garage: area('garage', 'Garage', null),
+      salon: area('salon', 'Salon', 'ground'),
+    },
     radAreaId: 'salon',
   };
   const scenarioF = (radAreaId: string | null = 'salon'): Spec => ({
-    floors: { rdc: floor('rdc', 'Rdc', 0), up: floor('up', 'Up', 1) },
-    areas: { hall: area('hall', 'Hall', 'rdc'), salon: area('salon', 'Salon', radAreaId === 'salon' ? null : 'up') },
+    floors: {rdc: floor('rdc', 'Rdc', 0), up: floor('up', 'Up', 1)},
+    areas: {
+      hall: area('hall', 'Hall', 'rdc'),
+      salon: area('salon', 'Salon', radAreaId === 'salon' ? null : 'up'),
+    },
     radAreaId,
   });
 
-  const mount = async (hass: any, config: Record<string, unknown> = { type: 'custom:sci-fi-climates' }) => {
+  const mount = async (
+    hass: any,
+    config: Record<string, unknown> = {type: 'custom:sci-fi-climates'}
+  ) => {
     const el = document.createElement('sci-fi-climates') as any;
     el.setConfig(config);
     el.hass = hass;
@@ -467,12 +639,17 @@ describe('climates floor/area fallback', () => {
     await el.updateComplete;
     return el;
   };
-  const squash = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
-  const floorText = (el: any) => squash(el.shadowRoot.querySelector('.floor-content')?.textContent);
-  const areaTitle = (el: any) => squash(el.shadowRoot.querySelector('.area-content .title')?.textContent);
-  const radiators = (el: any) => el.shadowRoot.querySelectorAll('sf-radiator').length;
+  const squash = (s: string | null | undefined) =>
+    (s ?? '').replace(/\s+/g, ' ').trim();
+  const floorText = (el: any) =>
+    squash(el.shadowRoot.querySelector('.floor-content')?.textContent);
+  const areaTitle = (el: any) =>
+    squash(el.shadowRoot.querySelector('.area-content .title')?.textContent);
+  const radiators = (el: any) =>
+    el.shadowRoot.querySelectorAll('sf-radiator').length;
   const cells = (el: any, row: '.floors' | '.area-list') =>
-    (el.shadowRoot.querySelector(`${row} sf-hexa-row`) as any).cells as unknown[];
+    (el.shadowRoot.querySelector(`${row} sf-hexa-row`) as any)
+      .cells as unknown[];
   const snapshot = (el: any) => ({
     floor: floorText(el),
     area: areaTitle(el),
@@ -509,8 +686,8 @@ describe('climates floor/area fallback', () => {
 
     const integerLike = await mount(
       build({
-        floors: { ground: floor('ground', 'Ground', 0) },
-        areas: { salon: area('salon', 'Salon', null), 1: area('1', 'Un', null) },
+        floors: {ground: floor('ground', 'Ground', 0)},
+        areas: {salon: area('salon', 'Salon', null), 1: area('1', 'Un', null)},
         radAreaId: 'salon',
       })
     );
@@ -535,10 +712,19 @@ describe('climates floor/area fallback', () => {
     document.body.replaceChildren();
 
     const hass = makeMockHass({
-      floors: { ground: floor('ground', 'Ground', 0), up: floor('up', 'Up', 1) },
-      areas: { salon: area('salon', 'Salon', 'ground'), bed: area('bed', 'Bed', 'up') },
-      entities: { 'climate.r1': rad('climate.r1', 'salon'), 'climate.r2': rad('climate.r2', 'bed') },
-      states: { 'climate.r1': heat('climate.r1'), 'climate.r2': heat('climate.r2') },
+      floors: {ground: floor('ground', 'Ground', 0), up: floor('up', 'Up', 1)},
+      areas: {
+        salon: area('salon', 'Salon', 'ground'),
+        bed: area('bed', 'Bed', 'up'),
+      },
+      entities: {
+        'climate.r1': rad('climate.r1', 'salon'),
+        'climate.r2': rad('climate.r2', 'bed'),
+      },
+      states: {
+        'climate.r1': heat('climate.r1'),
+        'climate.r2': heat('climate.r2'),
+      },
     });
     const two = await mount(hass);
     const row = two.shadowRoot.querySelector('.floors sf-hexa-row');
@@ -547,7 +733,7 @@ describe('climates floor/area fallback', () => {
     expect(tiles.length).to.equal(2);
     (tiles[1] as HTMLElement).click();
     await two.updateComplete;
-    two.hass = { ...hass };
+    two.hass = {...hass};
     await two.updateComplete;
     expect(two._active_floor_id).to.equal('up');
     expect(two._active_area_id).to.equal('bed');
@@ -581,16 +767,24 @@ describe('climates floor/area fallback', () => {
         const without = await mount(build(spec));
         const expected = snapshot(without);
         document.body.replaceChildren();
-        const withKey = await mount(build(spec), { type: 'custom:sci-fi-climates', filter_by: value });
+        const withKey = await mount(build(spec), {
+          type: 'custom:sci-fi-climates',
+          filter_by: value,
+        });
         expect(snapshot(withKey)).to.deep.equal(expected);
         document.body.replaceChildren();
       }
     }
     const walk = (dir: string): string[] =>
-      fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e =>
-        e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]
-      );
-    for (const rel of walk('src')) expect(read(rel), rel).to.not.include('filter_by');
+      fs
+        .readdirSync(path.join(root, dir), {withFileTypes: true})
+        .flatMap((e) =>
+          e.isDirectory()
+            ? walk(path.join(dir, e.name))
+            : [path.join(dir, e.name)]
+        );
+    for (const rel of walk('src'))
+      expect(read(rel), rel).to.not.include('filter_by');
     const src = read('src/cards/climates/sci-fi-climates.ts');
     expect(src).to.not.match(/this\.config\s+as\s+any/);
     expect(src).to.not.match(/\(\s*this\.config\s+as\s+any\s*\)/);
@@ -601,13 +795,16 @@ describe('climates floor/area fallback', () => {
     ]) {
       expect(read(rel), rel).to.not.include('filter_by');
     }
-    expect(JSON.stringify(SciFiClimatesCard.getStubConfig())).to.not.include('filter_by');
+    expect(JSON.stringify(SciFiClimatesCard.getStubConfig())).to.not.include(
+      'filter_by'
+    );
   });
 
   it('TC-CFF-U-06: climates.md states the selection and the fallback', () => {
     const doc = read('docs/specs/cards/climates.md');
     expect(doc).to.match(/^#{2,3} Floor and area selection$/m);
-    for (const word of ['first floor', 'first area', 'getAreas']) expect(doc).to.include(word);
+    for (const word of ['first floor', 'first area', 'getAreas'])
+      expect(doc).to.include(word);
     expect(doc).to.match(/^\|\s*Radiators in areas with no floor\s*\|/m);
     expect(doc).to.not.include('filter_by');
     expect(doc).to.not.include('TC-CFF-');
@@ -617,7 +814,9 @@ describe('climates floor/area fallback', () => {
     const el = await mount(build(scenarioA()));
     expect(radiators(el)).to.equal(1);
     const src = read('src/cards/climates/sci-fi-climates.ts');
-    const sources = [...src.matchAll(/msg\(\s*(['"`])([^'"`]*)\1/g)].map(m => m[2]).sort();
+    const sources = [...src.matchAll(/msg\(\s*(['"`])([^'"`]*)\1/g)]
+      .map((m) => m[2])
+      .sort();
     expect(sources).to.deep.equal(
       [
         'No radiator configured',
@@ -637,7 +836,11 @@ describe('climates floor/area fallback', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const a = scenarioA();
     const el = await mount(
-      build({ ...a, floors: { ghost: undefined, ...a.floors } as any, areas: { ghost: undefined, ...a.areas } as any })
+      build({
+        ...a,
+        floors: {ghost: undefined, ...a.floors} as any,
+        areas: {ghost: undefined, ...a.areas} as any,
+      })
     );
     expect(errors).not.toHaveBeenCalled();
     expect(el._active_floor_id).to.equal('ground');
@@ -647,8 +850,8 @@ describe('climates floor/area fallback', () => {
 
     const noFloored = await mount(
       build({
-        floors: { ground: floor('ground', 'Ground', 0) },
-        areas: { ghost: undefined, cave: area('cave', 'Cave', 'ground') } as any,
+        floors: {ground: floor('ground', 'Ground', 0)},
+        areas: {ghost: undefined, cave: area('cave', 'Cave', 'ground')} as any,
         radAreaId: null,
       })
     );
@@ -657,7 +860,11 @@ describe('climates floor/area fallback', () => {
     document.body.replaceChildren();
 
     const nullFloor = await mount(
-      build({ ...a, floors: { ghost: null, ...a.floors } as any, areas: { ghost: null, ...a.areas } as any })
+      build({
+        ...a,
+        floors: {ghost: null, ...a.floors} as any,
+        areas: {ghost: null, ...a.areas} as any,
+      })
     );
     expect(errors).not.toHaveBeenCalled();
     expect(nullFloor._active_floor_id).to.equal('ground');
@@ -669,7 +876,10 @@ describe('climates floor/area fallback', () => {
     expect(areaTitle(el)).to.equal('Hall');
     el.hass = build({
       ...scenarioF(),
-      areas: { hall: area('hall', 'Hall', 'rdc'), salon: area('salon', 'Salon', 'up') },
+      areas: {
+        hall: area('hall', 'Hall', 'rdc'),
+        salon: area('salon', 'Salon', 'up'),
+      },
     });
     await el.updateComplete;
     expect(floorText(el)).to.equal('Rdc - Éteint');
@@ -684,17 +894,26 @@ describe('climates floor/area fallback', () => {
     expect(radiators(el)).to.equal(1);
     el.hass = build({
       ...scenarioA(),
-      areas: { salon: area('salon', 'Salon', 'ground'), cave: area('cave', 'Cave', 'ground') },
+      areas: {
+        salon: area('salon', 'Salon', 'ground'),
+        cave: area('cave', 'Cave', 'ground'),
+      },
     });
     await el.updateComplete;
-    expect(cells(el, '.floors').map((c: any) => c.id)).to.deep.equal(['ground']);
+    expect(cells(el, '.floors').map((c: any) => c.id)).to.deep.equal([
+      'ground',
+    ]);
     expect(floorText(el)).to.equal('Ground - 20°C');
-    expect(cells(el, '.area-list').map((c: any) => c.id)).to.deep.equal(['salon']);
+    expect(cells(el, '.area-list').map((c: any) => c.id)).to.deep.equal([
+      'salon',
+    ]);
     expect(radiators(el)).to.equal(1);
   });
 
   it('IT-CFF-I-02: repeated hass replacements are stable and silent', async () => {
-    const spies = (['warn', 'error', 'log'] as const).map(k => vi.spyOn(console, k).mockImplementation(() => {}));
+    const spies = (['warn', 'error', 'log'] as const).map((k) =>
+      vi.spyOn(console, k).mockImplementation(() => {})
+    );
     const el = await mount(build(scenarioA()));
     const first = snapshot(el);
     for (let i = 0; i < 3; i++) {
@@ -708,9 +927,14 @@ describe('climates floor/area fallback', () => {
   it('IT-CFF-I-03: excluding the only radiator empties the card', async () => {
     const el = await mount(build(scenarioA()));
     expect(radiators(el)).to.equal(1);
-    el.setConfig({ type: 'custom:sci-fi-climates', entities_to_exclude: ['climate.r1'] });
+    el.setConfig({
+      type: 'custom:sci-fi-climates',
+      entities_to_exclude: ['climate.r1'],
+    });
     await el.updateComplete;
-    expect(squash(el.shadowRoot.querySelector('.empty-message')?.textContent)).to.equal('Aucun radiateur configuré');
+    expect(
+      squash(el.shadowRoot.querySelector('.empty-message')?.textContent)
+    ).to.equal('Aucun radiateur configuré');
     expect(el.shadowRoot.querySelector('.floor-content')).to.equal(null);
     expect(el.shadowRoot.querySelector('.area-content')).to.equal(null);
   });
@@ -720,7 +944,7 @@ describe('climates floor/area fallback', () => {
 
 describe('climates behavioural gaps', () => {
   const climateEntry = (id: string, areaId = 'living_room') =>
-    makeMockEntityEntry({ entity_id: id, area_id: areaId, domain: 'climate' });
+    makeMockEntityEntry({entity_id: id, area_id: areaId, domain: 'climate'});
 
   const mountCard = async (config: Record<string, unknown>, hass: any) => {
     const el = document.createElement('sci-fi-climates') as any;
@@ -734,7 +958,9 @@ describe('climates behavioural gaps', () => {
   const modeButton = async (el: any, index: number) => {
     const radiator = el.shadowRoot.querySelectorAll('sf-radiator')[index];
     await radiator.updateComplete;
-    return radiator.shadowRoot.querySelector('sf-button-card-select[title="Mode"]') as any;
+    return radiator.shadowRoot.querySelector(
+      'sf-button-card-select[title="Mode"]'
+    ) as any;
   };
 
   afterEach(() => {
@@ -745,14 +971,18 @@ describe('climates behavioural gaps', () => {
   it('TC-BTG-U-08 TC-CLIMATES-U-001: renders with the minimal config (type only)', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const el = await mountCard(
-      { type: 'custom:sci-fi-climates' },
+      {type: 'custom:sci-fi-climates'},
       makeMockHass({
-        entities: { 'climate.salon': climateEntry('climate.salon') },
+        entities: {'climate.salon': climateEntry('climate.salon')},
         states: {
           'climate.salon': makeMockEntity({
             entity_id: 'climate.salon',
             state: 'heat',
-            attributes: { friendly_name: 'Salon', current_temperature: 21.5, temperature: 22 },
+            attributes: {
+              friendly_name: 'Salon',
+              current_temperature: 21.5,
+              temperature: 22,
+            },
           }),
         },
       })
@@ -768,9 +998,9 @@ describe('climates behavioural gaps', () => {
     const el = await mountCard(
       {
         type: 'custom:sci-fi-climates',
-        header: { display: false },
-        state_icons: { heat: 'mdi:fire' },
-        state_colors: { heat: '#ff0000' },
+        header: {display: false},
+        state_icons: {heat: 'mdi:fire'},
+        state_colors: {heat: '#ff0000'},
       },
       makeMockHass({
         entities: {
@@ -781,12 +1011,22 @@ describe('climates behavioural gaps', () => {
           'climate.hot': makeMockEntity({
             entity_id: 'climate.hot',
             state: 'heat',
-            attributes: { friendly_name: 'Hot', current_temperature: 21, temperature: 22, hvac_modes: ['off', 'heat'] },
+            attributes: {
+              friendly_name: 'Hot',
+              current_temperature: 21,
+              temperature: 22,
+              hvac_modes: ['off', 'heat'],
+            },
           }),
           'climate.cold': makeMockEntity({
             entity_id: 'climate.cold',
             state: 'off',
-            attributes: { friendly_name: 'Cold', current_temperature: 17, temperature: 17, hvac_modes: ['off', 'heat'] },
+            attributes: {
+              friendly_name: 'Cold',
+              current_temperature: 17,
+              temperature: 17,
+              hvac_modes: ['off', 'heat'],
+            },
           }),
         },
       })
@@ -803,26 +1043,35 @@ describe('climates behavioural gaps', () => {
   it('IT-BTG-I-04 IT-CLIMATES-I-001 IT-CLIMATES-I-003: a second hass updates the temperature, the mode icon and its colour in the DOM', async () => {
     const config = {
       type: 'custom:sci-fi-climates',
-      header: { display: false },
-      state_icons: { off: 'mdi:power', heat: 'mdi:fire' },
-      state_colors: { off: '#111111', heat: '#ff0000' },
+      header: {display: false},
+      state_icons: {off: 'mdi:power', heat: 'mdi:fire'},
+      state_colors: {off: '#111111', heat: '#ff0000'},
     };
     const hassWith = (state: string, temp: number) =>
       makeMockHass({
-        entities: { 'climate.salon': climateEntry('climate.salon') },
+        entities: {'climate.salon': climateEntry('climate.salon')},
         states: {
           'climate.salon': makeMockEntity({
             entity_id: 'climate.salon',
             state,
-            attributes: { friendly_name: 'Salon', current_temperature: temp, temperature: 22, hvac_modes: ['off', 'heat'] },
+            attributes: {
+              friendly_name: 'Salon',
+              current_temperature: temp,
+              temperature: 22,
+              hvac_modes: ['off', 'heat'],
+            },
           }),
         },
       });
     const el = await mountCard(config, hassWith('off', 18.5));
     const radiator = el.shadowRoot.querySelector('sf-radiator') as any;
     await radiator.updateComplete;
-    expect(radiator.shadowRoot.querySelector('.radical').textContent.trim()).to.equal('18');
-    expect(radiator.shadowRoot.querySelector('.decimal').textContent).to.include('.5');
+    expect(
+      radiator.shadowRoot.querySelector('.radical').textContent.trim()
+    ).to.equal('18');
+    expect(
+      radiator.shadowRoot.querySelector('.decimal').textContent
+    ).to.include('.5');
     const before = await modeButton(el, 0);
     expect(before.icon).to.equal('mdi:power');
     expect(before.getAttribute('style')).to.include('#111111');
@@ -831,8 +1080,12 @@ describe('climates behavioural gaps', () => {
     await el.updateComplete;
     await radiator.updateComplete;
 
-    expect(radiator.shadowRoot.querySelector('.radical').textContent.trim()).to.equal('23');
-    expect(radiator.shadowRoot.querySelector('.decimal').textContent).to.include('.5');
+    expect(
+      radiator.shadowRoot.querySelector('.radical').textContent.trim()
+    ).to.equal('23');
+    expect(
+      radiator.shadowRoot.querySelector('.decimal').textContent
+    ).to.include('.5');
     const after = await modeButton(el, 0);
     expect(after.icon).to.equal('mdi:fire');
     expect(after.getAttribute('style')).to.include('#ff0000');

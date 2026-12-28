@@ -2,7 +2,7 @@
  * Stove card styles — port from src/cards/stove/style.js (main branch)
  * Tokens: --sf-* replacing old custom tokens
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const stoveStyles = css`
   :host {

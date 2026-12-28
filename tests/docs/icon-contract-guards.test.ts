@@ -3,10 +3,11 @@
  * TC-ICC-U-04, 07, 08, 10, 11. Each detector is fed a negative fixture it must
  * flag (spec anti-pattern 7), and every scan states what it scanned.
  */
-import { describe, it, expect } from 'vitest';
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
+import {join, relative} from 'node:path';
 import ts from 'typescript';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import {describe, expect, it} from 'vitest';
+
 import WEATHER_ICONS from '../../src/components/sf-icon/data/sf-weather-icons.js';
 
 const ROOT = process.cwd();
@@ -24,13 +25,20 @@ const SRC = srcFiles();
 
 // ─── TC-ICC-U-04 ─────────────────────────────────────────────────────────────
 
-const overridesRenderRoot = (text: string): boolean => /\bcreateRenderRoot\s*\(/.test(text);
+const overridesRenderRoot = (text: string): boolean =>
+  /\bcreateRenderRoot\s*\(/.test(text);
 
 describe('TC-ICC-U-04 FR-4 light-DOM components are pinned', () => {
   it('TC-ICC-U-04: only sf-icon.ts overrides createRenderRoot, and the detector flags a fixture', () => {
     expect(SRC.length).toBeGreaterThan(50);
-    expect(overridesRenderRoot('protected override createRenderRoot(): HTMLElement { return this; }')).toBe(true);
-    expect(SRC.filter((f) => overridesRenderRoot(read(f)))).toEqual(['src/components/sf-icon/sf-icon.ts']);
+    expect(
+      overridesRenderRoot(
+        'protected override createRenderRoot(): HTMLElement { return this; }'
+      )
+    ).toBe(true);
+    expect(SRC.filter((f) => overridesRenderRoot(read(f)))).toEqual([
+      'src/components/sf-icon/sf-icon.ts',
+    ]);
   });
 
   it('TC-ICC-U-04: Spec 04 AP#3 names sf-icon and sci-icon as the exception', () => {
@@ -53,15 +61,25 @@ export function bareSpecifiers(text: string): string[] {
     if (lit && ts.isStringLiteralLike(lit)) found.push(lit.text);
   };
   const visit = (n: ts.Node): void => {
-    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) add(n.moduleSpecifier);
-    else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) add(n.arguments[0]);
-    else if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument)) add(n.argument.literal);
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n))
+      add(n.moduleSpecifier);
+    else if (
+      ts.isCallExpression(n) &&
+      n.expression.kind === ts.SyntaxKind.ImportKeyword
+    )
+      add(n.arguments[0]);
+    else if (ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument))
+      add(n.argument.literal);
     ts.forEachChild(n, visit);
   };
   visit(sf);
   return found
-    .filter((s) => !s.startsWith('.') && !s.startsWith('/') && !s.startsWith('node:'))
-    .map((s) => (s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0]!));
+    .filter(
+      (s) => !s.startsWith('.') && !s.startsWith('/') && !s.startsWith('node:')
+    )
+    .map((s) =>
+      s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0]!
+    );
 }
 
 describe('TC-ICC-U-07 FR-7 every bare import is declared', () => {
@@ -69,10 +87,15 @@ describe('TC-ICC-U-07 FR-7 every bare import is declared', () => {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
-  const declared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
+  const declared = new Set([
+    ...Object.keys(pkg.dependencies ?? {}),
+    ...Object.keys(pkg.devDependencies ?? {}),
+  ]);
 
   it('TC-ICC-U-07: sf-toast.ts renders through lit, not lit-html', () => {
-    expect(read('src/components/sf-toast.ts')).not.toMatch(/from\s+['"]lit-html['"]/);
+    expect(read('src/components/sf-toast.ts')).not.toMatch(
+      /from\s+['"]lit-html['"]/
+    );
     expect(bareSpecifiers(read('src/components/sf-toast.ts'))).toContain('lit');
   });
 
@@ -93,10 +116,12 @@ describe('TC-ICC-U-07 FR-7 every bare import is declared', () => {
     const undeclared = SRC.flatMap((f) =>
       bareSpecifiers(read(f))
         .filter((s) => !declared.has(s))
-        .map((s) => `${f}: ${s}`),
+        .map((s) => `${f}: ${s}`)
     );
     expect(undeclared).toEqual([]);
-    expect(SRC.flatMap((f) => bareSpecifiers(read(f))).length).toBeGreaterThan(20);
+    expect(SRC.flatMap((f) => bareSpecifiers(read(f))).length).toBeGreaterThan(
+      20
+    );
   });
 });
 
@@ -107,27 +132,40 @@ export function claimedElements(row: string): string[] {
   const cell = row.split('|')[3] ?? '';
   if (!cell.includes('✅')) return [];
   const claimed = cell.split('⬜')[0]!;
-  return [...claimed.matchAll(/`([^`]+)`/g)].map((m) => m[1]!).filter((t) => /^(sf|sci)-[a-z0-9-]+$/.test(t));
+  return [...claimed.matchAll(/`([^`]+)`/g)]
+    .map((m) => m[1]!)
+    .filter((t) => /^(sf|sci)-[a-z0-9-]+$/.test(t));
 }
 
 const declaredElements = new Set(
-  SRC.flatMap((f) => [...read(f).matchAll(/@customElement\(\s*'([^']+)'\s*\)/g)].map((m) => m[1]!)),
+  SRC.flatMap((f) =>
+    [...read(f).matchAll(/@customElement\(\s*'([^']+)'\s*\)/g)].map(
+      (m) => m[1]!
+    )
+  )
 );
-const missing = (row: string): string[] => claimedElements(row).filter((n) => !declaredElements.has(n));
+const missing = (row: string): string[] =>
+  claimedElements(row).filter((n) => !declaredElements.has(n));
 
 describe('TC-ICC-U-08 FR-5 a ✅ row names only elements that exist', () => {
   it('TC-ICC-U-08: the detector on fixtures', () => {
     expect(missing('| F-X | d | ✅ `sf-ghost` | t |')).toEqual(['sf-ghost']);
     expect(missing('| F-X | d | ✅ `sf-icon` ⬜ `sf-tabs` | t |')).toEqual([]);
     expect(missing('| F-X | d | ✅ ⬜ `sf-tabs` | t |')).toEqual([]);
-    expect(missing('| F-X | d | ✅ `sf-tabs` ⬜ none | t |')).toEqual(['sf-tabs']);
+    expect(missing('| F-X | d | ✅ `sf-tabs` ⬜ none | t |')).toEqual([
+      'sf-tabs',
+    ]);
     expect(missing('| F-X | d | ✅ `sf-icon.ts` | t |')).toEqual([]);
-    expect(missing('| F-X | d | ✅ `src/components/sf-icon/` | t |')).toEqual([]);
+    expect(missing('| F-X | d | ✅ `src/components/sf-icon/` | t |')).toEqual(
+      []
+    );
     expect(missing('| F-X | d | ⬜ `sf-ghost` | t |')).toEqual([]);
   });
 
   it('TC-ICC-U-08: every real ✅ element of Blueprint Coverage has a @customElement', () => {
-    const section = read('docs/specs/04_components.md').split('## Blueprint Coverage')[1]!.split('\n---')[0]!;
+    const section = read('docs/specs/04_components.md')
+      .split('## Blueprint Coverage')[1]!
+      .split('\n---')[0]!;
     const rows = section.split('\n').filter((l) => /^\| F-COMP-\d+/.test(l));
     expect(rows.length).toBeGreaterThanOrEqual(6);
     expect(declaredElements.has('sf-icon')).toBe(true);
@@ -140,7 +178,8 @@ describe('TC-ICC-U-08 FR-5 a ✅ row names only elements that exist', () => {
 
 describe('TC-ICC-U-10 FR-8 the texts say what the code does', () => {
   const spec04 = read('docs/specs/04_components.md');
-  const line = (start: string): string => spec04.split('\n').find((l) => l.startsWith(start)) ?? '';
+  const line = (start: string): string =>
+    spec04.split('\n').find((l) => l.startsWith(start)) ?? '';
 
   it('TC-ICC-U-10: sci-icon.ts header no longer claims to mirror sf-icon', () => {
     const header = read('src/components/sf-icon/sci-icon.ts').split('*/')[0]!;
@@ -152,7 +191,9 @@ describe('TC-ICC-U-10 FR-8 the texts say what the code does', () => {
   it('TC-ICC-U-10: Spec 04 rows carry the amended wording', () => {
     expect(line('| `<sci-icon>`')).toContain('subclass');
     expect(line('| 5 | A second source of MDI paths')).toContain('`<ha-icon>`');
-    const picker = spec04.split('### HA Icon Picker API')[1]!.split('\n---')[0]!;
+    const picker = spec04
+      .split('### HA Icon Picker API')[1]!
+      .split('\n---')[0]!;
     expect(picker).toContain('STATIC_ICON_NAMES');
     expect(line('| TC-407')).toContain('STATIC_ICON_NAMES');
     expect(line('| TC-408')).toContain('TC-ICC-U-01');
@@ -179,7 +220,12 @@ describe('TC-ICC-U-11 FR-9 release note', () => {
     const count = String(Object.keys(WEATHER_ICONS).length);
     const hit = changelog
       .split('\n')
-      .filter((l) => l.includes(`the ${count} animated`) && l.includes('icon picker') && l.includes('<sf-icon>'));
+      .filter(
+        (l) =>
+          l.includes(`the ${count} animated`) &&
+          l.includes('icon picker') &&
+          l.includes('<sf-icon>')
+      );
     expect(hit).toHaveLength(1);
   });
 });

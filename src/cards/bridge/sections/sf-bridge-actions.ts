@@ -12,16 +12,18 @@
  *   automation   → automation.trigger
  *   *            → homeassistant.turn_on  (generic fallback)
  */
-import { html, LitElement, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { HomeAssistantExt } from '../../../types/ha.js';
-import type { BridgeActionsConfig, BridgeActionItem } from '../config.js';
-import { bridgeCall } from '../bridge-call.js';
-import { warnOnce } from '../bridge-warn.js';
-import { DOMAIN } from '../../../types/domains.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import {DOMAIN} from '../../../types/domains.js';
+import type {HomeAssistantExt} from '../../../types/ha.js';
+import {bridgeCall} from '../bridge-call.js';
+import {warnOnce} from '../bridge-warn.js';
+import type {BridgeActionItem, BridgeActionsConfig} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-actions';
@@ -30,10 +32,14 @@ const TAG = 'sf-bridge-actions';
 function resolveActionService(entity: string): [string, string] {
   const domain = entity.split('.')[0] as string;
   switch (domain) {
-    case DOMAIN.INPUT_BUTTON: return [DOMAIN.INPUT_BUTTON, 'press'];
-    case DOMAIN.SCRIPT:       return [DOMAIN.SCRIPT, 'turn_on'];
-    case DOMAIN.AUTOMATION:   return [DOMAIN.AUTOMATION, 'trigger'];
-    default:             return [DOMAIN.HOMEASSISTANT, 'turn_on'];
+    case DOMAIN.INPUT_BUTTON:
+      return [DOMAIN.INPUT_BUTTON, 'press'];
+    case DOMAIN.SCRIPT:
+      return [DOMAIN.SCRIPT, 'turn_on'];
+    case DOMAIN.AUTOMATION:
+      return [DOMAIN.AUTOMATION, 'trigger'];
+    default:
+      return [DOMAIN.HOMEASSISTANT, 'turn_on'];
   }
 }
 
@@ -42,8 +48,8 @@ function resolveActionService(entity: string): [string, string] {
 export class SfBridgeActions extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ attribute: false }) config!: BridgeActionsConfig;
-  @property({ attribute: false }) hass!: HomeAssistantExt;
+  @property({attribute: false}) config!: BridgeActionsConfig;
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   // Track which buttons are loading (entity_id → boolean)
   @state() private _loading: Set<string> = new Set();
@@ -67,9 +73,9 @@ export class SfBridgeActions extends LitElement {
   }
 
   private _renderActionBtn(item: BridgeActionItem): TemplateResult {
-    const icon    = item.icon  || 'mdi:play';
-    const label   = item.name  || item.entity.split('.').pop() || '—';
-    const color   = item.color || 'var(--sf-primary, #00d2ff)';
+    const icon = item.icon || 'mdi:play';
+    const label = item.name || item.entity.split('.').pop() || '—';
+    const color = item.color || 'var(--sf-primary, #00d2ff)';
     const loading = this._loading.has(item.entity);
     const absent = this.hass.states[item.entity] === undefined;
     if (absent) warnOnce('not-found', item.entity);
@@ -106,7 +112,7 @@ export class SfBridgeActions extends LitElement {
       this.hass,
       domain,
       service,
-      { entity_id: item.entity },
+      {entity_id: item.entity},
       `📣 ${label}`,
       {
         after: () => {

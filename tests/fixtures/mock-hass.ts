@@ -2,15 +2,14 @@
  * Mock HomeAssistantExt fixture for tests
  * Provides minimal but realistic data to exercise selectors.
  */
-
 import type {
-  HomeAssistantExt,
-  HassEntity,
   HassArea,
-  HassFloor,
+  HassEntity,
   HassEntityEntry,
+  HassFloor,
+  HomeAssistantExt,
 } from '../../src/types/ha.js';
-import { impossibleStates } from '../helpers/entity-states.js';
+import {impossibleStates} from '../helpers/entity-states.js';
 
 // ─── Mock builders ────────────────────────────────────────────────────────────
 
@@ -59,7 +58,7 @@ export function makeMockEntity(
   return {
     entity_id: 'light.salon',
     state: 'off',
-    attributes: { friendly_name: 'Salon' },
+    attributes: {friendly_name: 'Salon'},
     last_changed: '2024-01-01T00:00:00+00:00',
     last_updated: '2024-01-01T00:00:00+00:00',
     ...overrides,
@@ -81,39 +80,79 @@ export function makeMockHass(
     allowImpossibleStates?: boolean;
   } = {}
 ): HomeAssistantExt {
-  const impossible = overrides.allowImpossibleStates ? [] : impossibleStates(overrides.states ?? {});
+  const impossible = overrides.allowImpossibleStates
+    ? []
+    : impossibleStates(overrides.states ?? {});
   if (impossible.length > 0) {
-    throw new Error(`Home Assistant never gives these states: ${impossible.join(', ')}`);
+    throw new Error(
+      `Home Assistant never gives these states: ${impossible.join(', ')}`
+    );
   }
-  const callService = overrides.callService ?? (() =>
-    Promise.resolve({} as Awaited<ReturnType<HomeAssistantExt['callService']>>));
+  const callService =
+    overrides.callService ??
+    (() =>
+      Promise.resolve(
+        {} as Awaited<ReturnType<HomeAssistantExt['callService']>>
+      ));
 
   return {
     callApi: <T>() => Promise.resolve([] as unknown as T),
     floors: overrides.floors ?? {
-      ground: makeMockFloor({ floor_id: 'ground', level: 0 }),
-      first: makeMockFloor({ floor_id: 'first', name: 'First Floor', level: 1 }),
+      ground: makeMockFloor({floor_id: 'ground', level: 0}),
+      first: makeMockFloor({floor_id: 'first', name: 'First Floor', level: 1}),
     },
     areas: overrides.areas ?? {
-      living_room: makeMockArea({ area_id: 'living_room', floor_id: 'ground' }),
-      kitchen: makeMockArea({ area_id: 'kitchen', name: 'Kitchen', floor_id: 'ground' }),
-      bedroom: makeMockArea({ area_id: 'bedroom', name: 'Bedroom', floor_id: 'first' }),
+      living_room: makeMockArea({area_id: 'living_room', floor_id: 'ground'}),
+      kitchen: makeMockArea({
+        area_id: 'kitchen',
+        name: 'Kitchen',
+        floor_id: 'ground',
+      }),
+      bedroom: makeMockArea({
+        area_id: 'bedroom',
+        name: 'Bedroom',
+        floor_id: 'first',
+      }),
     },
     entities: overrides.entities ?? {
-      'light.salon': makeMockEntityEntry({ entity_id: 'light.salon', area_id: 'living_room' }),
-      'light.cuisine': makeMockEntityEntry({ entity_id: 'light.cuisine', area_id: 'kitchen' }),
-      'switch.prise': makeMockEntityEntry({ entity_id: 'switch.prise', area_id: 'living_room', domain: 'switch' }),
-      'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', area_id: 'living_room', domain: 'climate' }),
+      'light.salon': makeMockEntityEntry({
+        entity_id: 'light.salon',
+        area_id: 'living_room',
+      }),
+      'light.cuisine': makeMockEntityEntry({
+        entity_id: 'light.cuisine',
+        area_id: 'kitchen',
+      }),
+      'switch.prise': makeMockEntityEntry({
+        entity_id: 'switch.prise',
+        area_id: 'living_room',
+        domain: 'switch',
+      }),
+      'climate.salon': makeMockEntityEntry({
+        entity_id: 'climate.salon',
+        area_id: 'living_room',
+        domain: 'climate',
+      }),
     },
     states: overrides.states ?? {
-      'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }),
-      'light.cuisine': makeMockEntity({ entity_id: 'light.cuisine', state: 'off' }),
-      'switch.prise': makeMockEntity({ entity_id: 'switch.prise', state: 'off' }),
-      'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat' }),
+      'light.salon': makeMockEntity({entity_id: 'light.salon', state: 'on'}),
+      'light.cuisine': makeMockEntity({
+        entity_id: 'light.cuisine',
+        state: 'off',
+      }),
+      'switch.prise': makeMockEntity({entity_id: 'switch.prise', state: 'off'}),
+      'climate.salon': makeMockEntity({
+        entity_id: 'climate.salon',
+        state: 'heat',
+      }),
     },
     devices: {},
-    locale: { language: overrides.language ?? 'fr', number_format: 'comma', time_format: '24' },
-    user: { id: '1', name: 'Adrien', is_admin: true },
+    locale: {
+      language: overrides.language ?? 'fr',
+      number_format: 'comma',
+      time_format: '24',
+    },
+    user: {id: '1', name: 'Adrien', is_admin: true},
     connection: {
       sendMessagePromise: () => Promise.resolve({} as never),
       subscribeMessage: () => Promise.resolve(() => {}),

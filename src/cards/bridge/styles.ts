@@ -4,7 +4,7 @@
  * ADR-B02: Container queries (pas media queries)
  * ADR-B03: CREW + CALL KIDS full-width toujours
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const bridgeStyles = css`
   /* ── Bridge background overrides ─────────────────────────────────────────── */

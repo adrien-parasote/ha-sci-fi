@@ -1,8 +1,9 @@
-import { localized, msg } from '@lit/localize';
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { sciFiCommonStyles } from '../styles/common.js';
-import { joinLabel } from './buttons/sf-button.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../styles/common.js';
+import {joinLabel} from './buttons/sf-button.js';
 
 export interface WheelItem {
   id: string;
@@ -91,27 +92,27 @@ export class SciFiWheel extends LitElement {
     `,
   ];
 
-  @property({ type: Array })
+  @property({type: Array})
   items: WheelItem[] = [];
 
-  @property({ type: String, attribute: 'selected-id' })
+  @property({type: String, attribute: 'selected-id'})
   selectedId: string | null = null;
 
-  @property({ type: String })
+  @property({type: String})
   text: string | null = null;
 
   /** Names the arrows for a screen reader instead of `text`. Not drawn. */
-  @property({ type: String })
+  @property({type: String})
   label = '';
 
-  @property({ type: Boolean, attribute: 'in-line' })
+  @property({type: Boolean, attribute: 'in-line'})
   inLine = false;
 
-  @property({ type: Boolean })
+  @property({type: Boolean})
   disabled = false;
 
   /** Stops at both ends instead of going round. */
-  @property({ type: Boolean, attribute: 'no-wrap' })
+  @property({type: Boolean, attribute: 'no-wrap'})
   noWrap = false;
 
   protected override render(): TemplateResult {
@@ -155,13 +156,15 @@ export class SciFiWheel extends LitElement {
   private __buildSliderContent(): TemplateResult[] {
     const hasMatch = this.items.some((el) => el.id === this.selectedId);
     // If no item matches selectedId, show first item as fallback (prevents empty/collapsed slider)
-    const effectiveId = hasMatch ? this.selectedId : (this.items[0]?.id ?? null);
+    const effectiveId = hasMatch
+      ? this.selectedId
+      : (this.items[0]?.id ?? null);
     return this.items.map(
       (el) => html`
         <div
-          class="slider-item ${el.id === effectiveId
-            ? 'show'
-            : 'hide'} ${this.disabled ? 'disabled' : ''}"
+          class="slider-item ${
+            el.id === effectiveId ? 'show' : 'hide'
+          } ${this.disabled ? 'disabled' : ''}"
         >
           ${this.__renderIcon(el.icon)}
           <div>${el.text}</div>

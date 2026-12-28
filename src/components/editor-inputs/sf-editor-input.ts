@@ -6,11 +6,19 @@
  *
  * Spec 10 § Editor Input Components
  */
+import {
+  type CSSResultGroup,
+  LitElement,
+  type TemplateResult,
+  css,
+  html,
+  nothing,
+} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
-import { LitElement, html, css, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
 import '../sf-icon/sf-icon.js';
-import { reducedMotionStyles } from '../../styles/reduced-motion.js';
+
+import {reducedMotionStyles} from '../../styles/reduced-motion.js';
 
 /** Payload dispatched by all editor input components: a text, or what an input of its own kind edits. */
 export interface InputUpdateDetail<Value = string> {
@@ -22,16 +30,17 @@ export interface InputUpdateDetail<Value = string> {
 
 @customElement('sf-editor-input')
 export class SfEditorInput extends LitElement {
-  @property({ type: String }) label = '';
-  @property({ type: String }) icon = '';
-  @property({ type: String }) value = '';
-  @property({ attribute: 'element-id', type: String }) elementId = '';
-  @property({ type: String }) kind = '';
-  @property({ type: Boolean }) disabled = false;
-  @property({ type: String }) type = 'text';
-  @property({ type: String }) placeholder = '';
+  @property({type: String}) label = '';
+  @property({type: String}) icon = '';
+  @property({type: String}) value = '';
+  @property({attribute: 'element-id', type: String}) elementId = '';
+  @property({type: String}) kind = '';
+  @property({type: Boolean}) disabled = false;
+  @property({type: String}) type = 'text';
+  @property({type: String}) placeholder = '';
 
-  static override styles: CSSResultGroup = [css`
+  static override styles: CSSResultGroup = [
+    css`
     :host {
       display: block;
       width: 100%;
@@ -127,7 +136,9 @@ export class SfEditorInput extends LitElement {
       cursor: pointer;
       border-radius: 4px;
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
   protected _onInput(e: Event): void {
     const input = e.target as HTMLInputElement;
@@ -140,7 +151,7 @@ export class SfEditorInput extends LitElement {
       id: this.elementId,
       kind: this.kind,
       value,
-      ...(type !== undefined ? { type } : {}),
+      ...(type !== undefined ? {type} : {}),
     };
     this.dispatchEvent(
       new CustomEvent<InputUpdateDetail>('input-update', {

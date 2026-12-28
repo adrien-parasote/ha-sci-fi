@@ -1,11 +1,11 @@
-import typescript from '@rollup/plugin-typescript';
 import resolve from '@rollup/plugin-node-resolve';
 import replace from '@rollup/plugin-replace';
 import terser from '@rollup/plugin-terser';
-import { createRequire } from 'module';
+import typescript from '@rollup/plugin-typescript';
+import {createRequire} from 'module';
 
 const require = createRequire(import.meta.url);
-const { version } = require('./package.json');
+const {version} = require('./package.json');
 
 const dev = process.env.NODE_ENV !== 'production';
 
@@ -21,12 +21,14 @@ export default {
     replace({
       preventAssignment: true,
       values: {
-        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-        '__DEV__': String(dev),
-        '__VERSION__': JSON.stringify(version),
+        'process.env.NODE_ENV': JSON.stringify(
+          process.env.NODE_ENV ?? 'production'
+        ),
+        __DEV__: String(dev),
+        __VERSION__: JSON.stringify(version),
       },
     }),
-    resolve({ browser: true }),
+    resolve({browser: true}),
     // HIGH-02: experimentalDecorators + useDefineForClassFields MUST be passed
     // explicitly here — @rollup/plugin-typescript does NOT inherit them from
     // tsconfig.json reliably. Without these, Lit @property/@state decorators
@@ -40,13 +42,14 @@ export default {
         useDefineForClassFields: false,
       },
     }),
-    !dev && terser({
-      ecma: 2021,
-      module: true,
-      warnings: true,
-      mangle: {
-        properties: { regex: /^__/ },
-      },
-    }),
+    !dev &&
+      terser({
+        ecma: 2021,
+        module: true,
+        warnings: true,
+        mangle: {
+          properties: {regex: /^__/},
+        },
+      }),
   ].filter(Boolean),
 };

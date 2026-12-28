@@ -1,17 +1,19 @@
- 
 // @vitest-environment happy-dom
 /**
  * Tests — sf-bridge-stove
  * Covers: normalizePelletPct (NaN/ratio/percentage), isOn branches,
  *         hasCircle/hasStack nothing branches, stockMax attribute fallback.
  */
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../../src/cards/bridge/sections/sf-bridge-stove.js';
-import { makeMockHass, makeMockEntity } from '../../../fixtures/mock-hass.js';
+
+import {makeMockEntity, makeMockHass} from '../../../fixtures/mock-hass.js';
 
 // ── Stubs ─────────────────────────────────────────────────────────────────────
 for (const tag of ['sf-icon', 'sf-circle-progress-bar', 'sf-stack-bar']) {
-  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {});
+  if (!customElements.get(tag))
+    customElements.define(tag, class extends HTMLElement {});
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -26,15 +28,26 @@ function makeEl(): any {
   return document.createElement('sf-bridge-stove') as any;
 }
 
-function makeHass(pelletQty: string, pelletStock: string, stoveState = 'off', stockMax?: number) {
+function makeHass(
+  pelletQty: string,
+  pelletStock: string,
+  stoveState = 'off',
+  stockMax?: number
+) {
   return makeMockHass({
     states: {
-      'sensor.stove': makeMockEntity({ entity_id: 'sensor.stove', state: stoveState }),
-      'sensor.pellet_qty': makeMockEntity({ entity_id: 'sensor.pellet_qty', state: pelletQty }),
+      'sensor.stove': makeMockEntity({
+        entity_id: 'sensor.stove',
+        state: stoveState,
+      }),
+      'sensor.pellet_qty': makeMockEntity({
+        entity_id: 'sensor.pellet_qty',
+        state: pelletQty,
+      }),
       'sensor.pellet_stock': makeMockEntity({
         entity_id: 'sensor.pellet_stock',
         state: pelletStock,
-        attributes: stockMax !== undefined ? { maximum: stockMax } : {},
+        attributes: stockMax !== undefined ? {maximum: stockMax} : {},
       }),
     },
   });
@@ -94,10 +107,25 @@ describe('sf-bridge-stove', () => {
   // enum. The chip must read membership of the off set, not equality to 'on'.
 
   const HEATING_STATES = [
-    'combustion', 'eco', 'pre_heating', 'ignition', 'pre_combustion',
-    'wood_combustion', 'wood_start', 'hybrid_init', 'hybrid_start', 'cold_start',
+    'combustion',
+    'eco',
+    'pre_heating',
+    'ignition',
+    'pre_combustion',
+    'wood_combustion',
+    'wood_start',
+    'hybrid_init',
+    'hybrid_start',
+    'cold_start',
   ];
-  const OFF_STATES = ['off', 'cooling', 'cold_start_off', 'wood_burning_off', 'unknown', 'unavailable'];
+  const OFF_STATES = [
+    'off',
+    'cooling',
+    'cold_start_off',
+    'wood_burning_off',
+    'unknown',
+    'unavailable',
+  ];
 
   for (const state of HEATING_STATES) {
     it(`test_O1_chip_is_active_on_heating_state: '${state}' lights the chip`, async () => {
@@ -109,7 +137,9 @@ describe('sf-bridge-stove', () => {
       expect(el.shadowRoot!.querySelector('.stove-on'), state).not.to.be.null;
       expect(el.shadowRoot!.querySelector('.stove-off'), state).to.be.null;
       expect(
-        el.shadowRoot!.querySelector('.stove-status-row sf-icon')!.getAttribute('icon'),
+        el
+          .shadowRoot!.querySelector('.stove-status-row sf-icon')!
+          .getAttribute('icon')
       ).to.equal('sci:stove-heat');
     });
   }
@@ -124,14 +154,16 @@ describe('sf-bridge-stove', () => {
       expect(el.shadowRoot!.querySelector('.stove-off'), state).not.to.be.null;
       expect(el.shadowRoot!.querySelector('.stove-on'), state).to.be.null;
       expect(
-        el.shadowRoot!.querySelector('.stove-status-row sf-icon')!.getAttribute('icon'),
+        el
+          .shadowRoot!.querySelector('.stove-status-row sf-icon')!
+          .getAttribute('icon')
       ).to.equal('sci:stove-off');
     });
   }
 
   it('test_O1_chip_is_inactive_when_status_entity_is_absent', async () => {
     const el = makeEl();
-    el.config = { ...BASE_CONFIG, status: 'binary_sensor.does_not_exist' };
+    el.config = {...BASE_CONFIG, status: 'binary_sensor.does_not_exist'};
     el.hass = makeHass('60', '15', 'combustion');
     document.body.appendChild(el);
     await el.updateComplete;
@@ -147,7 +179,8 @@ describe('sf-bridge-stove', () => {
     el.hass = makeHass('60', '15');
     document.body.appendChild(el);
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be
+      .null;
   });
 
   // ── normalizePelletPct: ratio branch (raw ≤ 1) ───────────────────────────
@@ -158,7 +191,8 @@ describe('sf-bridge-stove', () => {
     el.hass = makeHass('0.6', '15');
     document.body.appendChild(el);
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be
+      .null;
   });
 
   // ── normalizePelletPct: NaN branch (hasCircle = false) ───────────────────
@@ -201,12 +235,18 @@ describe('sf-bridge-stove', () => {
     el.config = BASE_CONFIG;
     el.hass = makeMockHass({
       states: {
-        'sensor.stove': makeMockEntity({ entity_id: 'sensor.stove', state: 'off' }),
-        'sensor.pellet_qty': makeMockEntity({ entity_id: 'sensor.pellet_qty', state: '50' }),
+        'sensor.stove': makeMockEntity({
+          entity_id: 'sensor.stove',
+          state: 'off',
+        }),
+        'sensor.pellet_qty': makeMockEntity({
+          entity_id: 'sensor.pellet_qty',
+          state: '50',
+        }),
         'sensor.pellet_stock': makeMockEntity({
           entity_id: 'sensor.pellet_stock',
           state: '8',
-          attributes: { max: 15 },
+          attributes: {max: 15},
         }),
       },
     });
@@ -224,18 +264,22 @@ describe('sf-bridge-stove', () => {
     el.hass = makeHass('50', '10');
     document.body.appendChild(el);
     await el.updateComplete;
-    expect((el.shadowRoot!.querySelector('sf-stack-bar') as any).max).to.equal(100);
+    expect((el.shadowRoot!.querySelector('sf-stack-bar') as any).max).to.equal(
+      100
+    );
   });
 
   // ── low_threshold config ──────────────────────────────────────────────────
 
   it('uses config.low_threshold when provided', async () => {
     const el = makeEl();
-    el.config = { ...BASE_CONFIG, low_threshold: 0.2 };
+    el.config = {...BASE_CONFIG, low_threshold: 0.2};
     el.hass = makeHass('60', '15');
     document.body.appendChild(el);
     await el.updateComplete;
-    const circle = el.shadowRoot!.querySelector('sf-circle-progress-bar') as any;
+    const circle = el.shadowRoot!.querySelector(
+      'sf-circle-progress-bar'
+    ) as any;
     expect(circle.threshold).to.equal(0.2);
   });
 
@@ -243,23 +287,27 @@ describe('sf-bridge-stove', () => {
 
   it('TC-BRIDGE-U-19: uses config.icon for the section title, defaulting to sci:stove', async () => {
     const custom = makeEl();
-    custom.config = { ...BASE_CONFIG, icon: 'mdi:campfire' };
+    custom.config = {...BASE_CONFIG, icon: 'mdi:campfire'};
     custom.hass = makeHass('60', '15');
     document.body.appendChild(custom);
     await custom.updateComplete;
     expect(
-      custom.shadowRoot!.querySelector('.bridge-section-title sf-icon')!.getAttribute('icon'),
+      custom
+        .shadowRoot!.querySelector('.bridge-section-title sf-icon')!
+        .getAttribute('icon')
     ).to.equal('mdi:campfire');
 
     document.body.replaceChildren();
 
     const fallback = makeEl();
-    fallback.config = { ...BASE_CONFIG };
+    fallback.config = {...BASE_CONFIG};
     fallback.hass = makeHass('60', '15');
     document.body.appendChild(fallback);
     await fallback.updateComplete;
     expect(
-      fallback.shadowRoot!.querySelector('.bridge-section-title sf-icon')!.getAttribute('icon'),
+      fallback
+        .shadowRoot!.querySelector('.bridge-section-title sf-icon')!
+        .getAttribute('icon')
     ).to.equal('sci:stove');
   });
 
@@ -267,13 +315,15 @@ describe('sf-bridge-stove', () => {
 
   it('TC-BRIDGE-U-24: pellet quantity below low_threshold puts the gauges in warning state', async () => {
     const el = makeEl();
-    el.config = { ...BASE_CONFIG, low_threshold: 0.3 };
+    el.config = {...BASE_CONFIG, low_threshold: 0.3};
     // Ratio input: 0.2 → 20 %, below the 0.3 threshold.
     el.hass = makeHass('0.2', '3', 'off', 20);
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const circle = el.shadowRoot!.querySelector('sf-circle-progress-bar') as any;
+    const circle = el.shadowRoot!.querySelector(
+      'sf-circle-progress-bar'
+    ) as any;
     expect(circle).not.to.be.null;
     expect(circle.val).to.equal(20);
     expect(circle.threshold).to.equal(0.3);
@@ -282,7 +332,8 @@ describe('sf-bridge-stove', () => {
     // formula — it stayed green even if the widget stopped rendering warning
     // at all. Assert the rendered class instead.
     await circle.updateComplete;
-    expect(circle.shadowRoot!.querySelector('.circular-progress.warning')).not.to.be.null;
+    expect(circle.shadowRoot!.querySelector('.circular-progress.warning')).not
+      .to.be.null;
 
     const stack = el.shadowRoot!.querySelector('sf-stack-bar') as any;
     expect(stack.threshold).to.equal(0.3);
@@ -296,15 +347,18 @@ describe('sf-bridge-stove', () => {
     // the circle let a permanently-warning stack bar survive, against the
     // amended row that requires neither of the two.
     const el = makeEl();
-    el.config = { ...BASE_CONFIG, low_threshold: 0.3 };
+    el.config = {...BASE_CONFIG, low_threshold: 0.3};
     el.hass = makeHass('0.8', '18', 'off', 20);
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const circle = el.shadowRoot!.querySelector('sf-circle-progress-bar') as any;
+    const circle = el.shadowRoot!.querySelector(
+      'sf-circle-progress-bar'
+    ) as any;
     expect(circle.val).to.equal(80);
     await circle.updateComplete;
-    expect(circle.shadowRoot!.querySelector('.circular-progress.warning')).to.be.null;
+    expect(circle.shadowRoot!.querySelector('.circular-progress.warning')).to.be
+      .null;
 
     const stack = el.shadowRoot!.querySelector('sf-stack-bar') as any;
     expect(stack.val / stack.max).to.be.greaterThan(stack.threshold);

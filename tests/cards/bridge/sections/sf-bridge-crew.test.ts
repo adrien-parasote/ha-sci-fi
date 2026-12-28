@@ -1,4 +1,3 @@
- 
 // @vitest-environment happy-dom
 /**
  * Tests — sf-bridge-crew
@@ -6,15 +5,19 @@
  *         zoneIcon (home/not_home/work/school/unknown), picture branch, no-state guard,
  *         friendly_name fallback.
  */
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../../src/cards/bridge/sections/sf-bridge-crew.js';
-import { makeMockHass, makeMockEntity } from '../../../fixtures/mock-hass.js';
+
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+import {makeMockEntity, makeMockHass} from '../../../fixtures/mock-hass.js';
+
 // ── Stubs ─────────────────────────────────────────────────────────────────────
 for (const tag of ['sf-icon']) {
-  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {});
+  if (!customElements.get(tag))
+    customElements.define(tag, class extends HTMLElement {});
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -31,14 +34,14 @@ function makeHass(state: string, picture?: string) {
         state,
         attributes: {
           friendly_name: 'Alice',
-          ...(picture ? { entity_picture: picture } : {}),
+          ...(picture ? {entity_picture: picture} : {}),
         },
       }),
     },
   });
 }
 
-const ALICE = { entity: 'person.alice', name: 'Alice' };
+const ALICE = {entity: 'person.alice', name: 'Alice'};
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -78,13 +81,48 @@ describe('sf-bridge-crew', () => {
     token: string;
     notToken: string;
   }> = [
-    { state: 'home',        ring: 'ring-home',    token: '--sf-accent-on',     notToken: '--sf-primary' },
-    { state: 'work',        ring: 'ring-other',   token: '--sf-warning',       notToken: '--sf-primary' },
-    { state: 'school',      ring: 'ring-other',   token: '--sf-warning',       notToken: '--sf-primary' },
-    { state: 'not_home',    ring: 'ring-away',    token: '--sf-accent-off',    notToken: '--sf-text-disabled' },
-    { state: 'gym',         ring: 'ring-other',   token: '--sf-primary',       notToken: '--sf-warning' },
-    { state: 'unavailable', ring: 'ring-unknown', token: '--sf-text-disabled', notToken: '--sf-primary' },
-    { state: 'unknown',     ring: 'ring-unknown', token: '--sf-text-disabled', notToken: '--sf-primary' },
+    {
+      state: 'home',
+      ring: 'ring-home',
+      token: '--sf-accent-on',
+      notToken: '--sf-primary',
+    },
+    {
+      state: 'work',
+      ring: 'ring-other',
+      token: '--sf-warning',
+      notToken: '--sf-primary',
+    },
+    {
+      state: 'school',
+      ring: 'ring-other',
+      token: '--sf-warning',
+      notToken: '--sf-primary',
+    },
+    {
+      state: 'not_home',
+      ring: 'ring-away',
+      token: '--sf-accent-off',
+      notToken: '--sf-text-disabled',
+    },
+    {
+      state: 'gym',
+      ring: 'ring-other',
+      token: '--sf-primary',
+      notToken: '--sf-warning',
+    },
+    {
+      state: 'unavailable',
+      ring: 'ring-unknown',
+      token: '--sf-text-disabled',
+      notToken: '--sf-primary',
+    },
+    {
+      state: 'unknown',
+      ring: 'ring-unknown',
+      token: '--sf-text-disabled',
+      notToken: '--sf-primary',
+    },
   ];
 
   for (const row of ZONE_MAPPING) {
@@ -98,8 +136,13 @@ describe('sf-bridge-crew', () => {
       const wrap = el.shadowRoot!.querySelector(`.${row.ring}`) as HTMLElement;
       expect(wrap, `${row.state} should carry .${row.ring}`).not.to.be.null;
       const style = wrap.getAttribute('style') ?? '';
-      expect(style, `${row.state} should paint ${row.token}`).to.contain(row.token);
-      expect(style, `${row.state} must not paint ${row.notToken}`).to.not.contain(row.notToken);
+      expect(style, `${row.state} should paint ${row.token}`).to.contain(
+        row.token
+      );
+      expect(
+        style,
+        `${row.state} must not paint ${row.notToken}`
+      ).to.not.contain(row.notToken);
     });
   }
 
@@ -109,11 +152,16 @@ describe('sf-bridge-crew', () => {
     // original defect back, green. This assertion fails on that revert.
     const sheet = fs.readFileSync(
       path.resolve(__dirname, '../../../../src/cards/bridge/styles.ts'),
-      'utf8',
+      'utf8'
     );
-    for (const ring of ['ring-home', 'ring-away', 'ring-other', 'ring-unknown']) {
+    for (const ring of [
+      'ring-home',
+      'ring-away',
+      'ring-other',
+      'ring-unknown',
+    ]) {
       expect(sheet, `${ring} must read --ring-color`).toMatch(
-        new RegExp(`\\.crew-avatar-wrap\\.${ring}\\s*{[^}]*var\\(--ring-color`),
+        new RegExp(`\\.crew-avatar-wrap\\.${ring}\\s*{[^}]*var\\(--ring-color`)
       );
     }
   });
@@ -121,7 +169,13 @@ describe('sf-bridge-crew', () => {
   // ── zoneIcon: home/not_home/work/school/unknown ────────────────────────────
 
   it('renders crew badge with all states rendering bridge-section', async () => {
-    for (const state of ['home', 'not_home', 'work', 'school', 'somewhere_else']) {
+    for (const state of [
+      'home',
+      'not_home',
+      'work',
+      'school',
+      'somewhere_else',
+    ]) {
       const el = makeEl();
       el.persons = [ALICE];
       el.hass = makeHass(state);
@@ -141,7 +195,8 @@ describe('sf-bridge-crew', () => {
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('img')).not.to.be.null;
-    expect(el.shadowRoot!.querySelector('sf-icon[icon="mdi:account"]')).to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-icon[icon="mdi:account"]')).to.be
+      .null;
   });
 
   // ── no-picture branch: renders sf-icon fallback ──────────────────────────
@@ -159,8 +214,8 @@ describe('sf-bridge-crew', () => {
 
   it('does not render badge for unknown entity', async () => {
     const el = makeEl();
-    el.persons = [{ entity: 'person.unknown', name: 'Ghost' }];
-    el.hass = makeMockHass({ states: {} });
+    el.persons = [{entity: 'person.unknown', name: 'Ghost'}];
+    el.hass = makeMockHass({states: {}});
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('.crew-badge')).to.be.null;
@@ -170,10 +225,14 @@ describe('sf-bridge-crew', () => {
 
   it('renders crew-badge even when friendly_name is absent', async () => {
     const el = makeEl();
-    el.persons = [{ entity: 'person.bob', name: 'Bob' }];
+    el.persons = [{entity: 'person.bob', name: 'Bob'}];
     el.hass = makeMockHass({
       states: {
-        'person.bob': makeMockEntity({ entity_id: 'person.bob', state: 'home', attributes: {} }),
+        'person.bob': makeMockEntity({
+          entity_id: 'person.bob',
+          state: 'home',
+          attributes: {},
+        }),
       },
     });
     document.body.appendChild(el);

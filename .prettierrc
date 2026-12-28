@@ -2,8 +2,10 @@
     "plugins": ["@trivago/prettier-plugin-sort-imports"],
     "importOrder": ["^@core/(.*)$", "^@server/(.*)$", "^@ui/(.*)$", "^[./]"],
     "importOrderSeparation": true,
-    "importOrderSortSpecifiers": true,    
-    
+    "importOrderSortSpecifiers": true,
+    "importOrderSideEffects": false,
+
+    "embeddedLanguageFormatting": "off",
     "trailingComma": "es5",
     "tabWidth": 2,
     "singleQuote": true,

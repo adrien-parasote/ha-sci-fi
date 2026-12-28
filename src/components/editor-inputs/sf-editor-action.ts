@@ -1,21 +1,31 @@
-import { LitElement, html, css, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
-import { msg, updateWhenLocaleChanges } from '@lit/localize';
-import { customElement, property, state } from 'lit/decorators.js';
-import { editorPanelStyles } from '../../styles/editor-inputs-shared.js';
-import type { ActionConfig } from '../../types/config.js';
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { InputUpdateDetail } from './sf-editor-input.js';
+import {msg, updateWhenLocaleChanges} from '@lit/localize';
+import {
+  type CSSResultGroup,
+  LitElement,
+  type TemplateResult,
+  css,
+  html,
+  nothing,
+} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
+
+import {editorPanelStyles} from '../../styles/editor-inputs-shared.js';
+import type {ActionConfig} from '../../types/config.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {InputUpdateDetail} from './sf-editor-input.js';
 
 @customElement('sf-editor-action')
 export class SfEditorAction extends LitElement {
-  @property({ attribute: false }) hass?: HomeAssistantExt;
-  @property({ type: String }) label = '';
-  @property({ type: Object }) value?: ActionConfig;
-  @property({ attribute: 'element-id', type: String }) elementId = '';
-  
+  @property({attribute: false}) hass?: HomeAssistantExt;
+  @property({type: String}) label = '';
+  @property({type: Object}) value?: ActionConfig;
+  @property({attribute: 'element-id', type: String}) elementId = '';
+
   @state() private _fallbackError = '';
 
-  static override styles: CSSResultGroup = [editorPanelStyles, css`
+  static override styles: CSSResultGroup = [
+    editorPanelStyles,
+    css`
     .label {
       margin-bottom: 8px;
     }
@@ -44,21 +54,26 @@ export class SfEditorAction extends LitElement {
       flex-direction: column;
       gap: 12px;
     }
-  `];
+  `,
+  ];
 
   constructor() {
     super();
     updateWhenLocaleChanges(this);
   }
 
-  private _onSelectorChanged(e: CustomEvent<{ value: ActionConfig | undefined }>): void {
+  private _onSelectorChanged(
+    e: CustomEvent<{value: ActionConfig | undefined}>
+  ): void {
     e.stopPropagation();
     this._dispatch(e.detail.value);
   }
 
   private _updateFallbackField(field: string, val: string): void {
-    const newVal: { -readonly [K in keyof ActionConfig]?: ActionConfig[K] } = { ...(this.value || {}) };
-    
+    const newVal: {-readonly [K in keyof ActionConfig]?: ActionConfig[K]} = {
+      ...(this.value || {}),
+    };
+
     if (field === 'action') {
       newVal.action = val || 'none';
     } else if (field === 'service') {
@@ -69,7 +84,7 @@ export class SfEditorAction extends LitElement {
       if (!newVal.data) newVal.data = {};
       newVal.data.entity_id = val;
     }
-    
+
     this._dispatch(newVal as ActionConfig);
   }
 
@@ -80,30 +95,35 @@ export class SfEditorAction extends LitElement {
       value,
     };
     this.dispatchEvent(
-      new CustomEvent<InputUpdateDetail<ActionConfig | undefined>>('input-update', {
-        bubbles: true,
-        composed: true,
-        detail,
-      })
+      new CustomEvent<InputUpdateDetail<ActionConfig | undefined>>(
+        'input-update',
+        {
+          bubbles: true,
+          composed: true,
+          detail,
+        }
+      )
     );
   }
 
   override render(): TemplateResult {
     const hasHaSelector = customElements.get('ha-selector');
-    
+
     return html`
       <div class="container">
         <div class="label">${this.label}</div>
         
-        ${hasHaSelector
-          ? html`
+        ${
+          hasHaSelector
+            ? html`
               <ha-selector
                 .hass=${this.hass}
-                .selector=${{ action: {} }}
+                .selector=${{action: {}}}
                 .value=${this.value}
                 @value-changed=${this._onSelectorChanged}
               ></ha-selector>
-            ` : html`
+            `
+            : html`
               <div class="fallback-ui">
                 <sf-editor-input
                   label=${msg('Action type (e.g. call-service, navigate, none)')}
@@ -111,7 +131,9 @@ export class SfEditorAction extends LitElement {
                   @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('action', e.detail.value)}
                 ></sf-editor-input>
                 
-                ${this.value?.action === 'call-service' ? html`
+                ${
+                  this.value?.action === 'call-service'
+                    ? html`
                   <sf-editor-input
                     label=${msg('Service (e.g. media_player.play_media)')}
                     .value=${this.value?.service || ''}
@@ -122,17 +144,24 @@ export class SfEditorAction extends LitElement {
                     .value=${this.value?.data?.entity_id || ''}
                     @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('data.entity_id', e.detail.value)}
                   ></sf-editor-input>
-                ` : nothing}
+                `
+                    : nothing
+                }
                 
-                ${this.value?.action === 'navigate' ? html`
+                ${
+                  this.value?.action === 'navigate'
+                    ? html`
                   <sf-editor-input
                     label=${msg('Navigation path')}
                     .value=${this.value?.navigation_path || ''}
                     @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('navigation_path', e.detail.value)}
                   ></sf-editor-input>
-                ` : nothing}
+                `
+                    : nothing
+                }
               </div>
-            `}
+            `
+        }
       </div>
     `;
   }

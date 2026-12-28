@@ -8,14 +8,16 @@
  * - Thin ring, no glow → unavailable / unknown (--sf-text-disabled)
  * Zone icon overlaid top-right corner of avatar.
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { HomeAssistantExt } from '../../../types/ha.js';
-import type { BridgePersonEntry } from '../config.js';
-import { warnOnce } from '../bridge-warn.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import type {HomeAssistantExt} from '../../../types/ha.js';
+import {warnOnce} from '../bridge-warn.js';
+import type {BridgePersonEntry} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-crew';
@@ -24,8 +26,10 @@ const TAG = 'sf-bridge-crew';
 const UNKNOWN_STATES = new Set(['unavailable', 'unknown']);
 
 /** CSS class driving the box-shadow halo */
-function ringClass(state: string): 'ring-home' | 'ring-away' | 'ring-other' | 'ring-unknown' {
-  if (state === 'home')     return 'ring-home';
+function ringClass(
+  state: string
+): 'ring-home' | 'ring-away' | 'ring-other' | 'ring-unknown' {
+  if (state === 'home') return 'ring-home';
   if (state === 'not_home') return 'ring-away';
   // `unavailable`/`unknown` are NOT "at some known zone": they used to fall
   // through to ring-other, which paints the cyan known-zone halo on a person
@@ -44,22 +48,25 @@ function ringClass(state: string): 'ring-home' | 'ring-away' | 'ring-other' | 'r
  * missing, so all three states fell through to cyan.
  */
 function ringColor(state: string): string {
-  if (state === 'home')     return 'var(--sf-accent-on, #00ff9d)';
+  if (state === 'home') return 'var(--sf-accent-on, #00ff9d)';
   // not_home is `--sf-accent-off`; `--sf-text-disabled` belongs to the
   // unavailable/unknown row below, and used to be applied here by mistake.
-  if (state === 'not_home') return 'var(--sf-accent-off, rgba(224, 232, 255, 0.25))';
-  if (state === 'work' || state === 'school') return 'var(--sf-warning, #ffd60a)';
-  if (UNKNOWN_STATES.has(state)) return 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))';
+  if (state === 'not_home')
+    return 'var(--sf-accent-off, rgba(224, 232, 255, 0.25))';
+  if (state === 'work' || state === 'school')
+    return 'var(--sf-warning, #ffd60a)';
+  if (UNKNOWN_STATES.has(state))
+    return 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))';
   return 'var(--sf-primary, #00d2ff)';
 }
 
 /** MDI icon representing the zone */
 function zoneIcon(state: string): string {
   const map: Record<string, string> = {
-    home:     'mdi:home',
+    home: 'mdi:home',
     not_home: 'mdi:home-off',
-    work:     'mdi:briefcase',
-    school:   'mdi:school',
+    work: 'mdi:briefcase',
+    school: 'mdi:school',
   };
   return map[state] ?? 'mdi:map-marker';
 }
@@ -69,8 +76,8 @@ function zoneIcon(state: string): string {
 export class SfBridgeCrew extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ type: Array }) persons: BridgePersonEntry[] = [];
-  @property({ attribute: false }) hass!: HomeAssistantExt;
+  @property({type: Array}) persons: BridgePersonEntry[] = [];
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.persons.length) return html``;
@@ -82,7 +89,7 @@ export class SfBridgeCrew extends LitElement {
           ${msg('Crew')}
         </div>
         <div class="crew-row">
-          ${this.persons.map(p => this._renderBadge(p))}
+          ${this.persons.map((p) => this._renderBadge(p))}
         </div>
       </div>
     `;
@@ -99,7 +106,7 @@ export class SfBridgeCrew extends LitElement {
     const name: string = stateObj.attributes?.friendly_name ?? p.entity;
     const picture: string | null = stateObj.attributes?.entity_picture ?? null;
     const ring = ringClass(state);
-    const color = ringColor(state);    // CSS color for icon
+    const color = ringColor(state); // CSS color for icon
     const zIcon = zoneIcon(state);
 
     return html`
@@ -107,9 +114,10 @@ export class SfBridgeCrew extends LitElement {
         <!-- Avatar wrap: halo via box-shadow -->
         <div class="crew-avatar-wrap ${ring}" style="--ring-color:${color};">
           <div class="crew-avatar">
-            ${picture
-              ? html`<img src="${picture}" alt="${name}" />`
-              : html`<sf-icon
+            ${
+              picture
+                ? html`<img src="${picture}" alt="${name}" />`
+                : html`<sf-icon
                   icon="mdi:account"
                   style="--icon-color:${color};--icon-width:28px;--icon-height:28px;"
                 ></sf-icon>`

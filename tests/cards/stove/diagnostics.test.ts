@@ -2,29 +2,37 @@
  * Pure helpers of the stove diagnostics.
  * Spec: docs/specs/stove-diagnostics/spec.md (FR-3, FR-5, FR-7, FR-14)
  */
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import {
+  capErrorText,
+  capText,
   configuredId,
-  readDiagnostic,
-  isDoorOpen,
-  isReported,
   errorCode,
   errorText,
-  capText,
-  capErrorText,
+  isDoorOpen,
+  isReported,
+  readDiagnostic,
 } from '../../../src/cards/stove/diagnostics.js';
 
-const e = (state: unknown, attributes: Record<string, unknown> = {}) => ({ state, attributes }) as any;
+const e = (state: unknown, attributes: Record<string, unknown> = {}) =>
+  ({state, attributes}) as any;
 
 describe('stove diagnostics helpers', () => {
   it('TC-SDG-U-02: configuredId keeps non-blank strings only, trimmed', () => {
     expect(configuredId(' sensor.x ')).toBe('sensor.x');
-    for (const raw of [undefined, 42, ['x'], '', '   ', null]) expect(configuredId(raw)).toBeUndefined();
+    for (const raw of [undefined, 42, ['x'], '', '   ', null])
+      expect(configuredId(raw)).toBeUndefined();
   });
 
   it('TC-SDG-U-12: readDiagnostic checks own property and domain', () => {
-    const states = Object.assign(Object.create({ 'sensor.p': e('x') }), { 'sensor.a': e('x'), 'switch.a': e('x') });
-    expect(readDiagnostic(states, 'sensor.a', 'sensor.')).toBe(states['sensor.a']);
+    const states = Object.assign(Object.create({'sensor.p': e('x')}), {
+      'sensor.a': e('x'),
+      'switch.a': e('x'),
+    });
+    expect(readDiagnostic(states, 'sensor.a', 'sensor.')).toBe(
+      states['sensor.a']
+    );
     expect(readDiagnostic(states, 'sensor.p', 'sensor.')).toBeUndefined();
     expect(readDiagnostic(states, 'switch.a', 'sensor.')).toBeUndefined();
     expect(readDiagnostic(states, undefined, 'sensor.')).toBeUndefined();
@@ -32,16 +40,21 @@ describe('stove diagnostics helpers', () => {
 
   it('TC-SDG-U-03: normalisation of door, alert and error states', () => {
     expect(isDoorOpen(e(' ON '))).toBe(true);
-    for (const s of ['off', 'unavailable', 42, '']) expect(isDoorOpen(e(s))).toBe(false);
+    for (const s of ['off', 'unavailable', 42, ''])
+      expect(isDoorOpen(e(s))).toBe(false);
     expect(isReported(e('low_fuel'))).toBe(true);
-    for (const s of ['none', ' None ', 'UNAVAILABLE', 'unknown', '', '  ', 7]) expect(isReported(e(s))).toBe(false);
+    for (const s of ['none', ' None ', 'UNAVAILABLE', 'unknown', '', '  ', 7])
+      expect(isReported(e(s))).toBe(false);
   });
 
   it('TC-SDG-U-05: errorCode and errorText', () => {
     expect(errorCode(' E101 ')).toBe('E101');
     expect(errorCode(0)).toBe('0');
-    for (const raw of [undefined, '', '  ', NaN, Infinity, {}, true]) expect(errorCode(raw)).toBeUndefined();
-    expect(errorText('Ignition failure', 'E101')).toBe('Ignition failure (E101)');
+    for (const raw of [undefined, '', '  ', NaN, Infinity, {}, true])
+      expect(errorCode(raw)).toBeUndefined();
+    expect(errorText('Ignition failure', 'E101')).toBe(
+      'Ignition failure (E101)'
+    );
     expect(errorText('Ignition failure', undefined)).toBe('Ignition failure');
     expect(errorText(' e101 ', 'E101')).toBe('E101');
   });
@@ -61,6 +74,8 @@ describe('stove diagnostics helpers', () => {
   });
 
   it('TC-SDG-U-13: a short label beside a long code is not marked as cut', () => {
-    expect(capErrorText('Ignition failure', 'C'.repeat(250))).toBe(`Ignition failure (${'C'.repeat(32)})`);
+    expect(capErrorText('Ignition failure', 'C'.repeat(250))).toBe(
+      `Ignition failure (${'C'.repeat(32)})`
+    );
   });
 });

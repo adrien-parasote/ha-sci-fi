@@ -2,10 +2,9 @@
  * Light domain selectors
  * Pure, stateless functions. No mutation.
  */
-
-import type { HomeAssistantExt, HassEntityEntry } from '../types/ha.js';
-import { getEntitiesByAreaAndDomain } from './house.js';
-import { DOMAIN } from '../types/domains.js';
+import {DOMAIN} from '../types/domains.js';
+import type {HassEntityEntry, HomeAssistantExt} from '../types/ha.js';
+import {getEntitiesByAreaAndDomain} from './house.js';
 
 /**
  * Returns all light entity entries in a given area.
@@ -16,8 +15,9 @@ export function getLightEntities(
   areaId: string,
   ignored: readonly string[] = []
 ): readonly HassEntityEntry[] {
-  return getEntitiesByAreaAndDomain(hass, areaId, DOMAIN.LIGHT)
-    .filter(entry => !ignored.includes(entry.entity_id));
+  return getEntitiesByAreaAndDomain(hass, areaId, DOMAIN.LIGHT).filter(
+    (entry) => !ignored.includes(entry.entity_id)
+  );
 }
 
 /**
@@ -28,7 +28,7 @@ export function countActiveLights(
   areaId: string,
   ignored: readonly string[] = []
 ): number {
-  return getLightEntities(hass, areaId, ignored).filter(entry => {
+  return getLightEntities(hass, areaId, ignored).filter((entry) => {
     const state = hass.states[entry.entity_id];
     return state?.state === 'on';
   }).length;

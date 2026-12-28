@@ -16,12 +16,16 @@ export interface BridgeToastDetail {
   readonly error?: boolean;
 }
 
-export function bridgeToast(element: Element, message: string, error = false): void {
+export function bridgeToast(
+  element: Element,
+  message: string,
+  error = false
+): void {
   element.dispatchEvent(
     new CustomEvent<BridgeToastDetail>('bridge-toast', {
-      bubbles:  true,
+      bubbles: true,
       composed: true, // cross Shadow DOM boundary
-      detail:   { message, error },
+      detail: {message, error},
     })
   );
 }

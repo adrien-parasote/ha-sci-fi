@@ -15,7 +15,15 @@ export function setHaStatus(state, text) {
   const btnConnectPanel = document.getElementById('btn-connect-panel');
   const btnConnectToolbar = document.getElementById('btn-connect-toolbar');
 
-  dot.className = 'ha-dot ' + (state === 'live' ? 'live' : state === 'connecting' ? 'connecting' : state === 'error' ? 'error' : '');
+  dot.className =
+    'ha-dot ' +
+    (state === 'live'
+      ? 'live'
+      : state === 'connecting'
+        ? 'connecting'
+        : state === 'error'
+          ? 'error'
+          : '');
   statusText.textContent = text;
 
   if (state === 'live') {
@@ -46,7 +54,9 @@ export function setLiveMode(live) {
   scenarioList.style.opacity = live ? '0.3' : '1';
   scenarioList.style.pointerEvents = live ? 'none' : 'auto';
   liveNote.classList.toggle('hidden', !live);
-  panelTitle.textContent = live ? '🎬 Scénarios (désactivés en live)' : '🎬 Scénarios (mode mock)';
+  panelTitle.textContent = live
+    ? '🎬 Scénarios (désactivés en live)'
+    : '🎬 Scénarios (mode mock)';
 }
 
 /**

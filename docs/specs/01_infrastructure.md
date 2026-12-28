@@ -70,6 +70,8 @@
 | `npm run build` | Developer / CI | Build production single-file bundle |
 | `npm run typecheck` | Developer / CI | Perform strict TypeScript static checks |
 | `npm test` | Developer / CI | Execute Vitest happy-dom tests |
+| `npm run format` | Developer | Prettier réécrit les fichiers TypeScript, JavaScript et CSS selon `.prettierrc` ; `.prettierignore` laisse de côté le Markdown, le JSON, le HTML, `dist/` et le dictionnaire généré |
+| `npm run format:check` | Developer | Sort en 1 si Prettier changerait un fichier |
 | `npm run lint` | Developer / CI | ESLint sur `src/**/*.ts` et `tests/**/*.ts`, sous le budget de TC-104 |
 | `dist/sci-fi.min.js.map` | Browser | Source map du build de développement (`sourcemap: dev` dans `rollup.config.mjs`) |
 

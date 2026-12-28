@@ -32,6 +32,8 @@ npm install          # install deps (Node 22.12+, 24 or 26+)
 npm test             # run the tests (Vitest + happy-dom)
 npm run typecheck    # TypeScript strict check
 npm run lint         # ESLint
+npm run format       # Prettier on the TypeScript, JavaScript and CSS files
+npm run format:check # fail on a file Prettier would change
 npm run build        # produce dist/sci-fi.min.js
 npm run test:coverage  # coverage report (thresholds: 80% lines, 75% branches)
 ```

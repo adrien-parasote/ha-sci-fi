@@ -1,8 +1,9 @@
 /** Fix lot socle, O2 (bead ha-sci-fi-oyir.2 / ha-sci-fi-u9a): selectors with no caller and no TC are gone. */
-import { describe, it, expect } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
+import * as climate from '../../../src/selectors/climate.js';
 import * as house from '../../../src/selectors/house.js';
 import * as light from '../../../src/selectors/light.js';
-import * as climate from '../../../src/selectors/climate.js';
 
 describe('O2', () => {
   it('test_O2_uncalled_selectors_without_tc_are_not_exported', () => {

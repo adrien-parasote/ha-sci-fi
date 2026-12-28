@@ -5,8 +5,7 @@
  * Fully refactored to use standard CSS custom properties and design tokens
  * defined in src/styles/common.ts for theme compatibility.
  */
-
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const vacuumStyles = css`
   :host {

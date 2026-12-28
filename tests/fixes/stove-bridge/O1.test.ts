@@ -1,22 +1,33 @@
 // @vitest-environment happy-dom
 /** Fix lot stove-bridge, O1 (bead ha-sci-fi-15v): the stove card reads pellets as the bridge does. */
-import { describe, it, expect } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import '../../../src/cards/stove/sci-fi-stove.js';
-import type { SciFiStoveCard } from '../../../src/cards/stove/sci-fi-stove.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import type {SciFiStoveCard} from '../../../src/cards/stove/sci-fi-stove.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 async function gaugeVal(state: string): Promise<number> {
   const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-  (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele', sensors: { sensor_pellet_quantity: 'sensor.p' } });
+  (el as any).setConfig({
+    type: 'custom:sci-fi-stove',
+    entity: 'climate.poele',
+    sensors: {sensor_pellet_quantity: 'sensor.p'},
+  });
   el.hass = makeMockHass({
     states: {
-      'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: ['off', 'heat'] } }),
-      'sensor.p': makeMockEntity({ entity_id: 'sensor.p', state }),
+      'climate.poele': makeMockEntity({
+        entity_id: 'climate.poele',
+        state: 'heat',
+        attributes: {hvac_modes: ['off', 'heat']},
+      }),
+      'sensor.p': makeMockEntity({entity_id: 'sensor.p', state}),
     },
   });
   document.body.appendChild(el);
   await el.updateComplete;
-  const val = (el.shadowRoot!.querySelector('sf-circle-progress-bar') as any).val as number;
+  const val = (el.shadowRoot!.querySelector('sf-circle-progress-bar') as any)
+    .val as number;
   el.remove();
   return val;
 }
@@ -38,16 +49,27 @@ describe('O1', () => {
   it('test_O1_non_finite_pellet_state_renders_no_gauge', async () => {
     for (const state of ['Infinity', '-Infinity', 'NaN', 'unavailable']) {
       const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-      (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele', sensors: { sensor_pellet_quantity: 'sensor.p' } });
+      (el as any).setConfig({
+        type: 'custom:sci-fi-stove',
+        entity: 'climate.poele',
+        sensors: {sensor_pellet_quantity: 'sensor.p'},
+      });
       el.hass = makeMockHass({
         states: {
-          'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: ['off', 'heat'] } }),
-          'sensor.p': makeMockEntity({ entity_id: 'sensor.p', state }),
+          'climate.poele': makeMockEntity({
+            entity_id: 'climate.poele',
+            state: 'heat',
+            attributes: {hvac_modes: ['off', 'heat']},
+          }),
+          'sensor.p': makeMockEntity({entity_id: 'sensor.p', state}),
         },
       });
       document.body.appendChild(el);
       await el.updateComplete;
-      expect(el.shadowRoot!.querySelector('sf-circle-progress-bar'), state).toBeNull();
+      expect(
+        el.shadowRoot!.querySelector('sf-circle-progress-bar'),
+        state
+      ).toBeNull();
       el.remove();
     }
   });

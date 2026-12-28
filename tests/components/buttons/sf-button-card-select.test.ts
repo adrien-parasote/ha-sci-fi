@@ -1,8 +1,16 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, vi, afterEach } from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+
 import '../../../src/components/buttons/sf-button-card-select.js';
-import { SciFiCardSelectButton } from '../../../src/components/buttons/sf-button-card-select.js';
-import { focused, keyDown, keyUp, press, settle } from '../../helpers/keyboard.js';
+
+import {SciFiCardSelectButton} from '../../../src/components/buttons/sf-button-card-select.js';
+import {
+  focused,
+  keyDown,
+  keyUp,
+  press,
+  settle,
+} from '../../helpers/keyboard.js';
 
 describe('sf-button-card-select', () => {
   afterEach(() => {
@@ -10,12 +18,14 @@ describe('sf-button-card-select', () => {
   });
 
   it('renders dropdown items and handles selection', async () => {
-    const el = document.createElement('sf-button-card-select') as SciFiCardSelectButton;
+    const el = document.createElement(
+      'sf-button-card-select'
+    ) as SciFiCardSelectButton;
     el.title = 'Mode';
     el.text = 'Heat';
     el.items = [
-      { id: 'heat', text: 'Heating', icon: 'mdi:fire', color: '#ff0000' },
-      { id: 'off', text: 'Off', icon: 'mdi:power', color: '#888888' }
+      {id: 'heat', text: 'Heating', icon: 'mdi:fire', color: '#ff0000'},
+      {id: 'off', text: 'Off', icon: 'mdi:power', color: '#888888'},
     ];
 
     const handler = vi.fn();
@@ -44,18 +54,18 @@ describe('sf-button-card-select', () => {
       id: 'heat',
       text: 'Heating',
       icon: 'mdi:fire',
-      color: '#ff0000'
+      color: '#ff0000',
     });
     expect(dropdown.classList.contains('hide')).to.be.true; // Toggled back to hidden
   });
 
   it('handles items without color and clickBtn without event', async () => {
-    const el = document.createElement('sf-button-card-select') as SciFiCardSelectButton;
+    const el = document.createElement(
+      'sf-button-card-select'
+    ) as SciFiCardSelectButton;
     el.title = 'Mode';
     el.text = 'Cool';
-    el.items = [
-      { id: 'cool', text: 'Cooling', icon: 'mdi:snowflake' }
-    ];
+    el.items = [{id: 'cool', text: 'Cooling', icon: 'mdi:snowflake'}];
 
     document.body.appendChild(el);
     await el.updateComplete;
@@ -69,35 +79,43 @@ describe('sf-button-card-select', () => {
 
     const itemEls = el.shadowRoot!.querySelectorAll('.items .item');
     expect(itemEls.length).to.equal(1);
-    
+
     const itemEl = itemEls[0] as HTMLElement;
     expect(itemEl.style.color).to.equal('var(--sf-text-secondary)');
   });
 
   const MODES = [
-    { id: 'heat', text: 'Heating', icon: 'mdi:fire' },
-    { id: 'cool', text: 'Cooling', icon: 'mdi:snowflake' },
-    { id: 'auto', text: 'Auto', icon: 'mdi:refresh-auto' },
+    {id: 'heat', text: 'Heating', icon: 'mdi:fire'},
+    {id: 'cool', text: 'Cooling', icon: 'mdi:snowflake'},
+    {id: 'auto', text: 'Auto', icon: 'mdi:refresh-auto'},
   ];
 
   /** The list button in a parent that hears its keys and its choices. */
   async function mount(props: Partial<SciFiCardSelectButton> = {}) {
     const parent = document.createElement('div');
-    const el = document.createElement('sf-button-card-select') as SciFiCardSelectButton;
-    Object.assign(el, { title: 'Mode', text: 'Heat', items: MODES }, props);
+    const el = document.createElement(
+      'sf-button-card-select'
+    ) as SciFiCardSelectButton;
+    Object.assign(el, {title: 'Mode', text: 'Heat', items: MODES}, props);
     parent.append(el);
     document.body.append(parent);
     await el.updateComplete;
     const heard: string[] = [];
     parent.addEventListener('keydown', (e) => heard.push(e.key));
     const chosen: string[] = [];
-    parent.addEventListener('button-select', (e) => chosen.push((e as CustomEvent).detail.id));
+    parent.addEventListener('button-select', (e) =>
+      chosen.push((e as CustomEvent).detail.id)
+    );
     const btn = el.shadowRoot!.querySelector('.btn') as HTMLButtonElement;
     const list = el.shadowRoot!.querySelector('.items')!;
-    const item = (rank: number) => el.shadowRoot!.querySelectorAll('.item')[rank - 1] as HTMLButtonElement;
+    const item = (rank: number) =>
+      el.shadowRoot!.querySelectorAll('.item')[rank - 1] as HTMLButtonElement;
     const isOpen = () => {
       const drawn = !list.classList.contains('hide');
-      expect(btn.getAttribute('aria-expanded'), 'the button announces what is drawn').to.equal(String(drawn));
+      expect(
+        btn.getAttribute('aria-expanded'),
+        'the button announces what is drawn'
+      ).to.equal(String(drawn));
       return drawn;
     };
     const open = async () => {
@@ -106,11 +124,11 @@ describe('sf-button-card-select', () => {
       expect(isOpen()).to.be.true;
       expect(focused()).to.equal(item(1));
     };
-    return { el, btn, list, item, isOpen, open, heard, chosen };
+    return {el, btn, list, item, isOpen, open, heard, chosen};
   }
 
   it('is a native button that announces a menu, whose items are native buttons out of the Tab order', async () => {
-    const { btn, list, item, isOpen } = await mount();
+    const {btn, list, item, isOpen} = await mount();
     expect(btn.localName).to.equal('button');
     expect(btn.getAttribute('type')).to.equal('button');
     expect(btn.getAttribute('aria-haspopup')).to.equal('menu');
@@ -129,22 +147,37 @@ describe('sf-button-card-select', () => {
   });
 
   it('names its list by its label, else its title, else its text', async () => {
-    const named = async (props: Partial<SciFiCardSelectButton>) => (await mount(props)).list.getAttribute('aria-label');
-    expect(await named({ label: 'Heating mode' })).to.equal('Heating mode');
+    const named = async (props: Partial<SciFiCardSelectButton>) =>
+      (await mount(props)).list.getAttribute('aria-label');
+    expect(await named({label: 'Heating mode'})).to.equal('Heating mode');
     expect(await named({})).to.equal('Mode');
-    expect(await named({ title: '' })).to.equal('Heat');
+    expect(await named({title: ''})).to.equal('Heat');
   });
 
   it('gives the focus to the first item at each opening, without scrolling after a pointer', async () => {
-    const { btn, item, isOpen } = await mount();
+    const {btn, item, isOpen} = await mount();
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-    btn.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true, composed: true }));
+    btn.dispatchEvent(
+      new MouseEvent('click', {
+        detail: 1,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+    );
     await settle();
     expect(isOpen()).to.be.true;
     expect(focused()).to.equal(item(1));
-    expect(focus.mock.lastCall).to.deep.equal([{ preventScroll: true }]);
+    expect(focus.mock.lastCall).to.deep.equal([{preventScroll: true}]);
 
-    btn.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true, composed: true }));
+    btn.dispatchEvent(
+      new MouseEvent('click', {
+        detail: 1,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+    );
     await settle();
     expect(isOpen()).to.be.false;
 
@@ -156,9 +189,16 @@ describe('sf-button-card-select', () => {
   });
 
   it('moves in the open list with the arrows, Home and End, going round at both ends', async () => {
-    const { item, open } = await mount();
+    const {item, open} = await mount();
     await open();
-    for (const [key, rank] of [['ArrowUp', 3], ['ArrowDown', 1], ['ArrowDown', 2], ['ArrowUp', 1], ['End', 3], ['Home', 1]] as const) {
+    for (const [key, rank] of [
+      ['ArrowUp', 3],
+      ['ArrowDown', 1],
+      ['ArrowDown', 2],
+      ['ArrowUp', 1],
+      ['End', 3],
+      ['Home', 1],
+    ] as const) {
       const event = await keyDown(key);
       expect(event.defaultPrevented, key).to.be.true;
       await keyUp(key);
@@ -167,10 +207,10 @@ describe('sf-button-card-select', () => {
   });
 
   it('closes on Tab and Shift+Tab without choosing, and lets the browser move on from the button', async () => {
-    const { btn, isOpen, open, chosen } = await mount();
+    const {btn, isOpen, open, chosen} = await mount();
     for (const shift of [false, true]) {
       await open();
-      const event = await keyDown('Tab', { shift });
+      const event = await keyDown('Tab', {shift});
       expect(event.defaultPrevented).to.be.false;
       expect(isOpen()).to.be.false;
       expect(focused()).to.equal(btn);
@@ -179,7 +219,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('leaves alone the keys it has no use for', async () => {
-    const { btn, item, isOpen, open } = await mount();
+    const {btn, item, isOpen, open} = await mount();
     btn.focus();
     expect((await keyDown('ArrowDown')).defaultPrevented).to.be.false;
     expect(isOpen()).to.be.false;
@@ -190,7 +230,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('handles the arrow down and Escape from the button of an open list', async () => {
-    const { btn, item, isOpen, open } = await mount();
+    const {btn, item, isOpen, open} = await mount();
     await open();
     btn.focus();
     await press('ArrowDown');
@@ -202,7 +242,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('keeps the keys it handles from the parent, and leaves it Escape when closed', async () => {
-    const { btn, item, isOpen, open, heard, chosen } = await mount();
+    const {btn, item, isOpen, open, heard, chosen} = await mount();
     await open();
     await press('Escape');
     expect(isOpen()).to.be.false;
@@ -225,7 +265,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('is already closed, its button focused, when the choice is told', async () => {
-    const { el, btn, item, isOpen, open } = await mount();
+    const {el, btn, item, isOpen, open} = await mount();
     await open();
     let seen: unknown[] = [];
     el.addEventListener('button-select', (e) => {
@@ -238,7 +278,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('opens an empty list with the focus kept on the button', async () => {
-    const { btn, isOpen } = await mount({ items: [] });
+    const {btn, isOpen} = await mount({items: []});
     btn.focus();
     await press('Enter');
     expect(isOpen()).to.be.true;
@@ -246,7 +286,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('closes when it becomes disabled, and opens no more', async () => {
-    const { el, btn, isOpen, open } = await mount();
+    const {el, btn, isOpen, open} = await mount();
     await open();
     el.disabled = true;
     await settle();
@@ -261,7 +301,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('stays open when the person clicks elsewhere', async () => {
-    const { isOpen, open } = await mount();
+    const {isOpen, open} = await mount();
     await open();
     document.body.click();
     await settle();
@@ -269,7 +309,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('counts a held key once: Enter opens, or chooses, and Escape closes', async () => {
-    const { btn, item, isOpen, open, heard, chosen } = await mount();
+    const {btn, item, isOpen, open, heard, chosen} = await mount();
     btn.focus();
     await press('Enter', 3);
     expect(isOpen()).to.be.true;
@@ -282,7 +322,7 @@ describe('sf-button-card-select', () => {
       await open();
       await keyDown(key);
       for (let i = 0; i < 3; i++) {
-        const repeated = await keyDown(key, { repeat: true });
+        const repeated = await keyDown(key, {repeat: true});
         expect(repeated.defaultPrevented, `held « ${key} »`).to.be.true;
         expect(isOpen(), `held « ${key} »`).to.be.false;
       }
@@ -298,20 +338,20 @@ describe('sf-button-card-select', () => {
   });
 
   it('keeps moving while an arrow is held', async () => {
-    const { item, open } = await mount();
+    const {item, open} = await mount();
     await open();
     await keyDown('ArrowDown');
     for (const rank of [3, 1, 2]) {
-      await keyDown('ArrowDown', { repeat: true });
+      await keyDown('ArrowDown', {repeat: true});
       expect(focused()).to.equal(item(rank));
     }
   });
 
   it('stays open on the same choices drawn anew', async () => {
-    const { el, item, isOpen, open, chosen } = await mount();
+    const {el, item, isOpen, open, chosen} = await mount();
     await open();
     await press('ArrowDown');
-    el.items = MODES.map((mode) => ({ ...mode, text: `${mode.text} mode` }));
+    el.items = MODES.map((mode) => ({...mode, text: `${mode.text} mode`}));
     await settle();
     expect(item(2).textContent.trim()).to.equal('Cooling mode');
     expect(isOpen()).to.be.true;
@@ -320,22 +360,28 @@ describe('sf-button-card-select', () => {
   });
 
   it.each([
-    ['another choice at the focused rank', [MODES[0]!, { id: 'dry', text: 'Dry', icon: 'mdi:water' }, MODES[2]!]],
+    [
+      'another choice at the focused rank',
+      [MODES[0]!, {id: 'dry', text: 'Dry', icon: 'mdi:water'}, MODES[2]!],
+    ],
     ['fewer choices', [MODES[0]!]],
     ['the same choices in another order', [MODES[1]!, MODES[0]!, MODES[2]!]],
-  ])('closes on %s, and gives the focus back to the button', async (_label, items) => {
-    const { el, btn, isOpen, open, chosen } = await mount();
-    await open();
-    await press('ArrowDown');
-    el.items = items;
-    await settle();
-    expect(isOpen()).to.be.false;
-    expect(focused()).to.equal(btn);
-    expect(chosen).to.deep.equal([]);
-  });
+  ])(
+    'closes on %s, and gives the focus back to the button',
+    async (_label, items) => {
+      const {el, btn, isOpen, open, chosen} = await mount();
+      await open();
+      await press('ArrowDown');
+      el.items = items;
+      await settle();
+      expect(isOpen()).to.be.false;
+      expect(focused()).to.equal(btn);
+      expect(chosen).to.deep.equal([]);
+    }
+  );
 
   it('closes on other choices without taking the focus from a field outside', async () => {
-    const { el, isOpen, open } = await mount();
+    const {el, isOpen, open} = await mount();
     const field = document.createElement('input');
     document.body.append(field);
     await open();
@@ -347,7 +393,7 @@ describe('sf-button-card-select', () => {
   });
 
   it('opens on choices replaced in the same update', async () => {
-    const { el, item, isOpen } = await mount();
+    const {el, item, isOpen} = await mount();
     el.clickBtn();
     el.items = [MODES[2]!, MODES[0]!];
     await settle();
@@ -357,17 +403,24 @@ describe('sf-button-card-select', () => {
   });
 
   it('gives the focus back without scrolling after a choice made with a pointer, not with a key', async () => {
-    const { btn, item, open, chosen } = await mount();
+    const {btn, item, open, chosen} = await mount();
     await open();
     const focus = vi.spyOn(btn, 'focus');
-    item(2).dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, cancelable: true, composed: true }));
-    expect(focus.mock.calls).to.deep.equal([[{ preventScroll: true }]]);
+    item(2).dispatchEvent(
+      new MouseEvent('click', {
+        detail: 1,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+    );
+    expect(focus.mock.calls).to.deep.equal([[{preventScroll: true}]]);
     await settle();
 
     await open();
     focus.mockClear();
     await press('Enter');
-    expect(focus.mock.calls).to.deep.equal([[{ preventScroll: false }]]);
+    expect(focus.mock.calls).to.deep.equal([[{preventScroll: false}]]);
     expect(chosen).to.deep.equal(['cool', 'heat']);
   });
 });

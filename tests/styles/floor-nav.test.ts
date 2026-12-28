@@ -6,16 +6,16 @@
 // card's own sheet in `static styles` — otherwise the shared shell would win
 // over a card's override instead of losing to it, and the cascade silently
 // inverts.
+import {describe, expect, it} from 'vitest';
 
-import { expect, describe, it } from 'vitest';
-import { floorNavStyles } from '../../src/styles/floor-nav.js';
-import { sciFiCommonStyles } from '../../src/styles/common.js';
+import {sciFiCommonStyles} from '../../src/styles/common.js';
+import {floorNavStyles} from '../../src/styles/floor-nav.js';
 
 import '../../src/cards/lights/sci-fi-lights.js';
 import '../../src/cards/water/sci-fi-water-management.js';
 
 const cssTextOf = (style: unknown): string =>
-  (style as { cssText?: string }).cssText ?? '';
+  (style as {cssText?: string}).cssText ?? '';
 
 describe('floor-nav shared styles', () => {
   it('exports a Lit CSSResult carrying the shared shell rules', () => {
@@ -42,26 +42,35 @@ describe('floor-nav shared styles', () => {
     }
   });
 
-  it.each([
-    ['sci-fi-lights'],
-    ['sci-fi-water-management'],
-  ])('%s lists floorNavStyles after the common sheet and before its own', (tag) => {
-    const cls = customElements.get(tag) as (CustomElementConstructor & { styles?: unknown }) | undefined;
-    expect(cls, `${tag} is not registered`).to.exist;
+  it.each([['sci-fi-lights'], ['sci-fi-water-management']])(
+    '%s lists floorNavStyles after the common sheet and before its own',
+    (tag) => {
+      const cls = customElements.get(tag) as
+        (CustomElementConstructor & {styles?: unknown}) | undefined;
+      expect(cls, `${tag} is not registered`).to.exist;
 
-    const styles = cls!.styles;
-    expect(Array.isArray(styles), `${tag}.styles must be an array`).toBe(true);
+      const styles = cls!.styles;
+      expect(Array.isArray(styles), `${tag}.styles must be an array`).toBe(
+        true
+      );
 
-    const sheets = styles as unknown[];
-    const commonIndex = sheets.indexOf(sciFiCommonStyles);
-    const floorNavIndex = sheets.indexOf(floorNavStyles);
+      const sheets = styles as unknown[];
+      const commonIndex = sheets.indexOf(sciFiCommonStyles);
+      const floorNavIndex = sheets.indexOf(floorNavStyles);
 
-    expect(floorNavIndex, `${tag} does not use floorNavStyles`).toBeGreaterThan(-1);
-    expect(commonIndex, `${tag} does not use sciFiCommonStyles`).toBeGreaterThan(-1);
+      expect(
+        floorNavIndex,
+        `${tag} does not use floorNavStyles`
+      ).toBeGreaterThan(-1);
+      expect(
+        commonIndex,
+        `${tag} does not use sciFiCommonStyles`
+      ).toBeGreaterThan(-1);
 
-    // common → floor-nav → the card's own sheet, which must be last so the card
-    // can still override the shell.
-    expect(floorNavIndex).toBeGreaterThan(commonIndex);
-    expect(floorNavIndex).toBe(sheets.length - 2);
-  });
+      // common → floor-nav → the card's own sheet, which must be last so the card
+      // can still override the shell.
+      expect(floorNavIndex).toBeGreaterThan(commonIndex);
+      expect(floorNavIndex).toBe(sheets.length - 2);
+    }
+  );
 });

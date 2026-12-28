@@ -8,25 +8,28 @@
  *
  * Spec 10 § sf-editor-accordion
  */
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
-import { localized, msg } from '@lit/localize';
-import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import type { InputUpdateDetail } from './sf-editor-input.js';
+import type {InputUpdateDetail} from './sf-editor-input.js';
+
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
-import { reducedMotionStyles } from '../../styles/reduced-motion.js';
+
+import {reducedMotionStyles} from '../../styles/reduced-motion.js';
 
 @localized()
 @customElement('sf-editor-accordion')
 export class SfEditorAccordion extends LitElement {
-  @property({ type: String }) override title = '';
-  @property({ type: String }) icon = '';
-  @property({ type: Boolean, reflect: true }) open = false;
-  @property({ attribute: 'element-id', type: String }) elementId = 'ac';
-  @property({ type: Boolean }) deletable = false;
+  @property({type: String}) override title = '';
+  @property({type: String}) icon = '';
+  @property({type: Boolean, reflect: true}) open = false;
+  @property({attribute: 'element-id', type: String}) elementId = 'ac';
+  @property({type: Boolean}) deletable = false;
 
-  static override styles = [css`
+  static override styles = [
+    css`
     :host {
       display: block;
       width: 100%;
@@ -167,7 +170,9 @@ export class SfEditorAccordion extends LitElement {
       25%  { transform: rotate(90deg) translate(0.25rem); }
       75%  { transform: rotate(90deg) translate(-0.25rem); }
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
   private _onDelete(e: Event): void {
     e.stopPropagation();
@@ -199,18 +204,22 @@ export class SfEditorAccordion extends LitElement {
               @change="${(e: Event) => {
                 const checked = (e.target as HTMLInputElement).checked;
                 this.open = checked;
-                this.dispatchEvent(new CustomEvent('sf-accordion-toggle', {
-                  bubbles: true,
-                  composed: true,
-                  detail: { open: checked },
-                }));
+                this.dispatchEvent(
+                  new CustomEvent('sf-accordion-toggle', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {open: checked},
+                  })
+                );
               }}"
             />
             <label class="label" for="${checkboxId}">
               <div class="label-left">
-                ${this.icon
-                  ? html`<sf-icon icon="${this.icon}"></sf-icon>`
-                  : nothing}
+                ${
+                  this.icon
+                    ? html`<sf-icon icon="${this.icon}"></sf-icon>`
+                    : nothing
+                }
                 <div>${this.title}</div>
               </div>
             </label>
@@ -220,8 +229,9 @@ export class SfEditorAccordion extends LitElement {
           </div>
         </section>
 
-        ${this.deletable
-          ? html`
+        ${
+          this.deletable
+            ? html`
             <div class="delete">
               <sf-button
                 icon="mdi:delete-outline"
@@ -231,7 +241,8 @@ export class SfEditorAccordion extends LitElement {
               ></sf-button>
             </div>
           `
-          : nothing}
+            : nothing
+        }
       </div>
     `;
   }

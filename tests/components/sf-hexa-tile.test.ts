@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../src/components/sf-hexa-tile.js';
-import type { SciFiHexaTile } from '../../src/components/sf-hexa-tile.js';
+
+import type {SciFiHexaTile} from '../../src/components/sf-hexa-tile.js';
 
 describe('sf-hexa-tile', () => {
   afterEach(() => {

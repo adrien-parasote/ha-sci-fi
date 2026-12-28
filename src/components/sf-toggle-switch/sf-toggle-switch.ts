@@ -2,23 +2,24 @@
  * <sf-toggle-switch> — Styled boolean toggle switch component
  * Dispatches 'sf-toggle-change' with composed:true for Lovelace config editors.
  */
+import {LitElement, type TemplateResult, css, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
-import { LitElement, html, css, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { reducedMotionStyles } from '../../styles/reduced-motion.js';
+import {reducedMotionStyles} from '../../styles/reduced-motion.js';
 
 @customElement('sf-toggle-switch')
 export class SfToggleSwitch extends LitElement {
-  @property({ type: Boolean, reflect: true })
+  @property({type: Boolean, reflect: true})
   checked = false;
 
-  @property({ type: Boolean })
+  @property({type: Boolean})
   disabled = false;
 
-  @property({ type: String })
+  @property({type: String})
   label = '';
 
-  static override styles = [css`
+  static override styles = [
+    css`
     :host {
       display: flex;
       align-items: center;
@@ -68,17 +69,19 @@ export class SfToggleSwitch extends LitElement {
     :host([checked]) .thumb {
       transform: translateX(16px);
     }
-  `, reducedMotionStyles];
+  `,
+    reducedMotionStyles,
+  ];
 
   private _handleClick(): void {
     if (this.disabled) return;
     const newValue = !this.checked;
     this.checked = newValue;
     this.dispatchEvent(
-      new CustomEvent<{ checked: boolean }>('sf-toggle-change', {
+      new CustomEvent<{checked: boolean}>('sf-toggle-change', {
         bubbles: true,
         composed: true,
-        detail: { checked: newValue },
+        detail: {checked: newValue},
       })
     );
   }
@@ -93,7 +96,7 @@ export class SfToggleSwitch extends LitElement {
         aria-label="${this.label}"
         tabindex="0"
         @click="${() => this._handleClick()}"
-        @keydown="${(e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter' ? this._handleClick() : undefined}"
+        @keydown="${(e: KeyboardEvent) => (e.key === ' ' || e.key === 'Enter' ? this._handleClick() : undefined)}"
       >
         <div class="thumb"></div>
       </div>

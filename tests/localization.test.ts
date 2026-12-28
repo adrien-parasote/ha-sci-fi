@@ -6,10 +6,10 @@
  * the TDD gate was flagging. It is small but load-bearing — every msg() in the
  * codebase resolves through the configuration it builds.
  */
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
 
-import { getLocale, setLocale } from '../src/locales/localization.js';
-import { sourceLocale, targetLocales } from '../src/locales/locale-codes.js';
+import {sourceLocale, targetLocales} from '../src/locales/locale-codes.js';
+import {getLocale, setLocale} from '../src/locales/localization.js';
 
 describe('localization', () => {
   it('exposes the lit-localize runtime pair', () => {

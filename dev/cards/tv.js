@@ -14,8 +14,8 @@ export default {
         data: {
           entity_id: 'media_player.bravia_4k_vh22',
           media_content_type: 'app',
-          media_content_id: 'com.netflix.ninja'
-        }
+          media_content_id: 'com.netflix.ninja',
+        },
       },
       {
         name: 'YouTube',
@@ -24,8 +24,8 @@ export default {
         data: {
           entity_id: 'media_player.bravia_4k_vh22',
           media_content_type: 'app',
-          media_content_id: 'com.google.android.youtube.tv'
-        }
+          media_content_id: 'com.google.android.youtube.tv',
+        },
       },
       {
         name: 'Prime Video',
@@ -34,8 +34,8 @@ export default {
         data: {
           entity_id: 'media_player.bravia_4k_vh22',
           media_content_type: 'app',
-          media_content_id: 'com.amazon.amazonvideo.livingroom'
-        }
+          media_content_id: 'com.amazon.amazonvideo.livingroom',
+        },
       },
       {
         name: 'Disney+',
@@ -44,83 +44,87 @@ export default {
         data: {
           entity_id: 'media_player.bravia_4k_vh22',
           media_content_type: 'app',
-          media_content_id: 'com.disney.disneyplus'
-        }
+          media_content_id: 'com.disney.disneyplus',
+        },
       },
-      'HDMI 1'
+      'HDMI 1',
     ],
     // Default mode: D-pad calls remote.send_command with PascalCase commands (ADR-011).
     remote_entity: 'remote.bravia_4k_vh22',
     // Power-user mode: one button overridden, the rest stay on the default (ADR-011).
     custom_actions: {
-      home: { action: 'call-service', service: 'remote.send_command', data: { entity_id: 'remote.bravia_4k_vh22', command: 'HOME' } }
-    }
+      home: {
+        action: 'call-service',
+        service: 'remote.send_command',
+        data: {entity_id: 'remote.bravia_4k_vh22', command: 'HOME'},
+      },
+    },
   },
   scenarios: {
-    'tv_off': {
+    tv_off: {
       'media_player.bravia_4k_vh22': {
         state: 'off',
         attributes: {
           volume_level: 0.0,
           source: null,
           media_title: null,
-          friendly_name: 'Bravia 4K TV'
-        }
+          friendly_name: 'Bravia 4K TV',
+        },
       },
       'remote.bravia_4k_vh22': {
         state: 'off',
         attributes: {
-          friendly_name: 'Bravia Remote'
-        }
-      }
+          friendly_name: 'Bravia Remote',
+        },
+      },
     },
-    'netflix_active': {
+    netflix_active: {
       'media_player.bravia_4k_vh22': {
         state: 'on',
         attributes: {
           volume_level: 0.35,
           source: 'Netflix',
           media_title: 'Stranger Things',
-          friendly_name: 'Bravia 4K TV'
-        }
+          friendly_name: 'Bravia 4K TV',
+        },
       },
       'remote.bravia_4k_vh22': {
         state: 'on',
         attributes: {
-          friendly_name: 'Bravia Remote'
-        }
-      }
+          friendly_name: 'Bravia Remote',
+        },
+      },
     },
-    'youtube_active': {
+    youtube_active: {
       'media_player.bravia_4k_vh22': {
         state: 'on',
         attributes: {
           volume_level: 0.5,
           source: 'YouTube',
           media_title: 'Tech Review',
-          friendly_name: 'Bravia 4K TV'
-        }
+          friendly_name: 'Bravia 4K TV',
+        },
       },
       'remote.bravia_4k_vh22': {
         state: 'on',
         attributes: {
-          friendly_name: 'Bravia Remote'
-        }
-      }
+          friendly_name: 'Bravia Remote',
+        },
+      },
     },
-    'tv_unavailable': {
+    tv_unavailable: {
       'media_player.bravia_4k_vh22': {
         state: 'unavailable',
         attributes: {
-          friendly_name: 'Bravia 4K TV'
-        }
+          friendly_name: 'Bravia 4K TV',
+        },
       },
       'remote.bravia_4k_vh22': {
         state: 'unavailable',
         attributes: {
-          friendly_name: 'Bravia Remote'
-        }
-      }
+          friendly_name: 'Bravia Remote',
+        },
+      },
     },
-  }
+  },
 };

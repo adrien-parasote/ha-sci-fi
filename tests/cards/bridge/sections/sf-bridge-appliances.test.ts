@@ -1,4 +1,3 @@
- 
 // @vitest-environment happy-dom
 /**
  * Tests — sf-bridge-appliances
@@ -6,14 +5,17 @@
  *         no-running_states/no-stateObj), cycles nothing, consumables nothing,
  *         cycle-running/idle states, consumable ok/warn.
  */
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../../src/cards/bridge/sections/sf-bridge-appliances.js';
-import { makeMockHass, makeMockEntity } from '../../../fixtures/mock-hass.js';
-import { setLocale } from '../../../../src/locales/localization.js';
+
+import {setLocale} from '../../../../src/locales/localization.js';
+import {makeMockEntity, makeMockHass} from '../../../fixtures/mock-hass.js';
 
 // ── Stubs ─────────────────────────────────────────────────────────────────────
 for (const tag of ['sf-icon']) {
-  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {});
+  if (!customElements.get(tag))
+    customElements.define(tag, class extends HTMLElement {});
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -23,7 +25,7 @@ function makeEl(): any {
 }
 
 function makeHass(states: Record<string, any>) {
-  return makeMockHass({ states });
+  return makeMockHass({states});
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -37,7 +39,7 @@ describe('sf-bridge-appliances', () => {
 
   it('renders empty when hass is not set', async () => {
     const el = makeEl();
-    el.config = { cycles: [] };
+    el.config = {cycles: []};
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('.bridge-section')).to.be.null;
@@ -55,7 +57,7 @@ describe('sf-bridge-appliances', () => {
 
   it('does NOT render appliances-cycles when cycles is empty', async () => {
     const el = makeEl();
-    el.config = { cycles: [] };
+    el.config = {cycles: []};
     el.hass = makeHass({});
     document.body.appendChild(el);
     await el.updateComplete;
@@ -66,7 +68,7 @@ describe('sf-bridge-appliances', () => {
 
   it('does NOT render consumables-row when consumables is absent', async () => {
     const el = makeEl();
-    el.config = { cycles: [] };
+    el.config = {cycles: []};
     el.hass = makeHass({});
     document.body.appendChild(el);
     await el.updateComplete;
@@ -79,10 +81,19 @@ describe('sf-bridge-appliances', () => {
     await setLocale('fr');
     const el = makeEl();
     el.config = {
-      cycles: [{ entity: 'binary_sensor.washer', name: 'Washer', icon: 'mdi:washing-machine' }],
+      cycles: [
+        {
+          entity: 'binary_sensor.washer',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+        },
+      ],
     };
     el.hass = makeHass({
-      'binary_sensor.washer': makeMockEntity({ entity_id: 'binary_sensor.washer', state: 'on' }),
+      'binary_sensor.washer': makeMockEntity({
+        entity_id: 'binary_sensor.washer',
+        state: 'on',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -91,7 +102,9 @@ describe('sf-bridge-appliances', () => {
     // The two classes were the whole assertion; U-21 also requires the status
     // text. It is only 'En cours' under the FR locale — msg('Running') renders
     // as 'Running' by default, which is why the locale is forced here.
-    expect(el.shadowRoot!.querySelector('.cycle-status')!.textContent!.trim()).to.equal('En cours');
+    expect(
+      el.shadowRoot!.querySelector('.cycle-status')!.textContent!.trim()
+    ).to.equal('En cours');
   });
 
   // ── isCycleRunning: binary_sensor off → idle ─────────────────────────────
@@ -99,10 +112,19 @@ describe('sf-bridge-appliances', () => {
   it('shows idle when binary_sensor is off', async () => {
     const el = makeEl();
     el.config = {
-      cycles: [{ entity: 'binary_sensor.washer', name: 'Washer', icon: 'mdi:washing-machine' }],
+      cycles: [
+        {
+          entity: 'binary_sensor.washer',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+        },
+      ],
     };
     el.hass = makeHass({
-      'binary_sensor.washer': makeMockEntity({ entity_id: 'binary_sensor.washer', state: 'off' }),
+      'binary_sensor.washer': makeMockEntity({
+        entity_id: 'binary_sensor.washer',
+        state: 'off',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -116,11 +138,19 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [
-        { entity: 'sensor.washer_state', name: 'Washer', icon: 'mdi:washing-machine', running_states: ['running', 'spinning'] },
+        {
+          entity: 'sensor.washer_state',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          running_states: ['running', 'spinning'],
+        },
       ],
     };
     el.hass = makeHass({
-      'sensor.washer_state': makeMockEntity({ entity_id: 'sensor.washer_state', state: 'running' }),
+      'sensor.washer_state': makeMockEntity({
+        entity_id: 'sensor.washer_state',
+        state: 'running',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -133,11 +163,19 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [
-        { entity: 'sensor.washer_state', name: 'Washer', icon: 'mdi:washing-machine', running_states: ['Running'] },
+        {
+          entity: 'sensor.washer_state',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          running_states: ['Running'],
+        },
       ],
     };
     el.hass = makeHass({
-      'sensor.washer_state': makeMockEntity({ entity_id: 'sensor.washer_state', state: 'running' }),
+      'sensor.washer_state': makeMockEntity({
+        entity_id: 'sensor.washer_state',
+        state: 'running',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -150,11 +188,19 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [
-        { entity: 'sensor.washer_state', name: 'Washer', icon: 'mdi:washing-machine', running_states: ['running'] },
+        {
+          entity: 'sensor.washer_state',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          running_states: ['running'],
+        },
       ],
     };
     el.hass = makeHass({
-      'sensor.washer_state': makeMockEntity({ entity_id: 'sensor.washer_state', state: 'idle' }),
+      'sensor.washer_state': makeMockEntity({
+        entity_id: 'sensor.washer_state',
+        state: 'idle',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -167,11 +213,18 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [
-        { entity: 'sensor.washer_state', name: 'Washer', icon: 'mdi:washing-machine' }, // no running_states
+        {
+          entity: 'sensor.washer_state',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+        }, // no running_states
       ],
     };
     el.hass = makeHass({
-      'sensor.washer_state': makeMockEntity({ entity_id: 'sensor.washer_state', state: 'on' }),
+      'sensor.washer_state': makeMockEntity({
+        entity_id: 'sensor.washer_state',
+        state: 'on',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -184,13 +237,19 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [
-        { entity: 'sensor.washer_state', name: 'Washer', icon: 'mdi:washing-machine', running_states: ['running'] },
+        {
+          entity: 'sensor.washer_state',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+          running_states: ['running'],
+        },
       ],
     };
     el.hass = makeHass({});
     document.body.appendChild(el);
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('.cycle-status.unknown')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('.cycle-status.unknown')).not.to.be
+      .null;
     expect(el.shadowRoot!.querySelector('.idle')).to.be.null;
   });
 
@@ -200,10 +259,15 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [],
-      consumables: [{ entity: 'sensor.filter', name: 'Filter', ok_when: 'clean' }],
+      consumables: [
+        {entity: 'sensor.filter', name: 'Filter', ok_when: 'clean'},
+      ],
     };
     el.hass = makeHass({
-      'sensor.filter': makeMockEntity({ entity_id: 'sensor.filter', state: 'clean' }),
+      'sensor.filter': makeMockEntity({
+        entity_id: 'sensor.filter',
+        state: 'clean',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -217,10 +281,15 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       cycles: [],
-      consumables: [{ entity: 'sensor.filter', name: 'Filter', ok_when: 'clean' }],
+      consumables: [
+        {entity: 'sensor.filter', name: 'Filter', ok_when: 'clean'},
+      ],
     };
     el.hass = makeHass({
-      'sensor.filter': makeMockEntity({ entity_id: 'sensor.filter', state: 'dirty' }),
+      'sensor.filter': makeMockEntity({
+        entity_id: 'sensor.filter',
+        state: 'dirty',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -233,14 +302,25 @@ describe('sf-bridge-appliances', () => {
     const el = makeEl();
     el.config = {
       icon: 'mdi:robot-vacuum',
-      cycles: [{ entity: 'binary_sensor.washer', name: 'Washer', icon: 'mdi:washing-machine' }],
+      cycles: [
+        {
+          entity: 'binary_sensor.washer',
+          name: 'Washer',
+          icon: 'mdi:washing-machine',
+        },
+      ],
     };
     el.hass = makeHass({
-      'binary_sensor.washer': makeMockEntity({ entity_id: 'binary_sensor.washer', state: 'off' }),
+      'binary_sensor.washer': makeMockEntity({
+        entity_id: 'binary_sensor.washer',
+        state: 'off',
+      }),
     });
     document.body.appendChild(el);
     await el.updateComplete;
-    const titleIcon = el.shadowRoot!.querySelector('.bridge-section-title sf-icon');
+    const titleIcon = el.shadowRoot!.querySelector(
+      '.bridge-section-title sf-icon'
+    );
     expect(titleIcon?.getAttribute('icon')).to.equal('mdi:robot-vacuum');
   });
 });

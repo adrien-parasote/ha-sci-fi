@@ -5,8 +5,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function waterLabels(): Record<string, string> {
   return {

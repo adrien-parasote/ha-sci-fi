@@ -47,12 +47,11 @@
  * Chaque cas porte un TÉMOIN POSITIF dérivé d'une seconde sonde indépendante,
  * jamais d'un compte gelé : un mutant qui vide une liste doit rougir ici.
  */
-
-import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, join, basename } from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {existsSync, readFileSync} from 'node:fs';
+import {basename, dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe, expect, it} from 'vitest';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
@@ -85,7 +84,9 @@ function tracked(glob: string): string[] {
 function porteurs(): string[] {
   return tracked('docs')
     .filter((f) => f.endsWith('.md'))
-    .filter((f) => !f.startsWith('docs/reviews/') && !f.startsWith('docs/fixes/'));
+    .filter(
+      (f) => !f.startsWith('docs/reviews/') && !f.startsWith('docs/fixes/')
+    );
 }
 
 /**
@@ -101,7 +102,8 @@ const LIGNE_ID = /^\| *\*{0,2}((?:TC|IT|UT)-[A-Z0-9-]*[0-9]+)\*{0,2}( ⬜)? *\|/
  * marque vit dans la cellule, un seul endroit, et la note sous le titre de la
  * table en donne la cause.
  */
-const MARQUE_NON_JOUE = /^\| *\*{0,2}(?:TC|IT|UT)-[A-Z0-9-]*[0-9]+\*{0,2} ⬜ *\|/;
+const MARQUE_NON_JOUE =
+  /^\| *\*{0,2}(?:TC|IT|UT)-[A-Z0-9-]*[0-9]+\*{0,2} ⬜ *\|/;
 
 /** Les ids que `f` déclare, dans l'ordre du document, doublons de ligne compris. */
 function declares(f: string): string[] {
@@ -127,7 +129,7 @@ function prefixeAttendu(f: string): string {
 /** Les documents soumis à la règle de préfixe : les specs cartes et la matrice. */
 function soumisAuPrefixe(): string[] {
   return porteurs().filter(
-    (f) => f.startsWith('docs/specs/cards/') || f === 'docs/MASTER.md',
+    (f) => f.startsWith('docs/specs/cards/') || f === 'docs/MASTER.md'
   );
 }
 
@@ -144,7 +146,10 @@ describe('Ids de cas de test — l’unicité (O1)', () => {
     // sonde — le nombre de fichiers qui portent au moins un id — pour qu'un
     // `porteurs()` cassé ne passe pas en silence.
     const declarants = porteurs().filter((f) => declares(f).length > 0);
-    expect(declarants.length, 'des documents déclarent des cas').toBeGreaterThan(15);
+    expect(
+      declarants.length,
+      'des documents déclarent des cas'
+    ).toBeGreaterThan(15);
     expect(proprietaires.size, 'des ids sont lus').toBeGreaterThan(200);
 
     const collisions = [...proprietaires]
@@ -156,7 +161,16 @@ describe('Ids de cas de test — l’unicité (O1)', () => {
   it('O1 — les huit ids du premier groupe ne sont plus déclarés nus', () => {
     // La mesure du bead, jouée à l'envers : les ids qui collisionnaient ne
     // doivent plus apparaître en tête de ligne nulle part dans `docs/`.
-    const nus = ['TC-001', 'TC-002', 'TC-003', 'TC-004', 'TC-005', 'IT-001', 'IT-002', 'IT-003'];
+    const nus = [
+      'TC-001',
+      'TC-002',
+      'TC-003',
+      'TC-004',
+      'TC-005',
+      'IT-001',
+      'IT-002',
+      'IT-003',
+    ];
     const restes: string[] = [];
     for (const f of porteurs()) {
       const ids = new Set(declares(f));
@@ -174,24 +188,40 @@ describe('Ids de cas de test — l’unicité (O1)', () => {
     ];
     for (const f of groupe) {
       expect(existsSync(join(ROOT, f)), `${f} existe`).toBe(true);
-      expect(declares(f).length, `${f} déclare encore des cas`).toBeGreaterThan(5);
+      expect(declares(f).length, `${f} déclare encore des cas`).toBeGreaterThan(
+        5
+      );
     }
     expect(restes).toEqual([]);
   });
 
   it('O1 — les douze ids du second groupe ne sont plus déclarés nus', () => {
     const nus = [
-      'TC-701', 'TC-702', 'TC-703', 'TC-704', 'TC-705',
-      'TC-706', 'TC-707', 'TC-708', 'TC-709',
-      'IT-701', 'IT-702', 'IT-703',
+      'TC-701',
+      'TC-702',
+      'TC-703',
+      'TC-704',
+      'TC-705',
+      'TC-706',
+      'TC-707',
+      'TC-708',
+      'TC-709',
+      'IT-701',
+      'IT-702',
+      'IT-703',
     ];
     const restes: string[] = [];
     for (const f of porteurs()) {
       const ids = new Set(declares(f));
       for (const id of nus) if (ids.has(id)) restes.push(`${f} déclare ${id}`);
     }
-    for (const f of ['docs/specs/cards/hexa-tiles.md', 'docs/specs/cards/tv.md']) {
-      expect(declares(f).length, `${f} déclare encore des cas`).toBeGreaterThan(10);
+    for (const f of [
+      'docs/specs/cards/hexa-tiles.md',
+      'docs/specs/cards/tv.md',
+    ]) {
+      expect(declares(f).length, `${f} déclare encore des cas`).toBeGreaterThan(
+        10
+      );
     }
     expect(restes).toEqual([]);
   });
@@ -202,7 +232,10 @@ describe('Ids de cas de test — la forme qui empêche la rechute (O2)', () => {
     const soumis = soumisAuPrefixe();
     // Témoin positif dérivé : le nombre de specs cartes vient du disque, pas
     // d'une liste écrite ici. Treize documents soumis = douze cartes + MASTER.
-    expect(soumis.length, 'des documents sont soumis à la règle').toBeGreaterThan(11);
+    expect(
+      soumis.length,
+      'des documents sont soumis à la règle'
+    ).toBeGreaterThan(11);
     expect(soumis, 'la matrice en fait partie').toContain('docs/MASTER.md');
 
     // CONTRÔLE POSITIF DU MOTIF, sur des ids synthétiques. Desserrer une
@@ -210,11 +243,23 @@ describe('Ids de cas de test — la forme qui empêche la rechute (O2)', () => {
     // cas pouvait devenir `^(TC|IT)-.*-[0-9]+$` sans que rien ne bouge
     // (mutant survivant, ronde 2). Ces quatre lignes jugent le motif, pas
     // l'arbre — un motif desserré échoue ici même quand le dépôt est propre.
-    const motif = (pfx: string) => new RegExp(`^(TC-${pfx}-U|IT-${pfx}-I)-[0-9]+$`);
-    expect(motif('LIGHTS').test('TC-LIGHTS-U-001'), 'la forme attendue passe').toBe(true);
-    expect(motif('LIGHTS').test('TC-CLIMATES-U-001'), 'un autre préfixe est refusé').toBe(false);
-    expect(motif('LIGHTS').test('TC-LIGHTS-I-001'), 'la mauvaise lettre de genre est refusée').toBe(false);
-    expect(motif('LIGHTS').test('TC-001'), 'la forme nue est refusée').toBe(false);
+    const motif = (pfx: string) =>
+      new RegExp(`^(TC-${pfx}-U|IT-${pfx}-I)-[0-9]+$`);
+    expect(
+      motif('LIGHTS').test('TC-LIGHTS-U-001'),
+      'la forme attendue passe'
+    ).toBe(true);
+    expect(
+      motif('LIGHTS').test('TC-CLIMATES-U-001'),
+      'un autre préfixe est refusé'
+    ).toBe(false);
+    expect(
+      motif('LIGHTS').test('TC-LIGHTS-I-001'),
+      'la mauvaise lettre de genre est refusée'
+    ).toBe(false);
+    expect(motif('LIGHTS').test('TC-001'), 'la forme nue est refusée').toBe(
+      false
+    );
 
     const ecarts: string[] = [];
     let avecIds = 0;
@@ -223,7 +268,10 @@ describe('Ids de cas de test — la forme qui empêche la rechute (O2)', () => {
       const ids = declares(f);
       if (ids.length > 0) avecIds += 1;
       for (const id of new Set(ids)) {
-        if (!motif(pfx).test(id)) ecarts.push(`${f} déclare ${id}, attendu TC-${pfx}-U-<n> ou IT-${pfx}-I-<n>`);
+        if (!motif(pfx).test(id))
+          ecarts.push(
+            `${f} déclare ${id}, attendu TC-${pfx}-U-<n> ou IT-${pfx}-I-<n>`
+          );
       }
     }
     expect(avecIds, 'les documents soumis portent des ids').toBeGreaterThan(11);
@@ -247,19 +295,26 @@ describe('Ids de cas de test — la forme qui empêche la rechute (O2)', () => {
       const ids = declares(f);
       if (ids.length === 0) continue;
       const portes = new Set(
-        ids.map((id) => /^(?:TC|IT)-(.+)-(?:U|I)-[0-9]+$/.exec(id)?.[1]),
+        ids.map((id) => /^(?:TC|IT)-(.+)-(?:U|I)-[0-9]+$/.exec(id)?.[1])
       );
-      expect([...portes], `${f} : un seul préfixe, lisible`).toEqual([prefixeAttendu(f)]);
+      expect([...portes], `${f} : un seul préfixe, lisible`).toEqual([
+        prefixeAttendu(f),
+      ]);
 
       // La lettre de genre fait partie de la règle : `TC` est unitaire (`U`),
       // `IT` d'intégration (`I`). Sans ce contrôle, desserrer la regex du cas
       // précédent en `^(TC|IT)-.*-[0-9]+$` ne rougissait nulle part — mesuré
       // comme mutant survivant, puis tué ici.
       const genres = ids.map((id) => /^(TC|IT)-.+-(U|I)-[0-9]+$/.exec(id));
-      expect(genres.filter((g) => !g), `${f} : un id hors forme`).toEqual([]);
       expect(
-        genres.filter((g) => (g![1] === 'TC') !== (g![2] === 'U')).map((g) => g![0]),
-        `${f} : la lettre de genre ne suit pas le type de cas`,
+        genres.filter((g) => !g),
+        `${f} : un id hors forme`
+      ).toEqual([]);
+      expect(
+        genres
+          .filter((g) => (g![1] === 'TC') !== (g![2] === 'U'))
+          .map((g) => g![0]),
+        `${f} : la lettre de genre ne suit pas le type de cas`
       ).toEqual([]);
       vus.push(f);
     }
@@ -275,7 +330,10 @@ describe('Ids de cas de test — la forme qui empêche la rechute (O2)', () => {
         if (/^(?:TC|IT)-[0-9]+$/.test(id)) nues.push(`${f} déclare ${id}`);
       }
     }
-    expect(soumisAuPrefixe().length, 'témoin positif : des documents sont lus').toBeGreaterThan(11);
+    expect(
+      soumisAuPrefixe().length,
+      'témoin positif : des documents sont lus'
+    ).toBeGreaterThan(11);
     expect(nues).toEqual([]);
   });
 });
@@ -290,7 +348,10 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
     for (const f of tracked('docs/specs/cards/*.md')) {
       parCarte.set(basename(f, '.md'), declares(f));
     }
-    expect(parCarte.size, 'témoin positif : des specs cartes sont lues').toBeGreaterThan(10);
+    expect(
+      parCarte.size,
+      'témoin positif : des specs cartes sont lues'
+    ).toBeGreaterThan(10);
 
     // ⚠ Même piège que `porteurs()`, et il était resté debout ici : le
     // pathspec `tests/**/*.ts` exige un répertoire intermédiaire, donc il
@@ -300,7 +361,9 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
     // `TC-TV-U-701` collé dans `tests/sci-fi.test.ts` laissait les sept cas
     // verts. Le défaut était corrigé à un endroit et nommé en commentaire,
     // sans être corrigé à l'autre.
-    const fichiers = [...tracked('tests'), ...tracked('src')].filter((f) => f.endsWith('.ts'));
+    const fichiers = [...tracked('tests'), ...tracked('src')].filter((f) =>
+      f.endsWith('.ts')
+    );
 
     // Témoin positif dérivé d'une SECONDE sonde indépendante, et non d'un
     // plancher : `git grep` nomme lui-même les fichiers qui portent un id de
@@ -309,14 +372,17 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
     const porteursDId = execFileSync(
       'git',
       ['grep', '-lE', '(TC|IT|UT)-[A-Z0-9-]*[0-9]+', '--', 'tests', 'src'],
-      { cwd: ROOT, encoding: 'utf8' },
+      {cwd: ROOT, encoding: 'utf8'}
     )
       .split('\n')
       .filter((f) => f.endsWith('.ts'));
-    expect(porteursDId.length, 'des fichiers de code citent des ids').toBeGreaterThan(50);
+    expect(
+      porteursDId.length,
+      'des fichiers de code citent des ids'
+    ).toBeGreaterThan(50);
     expect(
       porteursDId.filter((f) => !fichiers.includes(f)),
-      'des fichiers citant un id sont hors du corpus lu',
+      'des fichiers citant un id sont hors du corpus lu'
     ).toEqual([]);
 
     /**
@@ -332,9 +398,15 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
     // propre, et un mutant qui neutralisait la condition survivait — le cas
     // passait au vert sans jamais rien détecter. Ces trois lignes jugent le
     // mécanisme sur des chemins synthétiques, pas sur les données.
-    expect(malPlace('tests/cards/weather/sci-fi-weather.test.ts', 'climates')).toBe(true);
-    expect(malPlace('tests/cards/climates/sci-fi-climates.test.ts', 'climates')).toBe(false);
-    expect(malPlace('tests/specs/blueprint-traceability.test.ts', 'climates')).toBe(false);
+    expect(
+      malPlace('tests/cards/weather/sci-fi-weather.test.ts', 'climates')
+    ).toBe(true);
+    expect(
+      malPlace('tests/cards/climates/sci-fi-climates.test.ts', 'climates')
+    ).toBe(false);
+    expect(
+      malPlace('tests/specs/blueprint-traceability.test.ts', 'climates')
+    ).toBe(false);
 
     const ecarts: string[] = [];
     let citations = 0;
@@ -344,11 +416,15 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
         for (const id of new Set(ids)) {
           if (!new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(txt)) continue;
           citations += 1;
-          if (malPlace(f, carte)) ecarts.push(`${f} cite ${id} (carte ${carte})`);
+          if (malPlace(f, carte))
+            ecarts.push(`${f} cite ${id} (carte ${carte})`);
         }
       }
     }
-    expect(citations, 'des ids de carte sont cités dans l’arbre').toBeGreaterThan(100);
+    expect(
+      citations,
+      'des ids de carte sont cités dans l’arbre'
+    ).toBeGreaterThan(100);
     expect(ecarts).toEqual([]);
   });
 
@@ -375,7 +451,10 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
       .filter((f) => f.endsWith('.ts'))
       .filter((f) => !f.startsWith('tests/specs/'));
     const txt = fichiers.map((f) => read(f)).join('\n');
-    expect(txt.length, 'témoin positif : l’arbre de code a été lu').toBeGreaterThan(100000);
+    expect(
+      txt.length,
+      'témoin positif : l’arbre de code a été lu'
+    ).toBeGreaterThan(100000);
 
     const orphelins: string[] = [];
     let cites = 0;
@@ -395,32 +474,41 @@ describe('Ids de cas de test — ce que le renommage laisse voir (O1)', () => {
     // un cas marqué qu'un test porte est une marque périmée, qui masquerait
     // un vrai trou — exactement ce que la règle 3 de
     // `tests/specs/retired-identifiers.md` dit d'une exemption non révisée.
-    const marques = new Set(porteurs().flatMap((f) => nonJoues(f).map((i) => `${f} :: ${i}`)));
-    expect(marques.size, 'témoin positif : des cas sont déclarés non joués').toBeGreaterThan(40);
+    const marques = new Set(
+      porteurs().flatMap((f) => nonJoues(f).map((i) => `${f} :: ${i}`))
+    );
+    expect(
+      marques.size,
+      'témoin positif : des cas sont déclarés non joués'
+    ).toBeGreaterThan(40);
 
     // UNE égalité, pas deux filtres. Écrites comme deux soustractions, les
     // deux directions étaient chacune vide-contre-vide sur un arbre propre, et
     // neutraliser l'une ne rougissait nulle part — mesuré comme mutant
     // survivant. Une égalité d'ensembles n'a pas de côté à neutraliser : les
     // cas marqués SONT les cas non joués, et le message nomme l'écart.
-    expect([...marques].sort(), 'les cas marqués ⬜ sont exactement les cas non joués')
-      .toEqual([...orphelins].sort());
+    expect(
+      [...marques].sort(),
+      'les cas marqués ⬜ sont exactement les cas non joués'
+    ).toEqual([...orphelins].sort());
     // Le même fait, par une seconde assertion indépendante. Rendre l'égalité
     // ci-dessus tautologique — `toEqual([...marques].sort())` — la supprime
     // sans rougir, et toute assertion supprimée survit. Celle-ci ne compare
     // pas les mêmes objets : deux cardinaux, et l'écart nommé des deux côtés.
     expect(
-      { marques: marques.size, nonJoues: orphelins.length },
-      'autant de marques ⬜ que de cas non joués',
-    ).toEqual({ marques: orphelins.length, nonJoues: marques.size });
+      {marques: marques.size, nonJoues: orphelins.length},
+      'autant de marques ⬜ que de cas non joués'
+    ).toEqual({marques: orphelins.length, nonJoues: marques.size});
 
     // Et la marque se lit avec sa cause : une spec qui en porte doit porter
     // la note qui l'explique. Une exemption est une décision, pas une mise en
     // forme — la note est ce qui la rend révisable.
     for (const f of porteurs()) {
       if (nonJoues(f).length === 0) continue;
-      expect(read(f), `${f} porte des ⬜ sans la note qui les explique`)
-        .toMatch(/⬜ dans la colonne ID : le cas n'est joué par aucun test\./);
+      expect(
+        read(f),
+        `${f} porte des ⬜ sans la note qui les explique`
+      ).toMatch(/⬜ dans la colonne ID : le cas n'est joué par aucun test\./);
     }
   });
 });

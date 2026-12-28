@@ -9,8 +9,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function lightsLabels(): Record<string, string> {
   return {
@@ -24,7 +23,7 @@ export function lightsLabels(): Record<string, string> {
 
 export function lightsSectionIcons(): Record<string, string> {
   return {
-    'section-title-home-selection':      'mdi:home-search-outline',
+    'section-title-home-selection': 'mdi:home-search-outline',
     'section-title-entity-light-custom': 'mdi:selection-ellipse-arrow-inside',
   };
 }

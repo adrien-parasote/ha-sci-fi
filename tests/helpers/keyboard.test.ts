@@ -1,6 +1,15 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { focused, keyDown, keyUp, press, tab, tabStops, tabTo } from './keyboard.js';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+
+import {
+  focused,
+  keyDown,
+  keyUp,
+  press,
+  tab,
+  tabStops,
+  tabTo,
+} from './keyboard.js';
 
 function draw(html: string): HTMLElement {
   const root = document.createElement('div');
@@ -21,7 +30,9 @@ afterEach(() => {
 
 describe('keyboard helper', () => {
   it('never clicks what a browser would not', async () => {
-    const root = draw('<div tabindex="0"></div><button></button><button disabled></button>');
+    const root = draw(
+      '<div tabindex="0"></div><button></button><button disabled></button>'
+    );
     const [div, button, disabled] = [...root.children] as HTMLElement[];
     const counts = [div!, button!, disabled!].map(clicksOn);
     div!.focus();
@@ -43,7 +54,7 @@ describe('keyboard helper', () => {
     await press('Enter', 3);
     expect(count()).toBe(4);
     await keyDown(' ');
-    await keyDown(' ', { repeat: true });
+    await keyDown(' ', {repeat: true});
     expect(count()).toBe(4);
     await keyUp(' ');
     expect(count()).toBe(5);
@@ -60,7 +71,9 @@ describe('keyboard helper', () => {
   });
 
   it('does not click the button that takes the focus between the press and the release of Space', async () => {
-    const [item, opener] = [...draw('<button></button><button></button>').children] as HTMLElement[];
+    const [item, opener] = [
+      ...draw('<button></button><button></button>').children,
+    ] as HTMLElement[];
     const count = clicksOn(opener!);
     item!.addEventListener('keydown', () => opener!.focus());
     item!.focus();
@@ -70,12 +83,17 @@ describe('keyboard helper', () => {
   });
 
   it('walks the enabled buttons in the drawn order, shadow roots included', async () => {
-    const root = draw('<button>one</button><div></div><button tabindex="-1">out</button><button disabled>off</button><button aria-label="four">x</button>');
-    root.children[1]!.attachShadow({ mode: 'open' }).innerHTML = '<span><button>two</button></span>';
+    const root = draw(
+      '<button>one</button><div></div><button tabindex="-1">out</button><button disabled>off</button><button aria-label="four">x</button>'
+    );
+    root.children[1]!.attachShadow({mode: 'open'}).innerHTML =
+      '<span><button>two</button></span>';
     const two = root.children[1]!.shadowRoot!.querySelector('button');
     expect(tabStops(root)).toEqual([root.children[0], two, root.children[4]]);
     expect(await tabTo(root, 'four')).toBe(root.children[4]);
-    expect(await tab(root, { shift: true })).toBe(two);
-    await expect(tabTo(root, 'off')).rejects.toThrow('« one », « two », « four »');
+    expect(await tab(root, {shift: true})).toBe(two);
+    await expect(tabTo(root, 'off')).rejects.toThrow(
+      '« one », « two », « four »'
+    );
   });
 });

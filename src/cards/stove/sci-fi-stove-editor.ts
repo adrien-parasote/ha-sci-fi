@@ -7,46 +7,57 @@
  *
  * Spec 10 § sci-fi-stove-editor
  */
+import {type TemplateResult, html} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
-import { html, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { SciFiBaseEditor } from '../../utils/base-editor.js';
-import { withKey } from '../../utils/with-key.js';
-import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
+import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
+import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
+import {DOMAIN} from '../../types/domains.js';
+import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import {withKey} from '../../utils/with-key.js';
 import {
   STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
   STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,
   type SciFiStoveConfig,
   type SciFiStoveSensors,
 } from './config.js';
-import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
-import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
-import { DOMAIN } from '../../types/domains.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
 import '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import '../../components/editor-inputs/sf-editor-slider.js';
-import { stoveLabels, stoveSectionIcons } from './labels.js';
+
+import {stoveLabels, stoveSectionIcons} from './labels.js';
 
 /** Sensor entity fields of the Config section: [config key, label key, icon]. */
-const STOVE_SENSOR_FIELDS: ReadonlyArray<readonly [keyof SciFiStoveSensors, string, string]> = [
-  ['sensor_actual_power',                    'input-stove-power-rendered',     'mdi:lightning-bolt'],
-  ['sensor_combustion_chamber_temperature',  'input-stove-combustion-chamber', 'mdi:thermometer'],
-  ['sensor_inside_temperature',              'input-room-temperature',         'mdi:home-thermometer-outline'],
-  ['sensor_pressure',                        'input-stove-pressure',           'mdi:gauge'],
-  ['sensor_fan_speed',                       'input-stove-fan-speed',          'mdi:speedometer'],
-  ['sensor_power',                           'input-stove-power-consume',      'mdi:lightning-bolt'],
-  ['sensor_status',                          'input-stove-status',             'mdi:database'],
-  ['sensor_door',                            'input-stove-door',               'mdi:door'],
-  ['sensor_alert',                           'input-stove-alert',              'mdi:alert'],
-  ['sensor_error',                           'input-stove-error',              'mdi:alert-octagon'],
-  ['sensor_heating_time',                    'input-stove-heating-time',       'mdi:timer-outline'],
-  ['sensor_fuel_used',                       'input-stove-fuel-used',          'mdi:fuel'],
-  ['sensor_igniter_starts',                  'input-stove-igniter-starts',     'mdi:fire'],
-  ['sensor_misfires',                        'input-stove-misfires',           'mdi:fire-alert'],
-  ['sensor_overheatings',                    'input-stove-overheatings',       'mdi:thermometer-alert'],
-  ['sensor_time_to_service',                 'input-stove-time-to-service',    'mdi:counter'],
-  ['sensor_pellet_quantity',                 'input-pellet-quantity',          'mdi:database'],
+const STOVE_SENSOR_FIELDS: ReadonlyArray<
+  readonly [keyof SciFiStoveSensors, string, string]
+> = [
+  ['sensor_actual_power', 'input-stove-power-rendered', 'mdi:lightning-bolt'],
+  [
+    'sensor_combustion_chamber_temperature',
+    'input-stove-combustion-chamber',
+    'mdi:thermometer',
+  ],
+  [
+    'sensor_inside_temperature',
+    'input-room-temperature',
+    'mdi:home-thermometer-outline',
+  ],
+  ['sensor_pressure', 'input-stove-pressure', 'mdi:gauge'],
+  ['sensor_fan_speed', 'input-stove-fan-speed', 'mdi:speedometer'],
+  ['sensor_power', 'input-stove-power-consume', 'mdi:lightning-bolt'],
+  ['sensor_status', 'input-stove-status', 'mdi:database'],
+  ['sensor_door', 'input-stove-door', 'mdi:door'],
+  ['sensor_alert', 'input-stove-alert', 'mdi:alert'],
+  ['sensor_error', 'input-stove-error', 'mdi:alert-octagon'],
+  ['sensor_heating_time', 'input-stove-heating-time', 'mdi:timer-outline'],
+  ['sensor_fuel_used', 'input-stove-fuel-used', 'mdi:fuel'],
+  ['sensor_igniter_starts', 'input-stove-igniter-starts', 'mdi:fire'],
+  ['sensor_misfires', 'input-stove-misfires', 'mdi:fire-alert'],
+  ['sensor_overheatings', 'input-stove-overheatings', 'mdi:thermometer-alert'],
+  ['sensor_time_to_service', 'input-stove-time-to-service', 'mdi:counter'],
+  ['sensor_pellet_quantity', 'input-pellet-quantity', 'mdi:database'],
 ];
 
 @customElement('sci-fi-stove-editor')
@@ -59,19 +70,20 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
     return stoveSectionIcons();
   }
 
-
   static override styles = [sciFiEditorCommonStyles];
 
   private _update(e: CustomEvent<InputUpdateDetail>): void {
     const newConfig = this._getNewConfig<SciFiStoveConfig>();
-    const { id, kind, value } = e.detail;
+    const {id, kind, value} = e.detail;
 
     if (kind === 'sensor') {
       newConfig.sensors = withKey(newConfig.sensors, id, value);
       this._dispatchChange(newConfig);
       return;
     }
-    this._dispatchChange(withKey(newConfig, id, kind === 'technical' ? parseFloat(value) : value));
+    this._dispatchChange(
+      withKey(newConfig, id, kind === 'technical' ? parseFloat(value) : value)
+    );
   }
 
   protected override renderEditor(): TemplateResult {
@@ -102,7 +114,8 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
           .items="${this._climateEntities()}"
         ></sf-editor-dropdown-entity>
         ${STOVE_SENSOR_FIELDS.map(([id, labelKey, icon]) =>
-          this._renderInput(id, 'sensor', labelKey, icon, sensors[id] ?? ''))}
+          this._renderInput(id, 'sensor', labelKey, icon, sensors[id] ?? '')
+        )}
         ${this._renderInput('storage_counter', 'storage', 'input-storage-counter', 'mdi:database', config.storage_counter ?? '')}
         ${this._renderInput('pellet_cost', 'entity', 'input-pellet-cost', 'mdi:cash', config.pellet_cost ?? '')}
         ${this._renderInput('switch_eco_mode', 'entity', 'input-switch-eco-mode', 'mdi:leaf', config.switch_eco_mode ?? '')}
@@ -126,8 +139,8 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
   /** The `climate.*` entities of hass, read at each render (spec 10 § sci-fi-stove-editor). */
   private _climateEntities(): EditorHassEntity[] {
     return Object.values(this.hass?.states ?? {})
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
@@ -136,7 +149,13 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
       }));
   }
 
-  private _renderInput(elementId: string, kind: string, labelKey: string, icon: string, value: string): TemplateResult {
+  private _renderInput(
+    elementId: string,
+    kind: string,
+    labelKey: string,
+    icon: string,
+    value: string
+  ): TemplateResult {
     return html`
       <sf-editor-input
         element-id="${elementId}"
@@ -148,7 +167,12 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
     `;
   }
 
-  private _renderThreshold(elementId: string, labelKey: string, value: number | undefined, fallback: number): TemplateResult {
+  private _renderThreshold(
+    elementId: string,
+    labelKey: string,
+    value: number | undefined,
+    fallback: number
+  ): TemplateResult {
     return html`
       <sf-editor-slider
         element-id="${elementId}"

@@ -6,10 +6,10 @@
  * ici serait une citation hors de cards/water_history/ (malPlace).
  * Chaque verification est ancree sur sa ligne de tableau, sa puce ou sa section, jamais sur le fichier entier.
  */
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {describe, expect, it} from 'vitest';
 
 const ROOT = resolve(__dirname, '../../..');
 const DOC_REL = 'docs/specs/cards/water_history.md';
@@ -17,7 +17,8 @@ const SRC_REL = 'src/cards/water/sci-fi-water-management.ts';
 const GUARD_REL = 'tests/cards/water/water-history-aligned.test.ts';
 const read = (rel: string): string => readFileSync(resolve(ROOT, rel), 'utf8');
 
-const hid = (kind: string, n: string): string => [kind, 'WATER', 'HISTORY', kind === 'IT' ? 'I' : 'U', n].join('-');
+const hid = (kind: string, n: string): string =>
+  [kind, 'WATER', 'HISTORY', kind === 'IT' ? 'I' : 'U', n].join('-');
 
 // ---------- zone extraction ----------
 const headingLevel = (line: string): number => {
@@ -32,11 +33,16 @@ const section = (text: string, start: string): string => {
   if (i < 0) return '';
   const lvl = headingLevel(lines[i]!);
   let j = i + 1;
-  while (j < lines.length && !(headingLevel(lines[j]!) > 0 && headingLevel(lines[j]!) <= lvl)) j++;
+  while (
+    j < lines.length &&
+    !(headingLevel(lines[j]!) > 0 && headingLevel(lines[j]!) <= lvl)
+  )
+    j++;
   return lines.slice(i, j).join('\n');
 };
 
-const firstCell = (line: string): string => (line.startsWith('|') ? (line.slice(1).split('|')[0] ?? '').trim() : '');
+const firstCell = (line: string): string =>
+  line.startsWith('|') ? (line.slice(1).split('|')[0] ?? '').trim() : '';
 const row = (zone: string, prefix: string): string =>
   zone.split('\n').find((l) => firstCell(l).startsWith(prefix)) ?? '';
 
@@ -58,8 +64,13 @@ const bullets = (zone: string): string[][] => {
   return out;
 };
 const bullet = (zone: string, startsWith: string): string =>
-  (bullets(zone).find((b) => b[0]!.replace(/^\s*- /, '').startsWith(startsWith)) ?? []).join('\n');
-const firstBullet = (zone: string): string => (bullets(zone)[0] ?? []).join('\n');
+  (
+    bullets(zone).find((b) =>
+      b[0]!.replace(/^\s*- /, '').startsWith(startsWith)
+    ) ?? []
+  ).join('\n');
+const firstBullet = (zone: string): string =>
+  (bullets(zone)[0] ?? []).join('\n');
 
 // ---------- check engine ----------
 type Fails = string[];
@@ -68,13 +79,23 @@ const zoneOf = (f: Fails, name: string, z: string): string => {
   return z;
 };
 const has = (f: Fails, name: string, z: string, ...phrases: string[]): void => {
-  for (const p of phrases) if (!z.includes(p)) f.push(`${name}: missing "${p}"`);
+  for (const p of phrases)
+    if (!z.includes(p)) f.push(`${name}: missing "${p}"`);
 };
-const hasNot = (f: Fails, name: string, z: string, ...phrases: string[]): void => {
-  for (const p of phrases) if (z.includes(p)) f.push(`${name}: forbidden "${p}"`);
+const hasNot = (
+  f: Fails,
+  name: string,
+  z: string,
+  ...phrases: string[]
+): void => {
+  for (const p of phrases)
+    if (z.includes(p)) f.push(`${name}: forbidden "${p}"`);
 };
 
-const ONE_DAY = [/\b24\s*-?\s*(h|hr|hrs|hour|hours|heure|heures)\b/i, /\b(1|one|un)\s+(day|jour)\b/i];
+const ONE_DAY = [
+  /\b24\s*-?\s*(h|hr|hrs|hour|hours|heure|heures)\b/i,
+  /\b(1|one|un)\s+(day|jour)\b/i,
+];
 const SEVEN = /7(\s+days|-day)/;
 
 interface Zones {
@@ -139,7 +160,8 @@ const checkU01 = (doc: string): Fails => {
     if (!SEVEN.test(z[k])) f.push(`${k}: no "7 days"/"7-day"`);
   }
   for (const k of ['hist03', 's1', 'i001', 'i002'] as const) {
-    for (const re of ONE_DAY) if (re.test(z[k])) f.push(`${k}: one-day window matches ${re}`);
+    for (const re of ONE_DAY)
+      if (re.test(z[k])) f.push(`${k}: one-day window matches ${re}`);
   }
   return f;
 };
@@ -149,10 +171,12 @@ const checkU02 = (doc: string): Fails => {
   const z = zones(doc, f);
   const R = 'history/history_during_period';
   const L = 'logbook/get_events';
-  for (const k of ['hist03', 'assumption1', 'external'] as const) has(f, k, z[k], R, L);
+  for (const k of ['hist03', 'assumption1', 'external'] as const)
+    has(f, k, z[k], R, L);
   has(f, 'firstBullet', firstBullet(z.s1), R, L);
   has(f, 'i001', z.i001, R, L);
-  if (z.i001.indexOf(R) < 0 || z.i001.indexOf(R) > z.i001.indexOf(L)) f.push('i001: recorder not before logbook');
+  if (z.i001.indexOf(R) < 0 || z.i001.indexOf(R) > z.i001.indexOf(L))
+    f.push('i001: recorder not before logbook');
   has(f, 'i002', z.i002, 'recorder first');
   has(f, 'emptyGuard', z.emptyGuard, 'neither', R);
   return f;
@@ -167,10 +191,17 @@ const checkU03 = (doc: string): Fails => {
   const outside = doc
     .replace(z.gaps, '')
     .split('\n')
-    .filter((l) => !(/^(?:TC|IT)-WATER-HISTORY-[UI]-\d+/.test(firstCell(l)) && l.includes('D21')))
+    .filter(
+      (l) =>
+        !(
+          /^(?:TC|IT)-WATER-HISTORY-[UI]-\d+/.test(firstCell(l)) &&
+          l.includes('D21')
+        )
+    )
     .join('\n');
   hasNot(f, 'doc outside Known Gaps', outside, '`expanded`');
-  for (const re of [/expand/i, /when (the|an) accordion/i]) if (re.test(z.trigger)) f.push(`trigger: forbidden ${re}`);
+  for (const re of [/expand/i, /when (the|an) accordion/i])
+    if (re.test(z.trigger)) f.push(`trigger: forbidden ${re}`);
   has(f, 'u002', z.u002, '_activeFloorId');
   has(f, 'ap1', z.ap1, 'water.md', 'Fetch on accordion open');
   return f;
@@ -181,7 +212,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<string, [string, string[]]> = {
-  D12: ['_historyOffline = true', ['210']],
+  D12: ['_historyOffline = true', ['245']],
 };
 
 const checkU04 = (doc: string, srcLines: string[]): Fails => {
@@ -191,30 +222,57 @@ const checkU04 = (doc: string, srcLines: string[]): Fails => {
   for (const g of GAPS) {
     const r = gapRow(g);
     if (r === '') f.push(`gap ${g}: no row`);
-    else if (!BEAD.test(r.replace(/\|\s*$/, '').split('|').pop() ?? '')) f.push(`gap ${g}: no bead id`);
+    else if (
+      !BEAD.test(
+        r
+          .replace(/\|\s*$/, '')
+          .split('|')
+          .pop() ?? ''
+      )
+    )
+      f.push(`gap ${g}: no bead id`);
   }
   has(f, 'D12', gapRow('D12'), 'resolved', 'water-offline');
   hasNot(f, 'doc', doc, 'spec not bent');
-  has(f, 'offline', z.offline, '[ OFFLINE', 'keeps the rows', 'one retry in 5s');
+  has(
+    f,
+    'offline',
+    z.offline,
+    '[ OFFLINE',
+    'keeps the rows',
+    'one retry in 5s'
+  );
   const at = (n: number): string => srcLines[n - 1] ?? '';
   for (const [g, [construct, lines]] of Object.entries(CITES)) {
     for (const n of lines) {
-      if (!new RegExp(`:${n}(?!\\d)`).test(gapRow(g))) f.push(`${g}: row does not cite :${n}`);
-      if (!at(Number(n)).includes(construct)) f.push(`${g}: src:${n} lacks "${construct}"`);
+      if (!new RegExp(`:${n}(?!\\d)`).test(gapRow(g)))
+        f.push(`${g}: row does not cite :${n}`);
+      if (!at(Number(n)).includes(construct))
+        f.push(`${g}: src:${n} lacks "${construct}"`);
     }
   }
   // D14 left the gap table: its line says what is pinned (the `_formatTimestamp` output) and what is not (the brackets
   // of the template), and every line it cites is real.
-  const resolved = doc.split('\n').find((l) => l.startsWith('Resolved by alignment')) ?? '';
-  has(f, 'resolved line', resolved, 'D14', '_formatTimestamp', 'no test pins the brackets');
+  const resolved =
+    doc.split('\n').find((l) => l.startsWith('Resolved by alignment')) ?? '';
+  has(
+    f,
+    'resolved line',
+    resolved,
+    'D14',
+    '_formatTimestamp',
+    'no test pins the brackets'
+  );
   const D14_CITES: [number, string][] = [
-    [332, '_formatTimestamp(when'],
-    [343, '${dd}/${mo}'],
-    [379, '[${this._formatTimestamp('],
+    [410, '_formatTimestamp(when'],
+    [421, '${dd}/${mo}'],
+    [462, '[${this._formatTimestamp('],
   ];
   for (const [n, construct] of D14_CITES) {
-    if (!new RegExp(`:${n}(?!\\d)`).test(resolved)) f.push(`D14: resolved line does not cite :${n}`);
-    if (!at(n).includes(construct)) f.push(`D14: src:${n} lacks "${construct}"`);
+    if (!new RegExp(`:${n}(?!\\d)`).test(resolved))
+      f.push(`D14: resolved line does not cite :${n}`);
+    if (!at(n).includes(construct))
+      f.push(`D14: src:${n} lacks "${construct}"`);
   }
   return f;
 };
@@ -223,9 +281,15 @@ const checkU05 = (doc: string): Fails => {
   const f: Fails = [];
   const z = zones(doc, f);
   const h = doc.split('\n').find((l) => /^#\s/.test(l)) ?? '';
-  if (!h.replace(/^#\s+/, '').startsWith('Spec 16')) f.push(`title: "${h}" does not start with Spec 16`);
+  if (!h.replace(/^#\s+/, '').startsWith('Spec 16'))
+    f.push(`title: "${h}" does not start with Spec 16`);
   has(f, 'i003', z.i003, 'alerts', 'no third (Warning) filter');
-  hasNot(f, 'i003 rest', z.i003.replace('no third (Warning) filter', ''), 'Warning');
+  hasNot(
+    f,
+    'i003 rest',
+    z.i003.replace('no third (Warning) filter', ''),
+    'Warning'
+  );
   return f;
 };
 
@@ -259,9 +323,9 @@ const checkU08 = (doc: string): Fails => {
 };
 
 // ---------- git helpers ----------
-const git = (...args: string[]): { status: number | null; out: string } => {
-  const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  return { status: r.status, out: r.stdout ?? '' };
+const git = (...args: string[]): {status: number | null; out: string} => {
+  const r = spawnSync('git', args, {cwd: ROOT, encoding: 'utf8'});
+  return {status: r.status, out: r.stdout ?? ''};
 };
 
 /** Porcelain lines under tests/cards/water that are not the guard itself as `??`, `A `, `AM`. */
@@ -269,7 +333,12 @@ const strayWaterChanges = (porcelain: string): string[] =>
   porcelain
     .split('\n')
     .filter((l) => l.trim() !== '')
-    .filter((l) => !(l.slice(3) === GUARD_REL && ['??', 'A ', 'AM'].includes(l.slice(0, 2))));
+    .filter(
+      (l) =>
+        !(
+          l.slice(3) === GUARD_REL && ['??', 'A ', 'AM'].includes(l.slice(0, 2))
+        )
+    );
 
 // ---------- tests ----------
 const DOC = read(DOC_REL);
@@ -284,39 +353,122 @@ const mutant = (doc: string, from: string | RegExp, to: string): string => {
 describe('water_history.md aligned on water.md and the code', () => {
   it('TC-WSA-U-01: window is 7 days in four places and no zone names a one-day window', () => {
     expect(checkU01(DOC)).toEqual([]);
-    expect(checkU01(mutant(DOC, /7 days/g, '24 hours')).length).toBeGreaterThan(0);
-    expect(checkU01(mutant(DOC, /7-day/g, '24-hour')).length).toBeGreaterThan(0);
-    expect(checkU01(mutant(DOC, '`start_time`: now minus **7 days**', '`start_time`: now minus **one day**')).length).toBeGreaterThan(0);
+    expect(checkU01(mutant(DOC, /7 days/g, '24 hours')).length).toBeGreaterThan(
+      0
+    );
+    expect(checkU01(mutant(DOC, /7-day/g, '24-hour')).length).toBeGreaterThan(
+      0
+    );
+    expect(
+      checkU01(
+        mutant(
+          DOC,
+          '`start_time`: now minus **7 days**',
+          '`start_time`: now minus **one day**'
+        )
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-02: recorder primary, logbook fallback, in the four places and the integration rows', () => {
     expect(checkU02(DOC)).toEqual([]);
-    expect(checkU02(mutant(DOC, /history\/history_during_period/g, 'history/x')).length).toBeGreaterThan(0);
-    expect(checkU02(mutant(DOC, 'recorder first', 'logbook first')).length).toBeGreaterThan(0);
-    expect(checkU02(mutant(DOC, '(neither `history/history_during_period` nor `logbook/get_events`)', '(the logbook)')).length).toBeGreaterThan(0);
+    expect(
+      checkU02(mutant(DOC, /history\/history_during_period/g, 'history/x'))
+        .length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU02(mutant(DOC, 'recorder first', 'logbook first')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU02(
+        mutant(
+          DOC,
+          '(neither `history/history_during_period` nor `logbook/get_events`)',
+          '(the logbook)'
+        )
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-03: trigger is the floor load and the sync button, expanded only in Known Gaps', () => {
     expect(checkU03(DOC)).toEqual([]);
-    expect(checkU03(mutant(DOC, 'single query per floor load', 'query')).length).toBeGreaterThan(0);
-    expect(checkU03(mutant(DOC, 'on the sync button (`_syncLogs`).', 'on the sync button (`_syncLogs`) and when `expanded` is true.')).length).toBeGreaterThan(0);
-    expect(checkU03(mutant(DOC, /Fetch on accordion open/g, 'x')).length).toBeGreaterThan(0);
-    expect(checkU03(mutant(DOC, 'on the sync button (`_syncLogs`).', 'on the sync button (`_syncLogs`) and when the accordion is expanded.')).length).toBeGreaterThan(0);
-    expect(checkU03(mutant(DOC, 'on the sync button (`_syncLogs`).', 'on the sync button (`_syncLogs`) and on Expand.')).length).toBeGreaterThan(0);
+    expect(
+      checkU03(mutant(DOC, 'single query per floor load', 'query')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU03(
+        mutant(
+          DOC,
+          'on the sync button (`_syncLogs`).',
+          'on the sync button (`_syncLogs`) and when `expanded` is true.'
+        )
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU03(mutant(DOC, /Fetch on accordion open/g, 'x')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU03(
+        mutant(
+          DOC,
+          'on the sync button (`_syncLogs`).',
+          'on the sync button (`_syncLogs`) and when the accordion is expanded.'
+        )
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU03(
+        mutant(
+          DOC,
+          'on the sync button (`_syncLogs`).',
+          'on the sync button (`_syncLogs`) and on Expand.'
+        )
+      ).length
+    ).toBeGreaterThan(0);
     // The D21 carve-out is scoped to case rows that name D21: a case row without D21, and a row of another table
     // that names D21, both still fail on `expanded`.
-    expect(checkU03(mutant(DOC, 'Timeline rendered when entries match', 'Timeline rendered when entries match and `expanded`')).length).toBeGreaterThan(0);
-    expect(checkU03(mutant(DOC, 'Nothing is fetched or shown until `hass` is there', 'Nothing is fetched until `hass` is there, `expanded` (D21)')).length).toBeGreaterThan(0);
+    expect(
+      checkU03(
+        mutant(
+          DOC,
+          'Timeline rendered when entries match',
+          'Timeline rendered when entries match and `expanded`'
+        )
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU03(
+        mutant(
+          DOC,
+          'Nothing is fetched or shown until `hass` is there',
+          'Nothing is fetched until `hass` is there, `expanded` (D21)'
+        )
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-04: Known Gaps rows carry beads, D12 is honest, cited code lines are real', () => {
     expect(checkU04(DOC, SRC)).toEqual([]);
-    expect(checkU04(mutant(DOC, '| resolved by lot `water-offline`', '| left by lot `water-offline`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '| `ha-sci-fi-8fn3` |', '|  |'), SRC).length).toBeGreaterThan(0);
+    expect(
+      checkU04(
+        mutant(
+          DOC,
+          '| resolved by lot `water-offline`',
+          '| left by lot `water-offline`'
+        ),
+        SRC
+      ).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '| `ha-sci-fi-8fn3` |', '|  |'), SRC).length
+    ).toBeGreaterThan(0);
     expect(checkU04(DOC + '\nspec not bent', SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, 'makes one retry in 5s', 'never retries'), SRC).length).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, 'makes one retry in 5s', 'never retries'), SRC)
+        .length
+    ).toBeGreaterThan(0);
     const drifted = [...SRC];
-    drifted[209] = ''; // the D12 cite
+    drifted[244] = ''; // the D12 cite
     expect(checkU04(DOC, drifted).length).toBeGreaterThan(0);
     for (const [g, cites] of Object.entries(CITES)) {
       for (const n of cites[1]) {
@@ -325,53 +477,111 @@ describe('water_history.md aligned on water.md and the code', () => {
         expect(checkU04(DOC, d).length, `${g} :${n}`).toBeGreaterThan(0);
       }
     }
-    expect(checkU04(mutant(DOC, '(`:210`)', '(`:999`)'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '(`:210`)', '(`:2100`)'), SRC).length).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '(`:245`)', '(`:999`)'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '(`:245`)', '(`:2450`)'), SRC).length
+    ).toBeGreaterThan(0);
     // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
-    expect(checkU04(mutant(DOC, '`:343`', '`:999`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:343`', '`:3430`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:379`', '`:999`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, '`:332`', '`:999`'), SRC).length).toBeGreaterThan(0);
-    expect(checkU04(mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'), SRC).length).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '`:421`', '`:999`'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '`:421`', '`:4210`'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '`:462`', '`:999`'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, '`:410`', '`:999`'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(
+        mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'),
+        SRC
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-05: title is Spec 16 and the alerts filter row has no third filter', () => {
     expect(checkU05(DOC)).toEqual([]);
-    expect(checkU05(mutant(DOC, '# Spec 16', '# Spec 99')).length).toBeGreaterThan(0);
-    expect(checkU05(mutant(DOC, 'there is no third (Warning) filter', 'a third Warning filter shows warnings')).length).toBeGreaterThan(0);
+    expect(
+      checkU05(mutant(DOC, '# Spec 16', '# Spec 99')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU05(
+        mutant(
+          DOC,
+          'there is no third (Warning) filter',
+          'a third Warning filter shows warnings'
+        )
+      ).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-06: the log lives in every accordion', () => {
     expect(checkU06(DOC)).toEqual([]);
-    expect(checkU06(mutant(DOC, /every accordion/g, 'the Automations accordion')).length).toBeGreaterThan(0);
-    expect(checkU06(mutant(DOC, 'F-WATER-05', 'F-X')).length).toBeGreaterThan(0);
+    expect(
+      checkU06(mutant(DOC, /every accordion/g, 'the Automations accordion'))
+        .length
+    ).toBeGreaterThan(0);
+    expect(checkU06(mutant(DOC, 'F-WATER-05', 'F-X')).length).toBeGreaterThan(
+      0
+    );
   });
 
   it('TC-WSA-U-07: the error matrix states what the code does', () => {
     expect(checkU07(DOC)).toEqual([]);
-    expect(checkU07(mutant(DOC, '(D22, fixed)', '(fixed)')).length).toBeGreaterThan(0);
-    expect(checkU07(mutant(DOC, 'retry in 5s', 'retry')).length).toBeGreaterThan(0);
+    expect(
+      checkU07(mutant(DOC, '(D22, fixed)', '(fixed)')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU07(mutant(DOC, 'retry in 5s', 'retry')).length
+    ).toBeGreaterThan(0);
   });
 
   it('TC-WSA-U-08: costs and limits are stated', () => {
     expect(checkU08(DOC)).toEqual([]);
-    expect(checkU08(mutant(DOC, 'is not bounded by the 50', 'is bounded by the 50')).length).toBeGreaterThan(0);
-    expect(checkU08(mutant(DOC, 'non-numeric', 'numeric')).length).toBeGreaterThan(0);
-    expect(checkU08(mutant(DOC, '(D23, fixed)', '(fixed)')).length).toBeGreaterThan(0);
+    expect(
+      checkU08(mutant(DOC, 'is not bounded by the 50', 'is bounded by the 50'))
+        .length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU08(mutant(DOC, 'non-numeric', 'numeric')).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU08(mutant(DOC, '(D23, fixed)', '(fixed)')).length
+    ).toBeGreaterThan(0);
   });
 
   // --testTimeout: socle-contract carries the default 5 s and reads the whole docs tree, which a full
   // parallel suite stretches past it (measured 9 s); the nested run must not inherit that flake.
   it('IT-WSA-I-01: the spec guards of tests/specs and spec-numbering stay green', () => {
-    const env = { ...process.env };
+    const env = {...process.env};
     for (const k of Object.keys(env)) if (k.startsWith('VITEST')) delete env[k];
-    const r = spawnSync('npx', ['--no', '--', 'vitest', 'run', '--testTimeout=60000', 'tests/specs', 'tests/docs/spec-numbering.test.ts'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      timeout: 240000,
-      env,
-    });
-    expect(r.status, `${r.stdout ?? ''}\n${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`).toBe(0);
+    const r = spawnSync(
+      'npx',
+      [
+        '--no',
+        '--',
+        'vitest',
+        'run',
+        '--testTimeout=60000',
+        'tests/specs',
+        'tests/docs/spec-numbering.test.ts',
+      ],
+      {
+        cwd: ROOT,
+        encoding: 'utf8',
+        timeout: 240000,
+        env,
+      }
+    );
+    expect(
+      r.status,
+      `${r.stdout ?? ''}\n${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`
+    ).toBe(0);
   }, 240000);
 
   // FR-7 is this lot's property, not a permanent rule: later fix lots legitimately edit src/ and the
@@ -379,18 +589,21 @@ describe('water_history.md aligned on water.md and the code', () => {
   // VERIFY of this lot); the always-on half proves the stray-change classifier itself.
   const proveLot = process.env.WSA_PROVE_LOT === '1';
 
-  it.skipIf(!proveLot)('IT-WSA-I-02: src is untouched, in the working tree and against main', () => {
-    const st = git('status', '--porcelain', '--', 'src');
-    expect(st.status).toBe(0);
-    expect(st.out).toBe('');
-    if (git('rev-parse', '--verify', 'main').status === 0) {
-      const d = git('diff', '--name-only', 'main...HEAD', '--', 'src');
-      expect(d.status).toBe(0);
-      expect(d.out).toBe('');
-    } else {
-      console.warn('IT-WSA-I-02: main does not resolve, branch half skipped');
+  it.skipIf(!proveLot)(
+    'IT-WSA-I-02: src is untouched, in the working tree and against main',
+    () => {
+      const st = git('status', '--porcelain', '--', 'src');
+      expect(st.status).toBe(0);
+      expect(st.out).toBe('');
+      if (git('rev-parse', '--verify', 'main').status === 0) {
+        const d = git('diff', '--name-only', 'main...HEAD', '--', 'src');
+        expect(d.status).toBe(0);
+        expect(d.out).toBe('');
+      } else {
+        console.warn('IT-WSA-I-02: main does not resolve, branch half skipped');
+      }
     }
-  });
+  );
 
   it('IT-WSA-I-03: the guard is the only change under tests/cards/water', () => {
     if (proveLot) {
@@ -398,9 +611,19 @@ describe('water_history.md aligned on water.md and the code', () => {
       expect(st.status).toBe(0);
       expect(strayWaterChanges(st.out)).toEqual([]);
     }
-    expect(strayWaterChanges(` M tests/cards/water/sci-fi-water-management.test.ts\n?? ${GUARD_REL}\n`)).toHaveLength(1);
-    expect(strayWaterChanges(` D tests/cards/water/sci-fi-water-management.test.ts\n`)).toHaveLength(1);
-    expect(strayWaterChanges(`?? tests/cards/water/other.test.ts\n`)).toHaveLength(1);
+    expect(
+      strayWaterChanges(
+        ` M tests/cards/water/sci-fi-water-management.test.ts\n?? ${GUARD_REL}\n`
+      )
+    ).toHaveLength(1);
+    expect(
+      strayWaterChanges(
+        ` D tests/cards/water/sci-fi-water-management.test.ts\n`
+      )
+    ).toHaveLength(1);
+    expect(
+      strayWaterChanges(`?? tests/cards/water/other.test.ts\n`)
+    ).toHaveLength(1);
     expect(strayWaterChanges(`A  ${GUARD_REL}\nAM ${GUARD_REL}\n`)).toEqual([]);
   });
 });

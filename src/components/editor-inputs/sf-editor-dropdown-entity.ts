@@ -6,10 +6,11 @@
  *
  * Spec 10 § sf-editor-dropdown-entity
  */
+import {type TemplateResult, css, html} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
-import { html, css, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { SfEditorDropdown } from './sf-editor-dropdown.js';
+import {SfEditorDropdown} from './sf-editor-dropdown.js';
+
 import '../sf-icon/sf-icon.js';
 
 /** Minimal HA entity shape required for entity pickers */
@@ -26,7 +27,7 @@ export class SfEditorDropdownEntity extends SfEditorDropdown {
   // items typed as EditorHassEntity[] — stored in parent as unknown[]
   // Use `.items="${entities}"` (property binding) — never attribute binding
 
-  static override styles: import("lit").CSSResultGroup = [
+  static override styles: import('lit').CSSResultGroup = [
     SfEditorDropdown.styles,
     css`
       .dropdown-item .entity-info {
@@ -76,7 +77,10 @@ export class SfEditorDropdownEntity extends SfEditorDropdown {
       <div
         class="dropdown-item"
         data-index="${index}"
-        @mousedown="${(e: Event) => { e.preventDefault(); this._selectItem(entity.entity_id); }}"
+        @mousedown="${(e: Event) => {
+          e.preventDefault();
+          this._selectItem(entity.entity_id);
+        }}"
       >
         <sf-icon icon="${icon}" style="--icon-width:18px;--icon-height:18px;flex-shrink:0;"></sf-icon>
         <div class="entity-info">

@@ -1,18 +1,36 @@
-import { expect, describe, it, beforeEach } from 'vitest';
+import {beforeEach, describe, expect, it} from 'vitest';
+
 import {
-  getLightEntities,
   countActiveLights,
+  getLightEntities,
   hasActiveLights,
 } from '../../src/selectors/light.js';
-import { makeMockHass, makeMockEntityEntry, makeMockEntity } from '../fixtures/mock-hass.js';
+import {
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockHass,
+} from '../fixtures/mock-hass.js';
 
 describe('light selectors', () => {
   it('getLightEntities returns only enabled light entities for an area', () => {
     const hass = makeMockHass({
       entities: {
-        'light.1': makeMockEntityEntry({ entity_id: 'light.1', area_id: 'area1', domain: 'light' }),
-        'light.disabled': makeMockEntityEntry({ entity_id: 'light.disabled', area_id: 'area1', domain: 'light', disabled_by: 'user' }),
-        'light.other_area': makeMockEntityEntry({ entity_id: 'light.other_area', area_id: 'area2', domain: 'light' }),
+        'light.1': makeMockEntityEntry({
+          entity_id: 'light.1',
+          area_id: 'area1',
+          domain: 'light',
+        }),
+        'light.disabled': makeMockEntityEntry({
+          entity_id: 'light.disabled',
+          area_id: 'area1',
+          domain: 'light',
+          disabled_by: 'user',
+        }),
+        'light.other_area': makeMockEntityEntry({
+          entity_id: 'light.other_area',
+          area_id: 'area2',
+          domain: 'light',
+        }),
       },
     });
 
@@ -24,12 +42,20 @@ describe('light selectors', () => {
   it('countActiveLights counts lights that are on', () => {
     const hass = makeMockHass({
       entities: {
-        'light.1': makeMockEntityEntry({ entity_id: 'light.1', area_id: 'area1', domain: 'light' }),
-        'light.2': makeMockEntityEntry({ entity_id: 'light.2', area_id: 'area1', domain: 'light' }),
+        'light.1': makeMockEntityEntry({
+          entity_id: 'light.1',
+          area_id: 'area1',
+          domain: 'light',
+        }),
+        'light.2': makeMockEntityEntry({
+          entity_id: 'light.2',
+          area_id: 'area1',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.1': makeMockEntity({ entity_id: 'light.1', state: 'on' }),
-        'light.2': makeMockEntity({ entity_id: 'light.2', state: 'off' }),
+        'light.1': makeMockEntity({entity_id: 'light.1', state: 'on'}),
+        'light.2': makeMockEntity({entity_id: 'light.2', state: 'off'}),
       },
     });
 
@@ -39,16 +65,23 @@ describe('light selectors', () => {
   it('hasActiveLights returns true if any light is on', () => {
     const hass = makeMockHass({
       entities: {
-        'light.1': makeMockEntityEntry({ entity_id: 'light.1', area_id: 'area1', domain: 'light' }),
+        'light.1': makeMockEntityEntry({
+          entity_id: 'light.1',
+          area_id: 'area1',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.1': makeMockEntity({ entity_id: 'light.1', state: 'off' }),
+        'light.1': makeMockEntity({entity_id: 'light.1', state: 'off'}),
       },
     });
 
     expect(hasActiveLights(hass, 'area1')).to.be.false;
 
-    (hass as unknown as any)  .states = { ...hass.states, 'light.1': makeMockEntity({ entity_id: 'light.1', state: 'on' }) };
+    (hass as unknown as any).states = {
+      ...hass.states,
+      'light.1': makeMockEntity({entity_id: 'light.1', state: 'on'}),
+    };
     expect(hasActiveLights(hass, 'area1')).to.be.true;
   });
 });

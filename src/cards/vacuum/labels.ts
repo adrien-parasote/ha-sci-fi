@@ -9,8 +9,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function vacuumLabels(): Record<string, string> {
   return {
@@ -43,9 +42,9 @@ export function vacuumLabels(): Record<string, string> {
 
 export function vacuumSectionIcons(): Record<string, string> {
   return {
-    'section-title-sensor':              'mdi:sine-wave',
-    'section-title-default-actions':     'mdi:gesture-tap',
-    'section-title-shortcuts':           'mdi:lightning-bolt-outline',
-    'section-title-segments':            'mdi:floor-plan',
+    'section-title-sensor': 'mdi:sine-wave',
+    'section-title-default-actions': 'mdi:gesture-tap',
+    'section-title-shortcuts': 'mdi:lightning-bolt-outline',
+    'section-title-segments': 'mdi:floor-plan',
   };
 }

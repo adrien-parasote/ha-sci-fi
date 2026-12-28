@@ -11,7 +11,7 @@
  * @param {string} src bundle URL; a cache-busting `?v=<timestamp>` is appended per load
  * @param {{ onLoad?: () => void, onError?: () => void }} [hooks]
  */
-export function createBundleLoader(doc, src, { onLoad, onError } = {}) {
+export function createBundleLoader(doc, src, {onLoad, onError} = {}) {
   let pending = null;
   return {
     load() {

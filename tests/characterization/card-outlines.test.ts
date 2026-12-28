@@ -6,13 +6,17 @@
  * The outline keeps the tags, the attributes and the texts. It leaves out the inside of an svg,
  * the styles and Lit's comment markers, and writes `#` for a run of digits.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../src/sci-fi.js';
-import { cards, drawn, mount, setUpPage, settle } from './workbench-page.js';
+
+import {cards, drawn, mount, setUpPage, settle} from './workbench-page.js';
 
 /** The lines of `lines` that `others` does not hold, a line drawn twice counting twice. */
-function linesMissingFrom(others: readonly string[], lines: readonly string[]): string[] {
+function linesMissingFrom(
+  others: readonly string[],
+  lines: readonly string[]
+): string[] {
   const left = new Map<string, number>();
   for (const line of others) left.set(line, (left.get(line) ?? 0) + 1);
   return lines.filter((line) => {
@@ -26,7 +30,9 @@ function linesMissingFrom(others: readonly string[], lines: readonly string[]): 
 function changes(first: readonly string[], lines: readonly string[]): string {
   const lost = linesMissingFrom(lines, first).map((line) => `- ${line}`);
   const gained = linesMissingFrom(first, lines).map((line) => `+ ${line}`);
-  return [...lost, ...gained].join('\n') || 'the same lines as the first scenario';
+  return (
+    [...lost, ...gained].join('\n') || 'the same lines as the first scenario'
+  );
 }
 
 beforeEach(setUpPage);
@@ -47,7 +53,9 @@ describe('what the cards draw', () => {
     let first: readonly string[] | undefined;
     for (const [name, scenario] of Object.entries(card.scenarios)) {
       const lines = drawn(await mount(card, scenario)).split('\n');
-      expect(first ? changes(first, lines) : lines.join('\n')).toMatchSnapshot(name);
+      expect(first ? changes(first, lines) : lines.join('\n')).toMatchSnapshot(
+        name
+      );
       first ??= lines;
       document.body.replaceChildren();
     }
@@ -57,7 +65,8 @@ describe('what the cards draw', () => {
     const stove = cards.find(([id]) => id === 'stove')![1];
     const el = await mount(stove, Object.values(stove.scenarios)[0]!);
     const closed = drawn(el);
-    const toggle = (): HTMLElement => el.shadowRoot!.querySelector<HTMLElement>('.wear-toggle')!;
+    const toggle = (): HTMLElement =>
+      el.shadowRoot!.querySelector<HTMLElement>('.wear-toggle')!;
     toggle().click();
     await settle();
     expect(drawn(el)).toMatchSnapshot();
@@ -68,9 +77,17 @@ describe('what the cards draw', () => {
 
   it('the stove without a wear counter offers no such view, and without a temperature says so', async () => {
     const stove = cards.find(([id]) => id === 'stove')![1];
-    const el = await mount({ ...stove, config: { type: stove.config.type, entity: stove.config.entity } }, {
-      [stove.config.entity as string]: { attributes: { current_temperature: undefined } },
-    });
+    const el = await mount(
+      {
+        ...stove,
+        config: {type: stove.config.type, entity: stove.config.entity},
+      },
+      {
+        [stove.config.entity as string]: {
+          attributes: {current_temperature: undefined},
+        },
+      }
+    );
     expect(el.shadowRoot!.querySelector('.wear-toggle')).toBeNull();
     expect(drawn(el)).toMatchSnapshot();
   });
@@ -78,12 +95,17 @@ describe('what the cards draw', () => {
   it('a hexagon of the floor navigation shows its floor, and tells it is the shown one', async () => {
     const lights = cards.find(([id]) => id === 'lights')![1];
     const el = await mount(lights, {});
-    const floors = (): HTMLElement[] => [...el.shadowRoot!.querySelectorAll<HTMLElement>('.floor-hexa')];
-    const told = (): (string | null)[] => floors().map((floor) => floor.getAttribute('aria-current'));
+    const floors = (): HTMLElement[] => [
+      ...el.shadowRoot!.querySelectorAll<HTMLElement>('.floor-hexa'),
+    ];
+    const told = (): (string | null)[] =>
+      floors().map((floor) => floor.getAttribute('aria-current'));
     expect(told().filter((current) => current === 'true')).toHaveLength(1);
     const other = told().indexOf(null);
     floors()[other]!.click();
     await settle();
-    expect(told().map((current, i) => [i === other, current])).toEqual(told().map((_, i) => [i === other, i === other ? 'true' : null]));
+    expect(told().map((current, i) => [i === other, current])).toEqual(
+      told().map((_, i) => [i === other, i === other ? 'true' : null])
+    );
   });
 });

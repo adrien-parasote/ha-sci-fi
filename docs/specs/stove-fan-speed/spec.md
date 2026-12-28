@@ -3,6 +3,8 @@ spec: docs/specs/stove-fan-speed/spec.md
 sources:
   - src/cards/stove/config.ts
   - src/cards/stove/sci-fi-stove.ts
+  - src/cards/stove/stove-commands.ts
+  - src/utils/wheel-picks.ts
   - src/cards/stove/sci-fi-stove-editor.ts
   - src/cards/stove/labels.ts
   - src/components/sf-wheel.ts
@@ -110,8 +112,8 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-fan-speed.test.ts` (carte)
 | FR | carried by | production consumer |
 |----|-----------|---------------------|
 | `FR-1` | code — `SciFiStoveConfig` | configs YAML des dashboards Lovelace |
-| `FR-5` | code — `NumberWheelSpec` de la ventilation (trio 0/5/1) | `_renderNumberWheel` |
-| `FR-6` | code — `_renderNumberWheel`, `_onNumberWheelChange` | `SciFiStoveCard._renderBottom` |
+| `FR-5` | code — `NumberWheelSpec` de la ventilation (trio 0/5/1) | `renderNumberWheel` (`stove-commands.ts`) |
+| `FR-6` | code — `renderNumberWheel` (`stove-commands.ts`), `WheelPicks` (`src/utils/wheel-picks.ts`) | `SciFiStoveCard._renderCommands` |
 | `FR-9` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 
 ## References

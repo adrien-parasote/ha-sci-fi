@@ -103,7 +103,12 @@ N/A — No third-party APIs. Internal `hass` property only:
 
 ```
 src/cards/stove/
-├── sci-fi-stove.ts             [MODIFY] — import stoveStyles, redesign renderCard(); wheel .selectedId property binding + Math.round()
+├── sci-fi-stove.ts             [MODIFY] — import stoveStyles, redesign renderCard()
+├── stove-status.ts             [NEW]    — the status row: icon, colour, label
+├── stove-fuel.ts               [NEW]    — .e.bottom-path: gauges and cost
+├── stove-readings.ts           [NEW]    — .m: status, diagnostics, temperatures, pressure
+├── stove-powers.ts             [NEW]    — .e.top-path: powers and fan
+├── stove-commands.ts           [NEW]    — .bottom, and the service of each control; wheel .selectedId property binding + Math.round()
 └── styles.ts                   [NEW]    — extracted stove CSS; header padding 5px; amber rgb(250,146,29); absolute px font-sizes
 
 src/components/
@@ -140,9 +145,9 @@ src/components/
 | C07 | `sf-button-card.ts` | `.btn { justify-content: center }` | `justify-content: left` was non-standard and misaligned content |
 | C08 | `sf-wheel.ts` | Fallback: show first item if `selectedId` matches nothing | All items `.hide` → slider collapses → temperature invisible |
 | C09 | `sf-wheel.ts` | Remove circular CSS var `--item-font-size: var(--item-font-size, …)` | Browser ignores circular self-reference → inherited 18px from HA body |
-| C10 | `sci-fi-stove.ts` | Wheel `selected-id` → `.selectedId` property binding + `Math.round()` | Attribute string vs property; float temps (20.5) didn't match integer item IDs |
+| C10 | `stove-commands.ts` | Wheel `selected-id` → `.selectedId` property binding + `Math.round()` | Attribute string vs property; float temps (20.5) didn't match integer item IDs |
 | C11 | `styles.ts` | Power cell icons `--icon-color: var(--primary-light-color, #6ecbf5)` | `sf-icon` uses `currentColor` → inherited grey from label color |
-| C12 | `sci-fi-stove.ts` | Bottom bar `msg()` keys changed from French → English; 7 entries added to `xliff/fr.xlf`, then `src/locales/locales/fr.js` regenerated | French source keys generate hashes absent from `fr.js` → lit-localize falls back to raw source in all locales |
+| C12 | `stove-commands.ts` | Bottom bar `msg()` keys changed from French → English; 7 entries added to `xliff/fr.xlf`, then `src/locales/locales/fr.js` regenerated | French source keys generate hashes absent from `fr.js` → lit-localize falls back to raw source in all locales |
 
 ---
 
@@ -477,7 +482,7 @@ return html`
     <div class="container">
       ${this._renderHeader(stoveState.attributes.friendly_name ?? msg('Stove'))}
       ${this._renderContent(stoveState)}
-      ${this._renderBottom(stoveState)}
+      ${this._renderCommands(stoveState)}
     </div>
     <sf-toast></sf-toast>
   </ha-card>
@@ -511,7 +516,7 @@ ha-card
 │   │       └── .e.top-path          — renderPowersZone (`stove-powers.ts`)
 │   │           ├── .display         — .circle, .h-path, .d-path
 │   │           └── .powers          — renderPower ×2, puis renderFan
-│   └── .bottom                      — _renderBottom (§ Barre inférieure)
+│   └── .bottom                      — _renderCommands, puis renderCommands (§ Barre inférieure)
 └── sf-toast                         — le retour des appels de service
 ```
 
@@ -537,7 +542,8 @@ une tuile masquée.
 > l'Error Handling Matrix : tout correctif porté sur elle l'aurait été contre
 > aucune spécification.
 
-`_renderBottom` (`sci-fi-stove.ts:619-671`) rend trois contrôles dans `.bottom`.
+`renderCommands` (`stove-commands.ts`) rend trois contrôles dans `.bottom`, et les deux
+molettes optionnelles. Chaque geste y demande son service ; la carte l'appelle.
 Les trois écrivent, et chacun confirme par un `sf-toast` — succès ou message
 d'erreur du service.
 
@@ -551,12 +557,12 @@ d'erreur du service.
 
 Deux points de contrat qui ont chacun coûté un défaut :
 
-- **La molette se lie par propriété, arrondie.** `.selectedId="${String(Math.round(targetTemp))}"` :
+- **La molette se lie par propriété, arrondie.** `.selectedId="${String(Math.round(target))}"` :
   une liaison d'attribut passe une chaîne, et une température flottante (20.5)
   ne correspond alors à aucun item entier — la molette s'affiche vide
   (correction C10).
 - **L'entité cible est lue sur l'attribut, avec repli sur la config.**
-  `stoveState.attributes.entity_id ?? this.config.entity`, pour les
+  `stoveState.attributes.entity_id ?? config.entity`, pour les
   installations où l'entité `climate` expose l'identifiant de l'appareil piloté.
 
 La température cible est `attributes.temperature ?? attributes.current_temperature ?? 20`.
@@ -635,7 +641,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 | TC-STOVE-U-1115 | Unit | Le repli d'en-tête d'une entité sans `friendly_name` est **localisé** — il suit la langue de HA, il n'est pas un littéral | Entité sans `friendly_name`, `hass.locale.language` = `fr` puis `en` | `.header` = « Poêle » sous `fr`, `Stove` sous `en` |
 | IT-STOVE-I-1101 | Integration | `sci-fi-stove` registers correctly in `customElements` | Load 'sci-fi.min.js' | `customElements.get('sci-fi-stove')` returns the class |
 | IT-STOVE-I-1102 | Integration | Rend l'en-tête, le panneau info et la ligne de statut depuis un hass réel | Mount `state: 'heat'`, `sensor_status: 'combustion'`, pellets + stock | `.header` porte le `friendly_name`, `.content .info`, `sf-stove-image`, `sf-circle-progress-bar`, `sf-stack-bar` et `.stove-status` présents |
-| IT-STOVE-I-1103 | Integration | `styles.ts` imported — no inline `css\`\`` block remains in `sci-fi-stove.ts` | Grep source file | 'grep -c 'css\'' sci-fi-stove.ts` returns 0 |
+| IT-STOVE-I-1103 | Integration | `styles.ts` imported — no inline `css\`\`` block remains in the card source (`sci-fi-stove.ts` and its zone modules) | Read the source files | none declares one |
 
 > [!NOTE]
 > **Révision du 2026-08-12** (bead `ha-sci-fi-9xf`). Cette table décrivait un *new header

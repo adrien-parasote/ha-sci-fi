@@ -3,6 +3,8 @@ spec: docs/specs/stove-power-level/spec.md
 sources:
   - src/cards/stove/config.ts
   - src/cards/stove/sci-fi-stove.ts
+  - src/cards/stove/stove-commands.ts
+  - src/utils/wheel-picks.ts
   - src/cards/stove/sci-fi-stove-editor.ts
   - src/cards/stove/labels.ts
   - src/components/sf-wheel.ts
@@ -47,7 +49,7 @@ Comportement réel de `sf-wheel` (`src/components/sf-wheel.ts:159-185`, lu le 20
 | # | Assumption | Risk | Source Type | Validation |
 |---|------------|------|-------------|------------|
 | 1 | Les entités `number.*_power_level` (core fumis) et `input_number.*` exposent `min`, `max`, `step` en attributs (standard des deux plateformes) ; si non, le repli par borne de FR-5.1 s'applique et la molette reste utilisable | Low | SHOW — contrat des entités `number` / `input_number` de HA | TC-SPL-U-1117, TC-SPL-U-1118 |
-| 2 | Une entité configurée mais absente de `hass.states` est traitée comme non configurée (pas de molette), comme `switch_eco_mode` (`sci-fi-stove.ts`, garde de `_renderEcoControl`) ; `unavailable` est un état présent, donc rendu désactivé | Medium | TELL — décision 4 de l'utilisateur pour `unavailable` ; choix de l'agent pour « absente » | TC-SPL-U-1120 |
+| 2 | Une entité configurée mais absente de `hass.states` est traitée comme non configurée (pas de molette), comme `switch_eco_mode` (`stove-commands.ts`, garde de `renderEcoControl`) ; `unavailable` est un état présent, donc rendu désactivé | Medium | TELL — décision 4 de l'utilisateur pour `unavailable` ; choix de l'agent pour « absente » | TC-SPL-U-1120 |
 | 3 | `sf-wheel` porte déjà une propriété booléenne `disabled` (`src/components/sf-wheel.ts:104`) | Low | SHOW — code | TC-SPL-U-1119 |
 | 4 | L'entité est écrite directement par `config.number_power_level`, sans le repli `attributes.entity_id` du `climate` | Low | SHOW — ce repli concerne l'entité `climate` seule | TC-SPL-U-1121 (mock divergent) |
 | 5 | `sf-wheel` ne modifie jamais `selectedId` et calcule l'item suivant à partir de lui (`src/components/sf-wheel.ts:159-185`) | Low | SHOW — code | TC-SPL-U-1130 |
@@ -118,8 +120,8 @@ Les tests vivent dans `tests/cards/stove/sci-fi-stove-power-level.test.ts` (cart
 | FR | carried by | production consumer |
 |----|-----------|---------------------|
 | `FR-1` | code — `SciFiStoveConfig` | configs YAML des dashboards Lovelace |
-| `FR-4` | code — `SciFiStoveCard._renderBottom` | dashboards via `sci-fi-stove` |
-| `FR-8` | code — `_onPowerLevelChange` | intégration core `fumis` via `number.set_value`, helpers `input_number` |
+| `FR-4` | code — `renderCommands` (`stove-commands.ts`) | dashboards via `sci-fi-stove` |
+| `FR-8` | code — `WheelPicks` (`src/utils/wheel-picks.ts`), `sendWheelValue` (`stove-commands.ts`) | intégration core `fumis` via `number.set_value`, helpers `input_number` |
 | `FR-9` | code — `sci-fi-stove-editor.ts`, `labels.ts` | éditeur visuel Lovelace |
 | `FR-11` | docs — `stove.md` | lecteurs de la spec de carte |
 

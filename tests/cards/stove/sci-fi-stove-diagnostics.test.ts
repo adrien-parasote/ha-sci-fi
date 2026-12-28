@@ -470,10 +470,10 @@ describe('sci-fi-stove — diagnostics', () => {
     }
   });
 
-  it('TC-SDG-U-11: the card stays within 950 lines', () => {
+  it('TC-SDG-U-11: the card stays under 400 lines', () => {
     expect(
       read('src/cards/stove/sci-fi-stove.ts').split('\n').length
-    ).toBeLessThanOrEqual(950);
+    ).toBeLessThan(400);
   });
 
   it('TC-SDG-U-12: an unexpected domain is ignored', async () => {

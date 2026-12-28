@@ -518,7 +518,7 @@ describe('sci-fi-stove — wear counters', () => {
   it('TC-SWC-U-09: sci-fi-stove.ts stays under its line ceiling', () => {
     expect(
       read('src/cards/stove/sci-fi-stove.ts').split('\n').length - 1
-    ).toBeLessThanOrEqual(950);
+    ).toBeLessThan(400);
   });
 
   it('IT-SWC-I-01: the header button opens and closes the stats view', async () => {

@@ -23,27 +23,16 @@ import type {SciFiStoveConfig} from './config.js';
 import {stoveStyles} from './styles.js';
 
 import './sf-stove-image.js';
-import '../../components/sf-icon/sf-icon.js';
-import '../../components/sf-wheel.js';
-import '../../components/buttons/sf-button-card.js';
-import '../../components/buttons/sf-button-card-select.js';
 
-import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
 import type {ClimateEntity, HomeAssistantExt} from '../../types/ha.js';
+import {NUMBER_DEBOUNCE_MS, type NumberWheelKey} from './number-wheel.js';
 import {
-  NUMBER_DEBOUNCE_MS,
-  NUMBER_DOMAINS,
-  NUMBER_WHEELS,
-  type NumberEntity,
-  type NumberWheelKey,
-  type NumberWheelSpec,
-  isNumberDisabled,
-  isNumeric,
-  numberGrid,
-  numberValue,
-  numberWheel,
-} from './number-wheel.js';
+  type CallService,
+  offeredItems,
+  renderCommands,
+  sendWheelValue,
+} from './stove-commands.js';
 import {renderFuelZone} from './stove-fuel.js';
 import {renderPowersZone} from './stove-powers.js';
 import {diagnosticIds, renderReadingsZone} from './stove-readings.js';
@@ -56,29 +45,23 @@ import {
 
 const TAG = 'sci-fi-stove';
 
-const HVAC_ICONS: Record<string, string> = {
-  off: 'mdi:power',
-  heat: 'mdi:fire',
-  cool: 'mdi:snowflake',
-};
-
-const PRESET_ICONS: Record<string, string> = {
-  none: 'mdi:circle-medium',
-  eco: 'mdi:leaf',
-};
-
 @customElement(TAG)
 export class SciFiStoveCard extends SciFiBaseCard {
   static override styles = [sciFiCommonStyles, stoveStyles];
 
   /** FR-8: the wear view's open state, per instance, never persisted. */
   @state() private _wearOpen = false;
+
+  private readonly _call: CallService = (domain, service, data, success) =>
+    void this._callService(domain, service, data, success);
+
   /** What the number wheels show of a pick Home Assistant has not answered yet (FR-8); replaced whole. */
   @state() private _wheelPicks: PendingPicks<NumberWheelKey> = new Map();
   private readonly _wheels = new WheelPicks<NumberWheelKey>({
     delayMs: NUMBER_DEBOUNCE_MS,
-    offered: (key) => this._offeredItems(key),
-    send: (key, index) => this._sendNumberValue(key, index),
+    offered: (key) => offeredItems(this.hass, this.config, key),
+    send: (key, index) =>
+      sendWheelValue(this.hass, this.config, key, index, this._call),
     publish: (picks) => {
       this._wheelPicks = picks;
     },
@@ -180,7 +163,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
           ${
             showWear
               ? renderWearView(rows)
-              : html`${this._renderContent(stoveState)}${this._renderBottom(stoveState)}`
+              : html`${this._renderContent(stoveState)}${this._renderCommands(stoveState)}`
           }
         </div>
         <sf-toast></sf-toast>
@@ -213,257 +196,17 @@ export class SciFiStoveCard extends SciFiBaseCard {
     `;
   }
 
-  // ── BOTTOM INTERACTIVE ────────────────────────────────────────────────────
+  // ── COMMANDS ──────────────────────────────────────────────────────────────
 
-  private _renderBottom(stoveState: ClimateEntity): TemplateResult {
-    const hvacModes = stoveState.attributes.hvac_modes ?? [];
-    const presetModes = stoveState.attributes.preset_modes ?? [];
-    const currentPreset = stoveState.attributes.preset_mode ?? 'none';
-    const targetTemp =
-      stoveState.attributes.temperature ??
-      stoveState.attributes.current_temperature ??
-      20;
-    const minTemp = stoveState.attributes.min_temp ?? 15;
-    const maxTemp = stoveState.attributes.max_temp ?? 30;
-
-    const hvacItems = hvacModes.map((m) => ({
-      id: m,
-      text: m,
-      icon: HVAC_ICONS[m] ?? 'mdi:information-off-outline',
-    }));
-
-    const presetItems = presetModes.map((p) => ({
-      id: p,
-      text: p,
-      icon: PRESET_ICONS[p] ?? 'mdi:circle-medium',
-    }));
-
-    // Build temperature wheel items (min..max step 1)
-    const tempItems = Array.from({length: maxTemp - minTemp + 1}, (_, i) => ({
-      id: String(minTemp + i),
-      text: `${minTemp + i}°C`,
-    }));
-
-    return html`
-      <div class="bottom">
-        <sf-button-card-select
-          icon="${HVAC_ICONS[stoveState.state] ?? 'mdi:information-off-outline'}"
-          title="${msg('Mode')}"
-          text="${this._getHvacLabel(stoveState.state)}"
-          .items="${hvacItems}"
-          position="above"
-          @button-select="${(e: CustomEvent<{id: string}>) => this._onHvacSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
-        ></sf-button-card-select>
-
-        <sf-wheel
-          .items="${tempItems}"
-          .selectedId="${String(Math.round(targetTemp))}"
-          text="${msg('Temperature')}"
-          @wheel-change="${(e: CustomEvent<{id: string}>) => this._onTempChange(e, stoveState.attributes.entity_id ?? this.config.entity)}"
-        ></sf-wheel>
-
-        ${NUMBER_WHEELS.map((spec) => this._renderNumberWheel(spec))}
-
-        ${this._renderEcoControl(stoveState, presetItems, currentPreset)}
-      </div>
-    `;
-  }
-
-  /**
-   * Third bottom control — eco mode, in whichever shape the integration offers.
-   *
-   * The HACS integration carried eco as a climate preset; the core one dropped
-   * PRESET_MODE and moved eco to its own switch.*_eco_mode entity. With neither,
-   * the historical code still rendered the button over an empty list: a dead
-   * control. Nothing is rendered instead.
-   *
-   * Spec: docs/specs/cards/stove.md § Mode éco (bead ha-sci-fi-1qy).
-   */
-  private _renderEcoControl(
-    stoveState: ClimateEntity,
-    presetItems: ReadonlyArray<{id: string; text: string; icon: string}>,
-    currentPreset: string
-  ): TemplateResult | typeof nothing {
-    // A configured entity that is absent from hass is treated as not configured:
-    // rendering the toggle on the config STRING alone would put back the very
-    // thing O3 removed — a live-looking control whose press only error-toasts.
-    // Same guard as _renderPelletQuantity / _renderPelletStock.
-    const ecoSwitch = this.config.switch_eco_mode;
-    const ecoState = ecoSwitch ? this.hass.states[ecoSwitch] : undefined;
-    if (ecoSwitch && ecoState) {
-      const ecoOn = ecoState.state === 'on';
-      return html`
-        <sf-button-card
-          icon="${ecoOn ? 'mdi:leaf' : 'mdi:circle-medium'}"
-          title="${msg('Eco')}"
-          text="${ecoOn ? msg('On') : msg('Off')}"
-          @button-click="${() => this._onEcoToggle(ecoSwitch)}"
-        ></sf-button-card>
-      `;
-    }
-
-    if (presetItems.length === 0) return nothing;
-
-    return html`
-      <sf-button-card-select
-        icon="${PRESET_ICONS[currentPreset] ?? 'mdi:circle-medium'}"
-        title="${msg('Preset')}"
-        text="${this._getPresetLabel(currentPreset)}"
-        .items="${presetItems}"
-        position="above"
-        @button-select="${(e: CustomEvent<{id: string}>) => this._onPresetSelect(e, stoveState.attributes.entity_id ?? this.config.entity)}"
-      ></sf-button-card-select>
-    `;
-  }
-
-  // ── NUMBER WHEELS (power level, fan speed) ────────────────────────────────
-
-  /**
-   * FR-12: the domain of the configured entity, when it is present and writable.
-   * stove-fan-speed FR-4.2: an entity already driven by an earlier wheel gets no second wheel.
-   */
-  private _numberDomain(spec: NumberWheelSpec): string | undefined {
-    const id = this.config?.[spec.field];
-    if (!id || !this.hass?.states[id]) return undefined;
-    const earlier = NUMBER_WHEELS.slice(0, NUMBER_WHEELS.indexOf(spec));
-    if (earlier.some((other) => this.config[other.field] === id))
-      return undefined;
-    const prefix = id.split('.')[0];
-    return NUMBER_DOMAINS.find((d) => d === prefix);
-  }
-
-  private _numberEntity(spec: NumberWheelSpec): NumberEntity | undefined {
-    const id = this.config?.[spec.field];
-    if (!id || !this._numberDomain(spec)) return undefined;
-    return this.hass.states[id];
-  }
-
-  /** FR-5.2: index ids, never the value. */
-  private _numberItems(
-    spec: NumberWheelSpec,
-    attrs: Record<string, unknown> | undefined
-  ): Array<{id: string; text: string}> {
-    const grid = numberGrid(attrs, spec.fallback);
-    return Array.from({length: grid.n}, (_, k) => ({
-      id: String(k),
-      text: numberValue(grid, k).toFixed(grid.d),
-    }));
-  }
-
-  /** FR-6: the pending pick, else the nearest item to HA's state, clamped. */
-  private _numberSelectedId(
-    spec: NumberWheelSpec,
-    entity: NumberEntity
-  ): string | null {
-    const pick = this._wheelPicks.get(spec.key);
-    if (pick) return String(pick.index);
-    if (!isNumeric(entity.state)) return null;
-    const grid = numberGrid(entity.attributes, spec.fallback);
-    const k = Math.round((Number(entity.state) - grid.min) / grid.step);
-    return String(Math.min(Math.max(k, 0), grid.n - 1));
-  }
-
-  /** FR-4, FR-7, FR-13: a number wheel of the bottom bar; nothing when not configured (FR-3). */
-  private _renderNumberWheel(
-    spec: NumberWheelSpec
-  ): TemplateResult | typeof nothing {
-    const entity = this._numberEntity(spec);
-    if (!entity) return nothing;
-    const disabled = isNumberDisabled(entity);
-    return html`
-      <sf-wheel
-        class="${spec.cssClass}"
-        .items="${this._numberItems(spec, entity.attributes)}"
-        .selectedId="${this._numberSelectedId(spec, entity)}"
-        text="${spec.label()}"
-        aria-label="${spec.label()}"
-        title="${disabled ? spec.unavailableMessage() : nothing}"
-        ?disabled="${disabled}"
-        @wheel-change="${(e: CustomEvent<{id?: unknown} | undefined>) => this._wheels.pick(spec.key, Number(e.detail?.id))}"
-      ></sf-wheel>
-    `;
-  }
-
-  /** How many items this wheel offers now: none when its entity is missing or its value unreadable. */
-  private _offeredItems(key: NumberWheelKey): number {
-    const spec = numberWheel(key);
-    const entity = this._numberEntity(spec);
-    if (!entity || isNumberDisabled(entity)) return 0;
-    return numberGrid(entity.attributes, spec.fallback).n;
-  }
-
-  /** FR-8: one set_value on the entity's own domain, one toast on settlement. */
-  private _sendNumberValue(key: NumberWheelKey, index: number): void {
-    const spec = numberWheel(key);
-    const domain = this._numberDomain(spec);
-    const entity = this._numberEntity(spec);
-    if (!domain || !entity) return;
-    const grid = numberGrid(entity.attributes, spec.fallback);
-    void this._callService(
-      domain,
-      'set_value',
-      {entity_id: this.config[spec.field], value: numberValue(grid, index)},
-      spec.successMessage()
-    );
-  }
-
-  private _getHvacLabel(state: string): string {
-    const labels: Record<string, string> = {
-      off: msg('Off'),
-      heat: msg('Heat'),
-      cool: msg('Cool'),
-      auto: msg('Auto'),
-    };
-    return labels[state] ?? state;
-  }
-
-  private _getPresetLabel(preset: string): string {
-    const labels: Record<string, string> = {none: msg('None'), eco: msg('Eco')};
-    return labels[preset] ?? preset;
-  }
-
-  private _onHvacSelect(e: CustomEvent<{id: string}>, entityId: string): void {
-    const mode = e.detail.id;
-    void this._callService(
-      DOMAIN.CLIMATE,
-      'set_hvac_mode',
-      {entity_id: entityId, hvac_mode: mode},
-      msg('HVAC mode changed')
-    );
-  }
-
-  private _onTempChange(e: CustomEvent<{id: string}>, entityId: string): void {
-    const temp = parseFloat(e.detail.id);
-    if (!isNaN(temp)) {
-      void this._callService(
-        DOMAIN.CLIMATE,
-        'set_temperature',
-        {entity_id: entityId, temperature: temp},
-        msg('Temperature changed')
-      );
-    }
-  }
-
-  private _onEcoToggle(switchEntityId: string): void {
-    void this._callService(
-      DOMAIN.SWITCH,
-      'toggle',
-      {entity_id: switchEntityId},
-      msg('Eco mode changed')
-    );
-  }
-
-  private _onPresetSelect(
-    e: CustomEvent<{id: string}>,
-    entityId: string
-  ): void {
-    const preset = e.detail.id;
-    void this._callService(
-      DOMAIN.CLIMATE,
-      'set_preset_mode',
-      {entity_id: entityId, preset_mode: preset},
-      msg('Preset changed')
-    );
+  private _renderCommands(stoveState: ClimateEntity): TemplateResult {
+    return renderCommands({
+      hass: this.hass,
+      config: this.config,
+      stoveState,
+      picks: this._wheelPicks,
+      onPick: (wheel, index) => this._wheels.pick(wheel, index),
+      call: this._call,
+    });
   }
 
   // ── Card registration ─────────────────────────────────────────────────────

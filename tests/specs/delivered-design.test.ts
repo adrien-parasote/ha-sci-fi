@@ -384,9 +384,7 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
     const services = [
       ...new Set(
         [
-          ...src.matchAll(
-            /_callService\(\s*(?:'(\w+)'|DOMAIN\.(\w+)),\s*'(\w+)'/g
-          ),
+          ...src.matchAll(/\bcall\(\s*(?:'(\w+)'|DOMAIN\.(\w+)),\s*'(\w+)'/g),
         ].map((m) => `${m[1] ?? m[2]!.toLowerCase()}.${m[3]}`)
       ),
     ];

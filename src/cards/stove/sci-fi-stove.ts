@@ -19,18 +19,10 @@ import {sciFiCommonStyles} from '../../styles/common.js';
 import type {SciFiBaseConfig} from '../../types/config.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
 import {readNumber, readWholeNumber} from '../../utils/entity-state.js';
-import {normalizePelletPct} from '../../utils/pellet.js';
-import {
-  STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
-  STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,
-  type SciFiStoveConfig,
-  type SciFiStoveSensors,
-} from './config.js';
+import {type SciFiStoveConfig, type SciFiStoveSensors} from './config.js';
 import {stoveStyles} from './styles.js';
 
 import './sf-stove-image.js';
-import '../../components/sf-circle-progress-bar.js';
-import '../../components/sf-stack-bar.js';
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/sf-wheel.js';
 import '../../components/buttons/sf-button-card.js';
@@ -66,8 +58,9 @@ import {
   numberGrid,
   numberValue,
 } from './number-wheel.js';
-import {formatPelletCost} from './pellet-cost.js';
 import {stateLabel} from './state-label.js';
+import {renderFuelZone} from './stove-fuel.js';
+import {renderPowersZone} from './stove-powers.js';
 import {renderStatus} from './stove-status.js';
 import {
   renderWearToggle,
@@ -236,94 +229,10 @@ export class SciFiStoveCard extends SciFiBaseCard {
       <div class="content">
         <sf-stove-image state=${stoveState.state}></sf-stove-image>
         <div class="info">
-          ${this._renderTopZone(s)}
+          ${renderFuelZone(this.hass, this.config)}
           ${this._renderMiddleZone(stoveState, s, diagnostics)}
-          ${this._renderPowerZone(s)}
+          ${renderPowersZone(this.hass, s)}
         </div>
-      </div>
-    `;
-  }
-
-  /** TOP zone: pellet circle gauge + storage stack bar */
-  private _renderTopZone(s: SciFiStoveSensors): TemplateResult {
-    return html`
-      <div class="e bottom-path">
-        <div class="display">
-          <div class="circle"></div>
-          <div class="h-path"></div>
-          <div class="d-path"></div>
-        </div>
-        <div class="quantities">
-          ${this._renderPelletQuantity(s)}
-          ${this._renderPelletStock()}
-          ${this._renderPelletCost()}
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderPelletQuantity(
-    s: SciFiStoveSensors
-  ): TemplateResult | typeof nothing {
-    if (!s.sensor_pellet_quantity) return nothing;
-    const pelletState = this.hass.states[s.sensor_pellet_quantity];
-    if (!pelletState) return nothing;
-    const val = parseFloat(pelletState.state);
-    if (!Number.isFinite(val)) return nothing;
-    const threshold =
-      this.config.pellet_quantity_threshold ??
-      STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT;
-    return html`
-      <sf-circle-progress-bar
-        text="${msg('Fuel quantity')}"
-        .val=${normalizePelletPct(val)}
-        .threshold=${threshold}
-      ></sf-circle-progress-bar>
-    `;
-  }
-
-  private _renderPelletStock(): TemplateResult | typeof nothing {
-    if (!this.config.storage_counter) return nothing;
-    const st = this.hass.states[this.config.storage_counter];
-    const val = readWholeNumber(st?.state);
-    if (!st || val === undefined) return nothing;
-    const max = (st.attributes['maximum'] as number | undefined) ?? 100;
-    const threshold =
-      this.config.storage_counter_threshold ??
-      STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT;
-    return html`
-      <sf-stack-bar
-        text="${msg('Stock')}"
-        .val=${val}
-        .max=${max}
-        .threshold=${threshold}
-      ></sf-stack-bar>
-    `;
-  }
-
-  /** FR-4/FR-5: the cost entity's state, hidden when not a finite number below 1e9 in absolute value. */
-  private _renderPelletCost(): TemplateResult | typeof nothing {
-    const st = this.config.pellet_cost
-      ? this.hass.states[this.config.pellet_cost]
-      : undefined;
-    const raw = typeof st?.state === 'string' ? st.state.trim() : '';
-    const value = Number(raw);
-    if (raw === '' || !Number.isFinite(value) || Math.abs(value) >= 1e9)
-      return nothing;
-    // HA's hass carries a top-level `language` that HomeAssistantExt does not declare (FR-4.1 fallback).
-    const language: unknown =
-      this.hass.locale?.language ??
-      (this.hass as Partial<{language: unknown}>).language ??
-      'en';
-    const amount = formatPelletCost(
-      value,
-      st?.attributes?.unit_of_measurement,
-      language
-    );
-    return html`
-      <div class="pellet-cost">
-        <sf-icon icon="mdi:cash" aria-hidden="true"></sf-icon>
-        <div class="text"><span class="label">${msg('Cost')}</span><span class="amount">${amount}</span></div>
       </div>
     `;
   }
@@ -495,62 +404,6 @@ export class SciFiStoveCard extends SciFiBaseCard {
         <sf-icon icon="mdi:gauge"></sf-icon>
         <div class="label">${text}:</div>
         <div>${pressure}${unit}</div>
-      </div>
-    `;
-  }
-
-  /** BOTTOM of content: power row */
-  private _renderPowerZone(s: SciFiStoveSensors): TemplateResult {
-    const actualPower = s.sensor_actual_power
-      ? this.hass.states[s.sensor_actual_power]
-      : undefined;
-    const power = s.sensor_power ? this.hass.states[s.sensor_power] : undefined;
-    const fanSpeed = s.sensor_fan_speed
-      ? this.hass.states[s.sensor_fan_speed]
-      : undefined;
-
-    return html`
-      <div class="e top-path">
-        <div class="display">
-          <div class="circle"></div>
-          <div class="h-path"></div>
-          <div class="d-path"></div>
-        </div>
-        <div class="powers">
-          ${this._renderPower(msg('Render'), actualPower?.state, actualPower?.attributes?.unit_of_measurement)}
-          ${this._renderPower(msg('Consume'), power?.state, power?.attributes?.unit_of_measurement)}
-          ${this._renderFan(msg('Fan speed'), fanSpeed?.state, fanSpeed?.attributes?.unit_of_measurement)}
-        </div>
-      </div>
-    `;
-  }
-
-  private _renderPower(
-    text: string,
-    value: string | undefined,
-    unit: string | undefined
-  ): TemplateResult {
-    const display = readNumber(value) === undefined ? 'N/A' : value;
-    return html`
-      <div class="power">
-        <sf-icon icon="mdi:lightning-bolt"></sf-icon>
-        <div class="label">${text}</div>
-        <div class="${display === 'N/A' ? 'nothing' : ''}">${display} ${display === 'N/A' ? '' : (unit ?? '')}</div>
-      </div>
-    `;
-  }
-
-  private _renderFan(
-    text: string,
-    value: string | undefined,
-    unit: string | undefined
-  ): TemplateResult | typeof nothing {
-    if (readNumber(value) === undefined) return nothing;
-    return html`
-      <div class="power">
-        <sf-icon icon="mdi:speedometer"></sf-icon>
-        <div class="label">${text}</div>
-        <div>${value} ${unit ?? ''}</div>
       </div>
     `;
   }

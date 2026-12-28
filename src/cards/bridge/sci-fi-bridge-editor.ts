@@ -19,7 +19,6 @@ import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {SciFiBaseEditor} from '../../utils/base-editor.js';
 import {withKey} from '../../utils/with-key.js';
 import type {
-  BridgeActionItem,
   BridgeConsumableEntry,
   BridgeCycleEntry,
   BridgePersonEntry,
@@ -36,6 +35,7 @@ import '../../components/buttons/sf-button.js';
 
 import {DOMAIN, type Domain} from '../../types/domains.js';
 import {renderAccessSection} from './editor/access.js';
+import {renderActionsSection} from './editor/actions.js';
 import {renderAlertsSection} from './editor/alerts.js';
 import {renderAutomationsSection} from './editor/automations.js';
 import {
@@ -159,7 +159,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         ${this._renderAppliancesSection()}
         ${renderStoveSection(ctx)}
         ${renderVehicleSection(ctx)}
-        ${this._renderActionsSection()}
+        ${renderActionsSection(ctx)}
       </div>
     `;
   }
@@ -412,74 +412,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
     patch: Partial<BridgeConsumableEntry>
   ): void {
     this._edit((c) => patchEntry(c, 'appliances', 'consumables', i, patch));
-  }
-
-  // ── ACTIONS ─────────────────────────────────────────────────────────────────
-
-  private _renderActionsSection(): TemplateResult {
-    const actions = this._config.actions;
-    const enabled = !!actions;
-    const allEntities = this._entitiesByDomain(
-      DOMAIN.INPUT_BUTTON,
-      DOMAIN.SCRIPT,
-      DOMAIN.AUTOMATION
-    );
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-actions')}" icon="mdi:lightning-bolt" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && actions
-              ? html`
-            ${(actions.items ?? []).map(
-              (item, i) => html`
-              <div class="list-row">
-                <sf-editor-dropdown-entity
-                  .label="${this.getLabel('input-action-entity')}"
-                  required
-                  .value="${item.entity ?? ''}"
-                  .items="${allEntities}"
-                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, {entity: e.detail.value})}"
-                ></sf-editor-dropdown-entity>
-                <div class="field-row">
-                  <sf-editor-input .label="${this.getLabel('input-name')}" .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, {name: e.detail.value || undefined})}">
-                  </sf-editor-input>
-                  <sf-editor-dropdown-icon .label="${this.getLabel('input-icon-optional')}" .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, {icon: e.detail.value || undefined})}">
-                  </sf-editor-dropdown-icon>
-                  <sf-editor-input .label="${this.getLabel('input-color-optional')}" .value="${item.color ?? ''}"
-                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, {color: e.detail.value || undefined})}">
-                  </sf-editor-input>
-                </div>
-                <button class="btn-delete" @click="${() => this._removeAction(i)}">✕ ${this.getLabel('action-remove')}</button>
-              </div>
-            `
-            )}
-            <div class="btn-row">
-              <button class="btn-add" @click="${this._addAction}">+ ${this.getLabel('section-title-action')}</button>
-              <button class="btn-action" @click="${() => this._disableSection('actions')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('actions', {items: []})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  private _addAction(): void {
-    this._edit((c) => addEntry(c, 'actions', 'items', {entity: ''}));
-  }
-
-  private _removeAction(i: number): void {
-    this._edit((c) => removeEntry(c, 'actions', 'items', i));
-  }
-
-  private _updateAction(i: number, patch: Partial<BridgeActionItem>): void {
-    this._edit((c) => patchEntry(c, 'actions', 'items', i, patch));
   }
 
   // ── Section enable / disable ────────────────────────────────────────────────

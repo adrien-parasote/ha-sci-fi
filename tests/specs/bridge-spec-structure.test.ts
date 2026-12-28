@@ -498,9 +498,11 @@ describe("bridge.md — les faits qu'il affirme sur le code", () => {
       iconFields,
       "témoin positif : l'éditeur rend des champs icône de section"
     ).toBe(6);
-    const actionsFn = /_renderActionsSection\(\)[\s\S]*?\n {2}\}/.exec(editor);
-    expect(actionsFn, 'témoin positif : la fonction existe').not.toBeNull();
-    expect(actionsFn![0]).not.toMatch(/input-icon-section|_renderSectionIcon/);
+    const actions = readFileSync(join(EDITOR_DIR, 'actions.ts'), 'utf8');
+    expect(actions, 'témoin positif : la fonction existe').toMatch(
+      /function renderActionsSection\(/
+    );
+    expect(actions).not.toMatch(/input-icon-section|renderSectionIcon/);
 
     const row = specLines.find((l) => l.startsWith('| **Actions** |'));
     expect(row, 'la ligne Actions existe').toBeDefined();

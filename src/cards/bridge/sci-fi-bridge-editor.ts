@@ -50,6 +50,8 @@ import {
   removeEntry,
 } from './editor/config-edits.js';
 import {bridgeEditorStyles} from './editor/editor-styles.js';
+import type {EditorContext, EditorEntity} from './editor/fields.js';
+import {renderVehicleSection} from './editor/vehicle.js';
 import {bridgeLabels} from './labels.js';
 
 const TAG = 'sci-fi-bridge-editor';
@@ -137,15 +139,26 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
   }
 
   /** Filter hass entities by domain prefix(es) */
-  private _entitiesByDomain(...domains: Domain[]): unknown[] {
+  private _entitiesByDomain(...domains: Domain[]): EditorEntity[] {
     return Object.values(this._hassEntities).filter((e) =>
       domains.some((d) => e.entity_id.startsWith(`${d}.`))
     );
   }
 
+  /** What the sections are given to show the config on screen and to change the one held. */
+  private get _context(): EditorContext {
+    return {
+      config: this._config,
+      getLabel: (key) => this.getLabel(key),
+      entities: (...domains) => this._entitiesByDomain(...domains),
+      edit: (change) => this._edit(change),
+    };
+  }
+
   // ── Render ──────────────────────────────────────────────────────────────────
 
   protected override renderEditor(): TemplateResult {
+    const ctx = this._context;
     return html`
       <div class="editor-body">
         ${this._renderCrewSection()}
@@ -154,7 +167,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         ${this._renderAutomationsSection()}
         ${this._renderAppliancesSection()}
         ${this._renderStoveSection()}
-        ${this._renderVehicleSection()}
+        ${renderVehicleSection(ctx)}
         ${this._renderActionsSection()}
       </div>
     `;
@@ -783,40 +796,6 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
           `
               : html`
             <button class="btn-add" @click="${() => this._enableSection('stove', {pellet_quantity: '', pellet_stock: '', status: ''})}">▶ ${this.getLabel('action-enable-section')}</button>
-          `
-          }
-        </div>
-      </sf-editor-accordion>
-    `;
-  }
-
-  // ── VEHICLE ─────────────────────────────────────────────────────────────────
-
-  private _renderVehicleSection(): TemplateResult {
-    const vehicle = this._config.vehicle;
-    const enabled = !!vehicle;
-    const sensors = this._entitiesByDomain(DOMAIN.SENSOR);
-
-    return html`
-      <sf-editor-accordion title="${this.getLabel('section-title-vehicle')}" icon="sci:landspeeder" ?open="${enabled}">
-        <div class="panel">
-          ${
-            enabled && vehicle
-              ? html`
-            ${this._renderSectionIcon('vehicle', vehicle.icon, 'sci:landspeeder')}
-            <sf-editor-dropdown-entity
-              .label="${this.getLabel('input-power-sensor')}"
-              required
-              .value="${vehicle.power_sensor ?? ''}"
-              .items="${sensors}"
-              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._edit((c) => patchSection(c, 'vehicle', {power_sensor: e.detail.value}))}"
-            ></sf-editor-dropdown-entity>
-            <div class="btn-row">
-              <button class="btn-action" @click="${() => this._disableSection('vehicle')}">✕ ${this.getLabel('action-disable')}</button>
-            </div>
-          `
-              : html`
-            <button class="btn-add" @click="${() => this._enableSection('vehicle', {power_sensor: ''})}">▶ ${this.getLabel('action-enable-section')}</button>
           `
           }
         </div>

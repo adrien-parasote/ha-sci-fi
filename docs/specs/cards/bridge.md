@@ -429,7 +429,10 @@ src/cards/bridge/
 ├── styles.ts                   — CSS exporté
 ├── editor/                     — ce dont l'éditeur est fait
 │   ├── config-edits.ts         — ce qu'il écrit : fonctions pures, d'une config à la suivante
-│   └── editor-styles.ts        — son CSS
+│   ├── editor-styles.ts        — son CSS
+│   ├── fields.ts               — cadre d'une section, ligne d'une liste, champs
+│   └── <section>.ts            — une fonction de rendu par section : crew, alerts, access,
+│                                 automations, appliances, stove, vehicle, actions
 └── sections/
     ├── sf-bridge-crew.ts
     ├── sf-bridge-alerts.ts

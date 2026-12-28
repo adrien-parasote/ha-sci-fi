@@ -2,6 +2,9 @@
   "base": "35f1020",
   "total": 117,
   "files": {
+    "src/cards/bridge/editor/vehicle.ts": {
+      "SENSOR": 1
+    },
     "src/cards/bridge/sci-fi-bridge-editor.ts": {
       "AUTOMATION": 3,
       "BINARY_SENSOR": 4,
@@ -14,7 +17,7 @@
       "NUMBER": 1,
       "PERSON": 1,
       "SCRIPT": 1,
-      "SENSOR": 6,
+      "SENSOR": 5,
       "SWITCH": 2
     },
     "src/cards/bridge/sections/sf-bridge-access.ts": {

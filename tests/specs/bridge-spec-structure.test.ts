@@ -22,7 +22,7 @@
  * rewording of the same mistake.
  */
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
@@ -47,6 +47,8 @@ const EDITOR_TS = join(
   'bridge',
   'sci-fi-bridge-editor.ts'
 );
+
+const EDITOR_DIR = join(ROOT, 'src', 'cards', 'bridge', 'editor');
 
 const spec = readFileSync(SPEC, 'utf8');
 const specLines = spec.split('\n');
@@ -482,10 +484,16 @@ describe("bridge.md — les faits qu'il affirme sur le code", () => {
   });
 
   it("la table de l'éditeur n'annonce pas de champ que l'éditeur ne rend pas", () => {
-    const editor = readFileSync(EDITOR_TS, 'utf8');
+    const editor = [
+      EDITOR_TS,
+      ...readdirSync(EDITOR_DIR).map((f) => join(EDITOR_DIR, f)),
+    ]
+      .map((f) => readFileSync(f, 'utf8'))
+      .join('\n');
     // Six sections render an icon-section field; the Actions one does not.
-    const iconFields = [...editor.matchAll(/_renderSectionIcon\('\w+'/g)]
-      .length;
+    const iconFields = [
+      ...editor.matchAll(/renderSectionIcon\((?:'\w+'|ctx, SECTION\))/g),
+    ].length;
     expect(
       iconFields,
       "témoin positif : l'éditeur rend des champs icône de section"

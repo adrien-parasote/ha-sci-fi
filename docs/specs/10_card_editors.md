@@ -920,12 +920,14 @@ détecté.
 L'éditeur le plus large : une section par section de la carte Bridge.
 
 **Main view:** un `<sf-editor-accordion>` par section, dans cet ordre —
-`_renderCrewSection`, `_renderAlertsSection`, `_renderAccessSection`,
-`_renderAutomationsSection`, `_renderAppliancesSection`, `_renderStoveSection`,
-`_renderVehicleSection`, `_renderActionsSection`.
+`renderCrewSection`, `renderAlertsSection`, `renderAccessSection`,
+`renderAutomationsSection`, `renderAppliancesSection`, `renderStoveSection`,
+`renderVehicleSection`, `renderActionsSection`, chacune dans son fichier de
+`src/cards/bridge/editor/`. L'éditeur leur donne un contexte (configuration à l'écran,
+libellés, entités par domaine, `edit`) et reste seul à émettre `config-changed`.
 
-Chaque section rend un `<sf-editor-dropdown-icon>` pour son icône, sauf
-`_renderActionsSection` — voir § `sci-fi-plugs-editor` pour la même réserve, et
+Chaque section rend un `<sf-editor-dropdown-icon>` pour son icône, sauf l'équipage et
+`renderActionsSection` — voir § `sci-fi-plugs-editor` pour la même réserve, et
 [bridge.md](./cards/bridge.md#L1) § Sections de l'éditeur pour le détail des champs.
 
 ---

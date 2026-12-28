@@ -575,14 +575,24 @@ describe('editor-inputs-theme — integration', () => {
       .filter(([, src]) => src.includes('<sf-editor-'));
     expect(mounts.length).toBeGreaterThan(0);
 
+    const WATER_CARD = 'src/cards/water/sci-fi-water-management.ts';
     const problems: string[] = [];
-    let editors = 0;
-    for (const [rel, src] of mounts) {
-      if (rel === 'src/cards/water/sci-fi-water-management.ts') continue;
-      if (!/^src\/cards\/.+-editor\.ts$/.test(rel)) {
-        problems.push(`${rel}: not a card editor`);
-        continue;
-      }
+    // A module of `<card>/editor/` renders in the shadow root of that card's editor: the editor answers for it.
+    const editors = new Set<string>();
+    for (const [rel] of mounts) {
+      if (rel === WATER_CARD) continue;
+      const card = /^(src\/cards\/[^/]+)\/editor\/[^/]+\.ts$/.exec(rel)?.[1];
+      const editor = card
+        ? readdirSync(join(ROOT, card))
+            .filter((f) => f.endsWith('-editor.ts'))
+            .map((f) => `${card}/${f}`)[0]
+        : rel;
+      if (editor && /^src\/cards\/.+-editor\.ts$/.test(editor))
+        editors.add(editor);
+      else problems.push(`${rel}: not a card editor`);
+    }
+    for (const rel of editors) {
+      const src = blankComments(readFileSync(join(ROOT, rel), 'utf8'));
       const m = /static\s+[^=;]*styles[^=;]*=/.exec(src);
       let init = '';
       if (m) {
@@ -598,10 +608,10 @@ describe('editor-inputs-theme — integration', () => {
       }
       if (!/\bsciFiEditorCommonStyles\b/.test(init))
         problems.push(`${rel}: static styles lacks sciFiEditorCommonStyles`);
-      else editors++;
     }
     expect(problems).toEqual([]);
-    expect({editors, total: mounts.length}).toEqual({editors: 11, total: 12});
+    expect(editors.size).toBe(11);
+    expect(mounts.map(([rel]) => rel)).toContain(WATER_CARD);
   });
 
   it('IT-EIT-I-04: mutation controls go red', () => {

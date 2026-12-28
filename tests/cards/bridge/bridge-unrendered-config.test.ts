@@ -751,6 +751,9 @@ describe('vehicle icon', () => {
     expect(read('src/cards/bridge/config.ts')).to.not.contain('ev-station');
     const files = [
       'sci-fi-bridge-editor.ts',
+      ...fs
+        .readdirSync(path.join(ROOT, 'src/cards/bridge/editor'))
+        .map((f) => `editor/${f}`),
       'config.ts',
       'sections/sf-bridge-vehicle.ts',
     ];

@@ -101,8 +101,9 @@ Answers to the cold builder check (2026-11-05):
 6. The water card adds no style to the accordion it mounts: IT-EIT-I-02 folds the accordion
    class alone.
 7. IT-EIT-I-03 does not hard-code 11: it requires every `src/**` mount to be a
-   `*-editor.ts` meeting FR-10, or the water card; the count 11 + 1 is the measured value
-   asserted as a snapshot, updated by whoever adds an editor. (agent's call)
+   `*-editor.ts` meeting FR-10, a module of `<card>/editor/` (rendered in the shadow root of
+   that card's `*-editor.ts`, which then answers for it), or the water card; the count of
+   11 editors is the measured value asserted as a snapshot, updated by whoever adds an editor. (agent's call)
 8. The baseline JSON is committed alone in a stage-labelled WIP commit on the feature
    branch before any `src/` edit (legal before HARDEN). `.github/workflows/ci.yml` checkout
    gets `fetch-depth: 0` so IT-EIT-I-05 can read the `baseCommit` objects in CI. (agent's
@@ -191,7 +192,7 @@ All in `tests/styles/editor-inputs-theme.test.ts`; baseline `tests/styles/editor
 | TC-EIT-U-08 | ADR-018 text | FR-13 | the file contains a heading `## Addendum — 2026-11-05` followed by a link to `docs/specs/editor-inputs-theme/spec.md` and the names `sf-editor-slider.ts` and `sf-editor-input.ts` |
 | IT-EIT-I-01 | For each of the 11 components: `foldCss(resolveVars(flattenStyles(Cls.styles), 'declared'))` | FR-7 | `diffFolded` vs baseline `inEditor[component]` is empty |
 | IT-EIT-I-02 | Accordion as mounted by `sci-fi-water-management.ts`: `foldCss(resolveVars(…, 'fallback'))` | FR-8 | `diffFolded` vs baseline `standalone.accordion` is empty |
-| IT-EIT-I-03 | Real tree: every comment-blanked `src/**/*.ts` outside `src/components/editor-inputs/` containing `<sf-editor-` | FR-10, FR-12 | exactly 12 files: 11 `src/cards/**/*-editor.ts` whose `static styles` initializer text (from `static … styles =` to its terminating `;` at bracket depth 0) contains the identifier `sciFiEditorCommonStyles`, plus `src/cards/water/sci-fi-water-management.ts` (the allow entry); any other file fails, naming it |
+| IT-EIT-I-03 | Real tree: every comment-blanked `src/**/*.ts` outside `src/components/editor-inputs/` containing `<sf-editor-` | FR-10, FR-12 | 11 editors, each a `src/cards/**/*-editor.ts` that mounts one itself or through a module of its `<card>/editor/`, whose `static styles` initializer text (from `static … styles =` to its terminating `;` at bracket depth 0) contains the identifier `sciFiEditorCommonStyles`, plus `src/cards/water/sci-fi-water-management.ts` (the allow entry); any other file fails, naming it |
 | IT-EIT-I-04 | Mutation controls on the real ported sheets | FR-4, FR-7, FR-8 | (a) the accordion css with its `#ff4444` fallback replaced by `#ff4445` gives a non-empty I-02 diff; (b) the declared map with `--editor-accent` changed to `var(--primary-color, #00d2fe)` gives a non-empty I-01 diff for `sf-editor-input`; (c) a baseline entry with one declaration removed gives a non-empty diff |
 | IT-EIT-I-05 | Baseline binding | FR-7, FR-8 | `baseCommit` in the JSON is an ancestor of `HEAD` (`git merge-base --is-ancestor`); the `src/` tree of `baseCommit` (`git archive <baseCommit> src`, extracted under the gitignored `tests/.eit-base-<pid>/`, removed after) regenerates the baseline: each of the 11 components folded with mode `locals` equals `inEditor[name]`, the accordion folded with mode `fallback` equals `standalone.accordion` — no dependency on the commit that added the JSON, so a squash or merge of the branch keeps it green; git unavailable or shallow history → the test fails, it never skips |
 

@@ -22,7 +22,7 @@
  * rewording of the same mistake.
  */
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
@@ -40,13 +40,8 @@ const CONFIG_TS = join(ROOT, 'src', 'cards', 'bridge', 'config.ts');
 const BASE_CONFIG_TS = join(ROOT, 'src', 'types', 'config.ts');
 const STYLES_TS = join(ROOT, 'src', 'cards', 'bridge', 'styles.ts');
 const CARD_TS = join(ROOT, 'src', 'cards', 'bridge', 'sci-fi-bridge.ts');
-const EDITOR_TS = join(
-  ROOT,
-  'src',
-  'cards',
-  'bridge',
-  'sci-fi-bridge-editor.ts'
-);
+
+const EDITOR_DIR = join(ROOT, 'src', 'cards', 'bridge', 'editor');
 
 const spec = readFileSync(SPEC, 'utf8');
 const specLines = spec.split('\n');
@@ -482,17 +477,21 @@ describe("bridge.md — les faits qu'il affirme sur le code", () => {
   });
 
   it("la table de l'éditeur n'annonce pas de champ que l'éditeur ne rend pas", () => {
-    const editor = readFileSync(EDITOR_TS, 'utf8');
-    // Six sections render an icon-section field; the Actions one does not.
-    const iconFields = [...editor.matchAll(/_renderSectionIcon\('\w+'/g)]
-      .length;
+    // Six sections render an icon-section field; the crew and the Actions do not.
+    const iconFields = readdirSync(EDITOR_DIR).filter((f) =>
+      /\$\{renderSectionIcon\(ctx, SECTION\)\}/.test(
+        readFileSync(join(EDITOR_DIR, f), 'utf8')
+      )
+    ).length;
     expect(
       iconFields,
       "témoin positif : l'éditeur rend des champs icône de section"
     ).toBe(6);
-    const actionsFn = /_renderActionsSection\(\)[\s\S]*?\n {2}\}/.exec(editor);
-    expect(actionsFn, 'témoin positif : la fonction existe').not.toBeNull();
-    expect(actionsFn![0]).not.toMatch(/input-icon-section|_renderSectionIcon/);
+    const actions = readFileSync(join(EDITOR_DIR, 'actions.ts'), 'utf8');
+    expect(actions, 'témoin positif : la fonction existe').toMatch(
+      /function renderActionsSection\(/
+    );
+    expect(actions).not.toMatch(/input-icon-section|renderSectionIcon/);
 
     const row = specLines.find((l) => l.startsWith('| **Actions** |'));
     expect(row, 'la ligne Actions existe').toBeDefined();

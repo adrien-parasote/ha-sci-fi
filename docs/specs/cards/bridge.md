@@ -427,6 +427,12 @@ src/cards/bridge/
 ├── bridge-call.ts              — wrapper callService + toast
 ├── bridge-toast.ts             — émission de l'event bridge-toast
 ├── styles.ts                   — CSS exporté
+├── editor/                     — ce dont l'éditeur est fait
+│   ├── config-edits.ts         — ce qu'il écrit : fonctions pures, d'une config à la suivante
+│   ├── editor-styles.ts        — son CSS
+│   ├── fields.ts               — cadre d'une section, ligne d'une liste, champs
+│   └── <section>.ts            — une fonction de rendu par section : crew, alerts, access,
+│                                 automations, appliances, stove, vehicle, actions
 └── sections/
     ├── sf-bridge-crew.ts
     ├── sf-bridge-alerts.ts
@@ -987,8 +993,8 @@ private _setSliderValue(entity: string, value: number): void {
 > ⛔ **`config.status` n'est donc PAS contraint au domaine `binary_sensor`.** Sur
 > l'intégration core c'est un `sensor`, et l'éditeur étant la seule voie sanctionnée
 > (§ `sci-fi-bridge-editor`, « éditeur visuel **MANDATORY** »), sa liste déroulante du
-> champ status DOIT offrir les deux domaines — `_entitiesByDomain('binary_sensor',
-> 'sensor')`, la forme que `_renderAppliancesSection` emploie déjà. Une liste
+> champ status DOIT offrir les deux domaines — `entities(DOMAIN.BINARY_SENSOR,
+> DOMAIN.SENSOR)`, la forme que `editor/appliances.ts` emploie déjà. Une liste
 > restreinte aux `binary_sensor` rend ce contrat inatteignable pour qui est passé sur
 > core : la liste ne publie que l'item cliqué, la saisie libre ne fait que filtrer.
 > Le champ ne se libelle plus « ON/OFF » (`input-status-sensor`).
@@ -1134,7 +1140,7 @@ L'éditeur est organisé en accordéons, un par section de la carte :
 | **Électroménager** | Icon section (text), liste cycles (entity+name+icon+running_states — `running_states` : champ texte séparé par des virgules, cycles `sensor.*` uniquement), liste consumables (entity+name+ok_when) |
 | **Poêle** | Icon section (text), 3 entités (pellet_quantity, pellet_stock, status), low_threshold (number) |
 | **Voiture** | Icon section (text, défaut `sci:landspeeder`, lue par le titre de section), power_sensor (entity) |
-| **Actions** | liste items (entity + name + icon + color optionnels). ⚠ Pas de champ icône de section ici : `_renderActionsSection()` n'en rend aucun, `actions.icon` est YAML seulement |
+| **Actions** | liste items (entity + name + icon + color optionnels). ⚠ Pas de champ icône de section ici : `renderActionsSection()` (`editor/actions.ts`) n'en rend aucun, `actions.icon` est YAML seulement |
 
 ### Composants SF utilisés (implémentation réelle — v1.3)
 
@@ -1390,7 +1396,7 @@ title="${msg('Équipage')}"
 | Path / Identifier | Format | Schema location | Consumers |
 |---|---|---|---|
 | `src/cards/bridge/sci-fi-bridge.ts` | Web Component | This spec § sci-fi-bridge Card | Lovelace via `sci-fi.ts` entry point |
-| `src/cards/bridge/config.ts` | TS interfaces | This spec § TypeScript Interfaces | `src/cards/bridge/sci-fi-bridge.ts`, `src/cards/bridge/sci-fi-bridge-editor.ts` |
+| `src/cards/bridge/config.ts` | TS interfaces | This spec § TypeScript Interfaces | `src/cards/bridge/sci-fi-bridge.ts`, `src/cards/bridge/sci-fi-bridge-editor.ts`, `src/cards/bridge/editor/` |
 
 ### Consumes
 

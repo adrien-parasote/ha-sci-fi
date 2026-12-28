@@ -29,7 +29,7 @@
 | `tests/styles/card-css-baseline.test.ts` | Locks all 11 cards' resolved CSS against a baseline; the only mechanical guard the stylesheets have. Regenerate with `UPDATE_CSS_BASELINE=1` only for an intended visual change |
 | `src/components/sf-icon/sf-icon.ts` | Icon renderer — `mdi:` names go to Home Assistant's `<ha-icon>`, any other is looked up in the package, then in `window.customIcons` |
 | `src/cards/bridge/sci-fi-bridge.ts` | Bridge Overview card — 8 optional sections, responsive CSS Grid (1→2 col) |
-| `src/cards/bridge/sci-fi-bridge-editor.ts` | Bridge editor — sf-editor-* components (icon picker, accordion, entity dropdown) |
+| `src/cards/bridge/sci-fi-bridge-editor.ts` | Bridge editor — sf-editor-* components (icon picker, accordion, entity dropdown); its sections, fields and config edits are in `src/cards/bridge/editor/` |
 | `src/cards/weather/sci-fi-weather.ts` | Weather card — Chart.js bundled, `@query` canvas ref |
 | `vitest.config.ts` | Vitest runner — happy-dom, global Canvas/ResizeObserver mocks |
 | `rollup.config.mjs` | Rollup 4 — `@rollup/plugin-terser@^1.0.0`, Chart.js bundled |

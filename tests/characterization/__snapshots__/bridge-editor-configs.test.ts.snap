@@ -1,0 +1,1403 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the bridge editor, to the key > builds each gesture on the one before > page 1`] = `
+"<div class="editor-body">
+  <sf-editor-accordion icon="mdi:account-group" title="Crew" open>
+    <div class="panel">
+      <div class="people">
+        <div class="people-row">
+          <div class="avatar">
+            <span class="avatar-initial">
+              "P"
+          <div class="person-name">
+            "person.two"
+          <sf-button icon="mdi:account-check" label="Hide person.two" style="--btn-icon-color: var(--secondary-light-color, rgb(102,156,210));">
+        <div class="people-row">
+          <div class="avatar">
+            <img src="/ada.png" alt="Ada">
+          <div class="person-name">
+            "Ada"
+          <sf-button icon="mdi:account-off-outline" label="Show Ada" style="--btn-icon-color: rgba(224,232,255,0.25);">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:shield-alert" title="Alerts" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:shield-alert">
+      <div class="sub-title">
+        "Smoke sensors"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Attic">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Smoke"
+      <sf-editor-dropdown-entity .label="Siren switch (optional)" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+      <div class="sub-title">
+        "Alert toggles"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Toggle"
+      <sf-editor-dropdown-entity .label="Occupancy entity (opt.)" .value="" .items=binary_sensor.two binary_sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:door-closed" title="Access" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:door-closed">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Cover entity" .value="" .items=cover.two cover.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <sf-editor-dropdown-entity .label="Lock (optional)" .value="" .items=lock.two lock.one>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Access"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:robot" title="Automations" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:robot">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one input_number.two input_number.one number.two number.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <sf-editor-dropdown required disabled-filter .label="Type" .value="toggle" .items=toggle slider>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Automations"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:washing-machine" title="Appliances" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:washing-machine">
+      <div class="sub-title">
+        "Appliances"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon required .label="Icon" .value="mdi:washing-machine">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Appliance"
+      <div class="sub-title">
+        "Consumables (optional)"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown required disabled-filter .label="OK when" .value="off" .items=off on>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Consumable"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:stove" title="Stove">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="sci:landspeeder" title="Vehicle">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:lightning-bolt" title="Actions" open>
+    <div class="panel">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity (input_button / script / automation)" .value="" .items=automation.two automation.one input_button.two input_button.one script.two script.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+          <sf-editor-input .label="Color (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Action"
+        <button class="btn-action">
+          "✕"
+          "Disable""
+`;
+
+exports[`the bridge editor, to the key > builds each gesture on the one before 1`] = `"{type: "custom:sci-fi-bridge", alerts: {smoke: [{entity: "", name: "Attic"}], toggles: [{entity: "", name: ""}]}, access: {items: [{entity: "", name: ""}]}, automations: {items: [{entity: "", name: "", type: "toggle"}]}, appliances: {cycles: [{entity: "", name: "", icon: "mdi:washing-machine"}], consumables: [{entity: "", name: "", ok_when: "off"}]}, actions: {items: [{entity: ""}]}, persons: [{entity: "person.two"}]}"`;
+
+exports[`the bridge editor, to the key > follows the language 1`] = `
+[
+  "Équipage / Masquer person.two",
+  "Équipage / Masquer Ada",
+  "Équipage / ✕ Désactiver",
+  "Alertes / Icône section",
+  "Alertes / Détecteurs fumée",
+  "Alertes / Entité binary_sensor",
+  "Alertes / Nom",
+  "Alertes / Icône (opt.)",
+  "Alertes / ✕ Retirer",
+  "Alertes / Entité binary_sensor",
+  "Alertes / Nom",
+  "Alertes / Icône (opt.)",
+  "Alertes / ✕ Retirer",
+  "Alertes / + Fumée",
+  "Alertes / Switch sirènes (optionnel)",
+  "Alertes / Toggles alertes",
+  "Alertes / ID de l'entité",
+  "Alertes / Nom",
+  "Alertes / Icône (opt.)",
+  "Alertes / ✕ Retirer",
+  "Alertes / ID de l'entité",
+  "Alertes / Nom",
+  "Alertes / Icône (opt.)",
+  "Alertes / ✕ Retirer",
+  "Alertes / + Toggle",
+  "Alertes / Entité occupancy (opt.)",
+  "Alertes / ✕ Désactiver",
+  "Accès / Icône section",
+  "Accès / Entité cover",
+  "Accès / Nom",
+  "Accès / Icône (opt.)",
+  "Accès / Verrou (optionnel)",
+  "Accès / ✕ Retirer",
+  "Accès / Entité cover",
+  "Accès / Nom",
+  "Accès / Icône (opt.)",
+  "Accès / Verrou (optionnel)",
+  "Accès / ✕ Retirer",
+  "Accès / + Accès",
+  "Accès / ✕ Désactiver",
+  "Automatisations / Icône section",
+  "Automatisations / ID de l'entité",
+  "Automatisations / Nom",
+  "Automatisations / Icône (opt.)",
+  "Automatisations / Type",
+  "Automatisations / Min",
+  "Automatisations / Max",
+  "Automatisations / Step",
+  "Automatisations / Unité",
+  "Automatisations / ✕ Retirer",
+  "Automatisations / ID de l'entité",
+  "Automatisations / Nom",
+  "Automatisations / Icône (opt.)",
+  "Automatisations / Type",
+  "Automatisations / ✕ Retirer",
+  "Automatisations / + Automatisations",
+  "Automatisations / ✕ Désactiver",
+  "Électroménager / Icône section",
+  "Électroménager / Électroménager",
+  "Électroménager / ID de l'entité",
+  "Électroménager / Nom",
+  "Électroménager / Icône",
+  "Électroménager / États en cours (séparés par des virgules)",
+  "Électroménager / ✕ Retirer",
+  "Électroménager / ID de l'entité",
+  "Électroménager / Nom",
+  "Électroménager / Icône",
+  "Électroménager / ✕ Retirer",
+  "Électroménager / + Appareil",
+  "Électroménager / Consommables (optionnel)",
+  "Électroménager / Entité binary_sensor",
+  "Électroménager / Nom",
+  "Électroménager / OK quand",
+  "Électroménager / ✕ Retirer",
+  "Électroménager / Entité binary_sensor",
+  "Électroménager / Nom",
+  "Électroménager / OK quand",
+  "Électroménager / ✕ Retirer",
+  "Électroménager / + Consommable",
+  "Électroménager / ✕ Désactiver",
+  "Poêle / Icône section",
+  "Poêle / Capteur quantité pellets",
+  "Poêle / Compteur stock sacs",
+  "Poêle / Capteur de statut du poêle",
+  "Poêle / Seuil bas pellets (0.0–1.0)",
+  "Poêle / ✕ Désactiver",
+  "Véhicule / Icône section",
+  "Véhicule / Capteur puissance (W)",
+  "Véhicule / ✕ Désactiver",
+  "Actions / Entité (input_button / script / automation)",
+  "Actions / Nom",
+  "Actions / Icône (opt.)",
+  "Actions / Couleur (opt.)",
+  "Actions / ✕ Retirer",
+  "Actions / Entité (input_button / script / automation)",
+  "Actions / Nom",
+  "Actions / Icône (opt.)",
+  "Actions / Couleur (opt.)",
+  "Actions / ✕ Retirer",
+  "Actions / + Action",
+  "Actions / ✕ Désactiver",
+]
+`;
+
+exports[`the bridge editor, to the key > keeps its styles, after those the editors share 1`] = `
+".editor-body {
+display: flex;
+flex-direction: column;
+gap: 10px;
+width: 100%;
+}
+sf-editor-accordion {
+width: 100%;
+}
+.panel {
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding: 4px 0 8px;
+}
+.sub-title {
+font-size: 0.75rem;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--secondary-text-color, rgba(224,232,255,0.55));
+margin: 8px 0 4px;
+padding-bottom: 4px;
+border-bottom: 1px solid rgba(0,210,255,0.15);
+}
+.list-row {
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding: 8px;
+border-radius: 6px;
+background: rgba(255,255,255,0.03);
+border: 1px solid rgba(0,210,255,0.12);
+position: relative;
+}
+.field-row {
+display: flex;
+flex-direction: row;
+gap: 6px;
+}
+.field-row > * {
+flex: 1;
+min-width: 0;
+}
+.btn-add {
+background: none;
+border: 1px dashed rgba(0,210,255,0.4);
+border-radius: 6px;
+color: var(--secondary-text-color, rgba(224,232,255,0.6));
+cursor: pointer;
+padding: 6px 12px;
+font-size: 0.8rem;
+width: 100%;
+text-align: left;
+transition: background 150ms, color 150ms;
+font-family: inherit;
+}
+.btn-add:hover {
+background: rgba(0,210,255,0.06);
+color: var(--primary-text-color, #e0e8ff);
+}
+.btn-action {
+background: none;
+border: 1px solid rgba(0,210,255,0.3);
+border-radius: 6px;
+color: rgba(0,210,255,0.8);
+cursor: pointer;
+padding: 6px 14px;
+font-size: 0.78rem;
+font-family: inherit;
+transition: background 150ms;
+}
+.btn-action:hover {
+background: rgba(0,210,255,0.08);
+}
+.btn-delete {
+align-self: flex-end;
+background: none;
+border: none;
+color: rgba(224,232,255,0.4);
+cursor: pointer;
+font-size: 0.75rem;
+padding: 2px 6px;
+font-family: inherit;
+border-radius: 4px;
+transition: color 150ms;
+}
+.btn-delete:hover {
+color: var(--error-color, #ff4444);
+}
+.btn-row {
+display: flex;
+flex-direction: row;
+gap: 8px;
+flex-wrap: wrap;
+margin-top: 4px;
+}
+sf-editor-dropdown {
+flex: 1;
+}"
+`;
+
+exports[`the bridge editor, to the key > page and configs written: entries without a field > configs 1`] = `
+"Alerts / Section icon <- "new" => config.alerts: {smoke: [{}], toggles: [{}], icon: "new"}
+Alerts / Section icon <- "" => the same config
+Alerts / binary_sensor entity <- "sensor.new" => config.alerts.smoke.0: {entity: "sensor.new"}
+Alerts / binary_sensor entity <- "light.new" => config.alerts.smoke.0: {entity: "light.new"}
+Alerts / binary_sensor entity <- "" => config.alerts.smoke.0: {entity: ""}
+Alerts / Name <- "new" => config.alerts.smoke.0: {name: "new"}
+Alerts / Name <- "" => config.alerts.smoke.0: {name: ""}
+Alerts / Icon (opt.) <- "new" => config.alerts.smoke.0: {icon: "new"}
+Alerts / Icon (opt.) <- "" => config.alerts.smoke.0: {icon: undefined}
+Alerts / Siren switch (optional) <- "sensor.new" => config.alerts: {smoke: [{}], toggles: [{}], smoke_switch: "sensor.new"}
+Alerts / Siren switch (optional) <- "light.new" => config.alerts: {smoke: [{}], toggles: [{}], smoke_switch: "light.new"}
+Alerts / Siren switch (optional) <- "" => config.alerts: {smoke: [{}], toggles: [{}], smoke_switch: undefined}
+Alerts / Entity id <- "sensor.new" => config.alerts.toggles.0: {entity: "sensor.new"}
+Alerts / Entity id <- "light.new" => config.alerts.toggles.0: {entity: "light.new"}
+Alerts / Entity id <- "" => config.alerts.toggles.0: {entity: ""}
+Alerts / Name <- "new" => config.alerts.toggles.0: {name: "new"}
+Alerts / Name <- "" => config.alerts.toggles.0: {name: ""}
+Alerts / Icon (opt.) <- "new" => config.alerts.toggles.0: {icon: "new"}
+Alerts / Icon (opt.) <- "" => config.alerts.toggles.0: {icon: undefined}
+Alerts / Occupancy entity (opt.) <- "sensor.new" => config.alerts: {smoke: [{}], toggles: [{}], occupancy: "sensor.new"}
+Alerts / Occupancy entity (opt.) <- "light.new" => config.alerts: {smoke: [{}], toggles: [{}], occupancy: "light.new"}
+Alerts / Occupancy entity (opt.) <- "" => config.alerts: {smoke: [{}], toggles: [{}], occupancy: undefined}
+Access / Section icon <- "new" => config.access: {items: [{}], icon: "new"}
+Access / Section icon <- "" => the same config
+Access / Cover entity <- "sensor.new" => config.access.items.0: {entity: "sensor.new"}
+Access / Cover entity <- "light.new" => config.access.items.0: {entity: "light.new"}
+Access / Cover entity <- "" => config.access.items.0: {entity: ""}
+Access / Name <- "new" => config.access.items.0: {name: "new"}
+Access / Name <- "" => config.access.items.0: {name: ""}
+Access / Icon (opt.) <- "new" => config.access.items.0: {icon: "new"}
+Access / Icon (opt.) <- "" => config.access.items.0: {icon: undefined}
+Access / Lock (optional) <- "sensor.new" => config.access.items.0: {lock: "sensor.new"}
+Access / Lock (optional) <- "light.new" => config.access.items.0: {lock: "light.new"}
+Access / Lock (optional) <- "" => config.access.items.0: {lock: undefined}
+Automations / Section icon <- "new" => config.automations: {items: [{}, {type: "slider"}], icon: "new"}
+Automations / Section icon <- "" => the same config
+Automations / Entity id <- "sensor.new" => config.automations.items.0: {entity: "sensor.new"}
+Automations / Entity id <- "light.new" => config.automations.items.0: {entity: "light.new"}
+Automations / Entity id <- "" => config.automations.items.0: {entity: ""}
+Automations / Name <- "new" => config.automations.items.0: {name: "new"}
+Automations / Name <- "" => config.automations.items.0: {name: ""}
+Automations / Icon (opt.) <- "new" => config.automations.items.0: {icon: "new"}
+Automations / Icon (opt.) <- "" => config.automations.items.0: {icon: undefined}
+Automations / Type <- "new" => config.automations.items.0: {type: "new"}
+Automations / Type <- "" => config.automations.items.0: {type: ""}
+Automations / Entity id <- "sensor.new" => config.automations.items.1: {type: "slider", entity: "sensor.new"}
+Automations / Entity id <- "light.new" => config.automations.items.1: {type: "slider", entity: "light.new"}
+Automations / Entity id <- "" => config.automations.items.1: {type: "slider", entity: ""}
+Automations / Name <- "new" => config.automations.items.1: {type: "slider", name: "new"}
+Automations / Name <- "" => config.automations.items.1: {type: "slider", name: ""}
+Automations / Icon (opt.) <- "new" => config.automations.items.1: {type: "slider", icon: "new"}
+Automations / Icon (opt.) <- "" => config.automations.items.1: {type: "slider", icon: undefined}
+Automations / Type <- "new" => config.automations.items.1.type: "new"
+Automations / Type <- "" => config.automations.items.1.type: ""
+Automations / Min <- "7.5" => config.automations.items.1: {type: "slider", min: 7.5}
+Automations / Min <- "0" => config.automations.items.1: {type: "slider", min: 0}
+Automations / Min <- "" => config.automations.items.1: {type: "slider", min: NaN}
+Automations / Max <- "7.5" => config.automations.items.1: {type: "slider", max: 7.5}
+Automations / Max <- "0" => config.automations.items.1: {type: "slider", max: 0}
+Automations / Max <- "" => config.automations.items.1: {type: "slider", max: NaN}
+Automations / Step <- "7.5" => config.automations.items.1: {type: "slider", step: 7.5}
+Automations / Step <- "0" => config.automations.items.1: {type: "slider", step: 0}
+Automations / Step <- "" => config.automations.items.1: {type: "slider", step: NaN}
+Automations / Unit <- "new" => config.automations.items.1: {type: "slider", unit: "new"}
+Automations / Unit <- "" => config.automations.items.1: {type: "slider", unit: undefined}
+Appliances / Section icon <- "new" => config.appliances: {cycles: [{}, {entity: "sensor.a"}], consumables: [{}], icon: "new"}
+Appliances / Section icon <- "" => the same config
+Appliances / Entity id <- "sensor.new" => config.appliances.cycles.0: {entity: "sensor.new"}
+Appliances / Entity id <- "light.new" => config.appliances.cycles.0: {entity: "light.new"}
+Appliances / Entity id <- "" => config.appliances.cycles.0: {entity: ""}
+Appliances / Name <- "new" => config.appliances.cycles.0: {name: "new"}
+Appliances / Name <- "" => config.appliances.cycles.0: {name: ""}
+Appliances / Icon <- "new" => config.appliances.cycles.0: {icon: "new"}
+Appliances / Icon <- "" => config.appliances.cycles.0: {icon: ""}
+Appliances / Entity id <- "sensor.new" => config.appliances.cycles.1.entity: "sensor.new"
+Appliances / Entity id <- "light.new" => config.appliances.cycles.1.entity: "light.new"
+Appliances / Entity id <- "" => config.appliances.cycles.1.entity: ""
+Appliances / Name <- "new" => config.appliances.cycles.1: {entity: "sensor.a", name: "new"}
+Appliances / Name <- "" => config.appliances.cycles.1: {entity: "sensor.a", name: ""}
+Appliances / Icon <- "new" => config.appliances.cycles.1: {entity: "sensor.a", icon: "new"}
+Appliances / Icon <- "" => config.appliances.cycles.1: {entity: "sensor.a", icon: ""}
+Appliances / Running states (comma-separated) <- "new" => config.appliances.cycles.1: {entity: "sensor.a", running_states: ["new"]}
+Appliances / Running states (comma-separated) <- "" => the same config
+Appliances / binary_sensor entity <- "sensor.new" => config.appliances.consumables.0: {entity: "sensor.new"}
+Appliances / binary_sensor entity <- "light.new" => config.appliances.consumables.0: {entity: "light.new"}
+Appliances / binary_sensor entity <- "" => config.appliances.consumables.0: {entity: ""}
+Appliances / Name <- "new" => config.appliances.consumables.0: {name: "new"}
+Appliances / Name <- "" => config.appliances.consumables.0: {name: ""}
+Appliances / OK when <- "new" => config.appliances.consumables.0: {ok_when: "new"}
+Appliances / OK when <- "" => config.appliances.consumables.0: {ok_when: ""}
+Stove / Section icon <- "new" => config.stove: {icon: "new"}
+Stove / Section icon <- "" => the same config
+Stove / Pellet quantity sensor <- "sensor.new" => config.stove: {pellet_quantity: "sensor.new"}
+Stove / Pellet quantity sensor <- "light.new" => config.stove: {pellet_quantity: "light.new"}
+Stove / Pellet quantity sensor <- "" => config.stove: {pellet_quantity: ""}
+Stove / Bag stock counter <- "sensor.new" => config.stove: {pellet_stock: "sensor.new"}
+Stove / Bag stock counter <- "light.new" => config.stove: {pellet_stock: "light.new"}
+Stove / Bag stock counter <- "" => config.stove: {pellet_stock: ""}
+Stove / Stove status sensor <- "sensor.new" => config.stove: {status: "sensor.new"}
+Stove / Stove status sensor <- "light.new" => config.stove: {status: "light.new"}
+Stove / Stove status sensor <- "" => config.stove: {status: ""}
+Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove: {low_threshold: 7.5}
+Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove: {low_threshold: 0}
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: NaN}
+Vehicle / Section icon <- "new" => config.vehicle: {icon: "new"}
+Vehicle / Section icon <- "" => the same config
+Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle: {power_sensor: "sensor.new"}
+Vehicle / Power sensor (W) <- "light.new" => config.vehicle: {power_sensor: "light.new"}
+Vehicle / Power sensor (W) <- "" => config.vehicle: {power_sensor: ""}
+Actions / Entity (input_button / script / automation) <- "sensor.new" => config.actions.items.0: {entity: "sensor.new"}
+Actions / Entity (input_button / script / automation) <- "light.new" => config.actions.items.0: {entity: "light.new"}
+Actions / Entity (input_button / script / automation) <- "" => config.actions.items.0: {entity: ""}
+Actions / Name <- "new" => config.actions.items.0: {name: "new"}
+Actions / Name <- "" => config.actions.items.0: {name: undefined}
+Actions / Icon (opt.) <- "new" => config.actions.items.0: {icon: "new"}
+Actions / Icon (opt.) <- "" => config.actions.items.0: {icon: undefined}
+Actions / Color (opt.) <- "new" => config.actions.items.0: {color: "new"}
+Actions / Color (opt.) <- "" => config.actions.items.0: {color: undefined}
+Crew / Show person.two => config.persons: [{entity: "person.two"}]
+Crew / Show Ada => config.persons: [{entity: "person.one"}]
+Crew / ✕ Disable => config keys: type, alerts, access, automations, appliances, stove, vehicle, actions
+Alerts / ✕ Remove => config.alerts.smoke: undefined
+Alerts / + Smoke => config.alerts.smoke: [{}, {entity: "", name: ""}]
+Alerts / ✕ Remove => config.alerts.toggles: undefined
+Alerts / + Toggle => config.alerts.toggles: [{}, {entity: "", name: ""}]
+Alerts / ✕ Disable => config keys: type, persons, access, automations, appliances, stove, vehicle, actions
+Access / ✕ Remove => config.access.items: []
+Access / + Access => config.access.items: [{}, {entity: "", name: ""}]
+Access / ✕ Disable => config keys: type, persons, alerts, automations, appliances, stove, vehicle, actions
+Automations / ✕ Remove => config.automations.items: [{type: "slider"}]
+Automations / ✕ Remove => config.automations.items: [{}]
+Automations / + Automations => config.automations.items: [{}, {type: "slider"}, {entity: "", name: "", type: "toggle"}]
+Automations / ✕ Disable => config keys: type, persons, alerts, access, appliances, stove, vehicle, actions
+Appliances / ✕ Remove => config.appliances.cycles: [{entity: "sensor.a"}]
+Appliances / ✕ Remove => config.appliances.cycles: [{}]
+Appliances / + Appliance => config.appliances.cycles: [{}, {entity: "sensor.a"}, {entity: "", name: "", icon: "mdi:washing-machine"}]
+Appliances / ✕ Remove => config.appliances.consumables: undefined
+Appliances / + Consumable => config.appliances.consumables: [{}, {entity: "", name: "", ok_when: "off"}]
+Appliances / ✕ Disable => config keys: type, persons, alerts, access, automations, stove, vehicle, actions
+Stove / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, vehicle, actions
+Vehicle / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, stove, actions
+Actions / ✕ Remove => config.actions.items: []
+Actions / + Action => config.actions.items: [{}, {entity: ""}]
+Actions / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, stove, vehicle"
+`;
+
+exports[`the bridge editor, to the key > page and configs written: entries without a field > page 1`] = `
+"<div class="editor-body">
+  <sf-editor-accordion icon="mdi:account-group" title="Crew" open>
+    <div class="panel">
+      <div class="people">
+        <div class="people-row">
+          <div class="avatar">
+            <span class="avatar-initial">
+              "P"
+          <div class="person-name">
+            "person.two"
+          <sf-button icon="mdi:account-off-outline" label="Show person.two" style="--btn-icon-color: rgba(224,232,255,0.25);">
+        <div class="people-row">
+          <div class="avatar">
+            <img src="/ada.png" alt="Ada">
+          <div class="person-name">
+            "Ada"
+          <sf-button icon="mdi:account-off-outline" label="Show Ada" style="--btn-icon-color: rgba(224,232,255,0.25);">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:shield-alert" title="Alerts" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:shield-alert">
+      <div class="sub-title">
+        "Smoke sensors"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Smoke"
+      <sf-editor-dropdown-entity .label="Siren switch (optional)" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+      <div class="sub-title">
+        "Alert toggles"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Toggle"
+      <sf-editor-dropdown-entity .label="Occupancy entity (opt.)" .value="" .items=binary_sensor.two binary_sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:door-closed" title="Access" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:door-closed">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Cover entity" .value="" .items=cover.two cover.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <sf-editor-dropdown-entity .label="Lock (optional)" .value="" .items=lock.two lock.one>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Access"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:robot" title="Automations" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:robot">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one input_number.two input_number.one number.two number.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <sf-editor-dropdown required disabled-filter .label="Type" .value="" .items=toggle slider>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one input_number.two input_number.one number.two number.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+        <sf-editor-dropdown required disabled-filter .label="Type" .value="slider" .items=toggle slider>
+        <div class="field-row">
+          <sf-editor-input type="number" .label="Min" .value="0">
+          <sf-editor-input type="number" .label="Max" .value="100">
+          <sf-editor-input type="number" .label="Step" .value="1">
+          <sf-editor-input .label="Unit" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Automations"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:washing-machine" title="Appliances" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:washing-machine">
+      <div class="sub-title">
+        "Appliances"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon required .label="Icon" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="sensor.a" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon required .label="Icon" .value="">
+        <sf-editor-input .label="Running states (comma-separated)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Appliance"
+      <div class="sub-title">
+        "Consumables (optional)"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown required disabled-filter .label="OK when" .value="" .items=off on>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Consumable"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:stove" title="Stove" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="sci:stove">
+      <sf-editor-dropdown-entity required .label="Pellet quantity sensor" .value="" .items=sensor.two sensor.one>
+      <sf-editor-dropdown-entity required .label="Bag stock counter" .value="" .items=counter.two counter.one>
+      <sf-editor-dropdown-entity required .label="Stove status sensor" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="0.3">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:landspeeder" title="Vehicle" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="sci:landspeeder">
+      <sf-editor-dropdown-entity required .label="Power sensor (W)" .value="" .items=sensor.two sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:lightning-bolt" title="Actions" open>
+    <div class="panel">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity (input_button / script / automation)" .value="" .items=automation.two automation.one input_button.two input_button.one script.two script.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
+          <sf-editor-input .label="Color (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Action"
+        <button class="btn-action">
+          "✕"
+          "Disable""
+`;
+
+exports[`the bridge editor, to the key > page and configs written: every field filled > configs 1`] = `
+"Alerts / Section icon <- "new" => config.alerts.icon: "new"
+Alerts / Section icon <- "" => config.alerts: {smoke: [{entity: "binary_sensor.s1", name: "Hall", icon: "mdi:fire", extra: 1}, {entity: "binary_sensor.s2", name: "Attic", icon: "mdi:smoke"}], smoke_switch: "switch.siren", toggles: [{entity: "switch.t1", name: "Alarm", icon: "mdi:alarm", extra: 1}, {entity: "automation.t2", name: "Night", icon: "mdi:moon-full"}], occupancy: "binary_sensor.home", extra: 1}
+Alerts / binary_sensor entity <- "sensor.new" => config.alerts.smoke.0.entity: "sensor.new"
+Alerts / binary_sensor entity <- "light.new" => config.alerts.smoke.0.entity: "light.new"
+Alerts / binary_sensor entity <- "" => config.alerts.smoke.0.entity: ""
+Alerts / Name <- "new" => config.alerts.smoke.0.name: "new"
+Alerts / Name <- "" => config.alerts.smoke.0.name: ""
+Alerts / Icon (opt.) <- "new" => config.alerts.smoke.0.icon: "new"
+Alerts / Icon (opt.) <- "" => config.alerts.smoke.0.icon: undefined
+Alerts / binary_sensor entity <- "sensor.new" => config.alerts.smoke.1.entity: "sensor.new"
+Alerts / binary_sensor entity <- "light.new" => config.alerts.smoke.1.entity: "light.new"
+Alerts / binary_sensor entity <- "" => config.alerts.smoke.1.entity: ""
+Alerts / Name <- "new" => config.alerts.smoke.1.name: "new"
+Alerts / Name <- "" => config.alerts.smoke.1.name: ""
+Alerts / Icon (opt.) <- "new" => config.alerts.smoke.1.icon: "new"
+Alerts / Icon (opt.) <- "" => config.alerts.smoke.1.icon: undefined
+Alerts / Siren switch (optional) <- "sensor.new" => config.alerts.smoke_switch: "sensor.new"
+Alerts / Siren switch (optional) <- "light.new" => config.alerts.smoke_switch: "light.new"
+Alerts / Siren switch (optional) <- "" => config.alerts.smoke_switch: undefined
+Alerts / Entity id <- "sensor.new" => config.alerts.toggles.0.entity: "sensor.new"
+Alerts / Entity id <- "light.new" => config.alerts.toggles.0.entity: "light.new"
+Alerts / Entity id <- "" => config.alerts.toggles.0.entity: ""
+Alerts / Name <- "new" => config.alerts.toggles.0.name: "new"
+Alerts / Name <- "" => config.alerts.toggles.0.name: ""
+Alerts / Icon (opt.) <- "new" => config.alerts.toggles.0.icon: "new"
+Alerts / Icon (opt.) <- "" => config.alerts.toggles.0.icon: undefined
+Alerts / Entity id <- "sensor.new" => config.alerts.toggles.1.entity: "sensor.new"
+Alerts / Entity id <- "light.new" => config.alerts.toggles.1.entity: "light.new"
+Alerts / Entity id <- "" => config.alerts.toggles.1.entity: ""
+Alerts / Name <- "new" => config.alerts.toggles.1.name: "new"
+Alerts / Name <- "" => config.alerts.toggles.1.name: ""
+Alerts / Icon (opt.) <- "new" => config.alerts.toggles.1.icon: "new"
+Alerts / Icon (opt.) <- "" => config.alerts.toggles.1.icon: undefined
+Alerts / Occupancy entity (opt.) <- "sensor.new" => config.alerts.occupancy: "sensor.new"
+Alerts / Occupancy entity (opt.) <- "light.new" => config.alerts.occupancy: "light.new"
+Alerts / Occupancy entity (opt.) <- "" => config.alerts.occupancy: undefined
+Access / Section icon <- "new" => config.access.icon: "new"
+Access / Section icon <- "" => config.access: {items: [{entity: "cover.gate", name: "Gate", icon: "mdi:gate", lock: "lock.gate", extra: 1}, {entity: "cover.garage", name: "Garage", icon: "mdi:garage", lock: "lock.garage"}], extra: 1}
+Access / Cover entity <- "sensor.new" => config.access.items.0.entity: "sensor.new"
+Access / Cover entity <- "light.new" => config.access.items.0.entity: "light.new"
+Access / Cover entity <- "" => config.access.items.0.entity: ""
+Access / Name <- "new" => config.access.items.0.name: "new"
+Access / Name <- "" => config.access.items.0.name: ""
+Access / Icon (opt.) <- "new" => config.access.items.0.icon: "new"
+Access / Icon (opt.) <- "" => config.access.items.0.icon: undefined
+Access / Lock (optional) <- "sensor.new" => config.access.items.0.lock: "sensor.new"
+Access / Lock (optional) <- "light.new" => config.access.items.0.lock: "light.new"
+Access / Lock (optional) <- "" => config.access.items.0.lock: undefined
+Access / Cover entity <- "sensor.new" => config.access.items.1.entity: "sensor.new"
+Access / Cover entity <- "light.new" => config.access.items.1.entity: "light.new"
+Access / Cover entity <- "" => config.access.items.1.entity: ""
+Access / Name <- "new" => config.access.items.1.name: "new"
+Access / Name <- "" => config.access.items.1.name: ""
+Access / Icon (opt.) <- "new" => config.access.items.1.icon: "new"
+Access / Icon (opt.) <- "" => config.access.items.1.icon: undefined
+Access / Lock (optional) <- "sensor.new" => config.access.items.1.lock: "sensor.new"
+Access / Lock (optional) <- "light.new" => config.access.items.1.lock: "light.new"
+Access / Lock (optional) <- "" => config.access.items.1.lock: undefined
+Automations / Section icon <- "new" => config.automations.icon: "new"
+Automations / Section icon <- "" => config.automations: {items: [{entity: "input_number.a", name: "Level", type: "slider", icon: "mdi:tune", min: 5, max: 50, step: 3, unit: "min", extra: 1}, {entity: "switch.b", name: "Fan", type: "toggle", icon: "mdi:fan"}], extra: 1}
+Automations / Entity id <- "sensor.new" => config.automations.items.0.entity: "sensor.new"
+Automations / Entity id <- "light.new" => config.automations.items.0.entity: "light.new"
+Automations / Entity id <- "" => config.automations.items.0.entity: ""
+Automations / Name <- "new" => config.automations.items.0.name: "new"
+Automations / Name <- "" => config.automations.items.0.name: ""
+Automations / Icon (opt.) <- "new" => config.automations.items.0.icon: "new"
+Automations / Icon (opt.) <- "" => config.automations.items.0.icon: undefined
+Automations / Type <- "new" => config.automations.items.0.type: "new"
+Automations / Type <- "" => config.automations.items.0.type: ""
+Automations / Min <- "7.5" => config.automations.items.0.min: 7.5
+Automations / Min <- "0" => config.automations.items.0.min: 0
+Automations / Min <- "" => config.automations.items.0.min: NaN
+Automations / Max <- "7.5" => config.automations.items.0.max: 7.5
+Automations / Max <- "0" => config.automations.items.0.max: 0
+Automations / Max <- "" => config.automations.items.0.max: NaN
+Automations / Step <- "7.5" => config.automations.items.0.step: 7.5
+Automations / Step <- "0" => config.automations.items.0.step: 0
+Automations / Step <- "" => config.automations.items.0.step: NaN
+Automations / Unit <- "new" => config.automations.items.0.unit: "new"
+Automations / Unit <- "" => config.automations.items.0.unit: undefined
+Automations / Entity id <- "sensor.new" => config.automations.items.1.entity: "sensor.new"
+Automations / Entity id <- "light.new" => config.automations.items.1.entity: "light.new"
+Automations / Entity id <- "" => config.automations.items.1.entity: ""
+Automations / Name <- "new" => config.automations.items.1.name: "new"
+Automations / Name <- "" => config.automations.items.1.name: ""
+Automations / Icon (opt.) <- "new" => config.automations.items.1.icon: "new"
+Automations / Icon (opt.) <- "" => config.automations.items.1.icon: undefined
+Automations / Type <- "new" => config.automations.items.1.type: "new"
+Automations / Type <- "" => config.automations.items.1.type: ""
+Appliances / Section icon <- "new" => config.appliances.icon: "new"
+Appliances / Section icon <- "" => config.appliances: {cycles: [{entity: "sensor.washer", name: "Washer", icon: "mdi:washing-machine", running_states: ["wash", "rinse"], extra: 1}, {entity: "binary_sensor.dryer", name: "Dryer", icon: "mdi:tumble-dryer"}], consumables: [{entity: "binary_sensor.salt", name: "Salt", ok_when: "off", extra: 1}, {entity: "binary_sensor.soap", name: "Soap", ok_when: "on"}], extra: 1}
+Appliances / Entity id <- "sensor.new" => config.appliances.cycles.0.entity: "sensor.new"
+Appliances / Entity id <- "light.new" => config.appliances.cycles.0: {entity: "light.new", name: "Washer", icon: "mdi:washing-machine", extra: 1}
+Appliances / Entity id <- "" => config.appliances.cycles.0: {entity: "", name: "Washer", icon: "mdi:washing-machine", extra: 1}
+Appliances / Name <- "new" => config.appliances.cycles.0.name: "new"
+Appliances / Name <- "" => config.appliances.cycles.0.name: ""
+Appliances / Icon <- "new" => config.appliances.cycles.0.icon: "new"
+Appliances / Icon <- "" => config.appliances.cycles.0.icon: ""
+Appliances / Running states (comma-separated) <- "new" => config.appliances.cycles.0: {entity: "sensor.washer", name: "Washer", icon: "mdi:washing-machine", extra: 1, running_states: ["new"]}
+Appliances / Running states (comma-separated) <- "" => config.appliances.cycles.0: {entity: "sensor.washer", name: "Washer", icon: "mdi:washing-machine", extra: 1}
+Appliances / Entity id <- "sensor.new" => config.appliances.cycles.1.entity: "sensor.new"
+Appliances / Entity id <- "light.new" => config.appliances.cycles.1.entity: "light.new"
+Appliances / Entity id <- "" => config.appliances.cycles.1.entity: ""
+Appliances / Name <- "new" => config.appliances.cycles.1.name: "new"
+Appliances / Name <- "" => config.appliances.cycles.1.name: ""
+Appliances / Icon <- "new" => config.appliances.cycles.1.icon: "new"
+Appliances / Icon <- "" => config.appliances.cycles.1.icon: ""
+Appliances / binary_sensor entity <- "sensor.new" => config.appliances.consumables.0.entity: "sensor.new"
+Appliances / binary_sensor entity <- "light.new" => config.appliances.consumables.0.entity: "light.new"
+Appliances / binary_sensor entity <- "" => config.appliances.consumables.0.entity: ""
+Appliances / Name <- "new" => config.appliances.consumables.0.name: "new"
+Appliances / Name <- "" => config.appliances.consumables.0.name: ""
+Appliances / OK when <- "new" => config.appliances.consumables.0.ok_when: "new"
+Appliances / OK when <- "" => config.appliances.consumables.0.ok_when: ""
+Appliances / binary_sensor entity <- "sensor.new" => config.appliances.consumables.1.entity: "sensor.new"
+Appliances / binary_sensor entity <- "light.new" => config.appliances.consumables.1.entity: "light.new"
+Appliances / binary_sensor entity <- "" => config.appliances.consumables.1.entity: ""
+Appliances / Name <- "new" => config.appliances.consumables.1.name: "new"
+Appliances / Name <- "" => config.appliances.consumables.1.name: ""
+Appliances / OK when <- "new" => config.appliances.consumables.1.ok_when: "new"
+Appliances / OK when <- "" => config.appliances.consumables.1.ok_when: ""
+Stove / Section icon <- "new" => config.stove.icon: "new"
+Stove / Section icon <- "" => config.stove: {pellet_quantity: "sensor.quantity", pellet_stock: "counter.bags", status: "binary_sensor.stove", low_threshold: 0.2, extra: 1}
+Stove / Pellet quantity sensor <- "sensor.new" => config.stove.pellet_quantity: "sensor.new"
+Stove / Pellet quantity sensor <- "light.new" => config.stove.pellet_quantity: "light.new"
+Stove / Pellet quantity sensor <- "" => config.stove.pellet_quantity: ""
+Stove / Bag stock counter <- "sensor.new" => config.stove.pellet_stock: "sensor.new"
+Stove / Bag stock counter <- "light.new" => config.stove.pellet_stock: "light.new"
+Stove / Bag stock counter <- "" => config.stove.pellet_stock: ""
+Stove / Stove status sensor <- "sensor.new" => config.stove.status: "sensor.new"
+Stove / Stove status sensor <- "light.new" => config.stove.status: "light.new"
+Stove / Stove status sensor <- "" => config.stove.status: ""
+Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove.low_threshold: 7.5
+Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove.low_threshold: 0
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove.low_threshold: NaN
+Vehicle / Section icon <- "new" => config.vehicle.icon: "new"
+Vehicle / Section icon <- "" => config.vehicle: {power_sensor: "sensor.power", name: "Speeder", extra: 1}
+Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle.power_sensor: "sensor.new"
+Vehicle / Power sensor (W) <- "light.new" => config.vehicle.power_sensor: "light.new"
+Vehicle / Power sensor (W) <- "" => config.vehicle.power_sensor: ""
+Actions / Entity (input_button / script / automation) <- "sensor.new" => config.actions.items.0.entity: "sensor.new"
+Actions / Entity (input_button / script / automation) <- "light.new" => config.actions.items.0.entity: "light.new"
+Actions / Entity (input_button / script / automation) <- "" => config.actions.items.0.entity: ""
+Actions / Name <- "new" => config.actions.items.0.name: "new"
+Actions / Name <- "" => config.actions.items.0.name: undefined
+Actions / Icon (opt.) <- "new" => config.actions.items.0.icon: "new"
+Actions / Icon (opt.) <- "" => config.actions.items.0.icon: undefined
+Actions / Color (opt.) <- "new" => config.actions.items.0.color: "new"
+Actions / Color (opt.) <- "" => config.actions.items.0.color: undefined
+Actions / Entity (input_button / script / automation) <- "sensor.new" => config.actions.items.1.entity: "sensor.new"
+Actions / Entity (input_button / script / automation) <- "light.new" => config.actions.items.1.entity: "light.new"
+Actions / Entity (input_button / script / automation) <- "" => config.actions.items.1.entity: ""
+Actions / Name <- "new" => config.actions.items.1.name: "new"
+Actions / Name <- "" => config.actions.items.1.name: undefined
+Actions / Icon (opt.) <- "new" => config.actions.items.1.icon: "new"
+Actions / Icon (opt.) <- "" => config.actions.items.1.icon: undefined
+Actions / Color (opt.) <- "new" => config.actions.items.1: {entity: "input_button.two", name: "Second", icon: "mdi:stop", color: "new"}
+Actions / Color (opt.) <- "" => config.actions.items.1: {entity: "input_button.two", name: "Second", icon: "mdi:stop", color: undefined}
+Crew / Hide person.two => config.persons: [{entity: "person.one"}]
+Crew / Hide Ada => config.persons: [{entity: "person.two", nickname: "Second"}]
+Crew / ✕ Disable => config keys: type, title, alerts, access, automations, appliances, stove, vehicle, actions
+Alerts / ✕ Remove => config.alerts.smoke: [{entity: "binary_sensor.s2", name: "Attic", icon: "mdi:smoke"}]
+Alerts / ✕ Remove => config.alerts.smoke: [{entity: "binary_sensor.s1", name: "Hall", icon: "mdi:fire", extra: 1}]
+Alerts / + Smoke => config.alerts.smoke: [{entity: "binary_sensor.s1", name: "Hall", icon: "mdi:fire", extra: 1}, {entity: "binary_sensor.s2", name: "Attic", icon: "mdi:smoke"}, {entity: "", name: ""}]
+Alerts / ✕ Remove => config.alerts.toggles: [{entity: "automation.t2", name: "Night", icon: "mdi:moon-full"}]
+Alerts / ✕ Remove => config.alerts.toggles: [{entity: "switch.t1", name: "Alarm", icon: "mdi:alarm", extra: 1}]
+Alerts / + Toggle => config.alerts.toggles: [{entity: "switch.t1", name: "Alarm", icon: "mdi:alarm", extra: 1}, {entity: "automation.t2", name: "Night", icon: "mdi:moon-full"}, {entity: "", name: ""}]
+Alerts / ✕ Disable => config keys: type, title, persons, access, automations, appliances, stove, vehicle, actions
+Access / ✕ Remove => config.access.items: [{entity: "cover.garage", name: "Garage", icon: "mdi:garage", lock: "lock.garage"}]
+Access / ✕ Remove => config.access.items: [{entity: "cover.gate", name: "Gate", icon: "mdi:gate", lock: "lock.gate", extra: 1}]
+Access / + Access => config.access.items: [{entity: "cover.gate", name: "Gate", icon: "mdi:gate", lock: "lock.gate", extra: 1}, {entity: "cover.garage", name: "Garage", icon: "mdi:garage", lock: "lock.garage"}, {entity: "", name: ""}]
+Access / ✕ Disable => config keys: type, title, persons, alerts, automations, appliances, stove, vehicle, actions
+Automations / ✕ Remove => config.automations.items: [{entity: "switch.b", name: "Fan", type: "toggle", icon: "mdi:fan"}]
+Automations / ✕ Remove => config.automations.items: [{entity: "input_number.a", name: "Level", type: "slider", icon: "mdi:tune", min: 5, max: 50, step: 3, unit: "min", extra: 1}]
+Automations / + Automations => config.automations.items: [{entity: "input_number.a", name: "Level", type: "slider", icon: "mdi:tune", min: 5, max: 50, step: 3, unit: "min", extra: 1}, {entity: "switch.b", name: "Fan", type: "toggle", icon: "mdi:fan"}, {entity: "", name: "", type: "toggle"}]
+Automations / ✕ Disable => config keys: type, title, persons, alerts, access, appliances, stove, vehicle, actions
+Appliances / ✕ Remove => config.appliances.cycles: [{entity: "binary_sensor.dryer", name: "Dryer", icon: "mdi:tumble-dryer"}]
+Appliances / ✕ Remove => config.appliances.cycles: [{entity: "sensor.washer", name: "Washer", icon: "mdi:washing-machine", running_states: ["wash", "rinse"], extra: 1}]
+Appliances / + Appliance => config.appliances.cycles: [{entity: "sensor.washer", name: "Washer", icon: "mdi:washing-machine", running_states: ["wash", "rinse"], extra: 1}, {entity: "binary_sensor.dryer", name: "Dryer", icon: "mdi:tumble-dryer"}, {entity: "", name: "", icon: "mdi:washing-machine"}]
+Appliances / ✕ Remove => config.appliances.consumables: [{entity: "binary_sensor.soap", name: "Soap", ok_when: "on"}]
+Appliances / ✕ Remove => config.appliances.consumables: [{entity: "binary_sensor.salt", name: "Salt", ok_when: "off", extra: 1}]
+Appliances / + Consumable => config.appliances.consumables: [{entity: "binary_sensor.salt", name: "Salt", ok_when: "off", extra: 1}, {entity: "binary_sensor.soap", name: "Soap", ok_when: "on"}, {entity: "", name: "", ok_when: "off"}]
+Appliances / ✕ Disable => config keys: type, title, persons, alerts, access, automations, stove, vehicle, actions
+Stove / ✕ Disable => config keys: type, title, persons, alerts, access, automations, appliances, vehicle, actions
+Vehicle / ✕ Disable => config keys: type, title, persons, alerts, access, automations, appliances, stove, actions
+Actions / ✕ Remove => config.actions.items: [{entity: "input_button.two", name: "Second", icon: "mdi:stop"}]
+Actions / ✕ Remove => config.actions.items: [{entity: "script.one", name: "First", icon: "mdi:play", color: "red", extra: 1}]
+Actions / + Action => config.actions.items: [{entity: "script.one", name: "First", icon: "mdi:play", color: "red", extra: 1}, {entity: "input_button.two", name: "Second", icon: "mdi:stop"}, {entity: ""}]
+Actions / ✕ Disable => config keys: type, title, persons, alerts, access, automations, appliances, stove, vehicle"
+`;
+
+exports[`the bridge editor, to the key > page and configs written: every field filled > page 1`] = `
+"<div class="editor-body">
+  <sf-editor-accordion icon="mdi:account-group" title="Crew" open>
+    <div class="panel">
+      <div class="people">
+        <div class="people-row">
+          <div class="avatar">
+            <span class="avatar-initial">
+              "P"
+          <div class="person-name">
+            "person.two"
+          <sf-button icon="mdi:account-check" label="Hide person.two" style="--btn-icon-color: var(--secondary-light-color, rgb(102,156,210));">
+        <div class="people-row">
+          <div class="avatar">
+            <img src="/ada.png" alt="Ada">
+          <div class="person-name">
+            "Ada"
+          <sf-button icon="mdi:account-check" label="Hide Ada" style="--btn-icon-color: var(--secondary-light-color, rgb(102,156,210));">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:shield-alert" title="Alerts" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:bell">
+      <div class="sub-title">
+        "Smoke sensors"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="binary_sensor.s1" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Hall">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:fire">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="binary_sensor.s2" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Attic">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:smoke">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Smoke"
+      <sf-editor-dropdown-entity .label="Siren switch (optional)" .value="switch.siren" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+      <div class="sub-title">
+        "Alert toggles"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="switch.t1" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Alarm">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:alarm">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="automation.t2" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Night">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:moon-full">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Toggle"
+      <sf-editor-dropdown-entity .label="Occupancy entity (opt.)" .value="binary_sensor.home" .items=binary_sensor.two binary_sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:door-closed" title="Access" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:gate">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Cover entity" .value="cover.gate" .items=cover.two cover.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Gate">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:gate">
+        <sf-editor-dropdown-entity .label="Lock (optional)" .value="lock.gate" .items=lock.two lock.one>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Cover entity" .value="cover.garage" .items=cover.two cover.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Garage">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:garage">
+        <sf-editor-dropdown-entity .label="Lock (optional)" .value="lock.garage" .items=lock.two lock.one>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Access"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:robot" title="Automations" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:cog">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="input_number.a" .items=automation.two automation.one input_boolean.two input_boolean.one input_number.two input_number.one number.two number.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Level">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:tune">
+        <sf-editor-dropdown required disabled-filter .label="Type" .value="slider" .items=toggle slider>
+        <div class="field-row">
+          <sf-editor-input type="number" .label="Min" .value="5">
+          <sf-editor-input type="number" .label="Max" .value="50">
+          <sf-editor-input type="number" .label="Step" .value="3">
+          <sf-editor-input .label="Unit" .value="min">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="switch.b" .items=automation.two automation.one input_boolean.two input_boolean.one input_number.two input_number.one number.two number.one switch.two switch.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Fan">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:fan">
+        <sf-editor-dropdown required disabled-filter .label="Type" .value="toggle" .items=toggle slider>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Automations"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:washing-machine" title="Appliances" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:power-plug">
+      <div class="sub-title">
+        "Appliances"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="sensor.washer" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Washer">
+          <sf-editor-dropdown-icon required .label="Icon" .value="mdi:washing-machine">
+        <sf-editor-input .label="Running states (comma-separated)" .value="wash, rinse">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity id" .value="binary_sensor.dryer" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Dryer">
+          <sf-editor-dropdown-icon required .label="Icon" .value="mdi:tumble-dryer">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <button class="btn-add">
+        "+"
+        "Appliance"
+      <div class="sub-title">
+        "Consumables (optional)"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="binary_sensor.salt" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Salt">
+          <sf-editor-dropdown required disabled-filter .label="OK when" .value="off" .items=off on>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="binary_sensor entity" .value="binary_sensor.soap" .items=binary_sensor.two binary_sensor.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Soap">
+          <sf-editor-dropdown required disabled-filter .label="OK when" .value="on" .items=off on>
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Consumable"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:stove" title="Stove" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:fire">
+      <sf-editor-dropdown-entity required .label="Pellet quantity sensor" .value="sensor.quantity" .items=sensor.two sensor.one>
+      <sf-editor-dropdown-entity required .label="Bag stock counter" .value="counter.bags" .items=counter.two counter.one>
+      <sf-editor-dropdown-entity required .label="Stove status sensor" .value="binary_sensor.stove" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="0.2">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:landspeeder" title="Vehicle" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon .label="Section icon" .value="mdi:car">
+      <sf-editor-dropdown-entity required .label="Power sensor (W)" .value="sensor.power" .items=sensor.two sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:lightning-bolt" title="Actions" open>
+    <div class="panel">
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity (input_button / script / automation)" .value="script.one" .items=automation.two automation.one input_button.two input_button.one script.two script.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="First">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:play">
+          <sf-editor-input .label="Color (opt.)" .value="red">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="list-row">
+        <sf-editor-dropdown-entity required .label="Entity (input_button / script / automation)" .value="input_button.two" .items=automation.two automation.one input_button.two input_button.one script.two script.one>
+        <div class="field-row">
+          <sf-editor-input .label="Name" .value="Second">
+          <sf-editor-dropdown-icon .label="Icon (opt.)" .value="mdi:stop">
+          <sf-editor-input .label="Color (opt.)" .value="">
+        <button class="btn-delete">
+          "✕"
+          "Remove"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Action"
+        <button class="btn-action">
+          "✕"
+          "Disable""
+`;
+
+exports[`the bridge editor, to the key > page and configs written: no section > configs 1`] = `
+"Crew / ▶ Enable section => config keys: type, persons ; config.persons: []
+Alerts / ▶ Enable section => config keys: type, alerts ; config.alerts: {}
+Access / ▶ Enable section => config keys: type, access ; config.access: {items: []}
+Automations / ▶ Enable section => config keys: type, automations ; config.automations: {items: []}
+Appliances / ▶ Enable section => config keys: type, appliances ; config.appliances: {cycles: []}
+Stove / ▶ Enable section => config keys: type, stove ; config.stove: {pellet_quantity: "", pellet_stock: "", status: ""}
+Vehicle / ▶ Enable section => config keys: type, vehicle ; config.vehicle: {power_sensor: ""}
+Actions / ▶ Enable section => config keys: type, actions ; config.actions: {items: []}"
+`;
+
+exports[`the bridge editor, to the key > page and configs written: no section > page 1`] = `
+"<div class="editor-body">
+  <sf-editor-accordion icon="mdi:account-group" title="Crew">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:shield-alert" title="Alerts">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:door-closed" title="Access">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:robot" title="Automations">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:washing-machine" title="Appliances">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="sci:stove" title="Stove">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="sci:landspeeder" title="Vehicle">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section"
+  <sf-editor-accordion icon="mdi:lightning-bolt" title="Actions">
+    <div class="panel">
+      <button class="btn-add">
+        "▶"
+        "Enable section""
+`;
+
+exports[`the bridge editor, to the key > page and configs written: sections without a key > configs 1`] = `
+"Alerts / Section icon <- "new" => config.alerts: {icon: "new"}
+Alerts / Section icon <- "" => the same config
+Alerts / Siren switch (optional) <- "sensor.new" => config.alerts: {smoke_switch: "sensor.new"}
+Alerts / Siren switch (optional) <- "light.new" => config.alerts: {smoke_switch: "light.new"}
+Alerts / Siren switch (optional) <- "" => config.alerts: {smoke_switch: undefined}
+Alerts / Occupancy entity (opt.) <- "sensor.new" => config.alerts: {occupancy: "sensor.new"}
+Alerts / Occupancy entity (opt.) <- "light.new" => config.alerts: {occupancy: "light.new"}
+Alerts / Occupancy entity (opt.) <- "" => config.alerts: {occupancy: undefined}
+Access / Section icon <- "new" => config.access: {icon: "new"}
+Access / Section icon <- "" => the same config
+Automations / Section icon <- "new" => config.automations: {icon: "new"}
+Automations / Section icon <- "" => the same config
+Appliances / Section icon <- "new" => config.appliances: {icon: "new"}
+Appliances / Section icon <- "" => the same config
+Stove / Section icon <- "new" => config.stove: {icon: "new"}
+Stove / Section icon <- "" => the same config
+Stove / Pellet quantity sensor <- "sensor.new" => config.stove: {pellet_quantity: "sensor.new"}
+Stove / Pellet quantity sensor <- "light.new" => config.stove: {pellet_quantity: "light.new"}
+Stove / Pellet quantity sensor <- "" => config.stove: {pellet_quantity: ""}
+Stove / Bag stock counter <- "sensor.new" => config.stove: {pellet_stock: "sensor.new"}
+Stove / Bag stock counter <- "light.new" => config.stove: {pellet_stock: "light.new"}
+Stove / Bag stock counter <- "" => config.stove: {pellet_stock: ""}
+Stove / Stove status sensor <- "sensor.new" => config.stove: {status: "sensor.new"}
+Stove / Stove status sensor <- "light.new" => config.stove: {status: "light.new"}
+Stove / Stove status sensor <- "" => config.stove: {status: ""}
+Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove: {low_threshold: 7.5}
+Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove: {low_threshold: 0}
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: NaN}
+Vehicle / Section icon <- "new" => config.vehicle: {icon: "new"}
+Vehicle / Section icon <- "" => the same config
+Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle: {power_sensor: "sensor.new"}
+Vehicle / Power sensor (W) <- "light.new" => config.vehicle: {power_sensor: "light.new"}
+Vehicle / Power sensor (W) <- "" => config.vehicle: {power_sensor: ""}
+Crew / Show person.two => config.persons: [{entity: "person.two"}]
+Crew / Show Ada => config.persons: [{entity: "person.one"}]
+Crew / ✕ Disable => config keys: type, alerts, access, automations, appliances, stove, vehicle, actions
+Alerts / + Smoke => config.alerts: {smoke: [{entity: "", name: ""}]}
+Alerts / + Toggle => config.alerts: {toggles: [{entity: "", name: ""}]}
+Alerts / ✕ Disable => config keys: type, persons, access, automations, appliances, stove, vehicle, actions
+Access / + Access => config.access: {items: [{entity: "", name: ""}]}
+Access / ✕ Disable => config keys: type, persons, alerts, automations, appliances, stove, vehicle, actions
+Automations / + Automations => config.automations: {items: [{entity: "", name: "", type: "toggle"}]}
+Automations / ✕ Disable => config keys: type, persons, alerts, access, appliances, stove, vehicle, actions
+Appliances / + Appliance => config.appliances: {cycles: [{entity: "", name: "", icon: "mdi:washing-machine"}]}
+Appliances / + Consumable => config.appliances: {consumables: [{entity: "", name: "", ok_when: "off"}]}
+Appliances / ✕ Disable => config keys: type, persons, alerts, access, automations, stove, vehicle, actions
+Stove / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, vehicle, actions
+Vehicle / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, stove, actions
+Actions / + Action => config.actions: {items: [{entity: ""}]}
+Actions / ✕ Disable => config keys: type, persons, alerts, access, automations, appliances, stove, vehicle"
+`;
+
+exports[`the bridge editor, to the key > page and configs written: sections without a key > page 1`] = `
+"<div class="editor-body">
+  <sf-editor-accordion icon="mdi:account-group" title="Crew" open>
+    <div class="panel">
+      <div class="people">
+        <div class="people-row">
+          <div class="avatar">
+            <span class="avatar-initial">
+              "P"
+          <div class="person-name">
+            "person.two"
+          <sf-button icon="mdi:account-off-outline" label="Show person.two" style="--btn-icon-color: rgba(224,232,255,0.25);">
+        <div class="people-row">
+          <div class="avatar">
+            <img src="/ada.png" alt="Ada">
+          <div class="person-name">
+            "Ada"
+          <sf-button icon="mdi:account-off-outline" label="Show Ada" style="--btn-icon-color: rgba(224,232,255,0.25);">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:shield-alert" title="Alerts" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:shield-alert">
+      <div class="sub-title">
+        "Smoke sensors"
+      <button class="btn-add">
+        "+"
+        "Smoke"
+      <sf-editor-dropdown-entity .label="Siren switch (optional)" .value="" .items=automation.two automation.one input_boolean.two input_boolean.one switch.two switch.one>
+      <div class="sub-title">
+        "Alert toggles"
+      <button class="btn-add">
+        "+"
+        "Toggle"
+      <sf-editor-dropdown-entity .label="Occupancy entity (opt.)" .value="" .items=binary_sensor.two binary_sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:door-closed" title="Access" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:door-closed">
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Access"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:robot" title="Automations" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:robot">
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Automations"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:washing-machine" title="Appliances" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="mdi:washing-machine">
+      <div class="sub-title">
+        "Appliances"
+      <button class="btn-add">
+        "+"
+        "Appliance"
+      <div class="sub-title">
+        "Consumables (optional)"
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Consumable"
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:stove" title="Stove" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="sci:stove">
+      <sf-editor-dropdown-entity required .label="Pellet quantity sensor" .value="" .items=sensor.two sensor.one>
+      <sf-editor-dropdown-entity required .label="Bag stock counter" .value="" .items=counter.two counter.one>
+      <sf-editor-dropdown-entity required .label="Stove status sensor" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
+      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="0.3">
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="sci:landspeeder" title="Vehicle" open>
+    <div class="panel">
+      <sf-editor-dropdown-icon required .label="Section icon" .value="sci:landspeeder">
+      <sf-editor-dropdown-entity required .label="Power sensor (W)" .value="" .items=sensor.two sensor.one>
+      <div class="btn-row">
+        <button class="btn-action">
+          "✕"
+          "Disable"
+  <sf-editor-accordion icon="mdi:lightning-bolt" title="Actions" open>
+    <div class="panel">
+      <div class="btn-row">
+        <button class="btn-add">
+          "+"
+          "Action"
+        <button class="btn-action">
+          "✕"
+          "Disable""
+`;
+
+exports[`the bridge editor, to the key > shows the default icon of a section again once its own is emptied 1`] = `
+[
+  [
+    [
+      "mdi:bell",
+      false,
+    ],
+    [
+      "mdi:gate",
+      false,
+    ],
+    [
+      "mdi:cog",
+      false,
+    ],
+    [
+      "mdi:power-plug",
+      false,
+    ],
+    [
+      "mdi:fire",
+      false,
+    ],
+    [
+      "mdi:car",
+      false,
+    ],
+  ],
+  [
+    [
+      "mdi:shield-alert",
+      true,
+    ],
+    [
+      "mdi:door-closed",
+      true,
+    ],
+    [
+      "mdi:robot",
+      true,
+    ],
+    [
+      "mdi:washing-machine",
+      true,
+    ],
+    [
+      "sci:stove",
+      true,
+    ],
+    [
+      "sci:landspeeder",
+      true,
+    ],
+  ],
+]
+`;

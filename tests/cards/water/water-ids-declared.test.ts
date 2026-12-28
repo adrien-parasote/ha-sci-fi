@@ -461,9 +461,9 @@ describe('water ids declared', () => {
     for (const tok of [
       'D14',
       '_formatTimestamp',
-      ':410',
-      ':421',
-      ':462',
+      ':413',
+      ':424',
+      ':465',
       'no test pins the brackets',
     ]) {
       expect(resolved, tok).toContain(tok);
@@ -507,9 +507,9 @@ describe('water ids declared', () => {
     const carve = ['(?:TC|IT)', 'WATER', 'HISTORY', '[UI]'].join('-');
     for (const tok of [
       'D14_CITES',
-      '410',
-      '421',
-      '462',
+      '413',
+      '424',
+      '465',
       carve,
       'Timeline rendered when entries match and',
       'expanded` (D21)',

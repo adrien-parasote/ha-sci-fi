@@ -84,7 +84,9 @@ For entities to appear automatically in the card, they must:
 | `_renderHistoryLogs(filterEntityIds: string[])` | Renders log console filtered to specific entity IDs |
 | `_renderFloorInfo(floor)` | Renders floor name bar + sync button |
 | `_renderEntitiesGrouped(entities)` | Groups entities by device_id, renders one accordion per group |
-| `_getWaterEntitiesForFloor(floorId)` | Returns all water-labeled entities assigned to areas on this floor |
+| `findWaterEntities(hass, config)` (`water-selection.ts`) | Returns the enabled, not ignored entities that carry the label, by themselves or through their device |
+| `waterEntitiesOfFloor(hass, waterEntities, floorId)` (`water-selection.ts`) | Returns all water-labeled entities assigned to areas on this floor |
+| `waterFloors(hass, waterEntities)`, `resolveFloorId(floors, activeFloorId, configuredFloor)` (`water-selection.ts`) | The floors the selector offers, and the one it opens |
 
 ### Events
 | Event | Source | Handler |

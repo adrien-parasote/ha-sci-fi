@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/sci-fi.js';
 
+import {findWaterEntities} from '../../../src/cards/water/water-selection.js';
 import type {HomeAssistantExt} from '../../../src/types/ha.js';
 import {
   makeMockArea,
@@ -12,6 +13,9 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../../fixtures/mock-hass.js';
+
+// Same functions, watched: the card imports them, a spy on the card would not see the calls.
+vi.mock('../../../src/cards/water/water-selection.js', {spy: true});
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const FLOORS = ['f0', 'f1', 'f2'];
@@ -116,7 +120,8 @@ describe('sci-fi-water-management', () => {
 
   it('lists its equipment once per update, whatever the floors, and not at all to decide whether to repaint', async () => {
     const el = await mount();
-    const find = vi.spyOn(el, '_findWaterEntities');
+    const find = vi.mocked(findWaterEntities);
+    find.mockClear();
     el.hass = {
       ...el.hass,
       states: {

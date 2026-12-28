@@ -212,7 +212,7 @@ const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
 const CITES: Record<string, [string, string[]]> = {
-  D12: ['_historyOffline = true', ['245']],
+  D12: ['_historyOffline = true', ['248']],
 };
 
 const checkU04 = (doc: string, srcLines: string[]): Fails => {
@@ -264,9 +264,9 @@ const checkU04 = (doc: string, srcLines: string[]): Fails => {
     'no test pins the brackets'
   );
   const D14_CITES: [number, string][] = [
-    [410, '_formatTimestamp(when'],
-    [421, '${dd}/${mo}'],
-    [462, '[${this._formatTimestamp('],
+    [413, '_formatTimestamp(when'],
+    [424, '${dd}/${mo}'],
+    [465, '[${this._formatTimestamp('],
   ];
   for (const [n, construct] of D14_CITES) {
     if (!new RegExp(`:${n}(?!\\d)`).test(resolved))
@@ -468,7 +468,7 @@ describe('water_history.md aligned on water.md and the code', () => {
         .length
     ).toBeGreaterThan(0);
     const drifted = [...SRC];
-    drifted[244] = ''; // the D12 cite
+    drifted[247] = ''; // the D12 cite
     expect(checkU04(DOC, drifted).length).toBeGreaterThan(0);
     for (const [g, cites] of Object.entries(CITES)) {
       for (const n of cites[1]) {
@@ -478,23 +478,23 @@ describe('water_history.md aligned on water.md and the code', () => {
       }
     }
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:999`)'), SRC).length
+      checkU04(mutant(DOC, '(`:248`)', '(`:999`)'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:2450`)'), SRC).length
+      checkU04(mutant(DOC, '(`:248`)', '(`:2480`)'), SRC).length
     ).toBeGreaterThan(0);
     // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
     expect(
-      checkU04(mutant(DOC, '`:421`', '`:999`'), SRC).length
+      checkU04(mutant(DOC, '`:424`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '`:421`', '`:4210`'), SRC).length
+      checkU04(mutant(DOC, '`:424`', '`:4240`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '`:462`', '`:999`'), SRC).length
+      checkU04(mutant(DOC, '`:465`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '`:410`', '`:999`'), SRC).length
+      checkU04(mutant(DOC, '`:413`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
       checkU04(

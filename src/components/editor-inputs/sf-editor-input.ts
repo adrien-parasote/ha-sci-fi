@@ -12,11 +12,11 @@ import { customElement, property } from 'lit/decorators.js';
 import '../sf-icon/sf-icon.js';
 import { reducedMotionStyles } from '../../styles/reduced-motion.js';
 
-/** Payload dispatched by all editor input components. */
-export interface InputUpdateDetail {
+/** Payload dispatched by all editor input components: a text, or what an input of its own kind edits. */
+export interface InputUpdateDetail<Value = string> {
   id: string;
   kind: string;
-  value: string;
+  value: Value;
   type?: 'add' | 'remove';
 }
 

@@ -306,7 +306,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
              s.attributes.persons.includes(personId)
       );
       if (activeZone?.attributes.icon) {
-        zoneIcon = activeZone.attributes.icon as string;
+        zoneIcon = activeZone.attributes.icon;
       } else if (personState === 'not_home') {
         zoneIcon = 'mdi:home-off-outline';
       }

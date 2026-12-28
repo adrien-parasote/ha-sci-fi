@@ -57,7 +57,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:power-plug',
+          icon: e.attributes['icon'] ?? 'mdi:power-plug',
         },
       }));
     this._sensorEntities = states
@@ -66,7 +66,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:flash',
+          icon: e.attributes['icon'] ?? 'mdi:flash',
         },
       }));
   }

@@ -69,7 +69,7 @@ export class SciFiVacuumEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:robot-vacuum',
+          icon: e.attributes['icon'] ?? 'mdi:robot-vacuum',
         },
       }));
   }

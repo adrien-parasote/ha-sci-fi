@@ -11,9 +11,14 @@
  *   - error:   true = error, false = success (default)
  */
 
+export interface BridgeToastDetail {
+  readonly message: string;
+  readonly error?: boolean;
+}
+
 export function bridgeToast(element: Element, message: string, error = false): void {
   element.dispatchEvent(
-    new CustomEvent('bridge-toast', {
+    new CustomEvent<BridgeToastDetail>('bridge-toast', {
       bubbles:  true,
       composed: true, // cross Shadow DOM boundary
       detail:   { message, error },

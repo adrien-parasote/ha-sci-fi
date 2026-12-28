@@ -85,7 +85,7 @@ export class SciFiLightsEditor extends SciFiBaseEditor {
             entity_id: entry.entity_id,
             attributes: {
               friendly_name: state?.attributes?.['friendly_name'],
-              icon: (state?.attributes?.['icon'] as string | undefined) ?? 'mdi:lightbulb',
+              icon: state?.attributes?.['icon'] ?? 'mdi:lightbulb',
             },
           });
         }

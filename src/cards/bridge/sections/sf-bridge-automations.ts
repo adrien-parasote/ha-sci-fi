@@ -8,6 +8,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgeAutomationsConfig, BridgeAutomationEntry } from '../config.js';
 import { bridgeCall } from '../bridge-call.js';
 import { warnOnce } from '../bridge-warn.js';
@@ -42,7 +43,7 @@ export class SfBridgeAutomations extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ attribute: false }) config!: BridgeAutomationsConfig;
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   private _debounceTimers: Map<string, ReturnType<typeof setTimeout>> = new Map();
   @state() private _localValues: Map<string, number> = new Map();
@@ -77,7 +78,7 @@ export class SfBridgeAutomations extends LitElement {
   private _renderToggle(entry: BridgeAutomationEntry): TemplateResult {
     const stateObj = this.hass.states[entry.entity];
     if (stateObj === undefined) warnOnce('not-found', entry.entity);
-    const state: string | undefined = stateObj?.state;
+    const state = stateObj?.state;
     const unusable = isUnusable(state);
     const isOn = state === 'on' || state === 'enabled';
     const icon = entry.icon || autoDefaultIcon(entry.entity);

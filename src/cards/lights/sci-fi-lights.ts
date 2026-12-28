@@ -337,7 +337,7 @@ export class SciFiLightsCard extends SciFiBaseCard {
       || light.entity_id;
 
     // Icon priority: YAML custom_entities.icon_on/off → HA entity icon attr → config default → hardcoded
-    const haIcon = stateObj?.attributes?.icon as string | undefined;
+    const haIcon = stateObj?.attributes?.icon;
     const iconOn = override?.icon_on
       || haIcon
       || this.config.default_icon_on

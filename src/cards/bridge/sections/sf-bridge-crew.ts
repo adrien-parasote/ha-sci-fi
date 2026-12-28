@@ -13,6 +13,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgePersonEntry } from '../config.js';
 import { warnOnce } from '../bridge-warn.js';
 import '../../../components/sf-icon/sf-icon.js';
@@ -69,7 +70,7 @@ export class SfBridgeCrew extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ type: Array }) persons: BridgePersonEntry[] = [];
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.persons.length) return html``;

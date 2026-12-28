@@ -10,6 +10,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgeAlertsConfig } from '../config.js';
 import { bridgeCall } from '../bridge-call.js';
 import { warnOnce } from '../bridge-warn.js';
@@ -40,7 +41,7 @@ export class SfBridgeAlerts extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ attribute: false }) config!: BridgeAlertsConfig;
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
@@ -96,7 +97,7 @@ export class SfBridgeAlerts extends LitElement {
     if (typeof id !== 'string' || id === '') return nothing;
     const stateObj = this.hass.states[id];
     if (stateObj === undefined) warnOnce('not-found', id);
-    const state: string | undefined = stateObj?.state;
+    const state = stateObj?.state;
     const unusable = isUnusable(state);
     const isOn = state === 'on';
     return html`
@@ -118,7 +119,7 @@ export class SfBridgeAlerts extends LitElement {
         ${this.config.toggles.map(entry => {
           const stateObj = this.hass.states[entry.entity];
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
-          const state: string | undefined = stateObj?.state;
+          const state = stateObj?.state;
           const unusable = isUnusable(state);
           const isOn = state === 'on' || state === 'enabled';
           const icon = entry.icon || toggleDefaultIcon(entry.entity);

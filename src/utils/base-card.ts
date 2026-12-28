@@ -33,8 +33,8 @@ function displayId(id: string): string {
 }
 
 export interface LovelaceCard extends HTMLElement {
-  hass?: any;
-  setConfig(config: any): void;
+  hass?: HomeAssistantExt;
+  setConfig(config: SciFiBaseConfig): void;
   getCardSize?(): number;
 }
 

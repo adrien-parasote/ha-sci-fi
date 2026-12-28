@@ -8,6 +8,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgeStoveConfig } from '../config.js';
 import { readSlotOrWarn, warnOnce } from '../bridge-warn.js';
 import { isUnusable } from '../../../utils/entity-state.js';
@@ -45,7 +46,7 @@ export class SfBridgeStove extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ attribute: false }) config!: BridgeStoveConfig;
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;

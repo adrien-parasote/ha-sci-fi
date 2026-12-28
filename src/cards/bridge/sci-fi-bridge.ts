@@ -13,6 +13,7 @@ import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { bridgeStyles } from './styles.js';
 import type { SciFiBridgeConfig } from './config.js';
+import type { BridgeToastDetail } from './bridge-toast.js';
 import { resetBridgeWarnings } from './bridge-warn.js';
 import { validateBridgeConfig } from './bridge-validate.js';
 import { bridgeHeightPx } from './bridge-size.js';
@@ -219,7 +220,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
   }
 
   /** Forward bridge-toast custom events to the embedded sf-toast */
-  private _onBridgeToast = (e: CustomEvent): void => {
+  private _onBridgeToast = (e: CustomEvent<BridgeToastDetail>): void => {
     this._showToast(e.detail.error ?? false, e.detail.message);
   };
 

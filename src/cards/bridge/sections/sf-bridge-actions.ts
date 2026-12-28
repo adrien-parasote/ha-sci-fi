@@ -17,6 +17,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgeActionsConfig, BridgeActionItem } from '../config.js';
 import { bridgeCall } from '../bridge-call.js';
 import { warnOnce } from '../bridge-warn.js';
@@ -42,7 +43,7 @@ export class SfBridgeActions extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ attribute: false }) config!: BridgeActionsConfig;
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   // Track which buttons are loading (entity_id → boolean)
   @state() private _loading: Set<string> = new Set();

@@ -481,9 +481,9 @@ export class SciFiStoveCard extends SciFiBaseCard {
           <div class="d-path"></div>
         </div>
         <div class="powers">
-          ${this._renderPower(msg('Render'), actualPower?.state, actualPower?.attributes?.unit_of_measurement as string | undefined)}
-          ${this._renderPower(msg('Consume'), power?.state, power?.attributes?.unit_of_measurement as string | undefined)}
-          ${this._renderFan(msg('Fan speed'), fanSpeed?.state, fanSpeed?.attributes?.unit_of_measurement as string | undefined)}
+          ${this._renderPower(msg('Render'), actualPower?.state, actualPower?.attributes?.unit_of_measurement)}
+          ${this._renderPower(msg('Consume'), power?.state, power?.attributes?.unit_of_measurement)}
+          ${this._renderFan(msg('Fan speed'), fanSpeed?.state, fanSpeed?.attributes?.unit_of_measurement)}
         </div>
       </div>
     `;

@@ -59,7 +59,7 @@ export class SciFiTVEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes?.['friendly_name'],
-          icon: (e.attributes?.['icon'] as string | undefined) ?? 'mdi:television',
+          icon: e.attributes?.['icon'] ?? 'mdi:television',
         },
       }));
     
@@ -69,7 +69,7 @@ export class SciFiTVEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes?.['friendly_name'],
-          icon: (e.attributes?.['icon'] as string | undefined) ?? 'mdi:remote',
+          icon: e.attributes?.['icon'] ?? 'mdi:remote',
         },
       }));
   }

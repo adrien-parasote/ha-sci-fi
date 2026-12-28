@@ -123,7 +123,7 @@ bead `ha-sci-fi-u9a`).
 |---|---|---|---|
 | 1 | Direct state mutation | `hass.states['light.x'].state = 'on'` | Treat HASS states as read-only, return a copy |
 | 2 | Heavy loops in render | Computing arrays in Lit `render()` | Appeler les sélecteurs hors du chemin de rendu, et borner les re-rendus par `getRelevantEntities()` — cf. [spec 03 § Contrat de rendu sélectif](./03_base_classes.md#contrat-de-rendu-sélectif). **Les sélecteurs ne sont PAS mémoïsés**, et ne doivent pas l'être, sauf l'index du registre : cf. § Mémoïsation ci-dessous |
-| 3 | Incomplete typecasting | Cast `hass` as `any` | Always use strict custom types from `ha.ts` — **à l'intérieur** du projet. La frontière HA est exemptée et l'exemption est nommée : cf. § La frontière `any` ci-dessous |
+| 3 | Incomplete typecasting | Cast `hass` as `any` | Always use strict custom types from `ha.ts` : cf. § Aucun `any` dans `src/` ci-dessous |
 | 4 | Deep copying registry | `JSON.parse(JSON.stringify(hass))` | Perform shallow copy using spread operators |
 | 5 | Hardcoded entity types | String literals in filtering | **Non tenu, et c'est une dette, pas une erreur de lecture** : aucune constante de domaine n'existe dans le dépôt, les domaines sont des littéraux (`entry.entity_id.startsWith('climate.')` dans `climate.ts`, `'light'` passé à `getEntitiesByAreaAndDomain` dans `light.ts`). Mesuré le 2026-11-01. Le jour où une carte se trompe de domaine en silence, c'est ici que ça se paie — bead `ha-sci-fi-eud`. **Re-mesuré le 2026-11-03** (scan AST de `src/`, lot [domain-constants](./domain-constants/spec.md#re-mesure)) : ces deux sites sont 2 sur **111** littéraux de domaine remplaçables, répartis dans 24 fichiers (2 dans `selectors/`, 109 dans `cards/`) ; le lot les remplace par `DOMAIN.*` (`src/types/domains.ts`) et pose la sonde qui les garde. **Tenu depuis la livraison du lot `domain-constants`** (2026-11-03) : 24 clés `DOMAIN`, 111 sites remplacés dans 24 fichiers, gardés par la sonde AST et son ratchet (`tests/helpers/domain-scan.test.ts`). Reste ouvert, hors de cette ligne : les trois domaines sans test qui rougisse à la mutation (NUMBER, COUNTER, VALVE — bead `knps`) |
 
@@ -156,21 +156,18 @@ un seul parcours et rangé dans une `WeakMap` sur l'objet `hass.entities`, valab
 `hass.devices`. HA remplace ces objets à chaque changement : l'index ne peut pas servir une
 pièce périmée, ce que craignait IT-201, qui reste vrai pour `getFloors()`.
 
-### La frontière `any` — où elle est légitime, et où c'est une dette
+### Aucun `any` dans `src/`
 
-L'AP#3 dit « Always use strict custom types from `ha.ts` ». La classe de base
-viole la lettre de cette règle à deux endroits, et les deux ne sont pas de même
-nature :
+L'AP#3 dit « Always use strict custom types from `ha.ts` », et il n'a plus
+d'exception. `interface LovelaceCard` (`src/utils/base-card.ts`), ce que le frontend
+HA appelle, était déclarée en `any` ; elle porte aujourd'hui `HomeAssistantExt` et
+`SciFiBaseConfig`, les types mêmes de son implémentation. `fireHassAction`
+(`src/utils/action.ts`) reçoit des `ActionConfig`.
 
-| Occurrence | Verdict |
-|---|---|
-| `hass?: any` et `setConfig(config: any)` dans `interface LovelaceCard` (`src/utils/base-card.ts`) | **Légitime.** C'est la déclaration de l'interface que le frontend HA appelle, pas un usage interne. Resserrer le paramètre d'une méthode appelée par du code tiers ne le rend pas plus sûr, il rend l'implémentation incompatible. Le champ interne `_hass` est, lui, typé `HomeAssistantExt` |
-| Les trois `*_action?: any` et l'index `[key: string]: any` de `fireHassAction` (`src/utils/action.ts`) | **Dette.** `ActionConfig` existe (`src/types/config.ts`) et n'est pas utilisé. Bead `ha-sci-fi-1la` |
-
-La règle se lit donc : **`any` est admis pour déclarer ce que HA appelle, jamais
-pour ce que le projet s'appelle à lui-même.** Les 122 `no-explicit-any` du budget
-de la [spec 01](./01_infrastructure.md#budget-de-lint)
-sont le compte de cette frontière plus la dette.
+Une valeur qui vient de l'extérieur (réponse d'un appel, attribut d'entité) est
+déclarée optionnelle partout où le code la teste, ou `unknown` jusqu'à ce test. La
+règle `no-explicit-any` est une erreur dans `src/` : cf. le budget de la
+[spec 01](./01_infrastructure.md#budget-de-lint).
 
 ---
 

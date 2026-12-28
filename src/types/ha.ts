@@ -7,6 +7,10 @@
 
 export interface HassEntityAttributes {
   readonly friendly_name?: string;
+  readonly entity_picture?: string | null;
+  readonly icon?: string;
+  readonly device_class?: string;
+  readonly unit_of_measurement?: string;
   readonly [key: string]: unknown;
 }
 

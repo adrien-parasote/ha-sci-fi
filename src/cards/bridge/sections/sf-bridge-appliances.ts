@@ -8,6 +8,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { sciFiCommonStyles } from '../../../styles/common.js';
 import { bridgeStyles } from '../styles.js';
+import type { HassEntity, HomeAssistantExt } from '../../../types/ha.js';
 import type { BridgeAppliancesConfig, BridgeCycleEntry } from '../config.js';
 import { warnOnce } from '../bridge-warn.js';
 import { isUnusable } from '../../../utils/entity-state.js';
@@ -17,9 +18,9 @@ import '../../../components/sf-icon/sf-icon.js';
 const TAG = 'sf-bridge-appliances';
 
 // Cycle running detection (spec §Cycle state detection)
-function isCycleRunning(stateObj: any, entry: BridgeCycleEntry): boolean {
+function isCycleRunning(stateObj: HassEntity | undefined, entry: BridgeCycleEntry): boolean {
   if (!stateObj) return false;
-  const state: string = stateObj.state;
+  const state = stateObj.state;
   const domain = entry.entity.split('.')[0];
   if (domain === DOMAIN.BINARY_SENSOR) return state === 'on';
   // sensor: check against running_states (case-insensitive)
@@ -37,7 +38,7 @@ export class SfBridgeAppliances extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
   @property({ attribute: false }) config!: BridgeAppliancesConfig;
-  @property({ attribute: false }) hass: any;
+  @property({ attribute: false }) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;

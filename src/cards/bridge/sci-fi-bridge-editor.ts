@@ -14,6 +14,7 @@ import { html, css, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { SciFiBaseEditor } from '../../utils/base-editor.js';
+import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
 import { withKey } from '../../utils/with-key.js';
 import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
 import type {
@@ -212,7 +213,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
         .label="${this.getLabel('input-icon-section')}"
         ?required="${!icon}"
         .value="${live(icon || fallback)}"
-        @input-update="${(e: CustomEvent) => {
+        @input-update="${(e: CustomEvent<InputUpdateDetail>) => {
           const c = this._getNewConfig<SciFiBridgeConfig>();
           this._dispatch({ ...c, [section]: withKey(c[section], 'icon', e.detail.value) });
         }}"
@@ -258,8 +259,8 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
       .filter(e => e.entity_id.startsWith(`${DOMAIN.PERSON}.`))
       .map(e => ({
         entityId: e.entity_id,
-        friendlyName: (e.attributes['friendly_name']) ?? e.entity_id,
-        entityPicture: (e.attributes['entity_picture'] as string | undefined) ?? null,
+        friendlyName: e.attributes['friendly_name'] ?? e.entity_id,
+        entityPicture: e.attributes['entity_picture'] ?? null,
       }));
   }
 
@@ -344,18 +345,18 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${s.entity ?? ''}"
                   .items="${binarySensors}"
-                  @input-update="${(e: CustomEvent) => this._updateSmoke(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input
                     .label="${this.getLabel('input-name')}"
                     .value="${s.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateSmoke(i, { name: e.detail.value })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, { name: e.detail.value })}"
                   ></sf-editor-input>
                   <sf-editor-dropdown-icon
                     .label="${this.getLabel('input-icon-optional')}"
                     .value="${s.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateSmoke(i, { icon: e.detail.value || undefined })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateSmoke(i, { icon: e.detail.value || undefined })}"
                   ></sf-editor-dropdown-icon>
                 </div>
                 <button class="btn-delete" @click="${() => this._removeSmoke(i)}">✕ ${this.getLabel('action-remove')}</button>
@@ -367,7 +368,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               .label="${this.getLabel('input-siren-switch')}"
               .value="${alerts.smoke_switch ?? ''}"
               .items="${switches}"
-              @input-update="${(e: CustomEvent) => this._updateAlerts({ smoke_switch: e.detail.value || undefined })}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAlerts({ smoke_switch: e.detail.value || undefined })}"
             ></sf-editor-dropdown-entity>
 
             <div class="sub-title">${this.getLabel('input-alert-toggles')}</div>
@@ -378,18 +379,18 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${t.entity ?? ''}"
                   .items="${switches}"
-                  @input-update="${(e: CustomEvent) => this._updateToggle(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input
                     .label="${this.getLabel('input-name')}"
                     .value="${t.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateToggle(i, { name: e.detail.value })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, { name: e.detail.value })}"
                   ></sf-editor-input>
                   <sf-editor-dropdown-icon
                     .label="${this.getLabel('input-icon-optional')}"
                     .value="${t.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateToggle(i, { icon: e.detail.value || undefined })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateToggle(i, { icon: e.detail.value || undefined })}"
                   ></sf-editor-dropdown-icon>
                 </div>
                 <button class="btn-delete" @click="${() => this._removeToggle(i)}">✕ ${this.getLabel('action-remove')}</button>
@@ -401,7 +402,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               .label="${this.getLabel('input-occupancy-entity')}"
               .value="${alerts.occupancy ?? ''}"
               .items="${binarySensors}"
-              @input-update="${(e: CustomEvent) => this._updateAlerts({ occupancy: e.detail.value || undefined })}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAlerts({ occupancy: e.detail.value || undefined })}"
             ></sf-editor-dropdown-entity>
 
             <div class="btn-row">
@@ -481,25 +482,25 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${item.entity ?? ''}"
                   .items="${covers}"
-                  @input-update="${(e: CustomEvent) => this._updateAccessItem(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input
                     .label="${this.getLabel('input-name')}"
                     .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAccessItem(i, { name: e.detail.value })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, { name: e.detail.value })}"
                   ></sf-editor-input>
                   <sf-editor-dropdown-icon
                     .label="${this.getLabel('input-icon-optional')}"
                     .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAccessItem(i, { icon: e.detail.value || undefined })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, { icon: e.detail.value || undefined })}"
                   ></sf-editor-dropdown-icon>
                 </div>
                 <sf-editor-dropdown-entity
                   .label="${this.getLabel('input-lock-optional')}"
                   .value="${item.lock ?? ''}"
                   .items="${locks}"
-                  @input-update="${(e: CustomEvent) => this._updateAccessItem(i, { lock: e.detail.value || undefined })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAccessItem(i, { lock: e.detail.value || undefined })}"
                 ></sf-editor-dropdown-entity>
                 <button class="btn-delete" @click="${() => this._removeAccessItem(i)}">✕ ${this.getLabel('action-remove')}</button>
               </div>
@@ -557,18 +558,18 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${item.entity ?? ''}"
                   .items="${allEntities}"
-                  @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input
                     .label="${this.getLabel('input-name')}"
                     .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { name: e.detail.value })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { name: e.detail.value })}"
                   ></sf-editor-input>
                   <sf-editor-dropdown-icon
                     .label="${this.getLabel('input-icon-optional')}"
                     .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { icon: e.detail.value || undefined })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { icon: e.detail.value || undefined })}"
                   ></sf-editor-dropdown-icon>
                 </div>
                 <sf-editor-dropdown
@@ -577,21 +578,21 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   .value="${item.type ?? ''}"
                   .items="${typeItems}"
                   disabled-filter
-                  @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { type: e.detail.value as 'toggle' | 'slider' })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { type: e.detail.value as 'toggle' | 'slider' })}"
                 ></sf-editor-dropdown>
                 ${item.type === 'slider' ? html`
                   <div class="field-row">
                     <sf-editor-input type="number" .label="${this.getLabel('input-min')}" .value="${String(item.min ?? 0)}"
-                      @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { min: parseFloat(e.detail.value) })}">
+                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { min: parseFloat(e.detail.value) })}">
                     </sf-editor-input>
                     <sf-editor-input type="number" .label="${this.getLabel('input-max')}" .value="${String(item.max ?? 100)}"
-                      @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { max: parseFloat(e.detail.value) })}">
+                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { max: parseFloat(e.detail.value) })}">
                     </sf-editor-input>
                     <sf-editor-input type="number" .label="${this.getLabel('input-step')}" .value="${String(item.step ?? 1)}"
-                      @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { step: parseFloat(e.detail.value) })}">
+                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { step: parseFloat(e.detail.value) })}">
                     </sf-editor-input>
                     <sf-editor-input .label="${this.getLabel('input-unit')}" .value="${item.unit ?? ''}"
-                      @input-update="${(e: CustomEvent) => this._updateAutoItem(i, { unit: e.detail.value || undefined })}">
+                      @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAutoItem(i, { unit: e.detail.value || undefined })}">
                     </sf-editor-input>
                   </div>
                 ` : nothing}
@@ -653,21 +654,21 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${cycle.entity ?? ''}"
                   .items="${allSensors}"
-                  @input-update="${(e: CustomEvent) => this._updateCycle(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input .label="${this.getLabel('input-name')}" .value="${cycle.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateCycle(i, { name: e.detail.value })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, { name: e.detail.value })}">
                   </sf-editor-input>
                   <sf-editor-dropdown-icon .label="${this.getLabel('input-icon')}" required .value="${cycle.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateCycle(i, { icon: e.detail.value })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateCycle(i, { icon: e.detail.value })}">
                   </sf-editor-dropdown-icon>
                 </div>
                 ${typeof cycle.entity === 'string' && cycle.entity.startsWith(`${DOMAIN.SENSOR}.`) ? html`
                   <sf-editor-input
                     .label="${this.getLabel('input-running-states')}"
                     .value="${this._runningStatesValue(i, cycle.running_states)}"
-                    @input-update="${(e: CustomEvent) => this._updateRunningStates(i, e.detail.value)}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateRunningStates(i, e.detail.value)}"
                     @focusout="${() => this._normalizeRunningStates(i)}"
                   ></sf-editor-input>
                 ` : nothing}
@@ -684,11 +685,11 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${c.entity ?? ''}"
                   .items="${binarySensors}"
-                  @input-update="${(e: CustomEvent) => this._updateConsumable(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input .label="${this.getLabel('input-name')}" .value="${c.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateConsumable(i, { name: e.detail.value })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, { name: e.detail.value })}">
                   </sf-editor-input>
                   <sf-editor-dropdown
                     .label="${this.getLabel('input-ok-when')}"
@@ -696,7 +697,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                     .value="${c.ok_when ?? ''}"
                     .items="${okItems}"
                     disabled-filter
-                    @input-update="${(e: CustomEvent) => this._updateConsumable(i, { ok_when: e.detail.value as 'on' | 'off' })}"
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateConsumable(i, { ok_when: e.detail.value as 'on' | 'off' })}"
                   ></sf-editor-dropdown>
                 </div>
                 <button class="btn-delete" @click="${() => this._removeConsumable(i)}">✕ ${this.getLabel('action-remove')}</button>
@@ -805,27 +806,27 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               required
               .value="${stove.pellet_quantity ?? ''}"
               .items="${sensors}"
-              @input-update="${(e: CustomEvent) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, pellet_quantity: e.detail.value } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, pellet_quantity: e.detail.value } }); }}"
             ></sf-editor-dropdown-entity>
             <sf-editor-dropdown-entity
               .label="${this.getLabel('input-bag-counter')}"
               required
               .value="${stove.pellet_stock ?? ''}"
               .items="${counters}"
-              @input-update="${(e: CustomEvent) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, pellet_stock: e.detail.value } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, pellet_stock: e.detail.value } }); }}"
             ></sf-editor-dropdown-entity>
             <sf-editor-dropdown-entity
               .label="${this.getLabel('input-status-sensor')}"
               required
               .value="${stove.status ?? ''}"
               .items="${statusSensors}"
-              @input-update="${(e: CustomEvent) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, status: e.detail.value } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, status: e.detail.value } }); }}"
             ></sf-editor-dropdown-entity>
             <sf-editor-input
               type="number"
               .label="${this.getLabel('input-pellet-low-threshold')}"
               .value="${String(stove.low_threshold ?? 0.3)}"
-              @input-update="${(e: CustomEvent) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, low_threshold: parseFloat(e.detail.value) } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, stove: { ...c.stove!, low_threshold: parseFloat(e.detail.value) } }); }}"
             ></sf-editor-input>
             <div class="btn-row">
               <button class="btn-action" @click="${() => this._disableSection('stove')}">✕ ${this.getLabel('action-disable')}</button>
@@ -855,7 +856,7 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
               required
               .value="${vehicle.power_sensor ?? ''}"
               .items="${sensors}"
-              @input-update="${(e: CustomEvent) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, vehicle: { ...c.vehicle!, power_sensor: e.detail.value } }); }}"
+              @input-update="${(e: CustomEvent<InputUpdateDetail>) => { const c = this._getNewConfig<SciFiBridgeConfig>(); this._dispatch({ ...c, vehicle: { ...c.vehicle!, power_sensor: e.detail.value } }); }}"
             ></sf-editor-dropdown-entity>
             <div class="btn-row">
               <button class="btn-action" @click="${() => this._disableSection('vehicle')}">✕ ${this.getLabel('action-disable')}</button>
@@ -888,17 +889,17 @@ export class SciFiBridgeEditor extends SciFiBaseEditor {
                   required
                   .value="${item.entity ?? ''}"
                   .items="${allEntities}"
-                  @input-update="${(e: CustomEvent) => this._updateAction(i, { entity: e.detail.value })}"
+                  @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, { entity: e.detail.value })}"
                 ></sf-editor-dropdown-entity>
                 <div class="field-row">
                   <sf-editor-input .label="${this.getLabel('input-name')}" .value="${item.name ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAction(i, { name: e.detail.value || undefined })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, { name: e.detail.value || undefined })}">
                   </sf-editor-input>
                   <sf-editor-dropdown-icon .label="${this.getLabel('input-icon-optional')}" .value="${item.icon ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAction(i, { icon: e.detail.value || undefined })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, { icon: e.detail.value || undefined })}">
                   </sf-editor-dropdown-icon>
                   <sf-editor-input .label="${this.getLabel('input-color-optional')}" .value="${item.color ?? ''}"
-                    @input-update="${(e: CustomEvent) => this._updateAction(i, { color: e.detail.value || undefined })}">
+                    @input-update="${(e: CustomEvent<InputUpdateDetail>) => this._updateAction(i, { color: e.detail.value || undefined })}">
                   </sf-editor-input>
                 </div>
                 <button class="btn-delete" @click="${() => this._removeAction(i)}">✕ ${this.getLabel('action-remove')}</button>

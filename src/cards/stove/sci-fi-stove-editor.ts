@@ -131,7 +131,7 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:fireplace',
+          icon: e.attributes['icon'] ?? 'mdi:fireplace',
         },
       }));
   }

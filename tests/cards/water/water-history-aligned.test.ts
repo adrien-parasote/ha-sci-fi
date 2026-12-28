@@ -13,7 +13,12 @@ import {describe, expect, it} from 'vitest';
 
 const ROOT = resolve(__dirname, '../../..');
 const DOC_REL = 'docs/specs/cards/water_history.md';
-const SRC_REL = 'src/cards/water/sci-fi-water-management.ts';
+/** Where each gap cites its lines. */
+const SRC_REL = {
+  D12: 'src/cards/water/water-history.ts',
+  D14: 'src/cards/water/water-log.ts',
+} as const;
+type Sources = Record<keyof typeof SRC_REL, string[]>;
 const GUARD_REL = 'tests/cards/water/water-history-aligned.test.ts';
 const read = (rel: string): string => readFileSync(resolve(ROOT, rel), 'utf8');
 
@@ -211,11 +216,11 @@ const checkU03 = (doc: string): Fails => {
 const GAPS = ['D12'];
 const BEAD = /ha-sci-fi-[0-9a-z]+(\.[0-9]+)?/;
 // gap -> [construct, cited lines as the spec fixes them]
-const CITES: Record<string, [string, string[]]> = {
-  D12: ['_historyOffline = true', ['245']],
+const CITES: Record<'D12', [string, string[]]> = {
+  D12: ['offline: true', ['146']],
 };
 
-const checkU04 = (doc: string, srcLines: string[]): Fails => {
+const checkU04 = (doc: string, src: Sources): Fails => {
   const f: Fails = [];
   const z = zones(doc, f);
   const gapRow = (g: string): string => row(z.gaps, g);
@@ -242,17 +247,17 @@ const checkU04 = (doc: string, srcLines: string[]): Fails => {
     'keeps the rows',
     'one retry in 5s'
   );
-  const at = (n: number): string => srcLines[n - 1] ?? '';
+  const at = (gap: keyof Sources, n: number): string => src[gap][n - 1] ?? '';
   for (const [g, [construct, lines]] of Object.entries(CITES)) {
     for (const n of lines) {
       if (!new RegExp(`:${n}(?!\\d)`).test(gapRow(g)))
         f.push(`${g}: row does not cite :${n}`);
-      if (!at(Number(n)).includes(construct))
+      if (!at('D12', Number(n)).includes(construct))
         f.push(`${g}: src:${n} lacks "${construct}"`);
     }
   }
-  // D14 left the gap table: its line says what is pinned (the `_formatTimestamp` output) and what is not (the brackets
-  // of the template), and every line it cites is real.
+  // D14 left the gap table: its line says what pins the `formatTimestamp` output and what pins the brackets
+  // of the template, and every line it cites is real.
   const resolved =
     doc.split('\n').find((l) => l.startsWith('Resolved by alignment')) ?? '';
   has(
@@ -260,18 +265,18 @@ const checkU04 = (doc: string, srcLines: string[]): Fails => {
     'resolved line',
     resolved,
     'D14',
-    '_formatTimestamp',
-    'no test pins the brackets'
+    'formatTimestamp',
+    '`tests/characterization/water-card.test.ts` pins them'
   );
   const D14_CITES: [number, string][] = [
-    [410, '_formatTimestamp(when'],
-    [421, '${dd}/${mo}'],
-    [462, '[${this._formatTimestamp('],
+    [65, 'formatTimestamp(when'],
+    [73, '${dd}/${mo}'],
+    [130, '[${formatTimestamp('],
   ];
   for (const [n, construct] of D14_CITES) {
     if (!new RegExp(`:${n}(?!\\d)`).test(resolved))
       f.push(`D14: resolved line does not cite :${n}`);
-    if (!at(n).includes(construct))
+    if (!at('D14', n).includes(construct))
       f.push(`D14: src:${n} lacks "${construct}"`);
   }
   return f;
@@ -342,7 +347,10 @@ const strayWaterChanges = (porcelain: string): string[] =>
 
 // ---------- tests ----------
 const DOC = read(DOC_REL);
-const SRC = read(SRC_REL).split('\n');
+const SRC: Sources = {
+  D12: read(SRC_REL.D12).split('\n'),
+  D14: read(SRC_REL.D14).split('\n'),
+};
 
 const mutant = (doc: string, from: string | RegExp, to: string): string => {
   const m = doc.replace(from, to);
@@ -467,38 +475,49 @@ describe('water_history.md aligned on water.md and the code', () => {
       checkU04(mutant(DOC, 'makes one retry in 5s', 'never retries'), SRC)
         .length
     ).toBeGreaterThan(0);
-    const drifted = [...SRC];
-    drifted[244] = ''; // the D12 cite
-    expect(checkU04(DOC, drifted).length).toBeGreaterThan(0);
+    const without = (gap: keyof Sources, line: number): Sources => ({
+      ...SRC,
+      [gap]: SRC[gap].map((l, i) => (i === line - 1 ? '' : l)),
+    });
+    for (const line of [65, 73, 130])
+      expect(
+        checkU04(DOC, without('D14', line)).length,
+        `D14 :${line}`
+      ).toBeGreaterThan(0);
     for (const [g, cites] of Object.entries(CITES)) {
       for (const n of cites[1]) {
-        const d = [...SRC];
-        d[Number(n) - 1] = '';
-        expect(checkU04(DOC, d).length, `${g} :${n}`).toBeGreaterThan(0);
+        expect(
+          checkU04(DOC, without('D12', Number(n))).length,
+          `${g} :${n}`
+        ).toBeGreaterThan(0);
       }
     }
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:999`)'), SRC).length
+      checkU04(mutant(DOC, '(`:146`)', '(`:999`)'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '(`:245`)', '(`:2450`)'), SRC).length
+      checkU04(mutant(DOC, '(`:146`)', '(`:1460`)'), SRC).length
     ).toBeGreaterThan(0);
-    // D14 sits in the resolved line now: its three cites and its "not pinned" statement are held by mutants.
+    // D14 sits in the resolved line now: its three cites and what it says pins the brackets are held by mutants.
     expect(
-      checkU04(mutant(DOC, '`:421`', '`:999`'), SRC).length
-    ).toBeGreaterThan(0);
-    expect(
-      checkU04(mutant(DOC, '`:421`', '`:4210`'), SRC).length
+      checkU04(mutant(DOC, '`:73`', '`:999`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '`:462`', '`:999`'), SRC).length
+      checkU04(mutant(DOC, '`:73`', '`:730`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
-      checkU04(mutant(DOC, '`:410`', '`:999`'), SRC).length
+      checkU04(mutant(DOC, '`:130`', '`:999`'), SRC).length
+    ).toBeGreaterThan(0);
+    expect(
+      checkU04(mutant(DOC, 'water-log.ts:65`', 'water-log.ts:999`'), SRC).length
     ).toBeGreaterThan(0);
     expect(
       checkU04(
-        mutant(DOC, 'no test pins the brackets', 'a test pins the brackets'),
+        mutant(
+          DOC,
+          '`tests/characterization/water-card.test.ts` pins them',
+          'no test pins them'
+        ),
         SRC
       ).length
     ).toBeGreaterThan(0);

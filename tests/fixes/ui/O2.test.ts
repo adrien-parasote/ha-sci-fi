@@ -11,7 +11,7 @@ const SITES: ReadonlyArray<readonly [string, string, string]> = [
   ['src/cards/climates/sf-radiator.ts', "'Radiator'", 'Radiator'],
   ['src/cards/climates/sf-radiator.ts', "'Preset'", 'Preset'],
   ['src/cards/climates/sf-radiator.ts', "'Mode'", 'Mode'],
-  ['src/cards/water/sci-fi-water-management.ts', "'Unknown'", 'Unknown'],
+  ['src/cards/water/water-entity-row.ts', "'Unknown'", 'Unknown'],
   ['src/cards/tv/sci-fi-tv-editor.ts', "'No config'", 'No config'],
   ['src/utils/base-editor.ts', "'No config'", 'No config'],
   [

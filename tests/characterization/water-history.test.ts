@@ -302,6 +302,21 @@ describe('a history no source gives', () => {
     expect(history).toHaveBeenCalledTimes(2);
   });
 
+  it('is not tried again when it fails after the card left the page', async () => {
+    let refuse!: (why: Error) => void;
+    history.mockReturnValue(
+      new Promise((_, reject) => {
+        refuse = reject;
+      })
+    );
+    const el = await mount();
+    el.remove();
+    refuse(new Error('no recorder'));
+    await wait(60_000);
+    expect(logbook).toHaveBeenCalledTimes(1);
+    expect(history).toHaveBeenCalledTimes(1);
+  });
+
   it('a refresh replaces the attempt that was waiting', async () => {
     history.mockRejectedValue(new Error('no recorder'));
     const el = await mount();

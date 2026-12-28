@@ -3,6 +3,14 @@ import {afterEach, describe, expect, it} from 'vitest';
 
 import '../../../src/cards/water/sci-fi-water-management.js';
 
+import {
+  NO_HISTORY,
+  WaterHistory,
+} from '../../../src/cards/water/water-history.js';
+import {
+  formatTimestamp,
+  visibleLogs,
+} from '../../../src/cards/water/water-log.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {
   makeMockArea,
@@ -11,6 +19,7 @@ import {
   makeMockFloor,
   makeMockHass,
 } from '../../fixtures/mock-hass.js';
+import {hostOf} from '../../helpers/water-history-host.js';
 
 describe('sci-fi-water-management', () => {
   afterEach(() => {
@@ -19,15 +28,7 @@ describe('sci-fi-water-management', () => {
 
   describe('Automation History Logs (Spec 16)', () => {
     it('TC-WATER-HISTORY-U-006: filters alerts and success logs correctly', async () => {
-      const el = document.createElement('sci-fi-water-management') as any;
-      el.config = {
-        type: 'custom:sci-fi-water-management',
-        filter_label: 'water',
-      };
-      el.hass = makeMockHass({});
-
-      // Inject mock raw logs
-      el._rawLogs = [
+      const logs = [
         {
           entity_id: 'switch.valve_1',
           state: 'on',
@@ -49,14 +50,18 @@ describe('sci-fi-water-management', () => {
         }, // Alert
       ];
 
-      const ids = ['switch.valve_1', 'sensor.leak_sensor'];
-      el._activeFilter = 'all';
-      expect(el._visibleLogs(ids).length).to.equal(3);
+      const visible = (filter: 'all' | 'alerts') =>
+        visibleLogs({
+          hass: makeMockHass({}),
+          history: {...NO_HISTORY, logs},
+          entityIds: ['switch.valve_1', 'sensor.leak_sensor'],
+          filter,
+        });
+      expect(visible('all').length).to.equal(3);
 
-      el._activeFilter = 'alerts';
-      const alerts = el._visibleLogs(ids);
+      const alerts = visible('alerts');
       expect(alerts.length).to.equal(2);
-      expect(alerts.map((l: any) => l.entity_id)).to.deep.equal([
+      expect(alerts.map((l) => l.entity_id)).to.deep.equal([
         'sensor.leak_sensor',
         'switch.valve_1',
       ]);
@@ -68,18 +73,18 @@ describe('sci-fi-water-management', () => {
         type: 'custom:sci-fi-water-management',
         filter_label: 'water',
       };
-      el.hass = makeMockHass({});
-      el.entityIds = ['switch.valve_1'];
-
       let fetchCount = 0;
-      el._fetchHistoryLogs = () => {
+      const callWS = () => {
         fetchCount++;
+        return Promise.resolve({});
       };
-
+      el.hass = {...makeMockHass({}), callWS};
       document.body.appendChild(el);
       el.expanded = false;
       await el.updateComplete;
-      fetchCount = 0; // the mount itself is a floor load
+      el.entityIds = ['switch.valve_1'];
+      await el.updateComplete;
+      fetchCount = 0; // the entities themselves are a floor load
 
       el.expanded = true;
       el.requestUpdate('expanded', false);
@@ -99,8 +104,8 @@ describe('sci-fi-water-management', () => {
     };
 
     // State has to be set AFTER the first update cycle: connecting the card
-    // kicks off _fetchHistoryLogs, whose settling sets _historyLogsLoading to
-    // false — it would override whatever the test arranged.
+    // kicks off a fetch, whose settling publishes a new history — it would
+    // override whatever the test arranged.
     const mountCard = async () => {
       const el = document.createElement('sci-fi-water-management') as any;
       el.config = {
@@ -122,13 +127,11 @@ describe('sci-fi-water-management', () => {
 
     it('TC-WATER-HISTORY-U-003: renders empty message if logs list is empty', async () => {
       const el = await mountCard();
-      // _renderHistoryLogs filters _rawLogs — it never reads _historyLogs,
-      // which only _applyFiltersAndLimit feeds. And the argument is mandatory:
+      // _renderHistoryLogs filters history.logs. The argument is mandatory:
       // called with none, `new Set(undefined)` is empty, every log is filtered
       // out and the empty state renders unconditionally, which is why this case
       // used to pass no matter what.
-      el._rawLogs = [];
-      el._historyLogsLoading = false;
+      el.history = NO_HISTORY;
 
       const temp = await renderLogs(el, ['automation.watering']);
       expect(temp.textContent).to.include('Aucun événement enregistré');
@@ -136,10 +139,9 @@ describe('sci-fi-water-management', () => {
 
     it('TC-WATER-HISTORY-U-008: renders the timeline, not the empty message, when logs match the filter', async () => {
       // The counterpart that makes the case above mean something: same call,
-      // same filter, populated _rawLogs — the empty state must NOT appear.
+      // same filter, populated history — the empty state must NOT appear.
       const el = await mountCard();
-      el._rawLogs = [A_LOG];
-      el._historyLogsLoading = false;
+      el.history = {...NO_HISTORY, logs: [A_LOG]};
 
       const temp = await renderLogs(el, ['automation.watering']);
       expect(temp.textContent).to.not.include('Aucun événement enregistré');
@@ -149,8 +151,7 @@ describe('sci-fi-water-management', () => {
     it('TC-WATER-HISTORY-U-003: filters out logs whose entity is not in filterEntityIds', async () => {
       // Proves the filter itself, which the argument-less call could never do.
       const el = await mountCard();
-      el._rawLogs = [A_LOG];
-      el._historyLogsLoading = false;
+      el.history = {...NO_HISTORY, logs: [A_LOG]};
 
       const temp = await renderLogs(el, ['automation.other']);
       expect(temp.textContent).to.include('Aucun événement enregistré');
@@ -160,8 +161,7 @@ describe('sci-fi-water-management', () => {
       const el = await mountCard();
       // Logs that WOULD render a timeline, so the assertion shows the loading
       // branch winning over present data rather than over an empty list.
-      el._rawLogs = [A_LOG];
-      el._historyLogsLoading = true;
+      el.history = {...NO_HISTORY, logs: [A_LOG], loading: true};
 
       const temp = await renderLogs(el, ['automation.watering']);
       expect(temp.querySelector('.log-scanner')).to.not.be.null;
@@ -169,59 +169,52 @@ describe('sci-fi-water-management', () => {
     });
 
     it('TC-WATER-HISTORY-U-005: formats timestamps correctly', () => {
-      const el = document.createElement('sci-fi-water-management') as any;
       // The input is built in LOCAL time, so its own components ARE the
       // expected output whatever the runner's timezone — no TZ pinning, and no
       // re-derivation of the implementation's getDate/padStart chain, which is
       // what made this case green for any format the code might pick.
       const localInput = new Date(2026, 5, 1, 8, 26, 35);
-      expect(el._formatTimestamp(localInput.toISOString())).to.equal(
-        '01/06 08:26'
-      );
+      expect(formatTimestamp(localInput.toISOString())).to.equal('01/06 08:26');
 
       // The date is part of the contract: the card fetches a 7-day window, so
       // HH:MM alone would not say which day. See bead ha-sci-fi-o5p.
       expect(
-        el._formatTimestamp(new Date(2026, 11, 25, 23, 5, 0).toISOString())
+        formatTimestamp(new Date(2026, 11, 25, 23, 5, 0).toISOString())
       ).to.equal('25/12 23:05');
       // Unparseable input falls back, it never throws.
-      expect(el._formatTimestamp('not-a-date')).to.equal('00/00 00:00');
+      expect(formatTimestamp('not-a-date')).to.equal('00/00 00:00');
     });
 
     it('IT-WATER-HISTORY-I-004: invokes hass.callWS with logbook/get_events and correct payload on primary failure', async () => {
-      const el = document.createElement('sci-fi-water-management') as any;
-      el.entityIds = ['switch.valve_1'];
-
       let wsPayload: any = null;
-      el.hass = {
-        callWS: (payload: any) => {
+      const host = hostOf(
+        (payload: any) => {
           if (payload.type === 'history/history_during_period') {
             return Promise.reject(new Error('History API failed'));
           }
           wsPayload = payload;
           return Promise.resolve([]);
         },
-      };
+        ['switch.valve_1']
+      );
 
-      await el._fetchHistoryLogs();
+      await new WaterHistory(host).fetch();
       expect(wsPayload).to.not.be.null;
       expect(wsPayload.type).to.equal('logbook/get_events');
       expect(wsPayload.entity_ids).to.deep.equal(['switch.valve_1']);
     });
 
     it('IT-WATER-HISTORY-I-005: invokes hass.callWS with history/history_during_period as primary', async () => {
-      const el = document.createElement('sci-fi-water-management') as any;
-      el.entityIds = ['switch.valve_1'];
-
       let wsPayload: any = null;
-      el.hass = {
-        callWS: (payload: any) => {
+      const host = hostOf(
+        (payload: any) => {
           wsPayload = payload;
           return Promise.resolve({});
         },
-      };
+        ['switch.valve_1']
+      );
 
-      await el._fetchHistoryLogs();
+      await new WaterHistory(host).fetch();
       expect(wsPayload).to.not.be.null;
       expect(wsPayload.type).to.equal('history/history_during_period');
       expect(wsPayload.entity_ids).to.deep.equal(['switch.valve_1']);
@@ -233,13 +226,13 @@ describe('sci-fi-water-management', () => {
         type: 'custom:sci-fi-water-management',
         filter_label: 'water',
       };
-      el.hass = makeMockHass({});
-      el.entityIds = ['switch.valve_1'];
-
       let fetchCount = 0;
-      el._fetchHistoryLogs = () => {
+      const callWS = () => {
         fetchCount++;
+        return Promise.resolve({});
       };
+      el.hass = {...makeMockHass({}), callWS};
+      el.entityIds = ['switch.valve_1'];
 
       document.body.appendChild(el);
       await el.updateComplete;
@@ -258,13 +251,38 @@ describe('sci-fi-water-management', () => {
         type: 'custom:sci-fi-water-management',
         filter_label: 'water',
       };
-      el.hass = makeMockHass({});
-      el._activeFloorId = 'floor_1';
-
       let fetchCount = 0;
-      el._fetchHistoryLogs = () => {
+      const callWS = () => {
         fetchCount++;
+        return Promise.resolve({});
       };
+      const numbers = [1, 2];
+      const hass = makeMockHass({
+        floors: Object.fromEntries(
+          numbers.map((n) => [
+            `floor_${n}`,
+            makeMockFloor({floor_id: `floor_${n}`, level: n}),
+          ])
+        ),
+        areas: Object.fromEntries(
+          numbers.map((n) => [
+            `area_${n}`,
+            makeMockArea({area_id: `area_${n}`, floor_id: `floor_${n}`}),
+          ])
+        ),
+        entities: Object.fromEntries(
+          numbers.map((n) => [
+            `switch.valve_${n}`,
+            makeMockEntityEntry({
+              entity_id: `switch.valve_${n}`,
+              area_id: `area_${n}`,
+              labels: ['water'],
+            }),
+          ])
+        ),
+      });
+      el.hass = {...hass, callWS};
+      el._activeFloorId = 'floor_1';
 
       document.body.appendChild(el);
       await el.updateComplete;
@@ -278,25 +296,22 @@ describe('sci-fi-water-management', () => {
     });
 
     it('IT-WATER-HISTORY-I-008: a fetch keeps the old logs while it runs', async () => {
-      const el = document.createElement('sci-fi-water-management') as any;
-      el.config = {
-        type: 'custom:sci-fi-water-management',
-        filter_label: 'water',
+      const host = hostOf(() => Promise.resolve({}), ['switch.valve_1']);
+      host.history = {
+        ...NO_HISTORY,
+        logs: [
+          {
+            entity_id: 'switch.valve_1',
+            state: 'on',
+            when: '2026-06-01T08:00:00Z',
+            name: 'Valve 1',
+          },
+        ],
       };
-      el.hass = makeMockHass({});
-      el.entityIds = ['switch.valve_1'];
-      el._rawLogs = [
-        {
-          entity_id: 'switch.valve_1',
-          state: 'on',
-          when: '2026-06-01T08:00:00Z',
-          name: 'Valve 1',
-        },
-      ];
 
-      const fetchPromise = el._fetchHistoryLogs();
+      const fetchPromise = new WaterHistory(host).fetch();
       // Right after the synchronous invocation the previous rows are still there (water-offline FR-1)
-      expect(el._rawLogs).to.deep.equal([
+      expect(host.history.logs).to.deep.equal([
         {
           entity_id: 'switch.valve_1',
           state: 'on',

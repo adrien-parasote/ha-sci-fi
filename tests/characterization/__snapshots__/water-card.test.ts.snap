@@ -1,0 +1,91 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the equipment of the water card > is drawn as it always was 1`] = `
+"<sci-fi-water-management>
+  <ha-card>
+    <div class="container">
+      <div class="header">
+        <div class="info">
+          <span class="header-text">
+            "Water Management"
+        <div class="weather-icon">
+          <sf-icon icon="sf:sunny-day">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+      <div class="floors">
+        <button type="button" class="floor-hexa bare" data-selected="true" data-active="false" aria-label="Ground Floor" aria-current="true" title="Ground Floor">
+          <svg viewBox="0 0 132 164">
+          <span class="hexa-content">
+            <sf-icon>
+              <ha-icon icon="mdi:home-floor-0">
+        <button type="button" class="floor-hexa bare" data-selected="false" data-active="true" aria-label="First Floor" title="First Floor">
+          <svg viewBox="0 0 132 164">
+          <span class="hexa-content">
+            <sf-icon>
+              <ha-icon icon="mdi:floor-plan">
+        <button type="button" class="floor-hexa bare" data-selected="false" data-active="false" aria-label="Loft" title="Loft">
+          <svg viewBox="0 0 132 164">
+          <span class="hexa-content">
+            <sf-icon>
+              <ha-icon icon="mdi:floor-plan">
+      <div class="floor-content">
+        <div class="floor-info">
+          <div class="floor-title">
+            "Ground Floor"
+        <button class="floor-sync-btn" title="Refresh logs">
+          <sf-icon class="sync-icon" icon="mdi:refresh">
+            <ha-icon icon="mdi:refresh">
+      <div class="entities-section">
+        <sf-editor-accordion class="device-accordion" title="Automations" open>
+          <div class="row">
+            <section class="accordion">
+              <div class="tab">
+                <input type="checkbox" name="accordion-1" id="accordion-ac" checked>
+                <label class="label" for="accordion-ac">
+                  <div class="label-left">
+                    <div>
+                      "Automations"
+                <div class="content">
+                  <div>
+                    <slot>
+          <div class="entity-row row-off">
+            <div class="entity-info">
+              <ha-state-icon>
+              <div class="entity-text">
+                <span class="entity-name">
+                  "Tank"
+                <span class="entity-domain">
+                  "SWITCH"
+            <div class="entity-controls">
+              <span class="entity-state">
+                "OFF"
+              <sf-toggle-switch>
+                <div class="track" role="switch" tabindex="0" aria-checked="false" aria-label>
+                  <div class="thumb">
+          <div class="log-console">
+            <div class="log-header">
+              <span class="log-title">
+                "RUNTIME LOGS"
+              <div class="log-filters">
+                <button class="log-filter-btn active">
+                  "All"
+                <button class="log-filter-btn">
+                  "Alerts"
+            <div class="log-timeline">
+              <div class="log-entry" data-status="running">
+                <div class="log-meta">
+                  <span class="log-time">
+                    "["
+                    "15/06 11:59"
+                    "]"
+                  <span class="log-badge">
+                    "RUN"
+                <div class="log-content">
+                  <span class="log-text">
+                    "Tank"
+                    "->"
+                    "ON"
+    <sf-toast>
+      <div id="toast">"
+`;
+
+exports[`the water card in French > says all of it in French 1`] = `"Gestion de l’eau Ground Floor Tank SWITCH DÉSACTIVÉ select.gone SELECT Indisponible select.bare SELECT Inconnu select.new SELECT Sélectionner... a sensor.gone SENSOR Inconnu LOGS D'EXÉCUTION [ HORS LIGNE ] Tout Alertes Historique indisponible"`;

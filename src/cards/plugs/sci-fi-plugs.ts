@@ -10,7 +10,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
-import Chart from 'chart.js/auto';
+import Chart, { type ChartDataset } from 'chart.js/auto';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
@@ -32,6 +32,7 @@ import '../../components/buttons/sf-button.js';
 import '../../components/buttons/sf-button-card.js';
 import '../../components/buttons/sf-button-card-select.js';
 import '../../components/sf-toast.js';
+import type { HassEntity } from '../../types/ha.js';
 import type { ButtonSelectItem } from '../../components/buttons/sf-button-card-select.js';
 
 const TAG = 'sci-fi-plugs';
@@ -49,10 +50,13 @@ const HISTORY_MAX_POINTS = 5000;
  * id. A key absent from the map means "never attempted".
  */
 type HistoryStatus = 'loading' | 'loaded' | 'empty' | 'error';
+/** The power bars, with the two options of a line the card has always given them. */
+type PowerDataset = ChartDataset<'bar', number[]> & { fill: boolean; tension: number };
+
 interface HistoryAttempt {
   status: HistoryStatus;
   token: number;
-  datasets: unknown[];
+  datasets: PowerDataset[];
   labels: string[];
   reason?: 'timeout' | 'request';
 }
@@ -252,12 +256,12 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const name = this._deviceName(device);
 
     // Device registry lookup (area icon + model/manufacturer)
-    const haDevice = (this.hass as any).devices?.[device.device_id];
-    const areaId = haDevice?.area_id as string | undefined;
-    const area = areaId ? (this.hass as any).areas?.[areaId] : null;
-    const areaIcon = (area?.icon as string | undefined) ?? 'mdi:power-socket-fr';
-    const manufacturer = (haDevice?.manufacturer as string | undefined) ?? '';
-    const model = (haDevice?.model as string | undefined) ?? '';
+    const haDevice = this.hass.devices?.[device.device_id];
+    const areaId = haDevice?.area_id;
+    const area = areaId ? this.hass.areas?.[areaId] : null;
+    const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
+    const manufacturer = haDevice?.manufacturer ?? '';
+    const model = haDevice?.model ?? '';
     const subTitle = [model, manufacturer].filter(Boolean).join(` ${msg('by')} `);
 
     return html`
@@ -384,12 +388,12 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderSelectSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any,
+    sensorState: HassEntity,
     isUnavailable = false
   ): TemplateResult {
     const label = entry.name || sensorState.attributes?.friendly_name || entityId;
     const icon = entry.icon || 'mdi:format-list-bulleted';
-    const currentValue: string = sensorState.state ?? '';
+    const currentValue = sensorState.state ?? '';
     const options: string[] = (sensorState.attributes?.options as string[] | undefined) ?? [];
     const items: ButtonSelectItem[] = options.map(o => ({
       id: o,
@@ -408,7 +412,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           .items="${isUnavailable ? [] : items}"
           position="top"
           ?disabled="${isUnavailable}"
-          @button-select="${(e: CustomEvent) => {
+          @button-select="${(e: CustomEvent<ButtonSelectItem>) => {
             if (isUnavailable) return;
             this._onSelectChange(e, entityId);
           }}"
@@ -421,7 +425,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderLockSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any,
+    sensorState: HassEntity,
     isUnavailable = false
   ): TemplateResult {
     const label = entry.name || sensorState.attributes?.friendly_name || entityId;
@@ -451,10 +455,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderValueSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any
+    sensorState: HassEntity
   ): TemplateResult {
     const val = sensorState.state;
-    const unit = (sensorState.attributes)['unit_of_measurement'] as string | undefined;
+    const unit = sensorState.attributes['unit_of_measurement'];
     const label = entry.name || sensorState.attributes?.friendly_name || entityId;
     const icon = entry.icon || 'mdi:information-outline';
     return html`
@@ -466,8 +470,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
-  private _onSelectChange(e: CustomEvent, entityId: string): void {
-    const value: string = (e.detail as ButtonSelectItem).id;
+  private _onSelectChange(e: CustomEvent<ButtonSelectItem>, entityId: string): void {
+    const value = e.detail.id;
     void this._callService(DOMAIN.SELECT, 'select_option', { entity_id: entityId, option: value }, msg('done'));
   }
 
@@ -676,7 +680,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return res;
   }
 
-  private _buildChartDatasets(data: number[]): unknown[] {
+  private _buildChartDatasets(data: number[]): PowerDataset[] {
     return [
       {
         data,
@@ -708,7 +712,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return new Date(Date.now() - HISTORY_WINDOW_MS).toISOString();
   }
 
-  private _drawChart(datasets: unknown[], labels: string[]): void {
+  private _drawChart(datasets: PowerDataset[], labels: string[]): void {
     const container = this.shadowRoot?.querySelector('.chart-container');
     if (!container) return;
     // Guard: reuse existing canvas rather than stacking new ones on each hass update
@@ -721,12 +725,12 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     if (!ctx) return;
     this._chart = new Chart(ctx, {
       type: 'bar',
-      data: { labels, datasets: datasets as any },
+      data: { labels, datasets },
       options: {
         animation: !prefersReducedMotion() && {
-          delay: (context: any) => {
+          delay: (context) => {
             if (context.type === 'data' && context.mode === 'default') {
-              return (context.dataIndex as number) * 10 + (context.datasetIndex as number) * 10;
+              return context.dataIndex * 10 + context.datasetIndex * 10;
             }
             return 0;
           },
@@ -736,8 +740,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           x: {
             ticks: {
               align: 'start',
-              callback: function (this: any, val: any, index: number) {
-                return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val) : null;
+              callback: function (val, index) {
+                return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val as number) : null;
               },
               color: 'rgb(102, 156, 210)',
               font: { size: 10 },
@@ -750,8 +754,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           tooltip: {
             enabled: true,
             callbacks: {
-              title: (items: any[]) => `${msg('Power')} (${items[0]?.label ?? ''})`,
-              label: (context: any) => String(context.raw),
+              title: (items) => `${msg('Power')} (${items[0]?.label ?? ''})`,
+              label: (context) => String(context.raw),
             },
           },
         },

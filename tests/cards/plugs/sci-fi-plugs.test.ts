@@ -7,11 +7,10 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
 
-import {readFileSync} from 'node:fs';
-
 import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {blankComments} from '../../helpers/blank-comments.js';
+import {plugsSource} from '../../helpers/plugs-sources.js';
 
 // ── Shared device configs ────────────────────────────────────────────────────
 
@@ -312,12 +311,10 @@ describe('sci-fi-plugs — Spec 13 redesign', () => {
     expect(el.shadowRoot!.querySelector('.footer')).to.not.be.null;
   });
 
-  // Mutant: an inline css`` block added to sci-fi-plugs.ts
-  it('TC-BTG-U-15: IT-PLUGS-I-1303 — plugs/styles.ts exported: no inline css` in sci-fi-plugs.ts', async () => {
+  // Mutant: an inline css`` block added to a module of the card
+  it('TC-BTG-U-15: IT-PLUGS-I-1303 — plugs/styles.ts exported: no inline css` in another module of the card', async () => {
     // Source scan (stated exception): comments blanked, css tagged templates counted.
-    const source = blankComments(
-      readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8')
-    );
+    const source = blankComments(plugsSource());
     expect(source.match(/css`/g) ?? []).toHaveLength(0);
 
     // Class-level check: the card's styles array carries plugStyles next to the common sheet.
@@ -1095,7 +1092,7 @@ describe('sci-fi-plugs — Chart Private Methods', () => {
     });
 
     // P21: shortening `devices` in the editor left the index out of bounds and
-    // _renderHeader dereferenced undefined.
+    // the header dereferenced undefined.
     it('clamps the selected plug when the device list shrinks', async () => {
       const card = await mountCard({
         type: 'custom:sci-fi-plugs',

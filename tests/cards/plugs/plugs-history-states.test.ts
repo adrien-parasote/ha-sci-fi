@@ -14,6 +14,7 @@ import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
 import {plugStyles} from '../../../src/cards/plugs/styles.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {clickButton} from '../../helpers/controls.js';
+import {plugsSource} from '../../helpers/plugs-sources.js';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -288,7 +289,7 @@ describe('sci-fi-plugs — power history states', () => {
     await select(card, 0);
     expect(callsFor(callApi, 'sensor.tv_power')).to.equal(1);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
-    const src = readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8');
+    const src = plugsSource();
     for (const name of ['fetchedAt', '_chart_generation', '_chartLoaded']) {
       expect(src, name).not.to.include(name);
     }
@@ -535,7 +536,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callApi).toHaveBeenCalledTimes(1);
     expect(callApi.mock.calls[0]).toHaveLength(2);
     expect(callApi.mock.calls[0]?.[0]).to.equal('GET');
-    const src = readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8');
+    const src = plugsSource();
     expect(src).not.toMatch(/as any\)\.callApi/);
   });
 

@@ -21,12 +21,19 @@ import type {
   SciFiPlugsConfig,
 } from './config.js';
 import {
+  isPlugOn,
+  isPlugUnavailable,
+  plugIcon,
+  plugName,
+  renderPlugHeader,
+  renderPlugImage,
+} from './plug-header.js';
+import {
   CHART_BG_COLOR,
   CHART_BORDER_COLOR,
   HASS_PLUG_SERVICE,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
-  PLUG_STATE_ON,
 } from './plug_const.js';
 import {plugStyles} from './styles.js';
 
@@ -147,7 +154,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
 
   /**
    * An edit that shortens `devices` leaves the selected index out of bounds,
-   * and _renderHeader then dereferences undefined — the whole card becomes the
+   * and the header then dereferences undefined — the whole card becomes the
    * error card. The vacuum card specifies this clamp (its willUpdate reset case); the plugs spec
    * declared the case impossible instead.
    */
@@ -253,7 +260,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return html`
       <ha-card>
         <div class="container">
-          ${this._renderHeader(device)}
+          ${renderPlugHeader(this.hass, device)}
           ${this._renderContent(device)}
           ${this._renderFooter()}
         </div>
@@ -262,72 +269,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
-  private _deviceName(device: SciFiPlugDevice): string {
-    return (
-      device.name ||
-      this.hass.states[device.entity_id]?.attributes.friendly_name ||
-      device.entity_id
-    );
-  }
-
-  // ── Header ─────────────────────────────────────────────────────────────────
-
-  private _renderHeader(device: SciFiPlugDevice): TemplateResult {
-    const switchState = this.hass.states[device.entity_id];
-    const isOn = switchState?.state === PLUG_STATE_ON;
-    const isUnavailable = this._isUnavailable(device);
-    const name = this._deviceName(device);
-
-    // Device registry lookup (area icon + model/manufacturer)
-    const haDevice = this.hass.devices?.[device.device_id];
-    const areaId = haDevice?.area_id;
-    const area = areaId ? this.hass.areas?.[areaId] : null;
-    const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
-    const manufacturer = haDevice?.manufacturer ?? '';
-    const model = haDevice?.model ?? '';
-    const subTitle = [model, manufacturer]
-      .filter(Boolean)
-      .join(` ${msg('by')} `);
-
-    return html`
-      <div class="header">
-        <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}"></sf-icon>
-        <div class="info">
-          <div class="title ${isOn ? 'on' : ''}">${name}</div>
-          ${
-            isUnavailable
-              ? html`<div class="offline-tag">${msg('OFFLINE')}</div>`
-              : subTitle
-                ? html`<div class="sub-title">${subTitle}</div>`
-                : nothing
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * plugs.md § Adversarial Fixes 1: an `unavailable` or `unknown` plug must be
-   * visibly offline and non-interactive. Rendering it as a plain OFF plug with
-   * live buttons told the user the socket was reachable and switched off.
-   * A missing state object is the same situation from the card's point of view.
-   */
-  private _isUnavailable(device: SciFiPlugDevice): boolean {
-    const state = this.hass.states[device.entity_id]?.state;
-    return (
-      state === undefined || state === 'unavailable' || state === 'unknown'
-    );
-  }
-
   // ── Content ────────────────────────────────────────────────────────────────
 
   private _renderContent(device: SciFiPlugDevice): TemplateResult {
-    const switchState = this.hass.states[device.entity_id];
-    const isOn = switchState?.state === PLUG_STATE_ON;
-    const icon = isOn
-      ? device.active_icon || 'mdi:power-socket-fr'
-      : device.inactive_icon || 'sci:power-socket-fr-off';
-
     const sensorEntries = Object.entries(device.sensors ?? {});
     // Non-power visible sensors for the sensor list
     const visibleSensors = sensorEntries.filter(
@@ -337,54 +281,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return html`
       <div class="content">
         <div class="info">
-          ${this._renderImage(isOn, icon, device)}
-          ${this._renderSensors(visibleSensors, this._isUnavailable(device))}
+          ${renderPlugImage(this.hass, device, () => this._toggle(device))}
+          ${this._renderSensors(visibleSensors, isPlugUnavailable(this.hass, device))}
         </div>
         ${this._renderChartSection(device)}
-      </div>
-    `;
-  }
-
-  // ── Image zone ─────────────────────────────────────────────────────────────
-
-  private _renderImage(
-    isOn: boolean,
-    icon: string,
-    device: SciFiPlugDevice
-  ): TemplateResult {
-    const isUnavailable = this._isUnavailable(device);
-    // Both containers carry the state class: only `.cirle-container.off` stops
-    // the animation (styles.ts), so leaving the left one bare animated the
-    // cable of a plug that was switched off (plugs.md:522).
-    //
-    // `isOn` alone covers the unavailable case: it is `state === 'on'`, and
-    // _isUnavailable is `state` undefined / 'unavailable' / 'unknown', so the
-    // two are mutually exclusive. The `&& !isUnavailable` this once carried was
-    // dead logic — a mutation removing it could not be killed by any test,
-    // because it changed nothing.
-    const cableClass = isOn ? '' : 'off';
-    return html`
-      <div
-        class="image ${isUnavailable ? 'unavailable' : ''}"
-        @click="${() => this._toggle(device)}"
-      >
-        <div class="cirle-container ${cableClass}">
-          <div class="circle"></div>
-        </div>
-        <div class="icon-container">
-          <div class="icon">
-            <div class="circle"></div>
-            <div class="circle"></div>
-            <div class="circle"></div>
-          </div>
-          <sf-icon
-            icon="${icon}"
-            class="${isOn ? 'on' : 'off'}"
-          ></sf-icon>
-        </div>
-        <div class="cirle-container ${cableClass}">
-          <div class="circle"></div>
-        </div>
       </div>
     `;
   }
@@ -554,23 +454,19 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           <sf-button icon="mdi:chevron-left" label="${msg('Previous')}" @button-click="${this._prev}"></sf-button>
         </div>
         <div class="number">
-          ${this.config.devices?.map((d, i) => {
-            const isOn = this.hass.states[d.entity_id]?.state === PLUG_STATE_ON;
-            const icon = isOn
-              ? d.active_icon || 'mdi:power-socket-fr'
-              : d.inactive_icon || 'sci:power-socket-fr-off';
-            return html`
+          ${this.config.devices?.map(
+            (d, i) => html`
               <sf-button
-                icon="${icon}"
-                label="${this._deviceName(d)}"
+                icon="${plugIcon(this.hass, d)}"
+                label="${plugName(this.hass, d)}"
                 ?current="${i === this._selected_plug_id}"
                 class="${i === this._selected_plug_id ? 'active' : ''}"
                 @button-click="${() => {
                   this._selected_plug_id = i;
                 }}"
               ></sf-button>
-            `;
-          })}
+            `
+          )}
         </div>
         <div class="${multiple ? '' : 'hide'}">
           <sf-button icon="mdi:chevron-right" label="${msg('Next')}" @button-click="${this._next}"></sf-button>
@@ -594,11 +490,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   // ── Toggle ─────────────────────────────────────────────────────────────────
 
   private _toggle(device: SciFiPlugDevice): void {
-    if (!device.entity_id || this._isUnavailable(device)) return;
-    const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
+    if (!device.entity_id || isPlugUnavailable(this.hass, device)) return;
     void this._callService(
       HASS_PLUG_SERVICE,
-      isOn
+      isPlugOn(this.hass, device)
         ? HASS_PLUG_SERVICE_ACTION_TURN_OFF
         : HASS_PLUG_SERVICE_ACTION_TURN_ON,
       {entity_id: device.entity_id},

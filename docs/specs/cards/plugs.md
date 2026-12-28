@@ -11,8 +11,8 @@
 
 | Feature ID | Description | Spec file | Covers |
 |---|---|---|---|
-| F-PLG-D01 | Header: area icon + plug name + model/manufacturer subtitle | ✅ This spec § _renderHeader(device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1305, TC-PLUGS-U-1306 |
-| F-PLG-D02 | Plug image zone: animated EU socket SVG (CSS-only) + status icon overlay + toggle on click | ✅ This spec § _renderImage(isOn, icon, device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1307, TC-PLUGS-U-1308 |
+| F-PLG-D01 | Header: area icon + plug name + model/manufacturer subtitle | ✅ This spec § renderPlugHeader(hass, device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1305, TC-PLUGS-U-1306 |
+| F-PLG-D02 | Plug image zone: animated EU socket SVG (CSS-only) + status icon overlay + toggle on click | ✅ This spec § renderPlugImage(hass, device, onToggle) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1307, TC-PLUGS-U-1308 |
 | F-PLG-D03 | Sensor list: vertical list of icon + name + value (with LockSensor and SelectSensor variants) | ✅ This spec § _renderSensors(visibleSensors) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1314 |
 | F-PLG-D04 | Power chart: Chart.js bar histogram of the last 24 hours of power history. The window start is a full ISO timestamp exactly 24 h back, never a bare `YYYY-MM-DD` — that reads as midnight yesterday and makes the window 24 to 48 h wide depending on the time of day. | ✅ This spec § Power chart — _loadPowerChart() | tests/cards/plugs/sci-fi-plugs.test.ts (« asks history for a rolling 24-hour window, not midnight yesterday », sans id) |
 | F-PLG-D05 | Footer navigation: prev/next arrows + plug selector icons | ✅ This spec § _renderFooter() | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1309, TC-PLUGS-U-1310, TC-PLUGS-U-1311, TC-PLUGS-U-1312, TC-PLUGS-U-1313 |
@@ -56,6 +56,7 @@
 |---|---|---|---|
 | `src/cards/plugs/styles.ts` | Lit CSS export | This spec § styles.ts | `plugs/sci-fi-plugs.ts` (import `plugStyles`) |
 | `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/plug-header.ts` | TS functions | This spec § renderPlugHeader, § renderPlugImage | `plugs/sci-fi-plugs.ts` |
 | Updated `sci-fi-plugs` card | Web Component | This spec § Full render | Lovelace via `getConfigElement()` (Spec 05) |
 
  ### Consumes
@@ -97,7 +98,8 @@
 
 ```
 src/cards/plugs/
-├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: header + image + sensors + chart + footer
+├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: sensors + chart + footer, service calls, assembly
+├── src/cards/plugs/plug-header.ts              [NEW]    — header, plug image, name, icon and offline rule of a plug
 ├── src/cards/plugs/styles.ts                   [NEW]    — extracted plug CSS (ported from main:src/cards/plugs/style.js)
 └── src/cards/plugs/plug_const.ts               [NEW]    — switch service constants (ported from main:src/helpers/entities/plug/plug_const.js)
 
@@ -109,7 +111,7 @@ xliff/
 ```
 
 > [!NOTE]
-> No new component files needed (unlike vehicles' `sf-landspeeder`). The plug image zone is rendered inline in 'sci-fi-plugs.ts' using CSS-only (no SVG import). The `Device` helper is replaced by direct `hass.devices[device_id]` access.
+> No new component files needed (unlike vehicles' `sf-landspeeder`). The plug image zone is rendered by `src/cards/plugs/plug-header.ts` using CSS-only (no SVG import). The `Device` helper is replaced by direct `hass.devices[device_id]` access.
 
 ---
 
@@ -377,7 +379,14 @@ import { sciFiCommonStyles } from '../../styles/common.js';
 import { plugStyles } from './styles.js';
 import type { SciFiPlugsConfig, SciFiPlugDevice, SciFiPlugSensorEntry } from './config.js';
 import {
-  PLUG_STATE_ON,
+  isPlugOn,
+  isPlugUnavailable,
+  plugIcon,
+  plugName,
+  renderPlugHeader,
+  renderPlugImage,
+} from './plug-header.js';
+import {
   HASS_PLUG_SERVICE,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
@@ -418,7 +427,7 @@ private _chart: Chart | null = null;
 ```html
 <ha-card>
   <div class="container">
-    ${this._renderHeader(device)}
+    ${renderPlugHeader(this.hass, device)}
     ${this._renderContent(device)}
     ${this._renderFooter()}
   </div>
@@ -430,7 +439,9 @@ Guard: if `!this.config.devices?.length` → return `html\`<ha-card></ha-card>\`
 
 Current device: `const device = this.config.devices[this._selected_plug_id]`.
 
-### _renderHeader(device)
+### renderPlugHeader(hass, device)
+
+**File:** `src/cards/plugs/plug-header.ts`, which also gives the plug's name (`plugName`), its icon (`plugIcon`), `isPlugOn` and `isPlugUnavailable` (§ Adversarial Fixes 1).
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -440,31 +451,12 @@ Current device: `const device = this.config.devices[this._selected_plug_id]`.
 ```
 
 ```ts
-private _renderHeader(device: SciFiPlugDevice): TemplateResult {
-  const switchState = this.hass.states[device.entity_id];
-  const isOn = switchState?.state === PLUG_STATE_ON;
-  const name = device.name ?? switchState?.attributes.friendly_name ?? device.entity_id;
-
-  // Device registry lookup (area icon + model/manufacturer)
-  const haDevice = this.hass.devices?.[device.device_id];
-  const areaId = haDevice?.area_id;
-  const area = areaId ? this.hass.areas?.[areaId] : null;
-  const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
-  const manufacturer = haDevice?.manufacturer ?? '';
-  const model = haDevice?.model ?? '';
-  const subTitle = [model, manufacturer].filter(Boolean).join(` ${msg('by')} `);
-
-  return html`
-    <div class="header">
-      <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}"></sf-icon>
-      <div class="info">
-        <div class="title ${isOn ? 'on' : ''}">${name}</div>
-        ${subTitle ? html`<div class="sub-title">${subTitle}</div>` : nothing}
-      </div>
-    </div>
-  `;
-}
+renderPlugHeader(hass: HomeAssistantExt, device: SciFiPlugDevice): TemplateResult
 ```
+
+- The area's icon, else `mdi:power-socket-fr`; `on` on the icon and the title of a plug that is on.
+- The title is the configured name, else the `friendly_name`, else the entity id.
+- Under it `OFFLINE` for a plug out of reach, else model and manufacturer joined by `msg('by')`, else nothing.
 
 ### _renderContent(device)
 
@@ -479,12 +471,6 @@ private _renderHeader(device: SciFiPlugDevice): TemplateResult {
 
 ```ts
 private _renderContent(device: SciFiPlugDevice): TemplateResult {
-  const switchState = this.hass.states[device.entity_id];
-  const isOn = switchState?.state === PLUG_STATE_ON;
-  const icon = isOn
-    ? (device.active_icon ?? 'mdi:power-socket-fr')
-    : (device.inactive_icon ?? 'sci:power-socket-fr-off');
-
   // Chart loading is moved to the updated() lifecycle method to ensure DOM is painted.
   const sensorEntries = Object.entries(device.sensors ?? {});
   const visibleSensors = sensorEntries.filter(([, e]) => e.show !== false && !e.power);
@@ -492,7 +478,7 @@ private _renderContent(device: SciFiPlugDevice): TemplateResult {
   return html`
     <div class="content">
       <div class="info">
-        ${this._renderImage(isOn, icon, device)}
+        ${renderPlugImage(this.hass, device, () => this._toggle(device))}
         ${this._renderSensors(visibleSensors)}
       </div>
       <div class="msg-container"></div>
@@ -519,13 +505,17 @@ protected override updated(changedProperties: Map<string | number | symbol, unkn
 
 ```
 
-### _renderImage(isOn, icon, device)
+### renderPlugImage(hass, device, onToggle)
+
+**File:** `src/cards/plugs/plug-header.ts`. A click calls `onToggle`; the card switches the plug (§ Toggle action).
 
 ```ts
-private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): TemplateResult {
+export function renderPlugImage(hass: HomeAssistantExt, device: SciFiPlugDevice, onToggle: () => void): TemplateResult {
+  const isOn = isPlugOn(hass, device);
+  const cableClass = isOn ? '' : 'off';
   return html`
-    <div class="image" @click="${() => this._toggle(device)}">
-      <div class="cirle-container ${isOn ? '' : 'off'}">
+    <div class="image ${isPlugUnavailable(hass, device) ? 'unavailable' : ''}" @click="${onToggle}">
+      <div class="cirle-container ${cableClass}">
         <div class="circle"></div>
       </div>
       <div class="icon-container">
@@ -534,9 +524,9 @@ private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): Temp
           <div class="circle"></div>
           <div class="circle"></div>
         </div>
-        <sf-icon icon="${icon}" class="${isOn ? 'on' : 'off'}"></sf-icon>
+        <sf-icon icon="${plugIcon(hass, device)}" class="${isOn ? 'on' : 'off'}"></sf-icon>
       </div>
-      <div class="cirle-container ${isOn ? 'on' : 'off'}">
+      <div class="cirle-container ${cableClass}">
         <div class="circle"></div>
       </div>
     </div>
@@ -603,12 +593,10 @@ private _renderFooter(): TemplateResult {
       </div>
       <div class="number">
         ${this.config.devices?.map((d, i) => {
-          const isOn = this.hass.states[d.entity_id]?.state === PLUG_STATE_ON;
-          const icon = isOn ? (d.active_icon ?? 'mdi:power-socket-fr') : (d.inactive_icon ?? 'sci:power-socket-fr-off');
           return html`
             <sf-button
-              icon="${icon}"
-              label="${this._deviceName(d)}"
+              icon="${plugIcon(this.hass, d)}"
+              label="${plugName(this.hass, d)}"
               ?current="${i === this._selected_plug_id}"
               class="${i === this._selected_plug_id ? 'active' : ''}"
               @button-click="${() => { this._selected_plug_id = i; }}"
@@ -645,11 +633,10 @@ private _next = (): void => {
 
 ```ts
 private _toggle(device: SciFiPlugDevice): void {
-  if (!device.entity_id || !this.hass.states[device.entity_id]) return;
-  const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
+  if (!device.entity_id || isPlugUnavailable(this.hass, device)) return;
   void this._callService(
     HASS_PLUG_SERVICE,
-    isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
+    isPlugOn(this.hass, device) ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
     { entity_id: device.entity_id },
     msg('done')
   );
@@ -817,7 +804,7 @@ private _drawChart(datasets: PowerDataset[], labels: string[]): void {
 | TC-PLUGS-U-1315 | Regression | All 2 static tests pass | `getConfigElement`, `getStubConfig` | No failures |
 | IT-PLUGS-I-1301 | Integration | Card registers in `customElements` | load card | `customElements.get('sci-fi-plugs')` returns class |
 | IT-PLUGS-I-1302 | Integration | Card full render: header + content + footer | mount with full config | `.header`, `.content`, `.footer` all present |
-| IT-PLUGS-I-1303 | Integration | `plugs/styles.ts` imported — no inline `css\`` in 'sci-fi-plugs.ts' | grep | 'grep -c "css\'" sci-fi-plugs.ts` returns 0 |
+| IT-PLUGS-I-1303 | Integration | `plugs/styles.ts` imported — no inline `css\`` in the other modules of `src/cards/plugs/` | source scan, comments blanked | 0 occurrence |
 
 ---
 

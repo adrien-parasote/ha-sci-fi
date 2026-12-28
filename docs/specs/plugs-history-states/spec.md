@@ -91,7 +91,7 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 | TC-PHS-U-07 | 2 plugs; plug 0 pending; select plug 1 (resolves); then plug 0 resolves late with data | FR-9, FR-10 | 2 calls (one per key, none concurrent per key); chart datasets = plug 1's; plug 0 record `'loaded'`; header and chart agree (round 4b) |
 | TC-PHS-U-08 | 2 plugs; plug 0 pending; select plug 1 (resolves); plug 0 rejects late | FR-9 | plug 1 still `'loaded'`, no `.history-error`, no toast |
 | TC-PHS-U-09 | 2 plugs, plug 0 loaded with `sensor.tv_power`; `setConfig` with only the second plug (`sensor.lamp_power`) | FR-11, FR-2 | `sensor.tv_power` key removed; 1 new call for `sensor.lamp_power`; chart never shows tv data under "Lamp Plug" (round 5 HIGH) |
-| TC-PHS-U-10 | Loaded plug 0, select 1, select back 0; source scan | FR-12, FR-13 | no extra call for plug 0; `fetchedAt`, `_chart_generation`, `_chartLoaded` absent from `src/cards/plugs/sci-fi-plugs.ts` |
+| TC-PHS-U-10 | Loaded plug 0, select 1, select back 0; source scan | FR-12, FR-13 | no extra call for plug 0; `fetchedAt`, `_chart_generation`, `_chartLoaded` absent from the modules of `src/cards/plugs/` |
 | TC-PHS-U-11 | Plug in `'error'`, navigate away and back | FR-12 | no new call; `.history-error` shown |
 | TC-PHS-U-12 | `_withTimeout(Promise.resolve(1), 2000)` and `_withTimeout(never, 2000)` | FR-5 | resolves 1; rejects with reason timeout after 2000 ms |
 | TC-PHS-U-13 | `xliff/fr.xlf` contains the three new targets | FR-14 | `Chargement de l'historique…`, `Historique de puissance indisponible`, `Réessayer` each present as the target of its English source |

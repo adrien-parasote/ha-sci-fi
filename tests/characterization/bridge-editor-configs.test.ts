@@ -154,6 +154,22 @@ const EMPTY_SECTIONS: Config = {
   actions: {},
 };
 
+/** Every section, each of its lists made of its first entry `entries` times. */
+const withEntries = (entries: number): Config =>
+  Object.fromEntries(
+    Object.entries(FULL).map(([key, section]) => [
+      key,
+      typeof section !== 'object' || Array.isArray(section)
+        ? section
+        : Object.fromEntries(
+            Object.entries(section as Config).map(([name, held]) => [
+              name,
+              Array.isArray(held) ? Array(entries).fill(held[0]) : held,
+            ])
+          ),
+    ])
+  );
+
 const DOMAINS = [
   'automation',
   'binary_sensor',
@@ -401,6 +417,37 @@ describe('the bridge editor, to the key', () => {
     expect(pageOf(editor)).toMatchSnapshot('page');
   });
 
+  it('leaves the key of an emptied field out of the next config', async () => {
+    const editor = await edit(FULL);
+    const nameKey = (): boolean => 'name' in configOf(editor).actions.items[0];
+    expect(nameKey()).toBe(true);
+    await type(fieldsNamed(editor, 'Name').slice(-2)[0]!, '');
+    expect(configOf(editor).actions.items[0].name).toBeUndefined();
+    await type(fieldsNamed(editor, 'Color (opt.)').slice(-2)[0]!, 'blue');
+    expect(configOf(editor).actions.items[0].color).toBe('blue');
+    expect(nameKey()).toBe(false);
+  });
+
+  it('goes through the entities of the house as often for ten entries a list as for one', async () => {
+    const perRender = async (entries: number): Promise<number> => {
+      const editor = await edit(withEntries(entries));
+      expect(fieldsNamed(editor, RUNNING_STATES)).toHaveLength(entries);
+      let passes = 0;
+      const states = new Proxy(STATES, {
+        ownKeys: (target) => {
+          passes += 1;
+          return Reflect.ownKeys(target);
+        },
+      });
+      editor.hass = {...(editor.hass as object), states};
+      await settle();
+      return passes;
+    };
+    const forOne = await perRender(1);
+    expect(forOne).toBeGreaterThan(0);
+    expect(await perRender(10)).toBe(forOne);
+  });
+
   it('shows the default icon of a section again once its own is emptied', async () => {
     const editor = await edit(FULL);
     const icons = (): unknown[] =>
@@ -527,6 +574,7 @@ describe('the running states being typed', () => {
     await type(fieldsNamed(editor, 'Name')[0]!, 'Renamed');
     await type(fieldsNamed(editor, 'Entity id')[0]!, 'sensor.c');
     editor.setConfig(configOf(editor));
+    editor.hass = {...(editor.hass as object)};
     await settle();
     expect(typed(editor)).toEqual(['a,']);
   });

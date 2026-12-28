@@ -2,6 +2,7 @@
 import {type TemplateResult, html, nothing} from 'lit';
 
 import {DOMAIN} from '../../../types/domains.js';
+import type {HassEntity} from '../../../types/ha.js';
 import type {
   BridgeAppliancesConfig,
   BridgeConsumableEntry,
@@ -65,15 +66,17 @@ function renderApplianceLists(
   ctx: AppliancesContext,
   appliances: BridgeAppliancesConfig
 ): TemplateResult {
+  const cycleEntities = ctx.entities(DOMAIN.BINARY_SENSOR, DOMAIN.SENSOR);
+  const consumableEntities = ctx.entities(DOMAIN.BINARY_SENSOR);
   return html`
     ${renderSectionIcon(ctx, SECTION)}
 
     <div class="sub-title">${ctx.getLabel('input-appliances')}</div>
-    ${(appliances.cycles ?? []).map((cycle, i) => renderCycle(ctx, cycle, i))}
+    ${(appliances.cycles ?? []).map((cycle, i) => renderCycle(ctx, cycle, i, cycleEntities))}
     ${renderAddButton(ctx.getLabel('action-add-appliance'), () => addCycle(ctx))}
 
     <div class="sub-title">${ctx.getLabel('input-consumables')}</div>
-    ${(appliances.consumables ?? []).map((consumable, i) => renderConsumable(ctx, consumable, i))}
+    ${(appliances.consumables ?? []).map((consumable, i) => renderConsumable(ctx, consumable, i, consumableEntities))}
   `;
 }
 
@@ -92,7 +95,8 @@ function withoutRunningStates(cycle: BridgeCycleEntry): BridgeCycleEntry {
 function renderCycle(
   ctx: AppliancesContext,
   cycle: BridgeCycleEntry,
-  i: number
+  i: number,
+  offered: HassEntity[]
 ): TemplateResult {
   const update = (patch: Partial<BridgeCycleEntry>): void =>
     updateCycle(ctx, i, patch);
@@ -103,7 +107,7 @@ function renderCycle(
         label: ctx.getLabel('input-entity-id'),
         required: true,
         value: cycle.entity,
-        items: ctx.entities(DOMAIN.BINARY_SENSOR, DOMAIN.SENSOR),
+        items: offered,
         change: (entity) => update({entity}),
       })}
       <div class="field-row">
@@ -205,7 +209,8 @@ function updateRunningStates(
 function renderConsumable(
   ctx: EditorContext,
   consumable: BridgeConsumableEntry,
-  i: number
+  i: number,
+  offered: HassEntity[]
 ): TemplateResult {
   const update = (patch: Partial<BridgeConsumableEntry>): void =>
     ctx.edit((c) => patchEntry(c, 'appliances', 'consumables', i, patch));
@@ -216,7 +221,7 @@ function renderConsumable(
         label: ctx.getLabel('input-binary-sensor-entity'),
         required: true,
         value: consumable.entity,
-        items: ctx.entities(DOMAIN.BINARY_SENSOR),
+        items: offered,
         change: (entity) => update({entity}),
       })}
       <div class="field-row">

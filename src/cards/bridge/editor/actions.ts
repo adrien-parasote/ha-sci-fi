@@ -2,7 +2,8 @@
 import {type TemplateResult, html} from 'lit';
 
 import {DOMAIN} from '../../../types/domains.js';
-import type {BridgeActionItem} from '../config.js';
+import type {HassEntity} from '../../../types/ha.js';
+import type {BridgeActionItem, BridgeActionsConfig} from '../config.js';
 import {addEntry, patchEntry, removeEntry} from './config-edits.js';
 import {
   type EditorContext,
@@ -27,18 +28,30 @@ export function renderActionsSection(ctx: EditorContext): TemplateResult {
   return renderSection(
     ctx,
     SECTION,
-    actions &&
-      html`${(actions.items ?? []).map((item, i) => renderActionEntry(ctx, item, i))}`,
+    actions && renderActionList(ctx, actions),
     renderAddButton(ctx.getLabel('section-title-action'), () =>
       ctx.edit((c) => addEntry(c, 'actions', 'items', {entity: ''}))
     )
   );
 }
 
+function renderActionList(
+  ctx: EditorContext,
+  actions: BridgeActionsConfig
+): TemplateResult {
+  const offered = ctx.entities(
+    DOMAIN.INPUT_BUTTON,
+    DOMAIN.SCRIPT,
+    DOMAIN.AUTOMATION
+  );
+  return html`${(actions.items ?? []).map((item, i) => renderActionEntry(ctx, item, i, offered))}`;
+}
+
 function renderActionEntry(
   ctx: EditorContext,
   item: BridgeActionItem,
-  i: number
+  i: number,
+  offered: HassEntity[]
 ): TemplateResult {
   const update = (patch: Partial<BridgeActionItem>): void =>
     ctx.edit((c) => patchEntry(c, 'actions', 'items', i, patch));
@@ -49,11 +62,7 @@ function renderActionEntry(
         label: ctx.getLabel('input-action-entity'),
         required: true,
         value: item.entity,
-        items: ctx.entities(
-          DOMAIN.INPUT_BUTTON,
-          DOMAIN.SCRIPT,
-          DOMAIN.AUTOMATION
-        ),
+        items: offered,
         change: (entity) => update({entity}),
       })}
       <div class="field-row">

@@ -2,7 +2,8 @@
 import {type TemplateResult, html} from 'lit';
 
 import {DOMAIN} from '../../../types/domains.js';
-import type {BridgeAccessEntry} from '../config.js';
+import type {HassEntity} from '../../../types/ha.js';
+import type {BridgeAccessConfig, BridgeAccessEntry} from '../config.js';
 import {addEntry, patchEntry, removeEntry} from './config-edits.js';
 import {
   type EditorContext,
@@ -27,21 +28,32 @@ export function renderAccessSection(ctx: EditorContext): TemplateResult {
   return renderSection(
     ctx,
     SECTION,
-    access &&
-      html`
-        ${renderSectionIcon(ctx, SECTION)}
-        ${(access.items ?? []).map((item, i) => renderAccessEntry(ctx, item, i))}
-      `,
+    access && renderAccessFields(ctx, access),
     renderAddButton(ctx.getLabel('section-title-access'), () =>
       ctx.edit((c) => addEntry(c, 'access', 'items', {entity: '', name: ''}))
     )
   );
 }
 
+function renderAccessFields(
+  ctx: EditorContext,
+  access: BridgeAccessConfig
+): TemplateResult {
+  const offered = {
+    covers: ctx.entities(DOMAIN.COVER),
+    locks: ctx.entities(DOMAIN.LOCK),
+  };
+  return html`
+    ${renderSectionIcon(ctx, SECTION)}
+    ${(access.items ?? []).map((item, i) => renderAccessEntry(ctx, item, i, offered))}
+  `;
+}
+
 function renderAccessEntry(
   ctx: EditorContext,
   item: BridgeAccessEntry,
-  i: number
+  i: number,
+  offered: {readonly covers: HassEntity[]; readonly locks: HassEntity[]}
 ): TemplateResult {
   const update = (patch: Partial<BridgeAccessEntry>): void =>
     ctx.edit((c) => patchEntry(c, 'access', 'items', i, patch));
@@ -52,14 +64,14 @@ function renderAccessEntry(
         label: ctx.getLabel('input-cover-entity'),
         required: true,
         value: item.entity,
-        items: ctx.entities(DOMAIN.COVER),
+        items: offered.covers,
         change: (entity) => update({entity}),
       })}
       ${nameAndIconFields(ctx, item, update)}
       ${entityField({
         label: ctx.getLabel('input-lock-optional'),
         value: item.lock,
-        items: ctx.entities(DOMAIN.LOCK),
+        items: offered.locks,
         change: (lock) => update({lock: lock || undefined}),
       })}
     `,

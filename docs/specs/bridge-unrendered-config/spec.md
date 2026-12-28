@@ -6,6 +6,7 @@ sources:
   - src/cards/bridge/sections/sf-bridge-alerts.ts
   - src/cards/bridge/sections/sf-bridge-access.ts
   - src/cards/bridge/sci-fi-bridge-editor.ts
+  - src/cards/bridge/editor/appliances.ts
 ---
 
 # Bridge — configured but never rendered — Implementation Spec

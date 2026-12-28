@@ -2,7 +2,11 @@
 import {type TemplateResult, html, nothing} from 'lit';
 
 import {DOMAIN} from '../../../types/domains.js';
-import type {BridgeAutomationEntry} from '../config.js';
+import type {HassEntity} from '../../../types/ha.js';
+import type {
+  BridgeAutomationEntry,
+  BridgeAutomationsConfig,
+} from '../config.js';
 import {addEntry, patchEntry, removeEntry} from './config-edits.js';
 import {
   type EditorContext,
@@ -30,11 +34,7 @@ export function renderAutomationsSection(ctx: EditorContext): TemplateResult {
   return renderSection(
     ctx,
     SECTION,
-    automations &&
-      html`
-        ${renderSectionIcon(ctx, SECTION)}
-        ${(automations.items ?? []).map((item, i) => renderAutomationEntry(ctx, item, i))}
-      `,
+    automations && renderAutomationFields(ctx, automations),
     renderAddButton(ctx.getLabel('section-title-automations'), () =>
       ctx.edit((c) =>
         addEntry(c, 'automations', 'items', {
@@ -47,10 +47,28 @@ export function renderAutomationsSection(ctx: EditorContext): TemplateResult {
   );
 }
 
+function renderAutomationFields(
+  ctx: EditorContext,
+  automations: BridgeAutomationsConfig
+): TemplateResult {
+  const offered = ctx.entities(
+    DOMAIN.AUTOMATION,
+    DOMAIN.INPUT_NUMBER,
+    DOMAIN.SWITCH,
+    DOMAIN.INPUT_BOOLEAN,
+    DOMAIN.NUMBER
+  );
+  return html`
+    ${renderSectionIcon(ctx, SECTION)}
+    ${(automations.items ?? []).map((item, i) => renderAutomationEntry(ctx, item, i, offered))}
+  `;
+}
+
 function renderAutomationEntry(
   ctx: EditorContext,
   item: BridgeAutomationEntry,
-  i: number
+  i: number,
+  offered: HassEntity[]
 ): TemplateResult {
   const update = (patch: Partial<BridgeAutomationEntry>): void =>
     ctx.edit((c) => patchEntry(c, 'automations', 'items', i, patch));
@@ -61,13 +79,7 @@ function renderAutomationEntry(
         label: ctx.getLabel('input-entity-id'),
         required: true,
         value: item.entity,
-        items: ctx.entities(
-          DOMAIN.AUTOMATION,
-          DOMAIN.INPUT_NUMBER,
-          DOMAIN.SWITCH,
-          DOMAIN.INPUT_BOOLEAN,
-          DOMAIN.NUMBER
-        ),
+        items: offered,
         change: (entity) => update({entity}),
       })}
       ${nameAndIconFields(ctx, item, update)}

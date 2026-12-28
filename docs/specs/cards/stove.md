@@ -41,7 +41,7 @@
 
 | ID | Assumption | Risk | Source Type | Validation |
 |---|---|---|---|---|
-| 1 | The `sci:stove-heat` and `sci:stove-off` icons are already registered in the custom icon set | Low | SHOW | 'grep 'sci:stove-heat' src/cards/stove/sci-fi-stove.ts' → found |
+| 1 | The `sci:stove-heat` and `sci:stove-off` icons are already registered in the custom icon set | Low | SHOW | 'grep 'sci:stove-heat' src/cards/stove/stove-status.ts' → found |
 | 2 | ~~CSS selectors `.bar-fill.pellet`, `.bar-fill.storage`, `.sensor-tile`, `.sensor-tile.warn` MUST be preserved — 4 tests depend on them~~ — **fausse, retirée le 2026-11-01** (O6). Mesure : `grep -c` dans `tests/cards/stove/sci-fi-stove.test.ts` rend 0 pour `bar-fill` et pour `sensor-tile`. Zéro test en dépendait, et les classes ont été supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`). Le sélecteur que les tests lisent vraiment est `.stove-status` | — | SHOW | `grep -c 'bar-fill\|sensor-tile' tests/cards/stove/sci-fi-stove.test.ts` → 0 |
 | 3 | `sciFiCommonStyles` from `src/styles/common.ts` provides all `--sf-*` tokens used in the new styles | Low | SHOW | 'grep '--sf-' src/styles/common.ts' → tokens present |
 | 4 | The header uses `staveState.attributes.friendly_name` as the name (already in prod) | Low | SHOW | 'grep 'friendly_name' src/cards/stove/sci-fi-stove.ts' → usage found |
@@ -155,7 +155,7 @@ src/components/
 
 ### Vocabulaire de statut — `sensors.sensor_status`
 
-`STATUS_ICONS` et `STATUS_LABELS` couvrent les **quatorze** valeurs de
+`STATUS_ICONS` et `STATUS_LABELS` (`stove-status.ts`) couvrent les **quatorze** valeurs de
 `sensor.*_detailed_stove_status` de l'intégration core. Les sept premières sont
 aussi celles qu'écrivait le `binary_sensor` de l'intégration HACS.
 
@@ -358,13 +358,13 @@ Son CSS (`styles.ts`) n'a qu'une bordure, en bas ; `position: relative` et `padd
 }
 ```
 
-### L'état et sa couleur — `_renderStatus`, pas l'en-tête
+### L'état et sa couleur — `renderStatus`, pas l'en-tête
 
 L'icône du poêle et son état ne sont pas dans l'en-tête : ils vivent dans la
-zone médiane du contenu, rendus par `_renderStatus` :
+zone médiane du contenu, rendus par `renderStatus` (`stove-status.ts`) :
 
 ```ts
-private _renderStatus(text: string, status: string | undefined): TemplateResult {
+export function renderStatus(text: string, status: string | undefined): TemplateResult {
   const resolved = status ?? 'N/A';
   const meta = STATUS_ICONS[resolved] ?? { icon: 'sci:stove-unknow', color: 'off' };
   const label = STATUS_LABELS[resolved] ?? resolved.replaceAll('_', ' ');
@@ -439,7 +439,7 @@ portent leur propre feuille.
 ### Ce que la feuille gèle
 
 Un seul sélecteur de cette feuille est un contrat : **`.stove-status`**, nommé
-en tête du module (`sci-fi-stove.ts:12` — « CSS selector required by tests »).
+en tête de `sci-fi-stove.ts` (« CSS selector required by tests »).
 Les quatre classes que cette spec gelait autrefois — `.sensor-tile`,
 `.sensor-tile.warn`, `.bar-fill.pellet`, `.bar-fill.storage` — ont été
 supprimées le 2026-08-12 (bead `ha-sci-fi-9xf`), et `styles.ts:349-353` porte
@@ -501,7 +501,7 @@ ha-card
 │   │       │   ├── .display         — .circle, .h-path
 │   │       │   └── .temperatures    — six lignes, dans cet ordre
 │   │       │       ├── .temperature         — _renderTimeToService
-│   │       │       ├── .status.<couleur>    — _renderStatus (§ Header et ligne de statut)
+│   │       │       ├── .status.<couleur>    — renderStatus (§ Header et ligne de statut)
 │   │       │       ├── .diagnostics         — _renderDiagnostics, seulement si un diagnostic est actif (§ Diagnostics)
 │   │       │       ├── .temperature         — _renderTemperature, externe
 │   │       │       ├── .temperature         — _renderTemperature, interne
@@ -608,7 +608,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 | # | Anti-Pattern | Violation | Correct Behavior |
 |---|---|---|---|
 | 1 | **Renommer `.stove-status` ou une classe de couleur de `.status`** | Renommer `.stove-status`, ou `.status.off|amber|red|green|blue` | Ces noms sont le contrat de § Test Selectors. Les quatre classes de tuiles que cette ligne gelait autrefois (`.sensor-tile`, `.sensor-tile.warn`, `.bar-fill.pellet`, `.bar-fill.storage`) ont été supprimées le 2026-08-12 avec les lignes de test qui les promettaient : les remettre serait du CSS mort |
-| 2 | **Déplacer l'icône de statut hors de `_renderStatus`** | Rendre l'icône du poêle ailleurs que dans `.status` | L'icône, le libellé et la couleur sont une seule unité : `STATUS_ICONS[status]` donne les deux, et la classe de couleur colore les deux |
+| 2 | **Déplacer l'icône de statut hors de `renderStatus`** | Rendre l'icône du poêle ailleurs que dans `.status` | L'icône, le libellé et la couleur sont une seule unité : `STATUS_ICONS[status]` donne les deux, et la classe de couleur colore les deux |
 | 3 | **Inline CSS in `sci-fi-stove.ts`** | Re-adding `css\`...\`` block inside the card file | All card CSS goes in `styles.ts` |
 | 4 | **Remplacer un littéral de couleur d'état ou d'illustration par un jeton chaîné sur le thème** | Passer `#4caf50` (statut `eco`) ou une couleur de `sf-stove-image` en `var(--sf-primary)` | Les laisser. ADR-018 § Decision range le poêle parmi les illustrations à littéraux, et ses points 1 et 3 disent « No theme-chained token replaces a hardcoded colour » et « No substitution is performed ». `styles.ts` en porte 14 lignes hors repli, toutes légales. Ce qui reste interdit : un littéral là où un jeton **chaîné** existe déjà — cadre, accent primaire, texte |
 | 5 | **Changing the icon binding to attribute** | `icon="${...}"` instead of `.icon="${...}"` | Must use Lit property binding `.icon=` (ADR in 'architecture.md' § sf-icon Binding Rule) |
@@ -645,7 +645,7 @@ les promettaient (bead `ha-sci-fi-9xf`), et aucun rendu ne les produit.
 > de suppression.
 >
 > - **Lignes unitaires 1101 à 1104** — reformulées. Le comportement décrit est réel, mais
->   il vit dans la ligne de statut (`_renderStatus`), pas dans un en-tête, et les classes
+>   il vit dans la ligne de statut (`renderStatus`), pas dans un en-tête, et les classes
 >   sont `.status.<couleur>` (off / amber / red / green / blue), pas `.sf-state-on|off`.
 > - **Lignes unitaires 1106 à 1109** — retirées. `.sensor-tile`, `.sensor-tile.warn`,
 >   `.bar-fill.pellet` et `.bar-fill.storage` n'existaient qu'en CSS mort dans

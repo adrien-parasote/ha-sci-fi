@@ -8,6 +8,10 @@ import '../../../src/cards/stove/sci-fi-stove.js';
 import {SciFiStoveCard} from '../../../src/cards/stove/sci-fi-stove.js';
 import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
+import {STOVE_CARD_SOURCES} from '../../helpers/stove-sources.js';
+
+const cardSource = (file: string): string =>
+  fs.readFileSync(path.resolve(__dirname, '../../..', file), 'utf8');
 
 if (!customElements.get('sf-toast')) {
   customElements.define(
@@ -1121,13 +1125,12 @@ describe('sci-fi-stove', () => {
     );
   });
 
-  it('IT-STOVE-I-1103: sci-fi-stove.ts declares no inline css`` block', () => {
-    const src = fs.readFileSync(
-      path.resolve(__dirname, '../../../src/cards/stove/sci-fi-stove.ts'),
-      'utf8'
+  it('IT-STOVE-I-1103: the card source declares no inline css`` block', () => {
+    for (const file of STOVE_CARD_SOURCES)
+      expect(cardSource(file), file).to.not.match(/\bcss`/);
+    expect(cardSource('src/cards/stove/sci-fi-stove.ts')).to.contain(
+      "from './styles.js'"
     );
-    expect(src).to.not.match(/\bcss`/);
-    expect(src).to.contain("from './styles.js'");
   });
 
   // ── O5. Les quatre toasts de la barre inférieure passent par msg() ──────────
@@ -1320,26 +1323,24 @@ describe('sci-fi-stove', () => {
     });
 
     it('O5 — no accented French literal is left in the card source', () => {
-      const src = fs.readFileSync(
-        path.resolve(__dirname, '../../../src/cards/stove/sci-fi-stove.ts'),
-        'utf8'
-      );
       // Comments legitimately hold French; code must not. Their CONTENT is
       // blanked and their newlines kept, so the line numbers reported below are
       // the file's own. Trailing `//` comments go too — a French note at the end
       // of a code line is not a defect — while `://` is left alone so a URL is
       // not mistaken for one. Accepted limit: a literal `/* */` sequence inside
       // a string would be read as a comment; none exists in this card.
-      const code = src
-        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-        .replace(/(^|[^:])\/\/.*$/gm, '$1');
+      const codeOf = (file: string) =>
+        cardSource(file)
+          .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+          .replace(/(^|[^:])\/\/.*$/gm, '$1');
       // Not just quoted strings: the absent-entity message sat inside an html``
       // template, where a quote-shaped probe could not see it. Measured on the
       // version this lot started from, this reads 6 lines; on the fixed file, 0.
-      const accented = code
-        .split('\n')
-        .map((line, i) => [i + 1, line] as const)
-        .filter(([, line]) => /[éèêàâîôûùçÉÈÊÀÂÎÔÛÙÇ]/.test(line));
+      const accented = STOVE_CARD_SOURCES.flatMap((file) =>
+        codeOf(file)
+          .split('\n')
+          .map((line, i) => [`${file}:${i + 1}`, line] as const)
+      ).filter(([, line]) => /[éèêàâîôûùçÉÈÊÀÂÎÔÛÙÇ]/.test(line));
       expect(
         accented,
         `French left in code: ${accented.map(([n, l]) => `${n}: ${l.trim()}`).join(' | ')}`

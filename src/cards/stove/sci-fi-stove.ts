@@ -9,7 +9,7 @@
  * - Bottom: interactive controls (mode, temperature wheel, preset)
  *
  * ADR-005: preserves entity (not entity_id), all sensors, storage_counter, thresholds.
- * CSS selector required by tests: .stove-status (the label in _renderStatus).
+ * CSS selector required by tests: .stove-status (the label in stove-status.ts).
  */
 import {msg, str} from '@lit/localize';
 import {type TemplateResult, html, nothing} from 'lit';
@@ -68,6 +68,7 @@ import {
 } from './number-wheel.js';
 import {formatPelletCost} from './pellet-cost.js';
 import {stateLabel} from './state-label.js';
+import {renderStatus} from './stove-status.js';
 import {
   renderWearToggle,
   renderWearView,
@@ -76,47 +77,6 @@ import {
 } from './wear-counters.js';
 
 const TAG = 'sci-fi-stove';
-
-// ── Status display helpers (ported from main/src/cards/stove/const.js) ────────
-// The 14 values of the core `fumis` integration's sensor.*_detailed_stove_status.
-// The first seven are also what the HACS integration's binary_sensor wrote.
-// The sci:stove-unknow fallback stays for a value a future release would add.
-// Spec: docs/specs/cards/stove.md § Contrat d'intégration Fumis (bead ha-sci-fi-nib).
-const STATUS_ICONS: Record<string, {icon: string; color: string}> = {
-  off: {icon: 'sci:stove-off', color: 'off'},
-  pre_heating: {icon: 'sci:stove-heat', color: 'amber'},
-  ignition: {icon: 'sci:stove-heat', color: 'amber'},
-  pre_combustion: {icon: 'sci:stove-heat', color: 'red'},
-  combustion: {icon: 'sci:stove-heat', color: 'red'},
-  eco: {icon: 'sci:stove-eco', color: 'green'},
-  cooling: {icon: 'sci:stove-cool', color: 'blue'},
-  // core only — cold start, hybrid and wood phases
-  cold_start: {icon: 'sci:stove-heat', color: 'amber'},
-  cold_start_off: {icon: 'sci:stove-off', color: 'off'},
-  hybrid_init: {icon: 'sci:stove-heat', color: 'amber'},
-  hybrid_start: {icon: 'sci:stove-heat', color: 'red'},
-  wood_start: {icon: 'sci:stove-heat', color: 'amber'},
-  wood_combustion: {icon: 'sci:stove-heat', color: 'red'},
-  wood_burning_off: {icon: 'sci:stove-cool', color: 'blue'},
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  off: 'off',
-  pre_heating: 'pre-heating',
-  ignition: 'ignition',
-  combustion: 'combustion',
-  pre_combustion: 'pre-combustion',
-  eco: 'eco',
-  cooling: 'cooling',
-  cold_start: 'cold start',
-  cold_start_off: 'cold start off',
-  hybrid_init: 'hybrid init',
-  hybrid_start: 'hybrid start',
-  wood_start: 'wood start',
-  wood_combustion: 'wood combustion',
-  wood_burning_off: 'wood burning off',
-  unknown: 'unknown',
-};
 
 const HVAC_ICONS: Record<string, string> = {
   off: 'mdi:power',
@@ -406,7 +366,7 @@ export class SciFiStoveCard extends SciFiBaseCard {
         </div>
         <div class="temperatures">
           ${this._renderTimeToService(timeToService, timeUnit)}
-          ${this._renderStatus(msg('Status'), status)}
+          ${renderStatus(msg('Status'), status)}
           ${this._renderDiagnostics(diagnostics)}
           ${this._renderTemperature(msg('External'), readNumber(insideTemp), tempUnit)}
           ${this._renderTemperature(msg('Internal'), readNumber(combustionTemp), tempUnit)}
@@ -482,25 +442,6 @@ export class SciFiStoveCard extends SciFiBaseCard {
         <sf-icon icon="mdi:timeline-clock-outline"></sf-icon>
         <div class="label">${msg('Time to Service')}:</div>
         <div>${h}${unit}</div>
-      </div>
-    `;
-  }
-
-  private _renderStatus(
-    text: string,
-    status: string | undefined
-  ): TemplateResult {
-    const resolved = status ?? 'N/A';
-    const meta = STATUS_ICONS[resolved] ?? {
-      icon: 'sci:stove-unknow',
-      color: 'off',
-    };
-    const label = STATUS_LABELS[resolved] ?? resolved.replaceAll('_', ' ');
-    return html`
-      <div class="status ${meta.color}">
-        <sf-icon icon="${meta.icon}"></sf-icon>
-        <div class="label">${text}:</div>
-        <div class="stove-status">${label}</div>
       </div>
     `;
   }

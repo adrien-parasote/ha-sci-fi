@@ -39,11 +39,17 @@ import {
   isTitledSpec,
   specNumbers,
 } from '../fixtures/spec-numbers';
+import {STOVE_CARD_SOURCES} from '../helpers/stove-sources';
 
 const ROOT = resolve(__dirname, '../..');
 
 function read(rel: string): string {
   return readFileSync(resolve(ROOT, rel), 'utf8');
+}
+
+/** Tout le code de la carte poêle, d'un seul tenant. */
+function stoveCardSource(): string {
+  return STOVE_CARD_SOURCES.map(read).join('\n');
 }
 
 function lsFiles(dir: string): string[] {
@@ -140,7 +146,7 @@ describe('La règle — tout identifiant nommé par une spec existe, ou il est d
     // Témoin dérivé d'une seconde sonde : la même recherche trouve ce qui EXISTE.
     // Sans lui, un blob vide rendrait tout « absent » — ou un blob qui contient
     // tout rendrait la règle muette.
-    expect(blob).toContain('_renderStatus');
+    expect(blob).toContain('_renderHeader');
     expect(blob).not.toContain('_renderSensorTile');
 
     const parSpec = retiredBySpec();
@@ -254,12 +260,12 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
    * Ce cas lit l'association dans le code, puis l'exige dans l'arbre.
    */
   it('chaque méthode de zone est documentée avec la classe qu’elle rend', () => {
-    const src = read('src/cards/stove/sci-fi-stove.ts');
+    const src = stoveCardSource();
     const spec = read('docs/specs/cards/stove.md');
 
     const zones = [
       ...src.matchAll(
-        /private (_render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g
+        /(?:private|function) (_?render\w+Zone)\([^)]*\)[^{]*\{[\s\S]*?class="([^"]+)"/g
       ),
     ].map((m) => ({methode: m[1]!, classe: m[2]!}));
     // Témoin dérivé : le module porte bien plusieurs zones.
@@ -289,12 +295,12 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
   });
 
   it('l’arbre nomme les six lignes de `.temperatures` dans l’ordre rendu', () => {
-    const src = read('src/cards/stove/sci-fi-stove.ts');
+    const src = stoveCardSource();
     const zone = src.slice(src.indexOf('<div class="temperatures">'));
     const appels = [
       ...zone
         .slice(0, zone.indexOf('</div>'))
-        .matchAll(/this\.(_render\w+)\(/g),
+        .matchAll(/\$\{(?:this\.)?(_?render\w+)\(/g),
     ].map((m) => m[1]!);
     // stove-diagnostics: .diagnostics joins the five lines (FR-6).
     expect(appels.length).toBe(6);
@@ -309,7 +315,7 @@ describe('Les zones de stove.md sont épinglées sur la classe que leur méthode
     const fin = arbre.indexOf('```');
     expect(fin).toBeGreaterThan(-1);
     const bloc = arbre.slice(0, fin);
-    const cites = [...bloc.matchAll(/_render\w+/g)].map((m) => m[0]!);
+    const cites = [...bloc.matchAll(/\b_?render\w+/g)].map((m) => m[0]!);
     for (const a of new Set(appels)) {
       expect(cites, `${a} ne figure pas dans l’arbre`).toContain(a);
     }
@@ -376,7 +382,7 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
   });
 
   it('chaque service que la carte poêle appelle est nommé par sa spec', () => {
-    const src = read('src/cards/stove/sci-fi-stove.ts');
+    const src = stoveCardSource();
     const services = [
       ...new Set(
         [
@@ -432,7 +438,7 @@ describe('Présence — ce que l’extraction ne sait pas porter', () => {
   });
 
   it('un MUST que le code ne porte pas est marqué non livré', () => {
-    const src = read('src/cards/stove/sci-fi-stove.ts');
+    const src = stoveCardSource();
     // Mesure : aucune branche de carte ne lit ces deux états.
     const branches = src
       .split('\n')

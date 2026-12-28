@@ -427,6 +427,8 @@ src/cards/bridge/
 ├── bridge-call.ts              — wrapper callService + toast
 ├── bridge-toast.ts             — émission de l'event bridge-toast
 ├── styles.ts                   — CSS exporté
+├── editor/                     — ce dont l'éditeur est fait
+│   └── editor-styles.ts        — son CSS
 └── sections/
     ├── sf-bridge-crew.ts
     ├── sf-bridge-alerts.ts

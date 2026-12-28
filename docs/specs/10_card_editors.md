@@ -84,7 +84,7 @@ src/
 │   │   ├── sci-fi-hexa-tiles-editor.ts     [NEW]
 │   │   └── labels.ts                       [NEW]
 │   ├── tv/       — sci-fi-tv-editor.ts     + labels.ts
-│   ├── bridge/   — sci-fi-bridge-editor.ts + labels.ts
+│   ├── bridge/   — sci-fi-bridge-editor.ts + labels.ts + editor/
 │   └── water/    — sci-fi-water-management-editor.ts (shared keys only, no labels.ts)
 └── sci-fi.ts                               [MODIFY] Import all editors
 ```

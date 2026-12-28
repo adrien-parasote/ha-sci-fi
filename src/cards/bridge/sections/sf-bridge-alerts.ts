@@ -5,16 +5,19 @@
  * - Icons + text colored to match state (not white)
  * - Toast feedback on toggle
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { BridgeAlertsConfig } from '../config.js';
-import { bridgeCall } from '../bridge-call.js';
-import { warnOnce } from '../bridge-warn.js';
-import { isUnusable } from '../../../utils/entity-state.js';
-import { renderSfToggle } from '../bridge-toggle.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import type {HomeAssistantExt} from '../../../types/ha.js';
+import {isUnusable} from '../../../utils/entity-state.js';
+import {bridgeCall} from '../bridge-call.js';
+import {renderSfToggle} from '../bridge-toggle.js';
+import {warnOnce} from '../bridge-warn.js';
+import type {BridgeAlertsConfig} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-alerts';
@@ -39,8 +42,8 @@ function toggleService(entity: string, isOn: boolean): [string, string] {
 export class SfBridgeAlerts extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ attribute: false }) config!: BridgeAlertsConfig;
-  @property({ attribute: false }) hass: any;
+  @property({attribute: false}) config!: BridgeAlertsConfig;
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
@@ -64,25 +67,29 @@ export class SfBridgeAlerts extends LitElement {
     if (!this.config.smoke?.length) return nothing;
     return html`
       <div class="alerts-smoke-row">
-        ${this.config.smoke.map(entry => {
+        ${this.config.smoke.map((entry) => {
           const stateObj = this.hass.states[entry.entity];
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
           const unusable = isUnusable(stateObj?.state);
           const isActive = stateObj?.state === 'on';
           // Use smoke-detector-variant icons (user spec)
-          const icon = entry.icon || (isActive
-            ? 'mdi:smoke-detector-variant-alert'
-            : 'mdi:smoke-detector-variant');
+          const icon =
+            entry.icon ||
+            (isActive
+              ? 'mdi:smoke-detector-variant-alert'
+              : 'mdi:smoke-detector-variant');
 
           return html`
             <div class="smoke-chip ${unusable ? 'smoke-unknown' : isActive ? 'smoke-active' : 'smoke-ok'}">
               <sf-icon icon="${icon}"></sf-icon>
               <span class="smoke-name">${entry.name}</span>
-              ${unusable
-                ? html`<span class="smoke-state-placeholder">--</span>`
-                : html`<sf-icon
+              ${
+                unusable
+                  ? html`<span class="smoke-state-placeholder">--</span>`
+                  : html`<sf-icon
                     icon="${isActive ? 'mdi:alert-circle' : 'mdi:check-circle'}"
-                  ></sf-icon>`}
+                  ></sf-icon>`
+              }
             </div>
           `;
         })}
@@ -96,7 +103,7 @@ export class SfBridgeAlerts extends LitElement {
     if (typeof id !== 'string' || id === '') return nothing;
     const stateObj = this.hass.states[id];
     if (stateObj === undefined) warnOnce('not-found', id);
-    const state: string | undefined = stateObj?.state;
+    const state = stateObj?.state;
     const unusable = isUnusable(state);
     const isOn = state === 'on';
     return html`
@@ -115,10 +122,10 @@ export class SfBridgeAlerts extends LitElement {
     if (!this.config.toggles?.length) return nothing;
     return html`
       <div class="alerts-toggles-row">
-        ${this.config.toggles.map(entry => {
+        ${this.config.toggles.map((entry) => {
           const stateObj = this.hass.states[entry.entity];
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
-          const state: string | undefined = stateObj?.state;
+          const state = stateObj?.state;
           const unusable = isUnusable(state);
           const isOn = state === 'on' || state === 'enabled';
           const icon = entry.icon || toggleDefaultIcon(entry.entity);
@@ -140,7 +147,8 @@ export class SfBridgeAlerts extends LitElement {
   }
 
   private _renderOccupancy(): TemplateResult | typeof nothing {
-    if (this.config.occupancy === undefined || this.config.occupancy === null) return nothing;
+    if (this.config.occupancy === undefined || this.config.occupancy === null)
+      return nothing;
     const stateObj = this.hass.states[this.config.occupancy];
     if (stateObj === undefined) warnOnce('not-found', this.config.occupancy);
     const unusable = isUnusable(stateObj?.state);
@@ -165,7 +173,7 @@ export class SfBridgeAlerts extends LitElement {
       this.hass,
       domain,
       service,
-      { entity_id: entity },
+      {entity_id: entity},
       isOn ? msg('Sirens off') : msg('Sirens on')
     );
   }
@@ -178,7 +186,7 @@ export class SfBridgeAlerts extends LitElement {
       this.hass,
       domain,
       service,
-      { entity_id: entity },
+      {entity_id: entity},
       `${name} ${nextState}`
     );
   }

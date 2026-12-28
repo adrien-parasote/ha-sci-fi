@@ -2,9 +2,9 @@
  * Shared CSS design tokens for all sci-fi card editors.
  * Import this in every card editor: import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
  */
+import {css} from 'lit';
 
-import { css } from 'lit';
-import { reducedMotionStyles } from './reduced-motion.js';
+import {reducedMotionStyles} from './reduced-motion.js';
 
 export const sciFiEditorCommonStyles = css`
   :host {

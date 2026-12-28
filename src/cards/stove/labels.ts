@@ -9,8 +9,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function stoveLabels(): Record<string, string> {
   return {
@@ -45,6 +44,6 @@ export function stoveLabels(): Record<string, string> {
 
 export function stoveSectionIcons(): Record<string, string> {
   return {
-    'section-title-config':              'mdi:selection-ellipse-arrow-inside',
+    'section-title-config': 'mdi:selection-ellipse-arrow-inside',
   };
 }

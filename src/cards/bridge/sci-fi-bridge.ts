@@ -7,15 +7,17 @@
  * All sections are OPTIONAL — absent section = not rendered.
  * Responsive: 1 col portrait / 2 cols landscape via @container query.
  */
-import { html, nothing, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import { bridgeStyles } from './styles.js';
-import type { SciFiBridgeConfig } from './config.js';
-import { resetBridgeWarnings } from './bridge-warn.js';
-import { validateBridgeConfig } from './bridge-validate.js';
-import { bridgeHeightPx } from './bridge-size.js';
+import {type TemplateResult, html, nothing} from 'lit';
+import {customElement} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../styles/common.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import {bridgeHeightPx} from './bridge-size.js';
+import type {BridgeToastDetail} from './bridge-toast.js';
+import {validateBridgeConfig} from './bridge-validate.js';
+import {resetBridgeWarnings} from './bridge-warn.js';
+import type {SciFiBridgeConfig} from './config.js';
+import {bridgeStyles} from './styles.js';
 
 import './sections/sf-bridge-crew.js';
 import './sections/sf-bridge-alerts.js';
@@ -26,7 +28,8 @@ import './sections/sf-bridge-stove.js';
 import './sections/sf-bridge-vehicle.js';
 import './sections/sf-bridge-actions.js';
 import '../../components/sf-toast.js';
-import { ENTITY_ID } from '../../types/entity-ids.js';
+
+import {ENTITY_ID} from '../../types/entity-ids.js';
 
 const TAG = 'sci-fi-bridge';
 
@@ -58,7 +61,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
     }
     console.error('[sf-bridge] invalid config:', message);
     this._configError = message;
-    this.config = Object.freeze({ type: 'custom:sci-fi-bridge' });
+    this.config = Object.freeze({type: 'custom:sci-fi-bridge'});
   }
 
   // ── Static HA card contract ─────────────────────────────────────────────────
@@ -70,7 +73,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
   static getStubConfig(): SciFiBridgeConfig {
     return {
       type: 'custom:sci-fi-bridge',
-      persons: [{ entity: ENTITY_ID.STUB_PERSON }],
+      persons: [{entity: ENTITY_ID.STUB_PERSON}],
     };
   }
 
@@ -81,29 +84,30 @@ export class SciFiBridgeCard extends SciFiBaseCard {
     const ids: string[] = [];
 
     // Persons
-    this.config.persons?.forEach(p => ids.push(p.entity));
+    this.config.persons?.forEach((p) => ids.push(p.entity));
 
     // Alerts (all sub-sections optional)
     if (this.config.alerts) {
-      this.config.alerts.smoke?.forEach(s => ids.push(s.entity));
-      if (this.config.alerts.smoke_switch) ids.push(this.config.alerts.smoke_switch);
-      this.config.alerts.toggles?.forEach(t => ids.push(t.entity));
+      this.config.alerts.smoke?.forEach((s) => ids.push(s.entity));
+      if (this.config.alerts.smoke_switch)
+        ids.push(this.config.alerts.smoke_switch);
+      this.config.alerts.toggles?.forEach((t) => ids.push(t.entity));
       if (this.config.alerts.occupancy) ids.push(this.config.alerts.occupancy);
     }
 
     // Access — wrapped in BridgeAccessConfig { icon?, items[] }
-    this.config.access?.items?.forEach(a => {
+    this.config.access?.items?.forEach((a) => {
       ids.push(a.entity);
       if (a.lock) ids.push(a.lock);
     });
 
     // Automations — wrapped in BridgeAutomationsConfig { icon?, items[] }
-    this.config.automations?.items?.forEach(a => ids.push(a.entity));
+    this.config.automations?.items?.forEach((a) => ids.push(a.entity));
 
     // Appliances (consumables optional)
     if (this.config.appliances) {
-      this.config.appliances.cycles?.forEach(c => ids.push(c.entity));
-      this.config.appliances.consumables?.forEach(c => ids.push(c.entity));
+      this.config.appliances.cycles?.forEach((c) => ids.push(c.entity));
+      this.config.appliances.consumables?.forEach((c) => ids.push(c.entity));
     }
 
     // Stove
@@ -119,7 +123,7 @@ export class SciFiBridgeCard extends SciFiBaseCard {
     }
 
     // Actions
-    this.config.actions?.items?.forEach(a => ids.push(a.entity));
+    this.config.actions?.items?.forEach((a) => ids.push(a.entity));
 
     return [...new Set(ids)]; // deduplicated
   }
@@ -138,78 +142,15 @@ export class SciFiBridgeCard extends SciFiBaseCard {
       `;
     }
     const config = this.config;
-    const hass = this.hass;
 
     return html`
       <ha-card @bridge-toast="${this._onBridgeToast}">
         ${config.title ? html`<div class="bridge-card-title">${config.title}</div>` : nothing}
         <div class="bridge-grid">
 
-          <!-- CREW — full-width (spec: toujours pleine largeur) -->
-          ${config.persons?.length ? html`
-            <sf-bridge-crew
-              .persons="${config.persons}"
-              .hass="${hass}"
-              class="full-width"
-            ></sf-bridge-crew>
-          ` : nothing}
+          ${this._renderHouseSections(config)}
 
-          <!-- ALERTES — rendered if config.alerts defined (sub-sections handled internally) -->
-          ${config.alerts ? html`
-            <sf-bridge-alerts
-              .config="${config.alerts}"
-              .hass="${hass}"
-            ></sf-bridge-alerts>
-          ` : nothing}
-
-          <!-- AUTOMATISATIONS — rendered if automations.items non-empty -->
-          ${config.automations?.items?.length ? html`
-            <sf-bridge-automations
-              .config="${config.automations}"
-              .hass="${hass}"
-            ></sf-bridge-automations>
-          ` : nothing}
-
-          <!-- ACCÈS — rendered if access.items non-empty -->
-          ${config.access?.items?.length ? html`
-            <sf-bridge-access
-              .config="${config.access}"
-              .hass="${hass}"
-            ></sf-bridge-access>
-          ` : nothing}
-
-          <!-- ÉLECTROMÉNAGER -->
-          ${config.appliances ? html`
-            <sf-bridge-appliances
-              .config="${config.appliances}"
-              .hass="${hass}"
-            ></sf-bridge-appliances>
-          ` : nothing}
-
-          <!-- POÊLE & PELLETS -->
-          ${config.stove ? html`
-            <sf-bridge-stove
-              .config="${config.stove}"
-              .hass="${hass}"
-            ></sf-bridge-stove>
-          ` : nothing}
-
-          <!-- VOITURE -->
-          ${config.vehicle ? html`
-            <sf-bridge-vehicle
-              .config="${config.vehicle}"
-              .hass="${hass}"
-            ></sf-bridge-vehicle>
-          ` : nothing}
-
-          <!-- ACTIONS — full-width, configurable multi-button panel -->
-          ${config.actions?.items?.length ? html`
-            <sf-bridge-actions
-              .config="${config.actions}"
-              .hass="${hass}"
-              class="full-width"
-            ></sf-bridge-actions>
-          ` : nothing}
+          ${this._renderMachineSections(config)}
 
         </div>
         <!-- Shared toast — receives bridge-toast events from all sections -->
@@ -218,8 +159,116 @@ export class SciFiBridgeCard extends SciFiBaseCard {
     `;
   }
 
+  /** The people and what the house shows: crew, alerts, automations and access. */
+  private _renderHouseSections(config: SciFiBridgeConfig): TemplateResult {
+    return html`
+      <!-- CREW — full-width (spec: toujours pleine largeur) -->
+      ${
+        config.persons?.length
+          ? html`
+        <sf-bridge-crew
+          .persons="${config.persons}"
+          .hass="${this.hass}"
+          class="full-width"
+        ></sf-bridge-crew>
+      `
+          : nothing
+      }
+
+      <!-- ALERTES — rendered if config.alerts defined (sub-sections handled internally) -->
+      ${
+        config.alerts
+          ? html`
+        <sf-bridge-alerts
+          .config="${config.alerts}"
+          .hass="${this.hass}"
+        ></sf-bridge-alerts>
+      `
+          : nothing
+      }
+
+      <!-- AUTOMATISATIONS — rendered if automations.items non-empty -->
+      ${
+        config.automations?.items?.length
+          ? html`
+        <sf-bridge-automations
+          .config="${config.automations}"
+          .hass="${this.hass}"
+        ></sf-bridge-automations>
+      `
+          : nothing
+      }
+
+      <!-- ACCÈS — rendered if access.items non-empty -->
+      ${
+        config.access?.items?.length
+          ? html`
+        <sf-bridge-access
+          .config="${config.access}"
+          .hass="${this.hass}"
+        ></sf-bridge-access>
+      `
+          : nothing
+      }
+    `;
+  }
+
+  /** What the house runs: appliances, stove, vehicle and actions. */
+  private _renderMachineSections(config: SciFiBridgeConfig): TemplateResult {
+    return html`
+      <!-- ÉLECTROMÉNAGER -->
+      ${
+        config.appliances
+          ? html`
+        <sf-bridge-appliances
+          .config="${config.appliances}"
+          .hass="${this.hass}"
+        ></sf-bridge-appliances>
+      `
+          : nothing
+      }
+
+      <!-- POÊLE & PELLETS -->
+      ${
+        config.stove
+          ? html`
+        <sf-bridge-stove
+          .config="${config.stove}"
+          .hass="${this.hass}"
+        ></sf-bridge-stove>
+      `
+          : nothing
+      }
+
+      <!-- VOITURE -->
+      ${
+        config.vehicle
+          ? html`
+        <sf-bridge-vehicle
+          .config="${config.vehicle}"
+          .hass="${this.hass}"
+        ></sf-bridge-vehicle>
+      `
+          : nothing
+      }
+
+      <!-- ACTIONS — full-width, configurable multi-button panel -->
+      ${
+        config.actions?.items?.length
+          ? html`
+        <sf-bridge-actions
+          .config="${config.actions}"
+          .hass="${this.hass}"
+          class="full-width"
+        ></sf-bridge-actions>
+      `
+          : nothing
+      }
+    `;
+  }
+
   /** Forward bridge-toast custom events to the embedded sf-toast */
-  private _onBridgeToast = (e: CustomEvent): void => {
+  private _onBridgeToast = (e: CustomEvent<BridgeToastDetail>): void => {
     this._showToast(e.detail.error ?? false, e.detail.message);
   };
 

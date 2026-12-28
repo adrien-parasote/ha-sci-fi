@@ -1,0 +1,323 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the forecasts > follow the day and the figure chosen 1`] = `
+{
+  "datasets": [
+    {
+      "backgroundColor": "rgba(105, 211, 251, 0.5)",
+      "borderColor": "rgb(102, 156, 210)",
+      "borderRadius": 0,
+      "borderWidth": 3,
+      "data": [
+        99,
+      ],
+      "fill": true,
+      "tension": 0.1,
+      "type": "line",
+      "weather": [
+        "cloudy-day",
+      ],
+    },
+  ],
+  "labels": [
+    "09 AM",
+  ],
+}
+`;
+
+exports[`the forecasts > follow the day and the figure chosen 2`] = `
+[
+  {
+    "data": {
+      "datasets": [
+        {
+          "backgroundColor": "rgba(105, 211, 251, 0.5)",
+          "borderColor": "rgb(102, 156, 210)",
+          "borderRadius": 0,
+          "borderWidth": 3,
+          "data": [
+            0,
+            5,
+            6,
+            7,
+            12,
+            20,
+            21,
+            23,
+          ],
+          "fill": true,
+          "tension": 0.1,
+          "type": "line",
+          "weather": [
+            "sunny-night",
+            "sunny-night",
+            "sunny-day",
+            "sunny-day",
+            "rainy-day",
+            "sunny-day",
+            "sunny-night",
+            "sunny-night",
+          ],
+        },
+      ],
+      "labels": [
+        "12 AM",
+        "05 AM",
+        "06 AM",
+        "07 AM",
+        "12 PM",
+        "08 PM",
+        "09 PM",
+        "11 PM",
+      ],
+    },
+    "scales": {
+      "y": {
+        "suggestedMax": 30,
+        "suggestedMin": undefined,
+      },
+    },
+    "title": "Forecasted temperatures",
+  },
+  {
+    "data": {
+      "datasets": [
+        {
+          "backgroundColor": "rgba(105, 211, 251, 0.5)",
+          "borderColor": "rgb(102, 156, 210)",
+          "borderRadius": 5,
+          "borderWidth": 2,
+          "data": [
+            0,
+            0.5,
+            0.6,
+            0.7,
+            1.2,
+            2,
+            2.1,
+            2.3,
+          ],
+          "fill": true,
+          "tension": 0.1,
+          "type": "bar",
+          "weather": [
+            "sunny-night",
+            "sunny-night",
+            "sunny-day",
+            "sunny-day",
+            "rainy-day",
+            "sunny-day",
+            "sunny-night",
+            "sunny-night",
+          ],
+        },
+      ],
+      "labels": [
+        "12 AM",
+        "05 AM",
+        "06 AM",
+        "07 AM",
+        "12 PM",
+        "08 PM",
+        "09 PM",
+        "11 PM",
+      ],
+    },
+    "scales": {
+      "y": {
+        "suggestedMax": 10,
+        "suggestedMin": 0,
+      },
+    },
+    "title": "Forecasted precipitation",
+  },
+  {
+    "data": {
+      "datasets": [
+        {
+          "backgroundColor": "rgba(105, 211, 251, 0.5)",
+          "borderColor": "rgb(102, 156, 210)",
+          "borderRadius": 0,
+          "borderWidth": 3,
+          "data": [
+            0,
+            10,
+            12,
+            14,
+            24,
+            40,
+            42,
+            46,
+          ],
+          "fill": false,
+          "tension": 0.1,
+          "type": "line",
+          "weather": [
+            "sunny-night",
+            "sunny-night",
+            "sunny-day",
+            "sunny-day",
+            "rainy-day",
+            "sunny-day",
+            "sunny-night",
+            "sunny-night",
+          ],
+        },
+      ],
+      "labels": [
+        "12 AM",
+        "05 AM",
+        "06 AM",
+        "07 AM",
+        "12 PM",
+        "08 PM",
+        "09 PM",
+        "11 PM",
+      ],
+    },
+    "scales": {
+      "y": {
+        "suggestedMax": 90,
+        "suggestedMin": 0,
+      },
+    },
+    "title": "Forecasted wind speeds",
+  },
+]
+`;
+
+exports[`the forecasts > give the hours of the day shown, with their night and day icons 1`] = `
+{
+  "datasets": [
+    {
+      "backgroundColor": "rgba(105, 211, 251, 0.5)",
+      "borderColor": "rgb(102, 156, 210)",
+      "borderRadius": 0,
+      "borderWidth": 3,
+      "data": [
+        0,
+        5,
+        6,
+        7,
+        12,
+        20,
+        21,
+        23,
+      ],
+      "fill": true,
+      "tension": 0.1,
+      "type": "line",
+      "weather": [
+        "sunny-night",
+        "sunny-night",
+        "sunny-day",
+        "sunny-day",
+        "rainy-day",
+        "sunny-day",
+        "sunny-night",
+        "sunny-night",
+      ],
+    },
+  ],
+  "labels": [
+    "12 AM",
+    "05 AM",
+    "06 AM",
+    "07 AM",
+    "12 PM",
+    "08 PM",
+    "09 PM",
+    "11 PM",
+  ],
+}
+`;
+
+exports[`the forecasts > give the hours of the day shown, with their night and day icons 2`] = `
+{
+  "animation": false,
+  "layout": {
+    "padding": {
+      "top": 30,
+    },
+  },
+  "maintainAspectRatio": false,
+  "plugins": {
+    "legend": {
+      "display": false,
+    },
+    "tooltip": {
+      "enabled": false,
+    },
+  },
+  "responsive": true,
+  "scales": {
+    "y": {
+      "suggestedMax": 30,
+      "suggestedMin": undefined,
+    },
+  },
+}
+`;
+
+exports[`the forecasts > show five days unless told otherwise, warm above twenty degrees 1`] = `
+[
+  "weather selected Mon 9°C 20°C temp,temp low",
+  "weather  Tue 21°C 20.5°C temp,temp high",
+  "weather  Wed 1°C 23°C temp,temp high",
+  "weather  Thu 1°C 24°C temp,temp high",
+  "weather  Fri 1°C 25°C temp,temp high",
+]
+`;
+
+exports[`the forecasts > show five days unless told otherwise, warm above twenty degrees 2`] = `
+[
+  "weather selected Mon 9°F 20°F temp,temp low",
+  "weather  Tue 21°F 20.5°F temp,temp high",
+]
+`;
+
+exports[`the forecasts > take every icon for a day one without the sun 1`] = `
+[
+  "sunny-day",
+  "sunny-day",
+  "sunny-day",
+  "sunny-day",
+  "rainy-day",
+  "sunny-day",
+  "sunny-day",
+  "sunny-day",
+]
+`;
+
+exports[`the rest of the card > shows the figures of the day with their units, a dash for those it does not have 1`] = `
+[
+  "Cloud 73%",
+  "Precipitation 1.5",
+  "Rain —",
+  "Frozen —",
+  "Snow —",
+]
+`;
+
+exports[`the rest of the card > speaks the language of Home Assistant, else that of the browser 1`] = `
+[
+  "Sunny, 18°C 2:32 PM Mon, 06/15/2026",
+  "Sunny, 18°C 14:32 lun. 15/06/2026",
+  [
+    "weather selected Mon 9°C 20°C temp,temp low",
+  ],
+  [
+    "weather selected lun. 9°C 20°C temp,temp low",
+  ],
+  [
+    "00 h",
+    "05 h",
+    "06 h",
+    "07 h",
+    "12 h",
+    "20 h",
+    "21 h",
+    "23 h",
+  ],
+]
+`;

@@ -7,6 +7,10 @@
 
 export interface HassEntityAttributes {
   readonly friendly_name?: string;
+  readonly entity_picture?: string | null;
+  readonly icon?: string;
+  readonly device_class?: string;
+  readonly unit_of_measurement?: string;
   readonly [key: string]: unknown;
 }
 
@@ -16,6 +20,20 @@ export interface HassEntity {
   readonly attributes: HassEntityAttributes;
   readonly last_changed: string;
   readonly last_updated: string;
+}
+
+/** A climate entity: each attribute the cards read is absent when the device does not offer it. */
+export interface ClimateEntity extends HassEntity {
+  readonly attributes: HassEntityAttributes & {
+    readonly entity_id?: string;
+    readonly hvac_modes?: readonly string[];
+    readonly preset_modes?: readonly string[];
+    readonly preset_mode?: string;
+    readonly temperature?: number | null;
+    readonly current_temperature?: number | null;
+    readonly min_temp?: number;
+    readonly max_temp?: number;
+  };
 }
 
 export interface HassArea {
@@ -88,7 +106,11 @@ export interface HomeAssistantExt {
     };
   };
   /** REST call through HA's authenticated fetch (GET /api/<path>). */
-  readonly callApi: <T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, parameters?: Record<string, unknown>) => Promise<T>;
+  readonly callApi: <T>(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    parameters?: Record<string, unknown>
+  ) => Promise<T>;
   readonly connection: {
     sendMessagePromise: <T>(message: Record<string, unknown>) => Promise<T>;
     subscribeMessage?: <T>(

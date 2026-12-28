@@ -79,7 +79,7 @@ function queryRefs(root) {
  * etc., and those IDs clash in the flat document DOM once 10+ weather icons
  * coexist. One shadow root per cell scopes the SVG symbol IDs. Workbench-only.
  */
-function createIconCell(name, { size, color, selected }) {
+function createIconCell(name, {size, color, selected}) {
   const cell = document.createElement('div');
   cell.className = 'ib-cell' + (selected ? ' selected' : '');
   cell.title = `sci:${name}`;
@@ -90,7 +90,7 @@ function createIconCell(name, { size, color, selected }) {
   const sciIcon = document.createElement('sci-icon');
   sciIcon.setAttribute('icon', `sci:${name}`);
   sciIcon.style.cssText = iconStyle(size, color);
-  shadowHost.attachShadow({ mode: 'open' }).appendChild(sciIcon);
+  shadowHost.attachShadow({mode: 'open'}).appendChild(sciIcon);
 
   const label = document.createElement('span');
   label.className = 'ib-cell-name';
@@ -131,7 +131,8 @@ function applyCellStyles(grid, size, color) {
  * patches it in place (size and colour need no rebuild).
  */
 function wireToolbar(refs, state, render, updateStyles) {
-  const { searchInput, clearBtn, sizeSlider, sizeVal, colorPicker, copyBtn } = refs;
+  const {searchInput, clearBtn, sizeSlider, sizeVal, colorPicker, copyBtn} =
+    refs;
 
   copyBtn.addEventListener('click', async () => {
     try {
@@ -194,14 +195,19 @@ export async function mountIconBrowser(mount) {
   }
 
   const refs = queryRefs(root);
-  const { grid, countEl, selectedBar, selectedLabel, copyCode } = refs;
-  const state = { query: '', size: ICON_SIZE, color: DEFAULT_COLOR, selectedName: null };
+  const {grid, countEl, selectedBar, selectedLabel, copyCode} = refs;
+  const state = {
+    query: '',
+    size: ICON_SIZE,
+    color: DEFAULT_COLOR,
+    selectedName: null,
+  };
 
   // ── Render ────────────────────────────────────────────────────────────────
   function render() {
     const q = state.query.toLowerCase().trim();
     const filtered = q
-      ? iconList.filter(({ name }) => name.toLowerCase().includes(q))
+      ? iconList.filter(({name}) => name.toLowerCase().includes(q))
       : iconList;
 
     countEl.textContent = `${filtered.length} / ${iconList.length} icône${iconList.length > 1 ? 's' : ''}`;
@@ -212,9 +218,11 @@ export async function mountIconBrowser(mount) {
       return;
     }
 
-    filtered.forEach(({ name }) => {
+    filtered.forEach(({name}) => {
       const cell = createIconCell(name, {
-        size: state.size, color: state.color, selected: name === state.selectedName,
+        size: state.size,
+        color: state.color,
+        selected: name === state.selectedName,
       });
       cell.addEventListener('click', () => selectIcon(name));
       grid.appendChild(cell);
@@ -230,7 +238,7 @@ export async function mountIconBrowser(mount) {
 
     // Auto-scroll the selected cell into view
     const sel = grid.querySelector('.ib-cell.selected');
-    if (sel) sel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (sel) sel.scrollIntoView({block: 'nearest', behavior: 'smooth'});
   }
 
   const updateStyles = () => applyCellStyles(grid, state.size, state.color);
@@ -253,5 +261,7 @@ async function waitForIconList(maxWaitMs = 5000) {
     }
     await new Promise((r) => setTimeout(r, 100));
   }
-  throw new Error('window.customIcons.sci.getIconList() non disponible après chargement du bundle.');
+  throw new Error(
+    'window.customIcons.sci.getIconList() non disponible après chargement du bundle.'
+  );
 }

@@ -1,16 +1,20 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import '../../../src/cards/vehicles/sci-fi-vehicles-editor.js';
-import type { SciFiVehiclesEditor } from '../../../src/cards/vehicles/sci-fi-vehicles-editor.js';
-import { makeMockHass } from '../../fixtures/mock-hass.js';
-import type { HomeAssistantExt } from '../../../src/types/ha.js';
+
+import type {SciFiVehiclesEditor} from '../../../src/cards/vehicles/sci-fi-vehicles-editor.js';
+import type {HomeAssistantExt} from '../../../src/types/ha.js';
+import {makeMockHass} from '../../fixtures/mock-hass.js';
 
 function makeConfig(vehicles: any[] = []) {
-  return { type: 'custom:sci-fi-vehicles', vehicles };
+  return {type: 'custom:sci-fi-vehicles', vehicles};
 }
 
 async function createElement(): Promise<SciFiVehiclesEditor> {
-  const el = document.createElement('sci-fi-vehicles-editor') as SciFiVehiclesEditor;
+  const el = document.createElement(
+    'sci-fi-vehicles-editor'
+  ) as SciFiVehiclesEditor;
   document.body.appendChild(el);
   await el.updateComplete;
   return el;
@@ -43,10 +47,12 @@ describe('sci-fi-vehicles-editor', () => {
 
   it('renders one accordion per vehicle', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([
-      { id: 'device-1', name: 'Zoe' },
-      { id: 'device-2', name: 'Megane' },
-    ]));
+    el.setConfig(
+      makeConfig([
+        {id: 'device-1', name: 'Zoe'},
+        {id: 'device-2', name: 'Megane'},
+      ])
+    );
     await el.updateComplete;
 
     const accordions = el.shadowRoot!.querySelectorAll('sf-editor-accordion');
@@ -55,28 +61,34 @@ describe('sci-fi-vehicles-editor', () => {
 
   it('uses vehicle name as accordion title', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: 'dev-1', name: 'My Zoe' }]));
+    el.setConfig(makeConfig([{id: 'dev-1', name: 'My Zoe'}]));
     await el.updateComplete;
 
-    const accordion = el.shadowRoot!.querySelector('sf-editor-accordion') as any;
+    const accordion = el.shadowRoot!.querySelector(
+      'sf-editor-accordion'
+    ) as any;
     expect(accordion?.title).toBe('My Zoe');
   });
 
   it('uses vehicle id as accordion title fallback when name is empty', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: 'dev-x', name: '' }]));
+    el.setConfig(makeConfig([{id: 'dev-x', name: ''}]));
     await el.updateComplete;
 
-    const accordion = el.shadowRoot!.querySelector('sf-editor-accordion') as any;
+    const accordion = el.shadowRoot!.querySelector(
+      'sf-editor-accordion'
+    ) as any;
     expect(accordion?.title).toBe('dev-x');
   });
 
   it('uses "Vehicle N" as title when both id and name are empty', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: '', name: '' }]));
+    el.setConfig(makeConfig([{id: '', name: ''}]));
     await el.updateComplete;
 
-    const accordion = el.shadowRoot!.querySelector('sf-editor-accordion') as any;
+    const accordion = el.shadowRoot!.querySelector(
+      'sf-editor-accordion'
+    ) as any;
     expect(accordion?.title).toBe('Vehicle 1');
   });
 
@@ -86,7 +98,9 @@ describe('sci-fi-vehicles-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const btn = el.shadowRoot!.querySelector('.add-btn') as HTMLButtonElement;
     btn.click();
@@ -97,19 +111,23 @@ describe('sci-fi-vehicles-editor', () => {
 
   it('dispatches config-changed on vehicle removal via accordion input-update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: 'dev-1', name: 'Zoe' }]));
+    el.setConfig(makeConfig([{id: 'dev-1', name: 'Zoe'}]));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // Simulate the input-update type:remove event from accordion delete button
     const accordion = el.shadowRoot!.querySelector('sf-editor-accordion')!;
-    accordion.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: '0', kind: 'accordion', value: '0', type: 'remove' },
-    }));
+    accordion.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: '0', kind: 'accordion', value: '0', type: 'remove'},
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.vehicles).toHaveLength(0);
@@ -117,37 +135,50 @@ describe('sci-fi-vehicles-editor', () => {
 
   it('ignores remove event when id is NaN', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: 'dev-1', name: 'Zoe' }]));
+    el.setConfig(makeConfig([{id: 'dev-1', name: 'Zoe'}]));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const accordion = el.shadowRoot!.querySelector('sf-editor-accordion')!;
-    accordion.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'not-a-number', kind: 'accordion', value: 'x', type: 'remove' },
-    }));
+    accordion.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          id: 'not-a-number',
+          kind: 'accordion',
+          value: 'x',
+          type: 'remove',
+        },
+      })
+    );
 
     expect(received).toHaveLength(0);
   });
 
   it('dispatches config-changed on input-update from sensor field', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig([{ id: 'dev-1', name: 'Zoe' }]));
+    el.setConfig(makeConfig([{id: 'dev-1', name: 'Zoe'}]));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // Simulate an input-update from a sensor input field inside the accordion
     const sfInput = el.shadowRoot!.querySelector('sf-editor-input')!;
-    sfInput.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'name', kind: 'vehicle-name', value: 'Zoe Updated' },
-    }));
+    sfInput.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'name', kind: 'vehicle-name', value: 'Zoe Updated'},
+      })
+    );
 
     // The event is handled by the template-level handler, not a bubbling catch-all
     // So we verify the config has a vehicles array (handler is internal)
@@ -160,10 +191,10 @@ describe('sci-fi-vehicles-editor', () => {
     const mockHass = {
       ...makeMockHass(),
       devices: {
-        'dev-1': { id: 'dev-1', name: 'Zoe', manufacturer: 'Renault' },
-        'dev-2': { id: 'dev-2', name: 'BMW', manufacturer: 'BMW' },
+        'dev-1': {id: 'dev-1', name: 'Zoe', manufacturer: 'Renault'},
+        'dev-2': {id: 'dev-2', name: 'BMW', manufacturer: 'BMW'},
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     el.hass = mockHass;
@@ -181,9 +212,9 @@ describe('sci-fi-vehicles-editor', () => {
     const mockHass = {
       ...makeMockHass(),
       devices: {
-        'dev-1': { id: 'dev-1', name: 'Zoe', manufacturer: 'Renault' },
+        'dev-1': {id: 'dev-1', name: 'Zoe', manufacturer: 'Renault'},
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     // Set hass twice — second time should NOT overwrite
@@ -206,10 +237,10 @@ describe('sci-fi-vehicles-editor', () => {
   it('offers a charge_state field, beside the charging one', async () => {
     const el = await createElement();
     el.hass = makeMockHass() as HomeAssistantExt;
-    el.setConfig(makeConfig([{ id: 'device-1', name: 'Zoe' }]));
+    el.setConfig(makeConfig([{id: 'device-1', name: 'Zoe'}]));
     await el.updateComplete;
 
-    const ids = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(e =>
+    const ids = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((e) =>
       e.getAttribute('element-id')
     );
     expect(ids, `rendered ids: ${ids.join(', ')}`).to.include('charge_state');

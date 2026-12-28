@@ -3,29 +3,35 @@
  * Spec: docs/specs/cards/bridge.md §sf-bridge-appliances
  * consumables is OPTIONAL (spec rule)
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { BridgeAppliancesConfig, BridgeCycleEntry } from '../config.js';
-import { warnOnce } from '../bridge-warn.js';
-import { isUnusable } from '../../../utils/entity-state.js';
-import { DOMAIN } from '../../../types/domains.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import {DOMAIN} from '../../../types/domains.js';
+import type {HassEntity, HomeAssistantExt} from '../../../types/ha.js';
+import {isUnusable} from '../../../utils/entity-state.js';
+import {warnOnce} from '../bridge-warn.js';
+import type {BridgeAppliancesConfig, BridgeCycleEntry} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-appliances';
 
 // Cycle running detection (spec §Cycle state detection)
-function isCycleRunning(stateObj: any, entry: BridgeCycleEntry): boolean {
+function isCycleRunning(
+  stateObj: HassEntity | undefined,
+  entry: BridgeCycleEntry
+): boolean {
   if (!stateObj) return false;
-  const state: string = stateObj.state;
+  const state = stateObj.state;
   const domain = entry.entity.split('.')[0];
   if (domain === DOMAIN.BINARY_SENSOR) return state === 'on';
   // sensor: check against running_states (case-insensitive)
   if (entry.running_states?.length) {
     return entry.running_states.some(
-      s => s.toLowerCase() === state.toLowerCase()
+      (s) => s.toLowerCase() === state.toLowerCase()
     );
   }
   return false;
@@ -36,8 +42,8 @@ function isCycleRunning(stateObj: any, entry: BridgeCycleEntry): boolean {
 export class SfBridgeAppliances extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ attribute: false }) config!: BridgeAppliancesConfig;
-  @property({ attribute: false }) hass: any;
+  @property({attribute: false}) config!: BridgeAppliancesConfig;
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
@@ -59,7 +65,7 @@ export class SfBridgeAppliances extends LitElement {
     if (!this.config.cycles?.length) return nothing;
     return html`
       <div class="appliances-cycles">
-        ${this.config.cycles.map(entry => {
+        ${this.config.cycles.map((entry) => {
           const stateObj = this.hass.states[entry.entity];
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
           const unusable = isUnusable(stateObj?.state);
@@ -87,7 +93,7 @@ export class SfBridgeAppliances extends LitElement {
     if (!this.config.consumables?.length) return nothing;
     return html`
       <div class="consumables-row">
-        ${this.config.consumables.map(entry => {
+        ${this.config.consumables.map((entry) => {
           const stateObj = this.hass.states[entry.entity];
           if (stateObj === undefined) warnOnce('not-found', entry.entity);
           const unusable = isUnusable(stateObj?.state);

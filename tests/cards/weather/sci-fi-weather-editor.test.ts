@@ -1,16 +1,20 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
+
 import '../../../src/cards/weather/sci-fi-weather-editor.js';
-import type { SciFiWeatherEditor } from '../../../src/cards/weather/sci-fi-weather-editor.js';
-import type { HomeAssistantExt } from '../../../src/types/ha.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import type {SciFiWeatherEditor} from '../../../src/cards/weather/sci-fi-weather-editor.js';
+import type {HomeAssistantExt} from '../../../src/types/ha.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 function makeConfig(overrides: Record<string, unknown> = {}) {
-  return { type: 'custom:sci-fi-weather', ...overrides };
+  return {type: 'custom:sci-fi-weather', ...overrides};
 }
 
 async function createElement(): Promise<SciFiWeatherEditor> {
-  const el = document.createElement('sci-fi-weather-editor') as SciFiWeatherEditor;
+  const el = document.createElement(
+    'sci-fi-weather-editor'
+  ) as SciFiWeatherEditor;
   document.body.appendChild(el);
   await el.updateComplete;
   return el;
@@ -43,7 +47,7 @@ describe('sci-fi-weather-editor', () => {
 
   it('renders slider for forecast limit', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ weather_daily_forecast_limit: 7 }));
+    el.setConfig(makeConfig({weather_daily_forecast_limit: 7}));
     await el.updateComplete;
 
     const slider = el.shadowRoot!.querySelector('sf-editor-slider');
@@ -52,7 +56,7 @@ describe('sci-fi-weather-editor', () => {
 
   it('renders dropdown for chart kind', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ chart_first_kind_to_render: 'temperature' }));
+    el.setConfig(makeConfig({chart_first_kind_to_render: 'temperature'}));
     await el.updateComplete;
 
     const dropdown = el.shadowRoot!.querySelector('sf-editor-dropdown');
@@ -61,9 +65,17 @@ describe('sci-fi-weather-editor', () => {
 
   it('renders alert entity input fields', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({
-      alert: { entity_id: 'sensor.alert', state_green: 'ok', state_yellow: 'warn', state_orange: 'high', state_red: 'danger' },
-    }));
+    el.setConfig(
+      makeConfig({
+        alert: {
+          entity_id: 'sensor.alert',
+          state_green: 'ok',
+          state_yellow: 'warn',
+          state_orange: 'high',
+          state_red: 'danger',
+        },
+      })
+    );
     await el.updateComplete;
 
     const inputs = el.shadowRoot!.querySelectorAll('sf-editor-input');
@@ -76,15 +88,23 @@ describe('sci-fi-weather-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     // Trigger _update handler via a bubbling input-update event from inside the card
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false, // stays in shadow DOM — picked up by @input-update on .card
-      detail: { id: 'weather_entity', kind: 'weather_entity', value: 'weather.home' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false, // stays in shadow DOM — picked up by @input-update on .card
+        detail: {
+          id: 'weather_entity',
+          kind: 'weather_entity',
+          value: 'weather.home',
+        },
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.weather_entity).toBe('weather.home');
@@ -96,14 +116,18 @@ describe('sci-fi-weather-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'state_green', kind: 'alert', value: 'ok' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {id: 'state_green', kind: 'alert', value: 'ok'},
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.alert?.state_green).toBe('ok');
@@ -115,17 +139,27 @@ describe('sci-fi-weather-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'chart_first_kind_to_render', kind: 'chart', value: 'Temperature' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'chart_first_kind_to_render',
+          kind: 'chart',
+          value: 'Temperature',
+        },
+      })
+    );
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.chart_first_kind_to_render).toBe('temperature');
+    expect(received[0]!.detail.config.chart_first_kind_to_render).toBe(
+      'temperature'
+    );
   });
 
   it('preserves unknown chart kind value as-is', async () => {
@@ -134,16 +168,26 @@ describe('sci-fi-weather-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'chart_first_kind_to_render', kind: 'chart', value: 'Unknown Kind' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'chart_first_kind_to_render',
+          kind: 'chart',
+          value: 'Unknown Kind',
+        },
+      })
+    );
 
-    expect(received[0]!.detail.config.chart_first_kind_to_render).toBe('Unknown Kind');
+    expect(received[0]!.detail.config.chart_first_kind_to_render).toBe(
+      'Unknown Kind'
+    );
   });
 
   it('loads weather entities from hass.states', async () => {
@@ -152,10 +196,14 @@ describe('sci-fi-weather-editor', () => {
     const mockHass = {
       ...makeMockHass(),
       states: {
-        'weather.home': { entity_id: 'weather.home', state: 'sunny', attributes: { friendly_name: 'Home' } },
-        'light.salon': { entity_id: 'light.salon', state: 'on', attributes: {} },
+        'weather.home': {
+          entity_id: 'weather.home',
+          state: 'sunny',
+          attributes: {friendly_name: 'Home'},
+        },
+        'light.salon': {entity_id: 'light.salon', state: 'on', attributes: {}},
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     el.hass = mockHass;
@@ -172,9 +220,13 @@ describe('sci-fi-weather-editor', () => {
     const mockHass = {
       ...makeMockHass(),
       states: {
-        'weather.home': { entity_id: 'weather.home', state: 'sunny', attributes: { friendly_name: 'Home' } },
+        'weather.home': {
+          entity_id: 'weather.home',
+          state: 'sunny',
+          attributes: {friendly_name: 'Home'},
+        },
       },
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
 
     el.hass = mockHass;
@@ -188,7 +240,7 @@ describe('sci-fi-weather-editor', () => {
 
   it('shows the current chart kind by its label, in the language of the interface', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ chart_first_kind_to_render: 'wind' }));
+    el.setConfig(makeConfig({chart_first_kind_to_render: 'wind'}));
     await el.updateComplete;
 
     const dropdown = el.shadowRoot!.querySelector('sf-editor-dropdown') as any;
@@ -209,13 +261,19 @@ describe('sci-fi-weather-editor', () => {
   it('IT-1001: mounts with setConfig() + hass and renders without console errors', async () => {
     const errors: unknown[][] = [];
     const original = console.error;
-    console.error = (...args: unknown[]) => { errors.push(args); };
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
     try {
       const el = await createElement();
-      el.setConfig(makeConfig({ weather_entity: 'weather.home' }));
+      el.setConfig(makeConfig({weather_entity: 'weather.home'}));
       el.hass = makeMockHass({
         states: {
-          'weather.home': makeMockEntity({ entity_id: 'weather.home', state: 'sunny', attributes: { friendly_name: 'Home' } }),
+          'weather.home': makeMockEntity({
+            entity_id: 'weather.home',
+            state: 'sunny',
+            attributes: {friendly_name: 'Home'},
+          }),
         },
       }) as unknown as HomeAssistantExt;
       await el.updateComplete;
@@ -232,25 +290,33 @@ describe('sci-fi-weather-editor', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
 
-    const el = document.createElement('sci-fi-weather-editor') as SciFiWeatherEditor;
+    const el = document.createElement(
+      'sci-fi-weather-editor'
+    ) as SciFiWeatherEditor;
     host.appendChild(el);
     await el.updateComplete;
-    el.setConfig(makeConfig({ weather_entity: 'weather.old' }));
+    el.setConfig(makeConfig({weather_entity: 'weather.old'}));
     await el.updateComplete;
 
     // The listener sits on the PARENT — this is what Lovelace does, and it only
     // works if the event is both bubbles:true and composed:true.
     const received: CustomEvent[] = [];
-    host.addEventListener('config-changed', e => received.push(e as CustomEvent));
+    host.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const input = el.shadowRoot!.querySelector('sf-editor-dropdown-entity[element-id="weather_entity"]')
-      ?? el.shadowRoot!.querySelector('[element-id="weather_entity"]');
+    const input =
+      el.shadowRoot!.querySelector(
+        'sf-editor-dropdown-entity[element-id="weather_entity"]'
+      ) ?? el.shadowRoot!.querySelector('[element-id="weather_entity"]');
     expect(input, 'weather_entity field must exist').not.toBeNull();
-    input!.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: true,
-      detail: { id: 'weather_entity', value: 'weather.new' },
-    }));
+    input!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'weather_entity', value: 'weather.new'},
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.weather_entity).toBe('weather.new');

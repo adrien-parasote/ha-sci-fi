@@ -3,10 +3,10 @@
  * (spec i18n-hardcoded-fr FR-1). Pure functions, TypeScript AST only:
  * never a line regex over the file.
  */
+import {execFileSync} from 'node:child_process';
+import {existsSync, readdirSync, statSync} from 'node:fs';
+import {join, relative} from 'node:path';
 import ts from 'typescript';
-import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
 
 export interface Finding {
   file: string;
@@ -27,8 +27,26 @@ const ACCENT = /[àâäçèéêëîïôöùûüÿœ]/i;
  * Bouton ..., d'action, l'..., (ex: ...), pour cet etage).
  */
 const FRENCH_WORDS = [
-  'le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', "d'", "l'",
-  'aucun', 'aucune', 'ajouter', 'pour', 'cet', 'cette', 'ex:', 'tout', 'toute', 'bouton',
+  'le',
+  'la',
+  'les',
+  'un',
+  'une',
+  'des',
+  'du',
+  'de',
+  "d'",
+  "l'",
+  'aucun',
+  'aucune',
+  'ajouter',
+  'pour',
+  'cet',
+  'cette',
+  'ex:',
+  'tout',
+  'toute',
+  'bouton',
 ];
 const WORD_RE = new RegExp(
   FRENCH_WORDS.map((w) =>
@@ -39,7 +57,13 @@ const WORD_RE = new RegExp(
   'iu'
 );
 
-const SINK_ATTRS = new Set(['label', 'title', 'text', 'placeholder', 'aria-label']);
+const SINK_ATTRS = new Set([
+  'label',
+  'title',
+  'text',
+  'placeholder',
+  'aria-label',
+]);
 const TOAST_CALLS = new Set(['_showToast', '_callService']);
 const SLOT = '\u0000';
 
@@ -47,21 +71,29 @@ function stripCommentRanges(text: string): Array<[number, number]> {
   const ranges: Array<[number, number]> = [];
   const re = /<!--[\s\S]*?-->/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) ranges.push([m.index, m.index + m[0].length]);
+  while ((m = re.exec(text)) !== null)
+    ranges.push([m.index, m.index + m[0].length]);
   return ranges;
 }
 
-function isStringLeaf(n: ts.Node): n is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral {
+function isStringLeaf(
+  n: ts.Node
+): n is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral {
   return ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n);
 }
 
 /** String literals that are the whole expression or a branch of ?:, ??, || or &&. */
 function leavesOf(expr: ts.Expression): ts.Node[] {
   if (ts.isParenthesizedExpression(expr)) return leavesOf(expr.expression);
-  if (ts.isConditionalExpression(expr)) return [...leavesOf(expr.whenTrue), ...leavesOf(expr.whenFalse)];
+  if (ts.isConditionalExpression(expr))
+    return [...leavesOf(expr.whenTrue), ...leavesOf(expr.whenFalse)];
   if (ts.isBinaryExpression(expr)) {
     const k = expr.operatorToken.kind;
-    if (k === ts.SyntaxKind.QuestionQuestionToken || k === ts.SyntaxKind.BarBarToken || k === ts.SyntaxKind.AmpersandAmpersandToken) {
+    if (
+      k === ts.SyntaxKind.QuestionQuestionToken ||
+      k === ts.SyntaxKind.BarBarToken ||
+      k === ts.SyntaxKind.AmpersandAmpersandToken
+    ) {
       return [...leavesOf(expr.left), ...leavesOf(expr.right)];
     }
     return [];
@@ -73,7 +105,10 @@ function leavesOf(expr: ts.Expression): ts.Node[] {
 
 function staticTextOf(n: ts.Node): string {
   if (isStringLeaf(n)) return n.text;
-  if (ts.isTemplateExpression(n)) return [n.head.text, ...n.templateSpans.map((s) => s.literal.text)].join(' ');
+  if (ts.isTemplateExpression(n))
+    return [n.head.text, ...n.templateSpans.map((s) => s.literal.text)].join(
+      ' '
+    );
   return '';
 }
 
@@ -111,7 +146,9 @@ function scanHtml(joined: string): TemplateScan {
       while (i < joined.length) {
         const d = joined[i]!;
         if (d === SLOT) {
-          const m = /([.?@]?[A-Za-z][\w:-]*)\s*=\s*(?:"[^"]*|'[^']*|)$/.exec(buf);
+          const m = /([.?@]?[A-Za-z][\w:-]*)\s*=\s*(?:"[^"]*|'[^']*|)$/.exec(
+            buf
+          );
           const name = m ? m[1]! : '';
           const bare = name.replace(/^[.?]/, '');
           slots.push(SINK_ATTRS.has(bare) ? bare : null);
@@ -128,10 +165,12 @@ function scanHtml(joined: string): TemplateScan {
         buf += d;
         i++;
       }
-      const attr = /(?:^|\s)([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+      const attr =
+        /(?:^|\s)([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
       let a: RegExpExecArray | null;
       while ((a = attr.exec(buf)) !== null) {
-        if (SINK_ATTRS.has(a[1]!)) staticSinks.push((a[2] ?? a[3] ?? a[4] ?? '').replaceAll(SLOT, ' '));
+        if (SINK_ATTRS.has(a[1]!))
+          staticSinks.push((a[2] ?? a[3] ?? a[4] ?? '').replaceAll(SLOT, ' '));
       }
       continue;
     }
@@ -140,7 +179,7 @@ function scanHtml(joined: string): TemplateScan {
     i++;
   }
   flushText();
-  return { staticSinks, slots };
+  return {staticSinks, slots};
 }
 
 function isTag(n: ts.TaggedTemplateExpression, names: string[]): boolean {
@@ -148,16 +187,29 @@ function isTag(n: ts.TaggedTemplateExpression, names: string[]): boolean {
 }
 
 export function analyseSource(source: string, fileName: string): Analysis {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const sf = ts.createSourceFile(
+    fileName,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  );
   // public API only: an in-memory program reports the syntactic diagnostics of this one file
   const host = ts.createCompilerHost({});
   const realGet = host.getSourceFile.bind(host);
-  host.getSourceFile = (name, ...rest) => (name === fileName ? sf : realGet(name, ...rest));
-  const program = ts.createProgram([fileName], { noLib: true, noResolve: true, target: ts.ScriptTarget.Latest }, host);
+  host.getSourceFile = (name, ...rest) =>
+    name === fileName ? sf : realGet(name, ...rest);
+  const program = ts.createProgram(
+    [fileName],
+    {noLib: true, noResolve: true, target: ts.ScriptTarget.Latest},
+    host
+  );
   const diags = program.getSyntacticDiagnostics(sf);
   if (diags.length > 0) {
     const d = diags[0]!;
-    throw new Error(`parse failure in ${fileName}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
+    throw new Error(
+      `parse failure in ${fileName}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`
+    );
   }
   const findings = new Map<number, Finding>();
   let literalCount = 0;
@@ -168,7 +220,7 @@ export function analyseSource(source: string, fileName: string): Analysis {
     const pos = at ?? node.getStart(sf);
     const line = ts.getLineAndCharacterOfPosition(sf, pos).line + 1;
     if (findings.has(pos)) return;
-    findings.set(pos, { file: fileName, line, text: text.trim().slice(0, 80) });
+    findings.set(pos, {file: fileName, line, text: text.trim().slice(0, 80)});
   };
   const judgeWords = (node: ts.Node, text: string) => {
     if (WORD_RE.test(text)) report(node, text);
@@ -185,14 +237,27 @@ export function analyseSource(source: string, fileName: string): Analysis {
     // accented letters outside HTML comments, per template part
     const comments = stripCommentRanges(joined);
     let offset = 0;
-    const nodes: ts.Node[] = ts.isNoSubstitutionTemplateLiteral(tpl) ? [tpl] : [tpl.head, ...tpl.templateSpans.map((s) => s.literal)];
+    const nodes: ts.Node[] = ts.isNoSubstitutionTemplateLiteral(tpl)
+      ? [tpl]
+      : [tpl.head, ...tpl.templateSpans.map((s) => s.literal)];
     parts.forEach((p, idx) => {
       // blank (not drop) comment characters so offsets still map back to the source
-      const kept = [...p].map((ch, k) => (comments.some(([a, b]) => offset + k >= a && offset + k < b) ? ' ' : ch)).join('');
+      const kept = [...p]
+        .map((ch, k) =>
+          comments.some(([a, b]) => offset + k >= a && offset + k < b)
+            ? ' '
+            : ch
+        )
+        .join('');
       let lineStart = 0;
       for (const lineText of kept.split('\n')) {
         const hit = ACCENT.exec(lineText);
-        if (hit) report(nodes[idx]!, lineText, nodes[idx]!.getStart(sf) + 1 + lineStart + hit.index);
+        if (hit)
+          report(
+            nodes[idx]!,
+            lineText,
+            nodes[idx]!.getStart(sf) + 1 + lineStart + hit.index
+          );
         lineStart += lineText.length + 1;
       }
       offset += p.length + 1;
@@ -205,7 +270,10 @@ export function analyseSource(source: string, fileName: string): Analysis {
       const token = s.trim().split(/\s+/)[0] ?? '';
       const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, (ch) => `\\${ch}`);
       const found = token
-        ? new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, 'u').exec(tplText.slice(cursor))
+        ? new RegExp(
+            `(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`,
+            'u'
+          ).exec(tplText.slice(cursor))
         : null;
       const idx = found ? cursor + found.index : -1;
       if (idx >= 0) cursor = idx + 1;
@@ -218,7 +286,9 @@ export function analyseSource(source: string, fileName: string): Analysis {
     }
     if (ts.isTemplateExpression(tpl)) {
       tpl.templateSpans.forEach((span, idx) => {
-        if (scan.slots[idx]) for (const leaf of leavesOf(span.expression)) judgeWords(leaf, staticTextOf(leaf));
+        if (scan.slots[idx])
+          for (const leaf of leavesOf(span.expression))
+            judgeWords(leaf, staticTextOf(leaf));
       });
     }
   };
@@ -229,9 +299,15 @@ export function analyseSource(source: string, fileName: string): Analysis {
     if (ts.isCallExpression(node)) {
       const callee = node.expression;
       if (ts.isIdentifier(callee) && callee.text === 'msg') return;
-      const name = ts.isIdentifier(callee) ? callee.text : ts.isPropertyAccessExpression(callee) ? callee.name.text : '';
+      const name = ts.isIdentifier(callee)
+        ? callee.text
+        : ts.isPropertyAccessExpression(callee)
+          ? callee.name.text
+          : '';
       if (TOAST_CALLS.has(name)) {
-        for (const arg of node.arguments) for (const leaf of leavesOf(arg)) judgeWords(leaf, staticTextOf(leaf));
+        for (const arg of node.arguments)
+          for (const leaf of leavesOf(arg))
+            judgeWords(leaf, staticTextOf(leaf));
       }
     }
     if (ts.isTaggedTemplateExpression(node)) {
@@ -243,44 +319,86 @@ export function analyseSource(source: string, fileName: string): Analysis {
     }
     if (
       ts.isBinaryExpression(node) &&
-      (node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken || node.operatorToken.kind === ts.SyntaxKind.BarBarToken)
+      (node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
+        node.operatorToken.kind === ts.SyntaxKind.BarBarToken)
     ) {
-      for (const leaf of leavesOf(node.right)) judgeWords(leaf, staticTextOf(leaf));
+      for (const leaf of leavesOf(node.right))
+        judgeWords(leaf, staticTextOf(leaf));
     }
-    if (isStringLeaf(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+    if (
+      isStringLeaf(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
       literalCount++;
-      if (!skipData && !isHtmlTemplatePiece(node)) judgeAccents(node, node.text);
+      if (!skipData && !isHtmlTemplatePiece(node))
+        judgeAccents(node, node.text);
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  return { findings: [...findings.values()].sort((a, b) => a.line - b.line), literalCount };
+  return {
+    findings: [...findings.values()].sort((a, b) => a.line - b.line),
+    literalCount,
+  };
 }
 
 /** True for a piece of an html`…` template (judged as a whole by checkHtml). */
 function isHtmlTemplatePiece(node: ts.Node): boolean {
   if (ts.isStringLiteral(node)) return false;
-  const tpl = ts.isNoSubstitutionTemplateLiteral(node) ? node : ts.isTemplateHead(node) ? node.parent : node.parent.parent;
+  const tpl = ts.isNoSubstitutionTemplateLiteral(node)
+    ? node
+    : ts.isTemplateHead(node)
+      ? node.parent
+      : node.parent.parent;
   const p = tpl.parent;
-  return !!p && ts.isTaggedTemplateExpression(p) && p.template === tpl && isTag(p, ['html', 'svg']);
+  return (
+    !!p &&
+    ts.isTaggedTemplateExpression(p) &&
+    p.template === tpl &&
+    isTag(p, ['html', 'svg'])
+  );
 }
 
-export function findFrenchLiterals(source: string, fileName: string): Finding[] {
+export function findFrenchLiterals(
+  source: string,
+  fileName: string
+): Finding[] {
   return analyseSource(source, fileName).findings;
 }
 
 /** Anti-pattern 7: `cond ? msg('A') : msg('B')`. */
 export function findMsgTernaries(source: string, fileName: string): Finding[] {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const sf = ts.createSourceFile(
+    fileName,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  );
   const out: Finding[] = [];
-  const unwrap = (e: ts.Expression): ts.Expression => (ts.isParenthesizedExpression(e) ? unwrap(e.expression) : e);
+  const unwrap = (e: ts.Expression): ts.Expression =>
+    ts.isParenthesizedExpression(e) ? unwrap(e.expression) : e;
   const isMsg = (e: ts.Expression) => {
     const u = unwrap(e);
-    return ts.isCallExpression(u) && ts.isIdentifier(u.expression) && u.expression.text === 'msg';
+    return (
+      ts.isCallExpression(u) &&
+      ts.isIdentifier(u.expression) &&
+      u.expression.text === 'msg'
+    );
   };
   const visit = (n: ts.Node) => {
-    if (ts.isConditionalExpression(n) && isMsg(n.whenTrue) && isMsg(n.whenFalse)) {
-      out.push({ file: fileName, line: ts.getLineAndCharacterOfPosition(sf, n.getStart(sf)).line + 1, text: n.getText(sf).slice(0, 80) });
+    if (
+      ts.isConditionalExpression(n) &&
+      isMsg(n.whenTrue) &&
+      isMsg(n.whenFalse)
+    ) {
+      out.push({
+        file: fileName,
+        line: ts.getLineAndCharacterOfPosition(sf, n.getStart(sf)).line + 1,
+        text: n.getText(sf).slice(0, 80),
+      });
     }
     ts.forEachChild(n, visit);
   };
@@ -290,18 +408,38 @@ export function findMsgTernaries(source: string, fileName: string): Finding[] {
 
 /** The msg() sources of a file; a `str` template keeps its `${…}` as written. */
 export function msgSourcesOf(source: string, fileName: string): string[] {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const sf = ts.createSourceFile(
+    fileName,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  );
   const out: string[] = [];
   const visit = (n: ts.Node) => {
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'msg' && n.arguments[0]) {
+    if (
+      ts.isCallExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === 'msg' &&
+      n.arguments[0]
+    ) {
       const a = n.arguments[0];
       if (isStringLeaf(a)) out.push(a.text);
-      else if (ts.isTaggedTemplateExpression(a) && ts.isIdentifier(a.tag) && a.tag.text === 'str') {
+      else if (
+        ts.isTaggedTemplateExpression(a) &&
+        ts.isIdentifier(a.tag) &&
+        a.tag.text === 'str'
+      ) {
         const t = a.template;
         out.push(
           ts.isNoSubstitutionTemplateLiteral(t)
             ? t.text
-            : t.head.text + t.templateSpans.map((s) => `\${${s.expression.getText(sf)}}` + s.literal.text).join('')
+            : t.head.text +
+                t.templateSpans
+                  .map(
+                    (s) => `\${${s.expression.getText(sf)}}` + s.literal.text
+                  )
+                  .join('')
         );
       }
     }
@@ -313,9 +451,18 @@ export function msgSourcesOf(source: string, fileName: string): string[] {
 
 /** FR-1.1: `git ls-files -co --exclude-standard src`, *.ts, minus src/locales/. */
 export function listSourceFiles(root: string): string[] {
-  const out = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src'], { cwd: root, encoding: 'utf8' });
+  const out = execFileSync(
+    'git',
+    ['ls-files', '-co', '--exclude-standard', 'src'],
+    {cwd: root, encoding: 'utf8'}
+  );
   return [...new Set(out.split('\n').filter(Boolean))]
-    .filter((f) => f.endsWith('.ts') && !f.startsWith('src/locales/') && existsSync(join(root, f)))
+    .filter(
+      (f) =>
+        f.endsWith('.ts') &&
+        !f.startsWith('src/locales/') &&
+        existsSync(join(root, f))
+    )
     .sort();
 }
 
@@ -333,11 +480,15 @@ export function listSourceFilesByFs(root: string): string[] {
   const candidates = all.filter((f) => !f.startsWith('src/locales/'));
   let ignored = new Set<string>();
   try {
-    const res = execFileSync('git', ['check-ignore', '--stdin'], { cwd: root, encoding: 'utf8', input: candidates.join('\n') });
+    const res = execFileSync('git', ['check-ignore', '--stdin'], {
+      cwd: root,
+      encoding: 'utf8',
+      input: candidates.join('\n'),
+    });
     ignored = new Set(res.split('\n').filter(Boolean));
   } catch (e) {
     // exit 1 = nothing ignored; anything else (128, git missing) is a real failure
-    if ((e as { status?: number }).status !== 1) throw e;
+    if ((e as {status?: number}).status !== 1) throw e;
   }
   return candidates.filter((f) => !ignored.has(f)).sort();
 }

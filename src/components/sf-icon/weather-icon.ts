@@ -6,13 +6,19 @@
  * `xlink:href` / `url(#…)` / SMIL syncbases (bead ha-sci-fi-dcgo). <sf-icon>
  * scopes the ids of each instance (svg-id-scope.ts).
  */
-import { html, nothing, type TemplateResult } from 'lit';
+import {type TemplateResult, html, nothing} from 'lit';
+
 import WEATHER_ICON_SET from './data/sf-weather-icons.js';
+
 import './sf-icon.js';
 
 /** `<sf-icon icon="sf:<key>">` for the first of `keys` the weather set holds, or nothing. */
-export function weatherIcon(...keys: string[]): TemplateResult | typeof nothing {
-  const key = keys.find((k) => Object.prototype.hasOwnProperty.call(WEATHER_ICON_SET, k));
+export function weatherIcon(
+  ...keys: string[]
+): TemplateResult | typeof nothing {
+  const key = keys.find((k) =>
+    Object.prototype.hasOwnProperty.call(WEATHER_ICON_SET, k)
+  );
   return key ? html`<sf-icon icon="sf:${key}"></sf-icon>` : nothing;
 }
 

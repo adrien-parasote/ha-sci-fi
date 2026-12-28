@@ -1,8 +1,7 @@
 // ─── Editor module ───────────────────────────────────────────────────────────
 // GUI / YAML tab switching, config editing, and GUI editor mounting.
-
-import { log } from './console.js';
-import { buildMockHass, buildLiveHass } from './mock-hass.js';
+import {log} from './console.js';
+import {buildHass} from './mock-hass.js';
 
 let editTab = localStorage.getItem('wb-edit-tab') || 'gui';
 let editorEl = null;
@@ -16,11 +15,17 @@ export function setEditTab(tab, activeConfig) {
   editTab = tab;
   localStorage.setItem('wb-edit-tab', tab);
 
-  document.getElementById('btn-edit-tab-gui').classList.toggle('active', tab === 'gui');
-  document.getElementById('btn-edit-tab-yaml').classList.toggle('active', tab === 'yaml');
+  document
+    .getElementById('btn-edit-tab-gui')
+    .classList.toggle('active', tab === 'gui');
+  document
+    .getElementById('btn-edit-tab-yaml')
+    .classList.toggle('active', tab === 'yaml');
 
-  document.getElementById('edit-content-gui').style.display = tab === 'gui' ? 'flex' : 'none';
-  document.getElementById('edit-content-yaml').style.display = tab === 'yaml' ? 'flex' : 'none';
+  document.getElementById('edit-content-gui').style.display =
+    tab === 'gui' ? 'flex' : 'none';
+  document.getElementById('edit-content-yaml').style.display =
+    tab === 'yaml' ? 'flex' : 'none';
 
   if (tab === 'yaml' && activeConfig && window.jsyaml) {
     document.getElementById('yaml-textarea').value = jsyaml.dump(activeConfig);
@@ -38,14 +43,22 @@ export function setEditTab(tab, activeConfig) {
  * @param {string} params.language - Current language
  * @param {function} params.onConfigParsed - Callback with parsed config
  */
-export function handleYamlInput({ cardEl, isLive, liveHass, haConnection, haAuth, language, onConfigParsed }) {
+export function handleYamlInput({
+  cardEl,
+  isLive,
+  liveHass,
+  haConnection,
+  haAuth,
+  language,
+  onConfigParsed,
+}) {
   const textarea = document.getElementById('yaml-textarea');
   const yamlText = textarea.value;
   const errorBanner = document.getElementById('yaml-error-banner');
 
   try {
     if (!window.jsyaml) {
-      throw new Error("js-yaml non disponible");
+      throw new Error('js-yaml non disponible');
     }
 
     const parsed = jsyaml.load(yamlText);
@@ -54,7 +67,15 @@ export function handleYamlInput({ cardEl, isLive, liveHass, haConnection, haAuth
 
       if (onConfigParsed) onConfigParsed(parsed);
 
-      updateCardConfig(parsed, cardEl, isLive, liveHass, haConnection, haAuth, language);
+      updateCardConfig(
+        parsed,
+        cardEl,
+        isLive,
+        liveHass,
+        haConnection,
+        haAuth,
+        language
+      );
 
       if (editorEl) {
         editorEl.setConfig(parsed);
@@ -94,16 +115,29 @@ export async function copyConfigYaml() {
  * @param {string} language - Current language
  * @param {Object} [scenarioData={}] - Current scenario data to build mock hass with correct entities
  */
-export function updateCardConfig(config, cardEl, isLive, liveHass, haConnection, haAuth, language, scenarioData = {}) {
+export function updateCardConfig(
+  config,
+  cardEl,
+  isLive,
+  liveHass,
+  haConnection,
+  haAuth,
+  language,
+  scenarioData = {}
+) {
   const errorBanner = document.getElementById('yaml-error-banner');
   try {
     if (cardEl) {
       cardEl.setConfig(config);
       // Use scenarioData (not {}) so mock entities are preserved after a GUI editor change.
-      const hass = isLive && liveHass
-        ? buildLiveHass(liveHass, language, haConnection, haAuth)
-        : buildMockHass(scenarioData, language);
-      cardEl.hass = hass;
+      cardEl.hass = buildHass({
+        isLive,
+        liveHass,
+        haConnection,
+        haAuth,
+        language,
+        scenarioData,
+      });
       errorBanner.classList.remove('visible');
     }
   } catch (err) {
@@ -127,7 +161,19 @@ export function updateCardConfig(config, cardEl, isLive, liveHass, haConnection,
  * @param {Object} [params.scenarioData={}] - Current scenario data to build mock hass with correct entities
  * @param {function} params.onConfigChanged - Callback on config-changed event
  */
-export function mountUiEditor({ currentCard, CARDS, activeConfig, cardEl, isLive, liveHass, haConnection, haAuth, language, scenarioData = {}, onConfigChanged }) {
+export function mountUiEditor({
+  currentCard,
+  CARDS,
+  activeConfig,
+  cardEl,
+  isLive,
+  liveHass,
+  haConnection,
+  haAuth,
+  language,
+  scenarioData = {},
+  onConfigChanged,
+}) {
   const container = document.getElementById('gui-editor-mount');
   container.innerHTML = '';
   editorEl = null;
@@ -141,18 +187,23 @@ export function mountUiEditor({ currentCard, CARDS, activeConfig, cardEl, isLive
   if (isRegistered) {
     try {
       editorEl = document.createElement(editorTag);
-      const hass = isLive && liveHass
-        ? buildLiveHass(liveHass, language, haConnection, haAuth)
-        : buildMockHass(scenarioData, language); // use scenarioData so entity dropdowns are populated
-
-      editorEl.hass = hass;
+      // Use scenarioData (not {}) so the entity dropdowns are populated.
+      editorEl.hass = buildHass({
+        isLive,
+        liveHass,
+        haConnection,
+        haAuth,
+        language,
+        scenarioData,
+      });
       editorEl.setConfig(activeConfig);
 
       editorEl.addEventListener('config-changed', (e) => {
         const newConfig = e.detail.config;
 
         if (window.jsyaml) {
-          document.getElementById('yaml-textarea').value = jsyaml.dump(newConfig);
+          document.getElementById('yaml-textarea').value =
+            jsyaml.dump(newConfig);
         }
 
         if (onConfigChanged) onConfigChanged(newConfig);

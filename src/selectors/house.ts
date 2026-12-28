@@ -10,9 +10,13 @@
  * Both cases must be handled — the standard HA pattern is to assign the DEVICE
  * to an area, which leaves entity.area_id = null for every entity on that device.
  */
-
-import type { HomeAssistantExt, HassFloor, HassArea, HassEntityEntry } from '../types/ha.js';
-import type { Domain } from '../types/domains.js';
+import type {Domain} from '../types/domains.js';
+import type {
+  HassArea,
+  HassEntityEntry,
+  HassFloor,
+  HomeAssistantExt,
+} from '../types/ha.js';
 
 /**
  * Resolves the effective area_id for an entity entry.
@@ -39,11 +43,11 @@ export function getFloors(hass: HomeAssistantExt): readonly HassFloor[] {
   return Object.values(hass.floors)
     .filter((f): f is HassFloor => f !== null && f !== undefined)
     .sort((a, b) => {
-    if (a.level === null && b.level === null) return 0;
-    if (a.level === null) return 1;
-    if (b.level === null) return -1;
-    return a.level - b.level;
-  });
+      if (a.level === null && b.level === null) return 0;
+      if (a.level === null) return 1;
+      if (b.level === null) return -1;
+      return a.level - b.level;
+    });
 }
 
 /**
@@ -73,7 +77,7 @@ export function getAreasByFloor(
   hass: HomeAssistantExt,
   floorId: string
 ): readonly HassArea[] {
-  return getAreas(hass).filter(area => area?.floor_id === floorId);
+  return getAreas(hass).filter((area) => area?.floor_id === floorId);
 }
 
 /**
@@ -94,7 +98,10 @@ interface RegistryIndex {
   readonly byArea: EntriesBy;
   readonly byDomain: EntriesBy;
 }
-const registryIndexes = new WeakMap<HomeAssistantExt['entities'], RegistryIndex>();
+const registryIndexes = new WeakMap<
+  HomeAssistantExt['entities'],
+  RegistryIndex
+>();
 
 /**
  * The entities by area and by domain, listed once per state of the registries: cards ask
@@ -111,20 +118,27 @@ function registryIndex(hass: HomeAssistantExt): RegistryIndex {
     const areaId = resolveEntityAreaId(hass, entry);
     if (areaId) addTo(byArea, areaId, entry);
   }
-  const index = { devices: hass.devices, byArea, byDomain };
+  const index = {devices: hass.devices, byArea, byDomain};
   registryIndexes.set(hass.entities, index);
   return index;
 }
 
-function addTo(groups: Map<string, HassEntityEntry[]>, key: string, entry: HassEntityEntry): void {
+function addTo(
+  groups: Map<string, HassEntityEntry[]>,
+  key: string,
+  entry: HassEntityEntry
+): void {
   const entries = groups.get(key);
   if (entries) entries.push(entry);
   else groups.set(key, [entry]);
 }
 
 /** Returns all entity entries of a domain, wherever they are. */
-export function getEntitiesByDomain(hass: HomeAssistantExt, domain: Domain): readonly HassEntityEntry[] {
-  return hass.entities ? registryIndex(hass).byDomain.get(domain) ?? [] : [];
+export function getEntitiesByDomain(
+  hass: HomeAssistantExt,
+  domain: Domain
+): readonly HassEntityEntry[] {
+  return hass.entities ? (registryIndex(hass).byDomain.get(domain) ?? []) : [];
 }
 
 /**
@@ -135,7 +149,7 @@ export function getEntitiesByArea(
   hass: HomeAssistantExt,
   areaId: string
 ): readonly HassEntityEntry[] {
-  return hass.entities ? registryIndex(hass).byArea.get(areaId) ?? [] : [];
+  return hass.entities ? (registryIndex(hass).byArea.get(areaId) ?? []) : [];
 }
 
 /**
@@ -149,9 +163,10 @@ export function getEntitiesByAreaAndDomain(
   areaId: string,
   domain: Domain
 ): readonly HassEntityEntry[] {
-  return getEntitiesByArea(hass, areaId).filter(entry => {
+  return getEntitiesByArea(hass, areaId).filter((entry) => {
     const entryDomain = entry.entity_id.split('.')[0];
-    const isDisabled = entry.disabled_by !== null && entry.disabled_by !== undefined;
+    const isDisabled =
+      entry.disabled_by !== null && entry.disabled_by !== undefined;
     return entryDomain === domain && !isDisabled;
   });
 }
@@ -159,16 +174,26 @@ export function getEntitiesByAreaAndDomain(
 const REGISTRIES = ['entities', 'devices', 'areas', 'floors'] as const;
 
 /** Whether a registry was replaced: Home Assistant hands over a new object on every change. */
-export function registriesChanged(before: HomeAssistantExt, after: HomeAssistantExt): boolean {
+export function registriesChanged(
+  before: HomeAssistantExt,
+  after: HomeAssistantExt
+): boolean {
   return REGISTRIES.some((registry) => before[registry] !== after[registry]);
 }
 
-const isEmpty = (registry: object | undefined): boolean => Object.keys(registry ?? {}).length === 0;
+const isEmpty = (registry: object | undefined): boolean =>
+  Object.keys(registry ?? {}).length === 0;
 
 /**
  * Whether the rooms or the entities were still missing before this registry change. Home
  * Assistant may deliver the registries one by one: a choice made on the first ones is provisional.
  */
-export function houseWasIncomplete(before: HomeAssistantExt, after: HomeAssistantExt): boolean {
-  return registriesChanged(before, after) && (isEmpty(before.areas) || isEmpty(before.entities));
+export function houseWasIncomplete(
+  before: HomeAssistantExt,
+  after: HomeAssistantExt
+): boolean {
+  return (
+    registriesChanged(before, after) &&
+    (isEmpty(before.areas) || isEmpty(before.entities))
+  );
 }

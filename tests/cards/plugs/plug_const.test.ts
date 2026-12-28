@@ -1,5 +1,9 @@
-import { expect, describe, it } from 'vitest';
-import { HASS_PLUG_SERVICE, CHART_BORDER_COLOR } from '../../../src/cards/plugs/plug_const.js';
+import {describe, expect, it} from 'vitest';
+
+import {
+  CHART_BORDER_COLOR,
+  HASS_PLUG_SERVICE,
+} from '../../../src/cards/plugs/plug_const.js';
 
 describe('plug constants', () => {
   it('defines correct service and style mapping', () => {

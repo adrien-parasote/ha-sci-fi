@@ -70,6 +70,8 @@
 | `npm run build` | Developer / CI | Build production single-file bundle |
 | `npm run typecheck` | Developer / CI | Perform strict TypeScript static checks |
 | `npm test` | Developer / CI | Execute Vitest happy-dom tests |
+| `npm run format` | Developer | Prettier réécrit les fichiers TypeScript, JavaScript et CSS selon `.prettierrc` ; `.prettierignore` laisse de côté le Markdown, le JSON, le HTML, `dist/` et le dictionnaire généré |
+| `npm run format:check` | Developer | Sort en 1 si Prettier changerait un fichier |
 | `npm run lint` | Developer / CI | ESLint sur `src/**/*.ts` et `tests/**/*.ts`, sous le budget de TC-104 |
 | `dist/sci-fi.min.js.map` | Browser | Source map du build de développement (`sourcemap: dev` dans `rollup.config.mjs`) |
 
@@ -125,25 +127,25 @@
 TC-104 exigeait « Exit code 0, zero lint warnings » jusqu'au 2026-11-01. C'était
 faux dans les deux sens, et c'est la spec qui avait tort :
 
-- `npm run lint` est `eslint --max-warnings 166` : le projet **autorise** 166
+- `npm run lint` est `eslint --max-warnings 42` : le projet **autorise** 42
   avertissements, il n'en exige pas zéro ;
-- le compte réel est exactement **166**, tous dans `src/` (mesuré le 2026-11-01 ;
+- le compte réel est exactement **42**, tous dans `src/` (mesuré le 2026-12-28 ;
   `tests/` en porte zéro) — donc le gate passe **à marge nulle** : un seul
   avertissement de plus casse la CI, où qu'il naisse ;
 - et le cas de test qui porte TC-104 ne compte rien du tout : il vérifie que le
   script couvre `src/` et `tests/`. Une exigence que rien ne mesure n'est pas une
   exigence.
 
-Les 166 se répartissent en deux règles, et aucune n'est du bruit :
+Les 42 viennent d'une seule règle ; l'autre n'en laisse plus passer aucun :
 
 | Règle | Compte | Ce que c'est |
 |---|---|---|
-| `@typescript-eslint/no-explicit-any` | 122 | La dette de typage, dont celle du socle que l'AP#3 de la [spec 02](./02_domain_selectors.md#anti-patterns) nomme |
-| `@typescript-eslint/no-non-null-assertion` | 44 | Les `!` d'accès, essentiellement sur `shadowRoot` et les lookups de registre |
+| `@typescript-eslint/no-explicit-any` | 0 | Une erreur dans `src/`, avec `no-unsafe-assignment`, `-member-access`, `-call`, `-argument` et `-return` : une valeur que Home Assistant fournit porte le type de ce que le code en lit |
+| `@typescript-eslint/no-non-null-assertion` | 42 | Les `!` d'accès : l'entrée d'une liste dont l'index est déjà borné, le domaine d'un `entity_id`, une valeur testée hors de la fonction qui la lit |
 
 **Le budget est un plafond qui descend, jamais un quota à remplir.** Il se baisse
 quand une dette est payée ; il ne se relève pas pour faire passer un lot. Un lot
-qui ajouterait un `any` paie d'abord ailleurs. Le jour où le compte tombe à zéro,
+qui ajouterait un `!` paie d'abord ailleurs ; un `any` est refusé. Le jour où le compte tombe à zéro,
 `--max-warnings 0` remplace le nombre et cette section disparaît.
 
 ---
@@ -153,5 +155,5 @@ qui ajouterait un `any` paie d'abord ailleurs. Le jour où le compte tombe à z�
 | Error | Detection | Response | Fallback |
 |---|---|---|---|
 | TypeScript compilation error | Compiler stdout | Rollup aborts build immediately | Exit code 1, print detailed type error trace |
-| ESLint warning au-delà du budget | `eslint --max-warnings 166` sort en 1 | CI bloque la pull request | Le build échoue ; sous le budget, les avertissements passent (cf. § Budget de lint) |
+| ESLint warning au-delà du budget | `eslint --max-warnings 42` sort en 1 | CI bloque la pull request | Le build échoue ; sous le budget, les avertissements passent (cf. § Budget de lint) |
 | Browser test failure | Test runner stdout | Exit code 1 | CI fails, print spec trace in vitest logs |

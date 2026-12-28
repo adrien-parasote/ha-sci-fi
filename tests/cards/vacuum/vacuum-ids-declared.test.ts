@@ -1,21 +1,32 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {join} from 'node:path';
+import {describe, expect, it} from 'vitest';
 
 const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
-const TEST_FILES = ['tests/cards/vacuum/sci-fi-vacuum.test.ts', 'tests/cards/vacuum/sci-fi-vacuum-editor.test.ts'];
+const TEST_FILES = [
+  'tests/cards/vacuum/sci-fi-vacuum.test.ts',
+  'tests/cards/vacuum/sci-fi-vacuum-editor.test.ts',
+];
 const SPEC = 'docs/specs/cards/vacuum.md';
 const PLUGS = 'src/cards/plugs/sci-fi-plugs.ts';
 
-const TITLE_RE = /\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
-const titlesOf = (src: string): string[] => [...src.matchAll(TITLE_RE)].map((m) => m[2] ?? '');
+const TITLE_RE =
+  /\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
+const titlesOf = (src: string): string[] =>
+  [...src.matchAll(TITLE_RE)].map((m) => m[2] ?? '');
 const nonLiteralTitles = (src: string): string[] =>
-  [...src.matchAll(/\b(?:it|test)(?:\.each\([^)]*\))?\(\s*([^'"`\s][^,]*),/g)].map((m) => m[1] ?? '');
+  [
+    ...src.matchAll(/\b(?:it|test)(?:\.each\([^)]*\))?\(\s*([^'"`\s][^,]*),/g),
+  ].map((m) => m[1] ?? '');
 const citedIds = (title: string): string[] =>
   title.match(/\b(?:TC|IT)-[A-Z0-9]+(?:-[A-Za-z0-9]+)*/g) ?? [];
 const declaredIds = (spec: string): string[] =>
-  [...spec.matchAll(/^\|\s*(?:\*\*)?((?:TC|IT)-[A-Z0-9]+(?:-[A-Za-z0-9]+)*)(?:\*\*)?\s*\|/gm)].map((m) => m[1] ?? '');
+  [
+    ...spec.matchAll(
+      /^\|\s*(?:\*\*)?((?:TC|IT)-[A-Z0-9]+(?:-[A-Za-z0-9]+)*)(?:\*\*)?\s*\|/gm
+    ),
+  ].map((m) => m[1] ?? '');
 const walk = (dir: string): string[] =>
   readdirSync(join(root, dir)).flatMap((n) => {
     const p = `${dir}/${n}`;
@@ -36,12 +47,17 @@ describe('vacuum ids declared', () => {
 
   it('TC-VOI-U-04: no vacuum test title carries an unprefixed TC-15xx, a retired VE id, TC-1016 or TC-506', () => {
     for (const src of sources) {
-      expect(titlesOf(src).filter((t) => /(?<![A-Z-])TC-(?:15\d\d|VE|1016|506)/.test(t))).toEqual([]);
+      expect(
+        titlesOf(src).filter((t) =>
+          /(?<![A-Z-])TC-(?:15\d\d|VE|1016|506)/.test(t)
+        )
+      ).toEqual([]);
     }
   });
 
   it('TC-VOI-U-05: no vacuum test uses it.skip, it.todo or it.only', () => {
-    for (const src of sources) expect(src).not.toMatch(/\b(?:it|describe)\.(?:skip|todo|only)\b/);
+    for (const src of sources)
+      expect(src).not.toMatch(/\b(?:it|describe)\.(?:skip|todo|only)\b/);
   });
 
   it('TC-VOI-U-06: src cites no unprefixed TC-15xx and sci-fi-plugs.ts cites no vacuum id', () => {
@@ -53,7 +69,14 @@ describe('vacuum ids declared', () => {
 
   it('TC-VOI-U-07: every id cited in a title starts with TC-VACUUM-U-, IT-VACUUM-I- or a behavioural-test-gaps id', () => {
     for (const src of sources) {
-      expect(titlesOf(src).flatMap(citedIds).filter((id) => !/^(?:TC-VACUUM-U-|IT-VACUUM-I-|TC-BTG-U-|IT-BTG-I-)/.test(id))).toEqual([]);
+      expect(
+        titlesOf(src)
+          .flatMap(citedIds)
+          .filter(
+            (id) =>
+              !/^(?:TC-VACUUM-U-|IT-VACUUM-I-|TC-BTG-U-|IT-BTG-I-)/.test(id)
+          )
+      ).toEqual([]);
     }
   });
 
@@ -64,14 +87,22 @@ describe('vacuum ids declared', () => {
   });
 
   it('TC-VOI-U-09: extraction reads test( and it.each( titles and flags non-literal titles', () => {
-    expect(titlesOf("test('TC-VACUUM-U-1 a', () => {});")).toEqual(['TC-VACUUM-U-1 a']);
-    expect(titlesOf("it.each([1, 2])('TC-VACUUM-U-2 b', () => {});")).toEqual(['TC-VACUUM-U-2 b']);
+    expect(titlesOf("test('TC-VACUUM-U-1 a', () => {});")).toEqual([
+      'TC-VACUUM-U-1 a',
+    ]);
+    expect(titlesOf("it.each([1, 2])('TC-VACUUM-U-2 b', () => {});")).toEqual([
+      'TC-VACUUM-U-2 b',
+    ]);
     expect(nonLiteralTitles('it(title, () => {});')).toEqual(['title']);
     for (const src of sources) expect(nonLiteralTitles(src)).toEqual([]);
   });
 
   it('TC-VOI-U-10: the vacuum.md note names 1534 and 1535 and no unprefixed retired id', () => {
-    const note = spec.split('\n').find((l) => l.includes('must be completely deleted or replaced')) ?? '';
+    const note =
+      spec
+        .split('\n')
+        .find((l) => l.includes('must be completely deleted or replaced')) ??
+      '';
     expect(note).toContain('TC-VACUUM-U-1534');
     expect(note).toContain('TC-VACUUM-U-1535');
     expect(spec).not.toMatch(/(?<![A-Z-])TC-(?:1528|1529|1530)\b/);

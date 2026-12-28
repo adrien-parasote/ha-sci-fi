@@ -1,0 +1,885 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what the editors write > hexa, on a config that holds only its type 1`] = `
+"== opened
+sf-editor-input element-id=header_message kind icon=mdi:cursor-text "Message (optional)" value=""
+sf-toggle-switch "Add weather tile ?"
+button class=add-btn "+ Add tile" value=""
+field 0 <- "7": header_message: undefined → "7"
+field 0 <- "": the same config
+press 0: weather: undefined → {"weather_entity":"","activate":true}, other fields
+press 1: tiles: undefined → [{"entity_kind":"light","entities_to_exclude":[],"active_icon":"mdi:lightbulb-on-outline","inactive_icon":"mdi:lightbulb… (181), other fields"
+`;
+
+exports[`what the editors write > hexa, on the workbench config 1`] = `
+"== opened
+sf-editor-input element-id=header_message kind icon=mdi:cursor-text "Message (optional)" value="Hey, welcome back !"
+sf-toggle-switch checked "Add weather tile ?"
+sf-editor-accordion icon=mdi:weather-partly-snowy-rainy element-id=weather-detail title=Weather open
+sf-editor-dropdown-entity element-id=weather_entity kind=weather_entity required icon=mdi:weather-sunny "Weather entity (required)" value="weather.la_chapelle_sur_erdre" items=1:{"entity_id":"weather.la_chapelle_sur_erdre","attributes":{"friendly_name":"La Chapelle-sur-Erdre"}}
+sf-editor-input element-id=weather_link kind=link icon=mdi:link-edit "Link (optional)" value="weather"
+sf-editor-input element-id=weather_alert_entity kind=weather_alert_entity icon=mdi:weather-sunny-alert "Weather alert entity id" value="sensor.44_weather_alert"
+sf-editor-input kind=weather_entity icon=mdi:state-machine element-id=state_green "Green state" value="Vert"
+sf-editor-input kind=weather_entity icon=mdi:state-machine element-id=state_yellow "Yellow state" value="Jaune"
+sf-editor-input kind=weather_entity icon=mdi:state-machine element-id=state_orange "Orange state" value="Orange"
+sf-editor-input kind=weather_entity icon=mdi:state-machine element-id=state_red "Red state" value="Rouge"
+sf-editor-accordion icon=mdi:hexagon-slice-6 title=Lumières element-id=0 deletable open
+sf-toggle-switch "Standalone entity?"
+sf-editor-dropdown element-id=entity_kind kind=entity_kind required "Entity kind (required)" value="light" items=17:"binary_sensor"
+sf-editor-multi-entity element-id=entities_to_exclude kind=entities_to_exclude "Entities to exclude (optional)" value="" items=10:{"entity_id":"light.zbmini_l_salon","attributes":{"friendly_name":"Plafond salon"}}
+sf-editor-input element-id=name kind=name "Name (optional)" value="Lumières"
+sf-editor-dropdown-icon element-id=active_icon kind=active_icon "Active icon (optional)" value="mdi:lightbulb-on-outline" items=141:"sci:stove"
+sf-editor-dropdown-icon element-id=inactive_icon kind=inactive_icon "Inactive icon (optional)" value="mdi:lightbulb" items=141:"sci:stove"
+sf-editor-chips element-id=state_on kind=state_on "States on (required)" value=""
+sf-editor-input element-id=state_error kind=state_error icon=mdi:alert-circle "Error state (optional)" value=""
+sf-editor-input element-id=link kind=link icon=mdi:link-edit "Link (optional)" value="lights"
+sf-editor-accordion element-id=actions icon=mdi:gesture-tap title=Actions
+sf-editor-input element-id=subtitle kind=subtitle "Subtitle (optional)" value=""
+sf-editor-input element-id=pending_timeout kind=pending_timeout type=number "Pending timeout (s) (optional)" value=""
+sf-editor-action element-id=tap_action "Tap action"
+sf-editor-action element-id=hold_action "Hold action"
+sf-editor-action element-id=double_tap_action "Double tap action"
+button class=add-btn add-state-btn "+ Add state" value=""
+sf-button icon=mdi:eye-outline "Remove Adrien from the viewers"
+sf-button icon=mdi:eye-outline "Remove Virginie from the viewers"
+sf-button icon=mdi:eye-off-outline "Add root to the viewers"
+sf-button icon=mdi:eye-off-outline "Add mttq_adm to the viewers"
+sf-editor-accordion icon=mdi:hexagon-slice-6 title=Poêle element-id=1 deletable
+sf-toggle-switch checked "Standalone entity?"
+sf-editor-dropdown-entity element-id=entity kind=entity required "Entity (required)" value="climate.clou" items=97:{"entity_id":"weather.la_chapelle_sur_erdre","attributes":{"friendly_name":"La Chapelle-sur-Erdre"}}
+sf-editor-input element-id=name kind=name "Name (optional)" value="Poêle"
+sf-editor-dropdown-icon element-id=active_icon kind=active_icon "Active icon (optional)" value="sci:stove-heat" items=141:"sci:stove"
+sf-editor-dropdown-icon element-id=inactive_icon kind=inactive_icon "Inactive icon (optional)" value="sci:stove-off" items=141:"sci:stove"
+sf-editor-chips element-id=state_on kind=state_on "States on (required)" value=""
+sf-editor-input element-id=state_error kind=state_error icon=mdi:alert-circle "Error state (optional)" value=""
+sf-editor-input element-id=link kind=link icon=mdi:link-edit "Link (optional)" value="stove"
+sf-editor-accordion element-id=actions icon=mdi:gesture-tap title=Actions
+sf-editor-input element-id=subtitle kind=subtitle "Subtitle (optional)" value=""
+sf-editor-input element-id=pending_timeout kind=pending_timeout type=number "Pending timeout (s) (optional)" value=""
+sf-editor-action element-id=tap_action "Tap action"
+sf-editor-action element-id=hold_action "Hold action"
+sf-editor-action element-id=double_tap_action "Double tap action"
+button class=add-btn add-state-btn "+ Add state" value=""
+sf-button icon=mdi:eye-outline "Remove Adrien from the viewers"
+sf-button icon=mdi:eye-outline "Remove Virginie from the viewers"
+sf-button icon=mdi:eye-off-outline "Add root to the viewers"
+sf-button icon=mdi:eye-off-outline "Add mttq_adm to the viewers"
+button class=add-btn "+ Add tile" value=""
+field 0 <- "7": header_message: "Hey, welcome back !" → "7"
+field 0 <- "": header_message: "Hey, welcome back !" → undefined
+field 1 <- "7": weather.weather_entity: "weather.la_chapelle_sur_erdre" → "7"
+field 1 <- "": weather.weather_entity: "weather.la_chapelle_sur_erdre" → undefined
+field 2 <- "7": weather.link: "weather" → "7"
+field 2 <- "": weather.link: "weather" → undefined
+field 3 <- "7": weather.weather_alert_entity: "sensor.44_weather_alert" → "7"
+field 3 <- "": weather.weather_alert_entity: "sensor.44_weather_alert" → undefined
+field 4 <- "7": weather.state_green: "Vert" → "7"
+field 4 <- "": weather.state_green: "Vert" → undefined
+field 5 <- "7": weather.state_yellow: "Jaune" → "7"
+field 5 <- "": weather.state_yellow: "Jaune" → undefined
+field 6 <- "7": weather.state_orange: "Orange" → "7"
+field 6 <- "": weather.state_orange: "Orange" → undefined
+field 7 <- "7": weather.state_red: "Rouge" → "7"
+field 7 <- "": weather.state_red: "Rouge" → undefined
+field 8 <- "7": tiles.0.entity_kind: "light" → "7"
+field 8 <- "": tiles.0.entity_kind: "light" → undefined
+field 9 <- "7": the same config
+field 9 <- "": the same config
+field 10 <- "7": tiles.0.name: "Lumières" → "7"
+field 10 <- "": tiles.0.name: "Lumières" → undefined
+field 11 <- "7": tiles.0.active_icon: "mdi:lightbulb-on-outline" → "7"
+field 11 <- "": tiles.0.active_icon: "mdi:lightbulb-on-outline" → undefined
+field 12 <- "7": tiles.0.inactive_icon: "mdi:lightbulb" → "7"
+field 12 <- "": tiles.0.inactive_icon: "mdi:lightbulb" → undefined
+field 13 <- "7": the same config
+field 13 <- "": the same config
+field 14 <- "7": tiles.0.state_error: "" → "7"
+field 14 <- "": tiles.0.state_error: "" → undefined
+field 15 <- "7": tiles.0.link: "lights" → "7"
+field 15 <- "": tiles.0.link: "lights" → undefined
+field 16 <- "7": tiles.0.subtitle: undefined → "7"
+field 16 <- "": the same config
+field 17 <- "7": tiles.0.pending_timeout: undefined → 7
+field 17 <- "": the same config
+field 18 <- {"action":"navigate","navigation_path":"/new"}: tiles.0.tap_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 18 <- {"action":"none"}: tiles.0.tap_action: undefined → {"action":"none"}
+field 18 <- undefined: the same config
+field 19 <- {"action":"navigate","navigation_path":"/new"}: tiles.0.hold_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 19 <- {"action":"none"}: tiles.0.hold_action: undefined → {"action":"none"}
+field 19 <- undefined: the same config
+field 20 <- {"action":"navigate","navigation_path":"/new"}: tiles.0.double_tap_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 20 <- {"action":"none"}: tiles.0.double_tap_action: undefined → {"action":"none"}
+field 20 <- undefined: the same config
+field 21 <- "7": tiles.1.entity: "climate.clou" → "7"
+field 21 <- "": tiles.1.entity: "climate.clou" → undefined
+field 22 <- "7": tiles.1.name: "Poêle" → "7"
+field 22 <- "": tiles.1.name: "Poêle" → undefined
+field 23 <- "7": tiles.1.active_icon: "sci:stove-heat" → "7"
+field 23 <- "": tiles.1.active_icon: "sci:stove-heat" → undefined
+field 24 <- "7": tiles.1.inactive_icon: "sci:stove-off" → "7"
+field 24 <- "": tiles.1.inactive_icon: "sci:stove-off" → undefined
+field 25 <- "7": the same config
+field 25 <- "": the same config
+field 26 <- "7": tiles.1.state_error: null → "7"
+field 26 <- "": tiles.1.state_error: null → undefined
+field 27 <- "7": tiles.1.link: "stove" → "7"
+field 27 <- "": tiles.1.link: "stove" → undefined
+field 28 <- "7": tiles.1.subtitle: undefined → "7"
+field 28 <- "": the same config
+field 29 <- "7": tiles.1.pending_timeout: undefined → 7
+field 29 <- "": the same config
+field 30 <- {"action":"navigate","navigation_path":"/new"}: tiles.1.tap_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 30 <- {"action":"none"}: tiles.1.tap_action: undefined → {"action":"none"}
+field 30 <- undefined: the same config
+field 31 <- {"action":"navigate","navigation_path":"/new"}: tiles.1.hold_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 31 <- {"action":"none"}: tiles.1.hold_action: undefined → {"action":"none"}
+field 31 <- undefined: the same config
+field 32 <- {"action":"navigate","navigation_path":"/new"}: tiles.1.double_tap_action: undefined → {"action":"navigate","navigation_path":"/new"}
+field 32 <- {"action":"none"}: tiles.1.double_tap_action: undefined → {"action":"none"}
+field 32 <- undefined: the same config
+press 0: weather.activate: true → false, other fields
+press 1: nothing sent
+press 2: nothing sent
+press 3: tiles.0.standalone: false → true; tiles.0.entity_kind: "light" → undefined, other fields
+press 4: nothing sent
+press 5: tiles.0.states: undefined → {"on":{}}, other fields
+press 6: tiles.0.visibility.0: "person.adrien" → "person.virginie"; tiles.0.visibility.1: "person.virginie" → undefined, other fields
+press 7: tiles.0.visibility.1: "person.virginie" → undefined, other fields
+press 8: tiles.0.visibility.2: undefined → "person.root", other fields
+press 9: tiles.0.visibility.2: undefined → "person.mttq_adm", other fields
+press 10: nothing sent
+press 11: tiles.1.standalone: true → false, other fields
+press 12: nothing sent
+press 13: tiles.1.states: undefined → {"on":{}}, other fields
+press 14: tiles.1.visibility.0: "person.adrien" → "person.virginie"; tiles.1.visibility.1: "person.virginie" → undefined, other fields
+press 15: tiles.1.visibility.1: "person.virginie" → undefined, other fields
+press 16: tiles.1.visibility.2: undefined → "person.root", other fields
+press 17: tiles.1.visibility.2: undefined → "person.mttq_adm", other fields
+press 18: tiles.2: undefined → {"entity_kind":"light","entities_to_exclude":[],"active_icon":"mdi:lightbulb-on-outline","inactive_icon":"mdi:lightbulb-… (179), other fields"
+`;
+
+exports[`what the editors write > plugs, on a config that holds only its type 1`] = `
+"== opened
+button class=add-btn "+ Add device" value=""
+press 0: devices: undefined → [{"device_id":"","entity_id":""}], other fields"
+`;
+
+exports[`what the editors write > plugs, on the workbench config 1`] = `
+"== opened
+sf-editor-accordion icon=mdi:power-plug title=Ventilateur Léonard element-id=0 deletable
+sf-editor-dropdown-entity element-id=entity_id kind=plug-switch required icon=mdi:devices "Switch entity" value="switch.nous_ventilateur_leonard" items=11:{"entity_id":"switch.clou_eco_mode","attributes":{"friendly_name":"Mode éco","icon":"mdi:power-plug"}}
+sf-editor-input element-id=name kind=plug-name icon=mdi:cursor-text "Name" value="Ventilateur Léonard"
+sf-editor-dropdown-icon element-id=active_icon kind=plug-icon "Active icon" value="mdi:fan" items=141:"sci:stove"
+sf-editor-dropdown-icon element-id=inactive_icon kind=plug-icon "Inactive icon" value="mdi:fan-off" items=141:"sci:stove"
+sf-editor-dropdown-entity element-id=power_sensor kind=plug-power-sensor icon=mdi:flash "Power" value="sensor.nous_ventilateur_leonard_power" items=44:{"entity_id":"sensor.44_weather_alert","attributes":{"friendly_name":"Alerte météo 44","icon":"mdi:flash"}}
+sf-editor-dropdown-entity element-id=energy_sensor kind=plug-energy-sensor icon=mdi:lightning-bolt "Energy" value="number.nous_ventilateur_leonard_countdown" items=44:{"entity_id":"sensor.44_weather_alert","attributes":{"friendly_name":"Alerte météo 44","icon":"mdi:flash"}}
+sf-editor-accordion icon=mdi:power-plug title=EvLink element-id=1 deletable
+sf-editor-dropdown-entity element-id=entity_id kind=plug-switch required icon=mdi:devices "Switch entity" value="switch.mureva_evlink" items=11:{"entity_id":"switch.clou_eco_mode","attributes":{"friendly_name":"Mode éco","icon":"mdi:power-plug"}}
+sf-editor-input element-id=name kind=plug-name icon=mdi:cursor-text "Name" value="EvLink"
+sf-editor-dropdown-icon element-id=active_icon kind=plug-icon "Active icon" value="sci:landspeeder-plugged" items=141:"sci:stove"
+sf-editor-dropdown-icon element-id=inactive_icon kind=plug-icon "Inactive icon" value="sci:landspeeder-plugged-off" items=141:"sci:stove"
+sf-editor-dropdown-entity element-id=power_sensor kind=plug-power-sensor icon=mdi:flash "Power" value="sensor.mureva_evlink_power_corrected" items=44:{"entity_id":"sensor.44_weather_alert","attributes":{"friendly_name":"Alerte météo 44","icon":"mdi:flash"}}
+sf-editor-dropdown-entity element-id=energy_sensor kind=plug-energy-sensor icon=mdi:lightning-bolt "Energy" value="sensor.mureva_evlink_energy_corrected" items=44:{"entity_id":"sensor.44_weather_alert","attributes":{"friendly_name":"Alerte météo 44","icon":"mdi:flash"}}
+button class=add-btn "+ Add device" value=""
+field 0 <- "7": devices.0.entity_id: "switch.nous_ventilateur_leonard" → "7"
+field 0 <- "": devices.0.entity_id: "switch.nous_ventilateur_leonard" → undefined
+field 1 <- "7": devices.0.name: "Ventilateur Léonard" → "7"
+field 1 <- "": devices.0.name: "Ventilateur Léonard" → undefined
+field 2 <- "7": devices.0.active_icon: "mdi:fan" → "7"
+field 2 <- "": devices.0.active_icon: "mdi:fan" → undefined
+field 3 <- "7": devices.0.inactive_icon: "mdi:fan-off" → "7"
+field 3 <- "": devices.0.inactive_icon: "mdi:fan-off" → undefined
+field 4 <- "7": devices.0.sensors.sensor.nous_ventilateur_leonard_power: {"show":false,"name":"Puissance","power":true} → undefined; devices.0.sensors.7: undefined → {"show":true,"name":"Power","power":true}
+field 4 <- "": devices.0.sensors.sensor.nous_ventilateur_leonard_power: {"show":false,"name":"Puissance","power":true} → undefined
+field 5 <- "7": devices.0.sensors.number.nous_ventilateur_leonard_countdown: {"show":true,"name":"Countdown","icon":"mdi:ray-vertex","power":false} → undefined; devices.0.sensors.7: undefined → {"show":true,"name":"Energy","power":false}
+field 5 <- "": devices.0.sensors.number.nous_ventilateur_leonard_countdown: {"show":true,"name":"Countdown","icon":"mdi:ray-vertex","power":false} → undefined
+field 6 <- "7": devices.1.entity_id: "switch.mureva_evlink" → "7"
+field 6 <- "": devices.1.entity_id: "switch.mureva_evlink" → undefined
+field 7 <- "7": devices.1.name: "EvLink" → "7"
+field 7 <- "": devices.1.name: "EvLink" → undefined
+field 8 <- "7": devices.1.active_icon: "sci:landspeeder-plugged" → "7"
+field 8 <- "": devices.1.active_icon: "sci:landspeeder-plugged" → undefined
+field 9 <- "7": devices.1.inactive_icon: "sci:landspeeder-plugged-off" → "7"
+field 9 <- "": devices.1.inactive_icon: "sci:landspeeder-plugged-off" → undefined
+field 10 <- "7": devices.1.sensors.sensor.mureva_evlink_power_corrected: {"show":false,"name":"Puissance corrected","power":true} → undefined; devices.1.sensors.7: undefined → {"show":true,"name":"Power","power":true}
+field 10 <- "": devices.1.sensors.sensor.mureva_evlink_power_corrected: {"show":false,"name":"Puissance corrected","power":true} → undefined
+field 11 <- "7": devices.1.sensors.sensor.mureva_evlink_energy_corrected: {"show":true,"name":"Energy corrected","icon":"mdi:lightning-bolt","power":false} → undefined; devices.1.sensors.7: undefined → {"show":true,"name":"Energy","power":false}
+field 11 <- "": devices.1.sensors.sensor.mureva_evlink_energy_corrected: {"show":true,"name":"Energy corrected","icon":"mdi:lightning-bolt","power":false} → undefined
+press 0: devices.0.device_id: "31428114e049a5557c8a8a05e2b7f9bd" → "a041422639f495ca70ed05e3a74ff183"; devices.0.entity_id: "switch.nous_ventilateur_leonard" → "switch.mureva_evlink"; devices.0.active_icon: "mdi:fan" → "sci:landspeeder-plugged"; devices.0.inactive_icon: "mdi:fan-off" → "sci:landspeeder-plugged-off"; devices.0.name: "Ventilateur Léonard" → "EvLink"; devices.0.sensors.number.nous_ventilateur_leonard_countdown: {"show":true,"name":"Countdown","icon":"mdi:ray-vertex","power":false} → undefined; devices.0.sensors.select.nous_ventilateur_leonard_power_outage_memory: {"show":true,"name":"Power outage memory","power":false} → undefined; devices.0.sensors.sensor.nous_ventilateur_leonard_power: {"show":false,"name":"Puissance","power":true} → undefined; devices.0.sensors.switch.nous_ventilateur_leonard_child_lock: {"show":true,"name":"Child lock","icon":"mdi:account-lock","power":false} → undefined; devices.0.sensors.sensor.nous_ventilateur_leonard_energy: {"show":true,"name":"Énergie","icon":"mdi:lightning-bolt","power":false} → undefined; devices.0.sensors.sensor.mureva_evlink_energy_corrected: undefined → {"show":true,"name":"Energy corrected","icon":"mdi:lightning-bolt","power":false}; devices.0.sensors.sensor.mureva_evlink_power_corrected: undefined → {"show":false,"name":"Puissance corrected","power":true}; devices.0.sensors.binary_sensor.mureva_evlink_charge: undefined → {"show":true,"name":"Charge","icon":"mdi:stop","power":false}; devices.0.sensors.sensor.mureva_evlink_current: undefined → {"show":true,"name":"Courant","power":false}; devices.0.sensors.select.mureva_evlink_power_on_behavior: undefined → {"show":true,"name":"Power-on behavior","icon":"mdi:power-settings","power":false}; devices.1: {"device_id":"a041422639f495ca70ed05e3a74ff183","entity_id":"switch.mureva_evlink","active_icon":"sci:landspeeder-plugge… (714) → undefined, other fields
+press 1: devices.1: {"device_id":"a041422639f495ca70ed05e3a74ff183","entity_id":"switch.mureva_evlink","active_icon":"sci:landspeeder-plugge… (714) → undefined, other fields
+press 2: devices.2: undefined → {"device_id":"","entity_id":""}, other fields"
+`;
+
+exports[`what the editors write > stove, on a config that holds only its type 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=entity required kind=entity icon=mdi:store-settings-outline "Stove entity" value="" items=7:{"entity_id":"climate.clou","attributes":{"friendly_name":"Clou","icon":"mdi:fireplace"}}
+sf-editor-input element-id=sensor_actual_power kind=sensor icon=mdi:lightning-bolt "Stove power rendered" value=""
+sf-editor-input element-id=sensor_combustion_chamber_temperature kind=sensor icon=mdi:thermometer "Stove combustion chamber" value=""
+sf-editor-input element-id=sensor_inside_temperature kind=sensor icon=mdi:home-thermometer-outline "Room temperature" value=""
+sf-editor-input element-id=sensor_pressure kind=sensor icon=mdi:gauge "Stove pressure" value=""
+sf-editor-input element-id=sensor_fan_speed kind=sensor icon=mdi:speedometer "Stove fans speed" value=""
+sf-editor-input element-id=sensor_power kind=sensor icon=mdi:lightning-bolt "Stove power consumed" value=""
+sf-editor-input element-id=sensor_status kind=sensor icon=mdi:database "Stove status" value=""
+sf-editor-input element-id=sensor_door kind=sensor icon=mdi:door "Stove door" value=""
+sf-editor-input element-id=sensor_alert kind=sensor icon=mdi:alert "Stove alert" value=""
+sf-editor-input element-id=sensor_error kind=sensor icon=mdi:alert-octagon "Stove error" value=""
+sf-editor-input element-id=sensor_heating_time kind=sensor icon=mdi:timer-outline "Heating time" value=""
+sf-editor-input element-id=sensor_fuel_used kind=sensor icon=mdi:fuel "Fuel used" value=""
+sf-editor-input element-id=sensor_igniter_starts kind=sensor icon=mdi:fire "Igniter starts" value=""
+sf-editor-input element-id=sensor_misfires kind=sensor icon=mdi:fire-alert "Misfires" value=""
+sf-editor-input element-id=sensor_overheatings kind=sensor icon=mdi:thermometer-alert "Overheatings" value=""
+sf-editor-input element-id=sensor_time_to_service kind=sensor icon=mdi:counter "Stove time to service" value=""
+sf-editor-input element-id=sensor_pellet_quantity kind=sensor icon=mdi:database "Stove pellet quantity" value=""
+sf-editor-input element-id=storage_counter kind=storage icon=mdi:database "Storage counter" value=""
+sf-editor-input element-id=pellet_cost kind=entity icon=mdi:cash "Pellet cost" value=""
+sf-editor-input element-id=switch_eco_mode kind=entity icon=mdi:leaf "Eco mode switch" value=""
+sf-editor-input element-id=number_power_level kind=entity icon=mdi:fire "Power level number" value=""
+sf-editor-input element-id=number_fan_speed kind=entity icon=mdi:fan "Fan speed number" value=""
+sf-editor-slider kind=technical icon=mdi:counter min=0 max=1 step=0.1 element-id=pellet_quantity_threshold "Pellet quantity threshold" value="0.1"
+sf-editor-slider kind=technical icon=mdi:counter min=0 max=1 step=0.1 element-id=storage_counter_threshold "Threshold" value="0.1"
+field 0 <- "7": entity: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": sensors: undefined → {"sensor_actual_power":"7"}
+field 1 <- "": sensors: undefined → {}
+field 2 <- "7": sensors: undefined → {"sensor_combustion_chamber_temperature":"7"}
+field 2 <- "": sensors: undefined → {}
+field 3 <- "7": sensors: undefined → {"sensor_inside_temperature":"7"}
+field 3 <- "": sensors: undefined → {}
+field 4 <- "7": sensors: undefined → {"sensor_pressure":"7"}
+field 4 <- "": sensors: undefined → {}
+field 5 <- "7": sensors: undefined → {"sensor_fan_speed":"7"}
+field 5 <- "": sensors: undefined → {}
+field 6 <- "7": sensors: undefined → {"sensor_power":"7"}
+field 6 <- "": sensors: undefined → {}
+field 7 <- "7": sensors: undefined → {"sensor_status":"7"}
+field 7 <- "": sensors: undefined → {}
+field 8 <- "7": sensors: undefined → {"sensor_door":"7"}
+field 8 <- "": sensors: undefined → {}
+field 9 <- "7": sensors: undefined → {"sensor_alert":"7"}
+field 9 <- "": sensors: undefined → {}
+field 10 <- "7": sensors: undefined → {"sensor_error":"7"}
+field 10 <- "": sensors: undefined → {}
+field 11 <- "7": sensors: undefined → {"sensor_heating_time":"7"}
+field 11 <- "": sensors: undefined → {}
+field 12 <- "7": sensors: undefined → {"sensor_fuel_used":"7"}
+field 12 <- "": sensors: undefined → {}
+field 13 <- "7": sensors: undefined → {"sensor_igniter_starts":"7"}
+field 13 <- "": sensors: undefined → {}
+field 14 <- "7": sensors: undefined → {"sensor_misfires":"7"}
+field 14 <- "": sensors: undefined → {}
+field 15 <- "7": sensors: undefined → {"sensor_overheatings":"7"}
+field 15 <- "": sensors: undefined → {}
+field 16 <- "7": sensors: undefined → {"sensor_time_to_service":"7"}
+field 16 <- "": sensors: undefined → {}
+field 17 <- "7": sensors: undefined → {"sensor_pellet_quantity":"7"}
+field 17 <- "": sensors: undefined → {}
+field 18 <- "7": storage_counter: undefined → "7"
+field 18 <- "": the same config
+field 19 <- "7": pellet_cost: undefined → "7"
+field 19 <- "": the same config
+field 20 <- "7": switch_eco_mode: undefined → "7"
+field 20 <- "": the same config
+field 21 <- "7": number_power_level: undefined → "7"
+field 21 <- "": the same config
+field 22 <- "7": number_fan_speed: undefined → "7"
+field 22 <- "": the same config
+field 23 <- "7": pellet_quantity_threshold: undefined → 7
+field 23 <- "": pellet_quantity_threshold: undefined → null
+field 24 <- "7": storage_counter_threshold: undefined → 7
+field 24 <- "": storage_counter_threshold: undefined → null"
+`;
+
+exports[`what the editors write > stove, on the workbench config 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=entity required kind=entity icon=mdi:store-settings-outline "Stove entity" value="climate.salon_clou_austroflamm_clou_pellet" items=7:{"entity_id":"climate.clou","attributes":{"friendly_name":"Clou","icon":"mdi:fireplace"}}
+sf-editor-input element-id=sensor_actual_power kind=sensor icon=mdi:lightning-bolt "Stove power rendered" value="sensor.salon_clou_power"
+sf-editor-input element-id=sensor_combustion_chamber_temperature kind=sensor icon=mdi:thermometer "Stove combustion chamber" value="sensor.salon_clou_combustion_chamber_temperature"
+sf-editor-input element-id=sensor_inside_temperature kind=sensor icon=mdi:home-thermometer-outline "Room temperature" value="sensor.frient_smoke_detector_salon_temperature"
+sf-editor-input element-id=sensor_pressure kind=sensor icon=mdi:gauge "Stove pressure" value="sensor.salon_clou_pressure"
+sf-editor-input element-id=sensor_fan_speed kind=sensor icon=mdi:speedometer "Stove fans speed" value="sensor.salon_clou_fan_speed"
+sf-editor-input element-id=sensor_power kind=sensor icon=mdi:lightning-bolt "Stove power consumed" value="sensor.smart_energy_monitor_poele_power"
+sf-editor-input element-id=sensor_status kind=sensor icon=mdi:database "Stove status" value="sensor.salon_clou_etat_detaille_du_poele"
+sf-editor-input element-id=sensor_door kind=sensor icon=mdi:door "Stove door" value="binary_sensor.salon_clou_porte"
+sf-editor-input element-id=sensor_alert kind=sensor icon=mdi:alert "Stove alert" value="sensor.salon_clou_alerte"
+sf-editor-input element-id=sensor_error kind=sensor icon=mdi:alert-octagon "Stove error" value="sensor.salon_clou_erreur"
+sf-editor-input element-id=sensor_heating_time kind=sensor icon=mdi:timer-outline "Heating time" value="sensor.salon_clou_duree_de_combustion"
+sf-editor-input element-id=sensor_fuel_used kind=sensor icon=mdi:fuel "Fuel used" value=""
+sf-editor-input element-id=sensor_igniter_starts kind=sensor icon=mdi:fire "Igniter starts" value="sensor.salon_clou_demarrages_de_l_allumeur"
+sf-editor-input element-id=sensor_misfires kind=sensor icon=mdi:fire-alert "Misfires" value="sensor.salon_clou_rates_d_allumage"
+sf-editor-input element-id=sensor_overheatings kind=sensor icon=mdi:thermometer-alert "Overheatings" value="sensor.salon_clou_surchauffes"
+sf-editor-input element-id=sensor_time_to_service kind=sensor icon=mdi:counter "Stove time to service" value="sensor.salon_clou_time_to_service"
+sf-editor-input element-id=sensor_pellet_quantity kind=sensor icon=mdi:database "Stove pellet quantity" value="sensor.salon_clou_pellet_quantity"
+sf-editor-input element-id=storage_counter kind=storage icon=mdi:database "Storage counter" value="counter.pellet_stock"
+sf-editor-input element-id=pellet_cost kind=entity icon=mdi:cash "Pellet cost" value="input_number.pellet_cout_saison"
+sf-editor-input element-id=switch_eco_mode kind=entity icon=mdi:leaf "Eco mode switch" value="switch.salon_clou_mode_eco"
+sf-editor-input element-id=number_power_level kind=entity icon=mdi:fire "Power level number" value="number.salon_clou_niveau_de_puissance"
+sf-editor-input element-id=number_fan_speed kind=entity icon=mdi:fan "Fan speed number" value=""
+sf-editor-slider kind=technical icon=mdi:counter min=0 max=1 step=0.1 element-id=pellet_quantity_threshold "Pellet quantity threshold" value="0.3"
+sf-editor-slider kind=technical icon=mdi:counter min=0 max=1 step=0.1 element-id=storage_counter_threshold "Threshold" value="0.1"
+field 0 <- "7": entity: "climate.salon_clou_austroflamm_clou_pellet" → "7"
+field 0 <- "": entity: "climate.salon_clou_austroflamm_clou_pellet" → undefined
+field 1 <- "7": sensors.sensor_actual_power: "sensor.salon_clou_power" → "7"
+field 1 <- "": sensors.sensor_actual_power: "sensor.salon_clou_power" → undefined
+field 2 <- "7": sensors.sensor_combustion_chamber_temperature: "sensor.salon_clou_combustion_chamber_temperature" → "7"
+field 2 <- "": sensors.sensor_combustion_chamber_temperature: "sensor.salon_clou_combustion_chamber_temperature" → undefined
+field 3 <- "7": sensors.sensor_inside_temperature: "sensor.frient_smoke_detector_salon_temperature" → "7"
+field 3 <- "": sensors.sensor_inside_temperature: "sensor.frient_smoke_detector_salon_temperature" → undefined
+field 4 <- "7": sensors.sensor_pressure: "sensor.salon_clou_pressure" → "7"
+field 4 <- "": sensors.sensor_pressure: "sensor.salon_clou_pressure" → undefined
+field 5 <- "7": sensors.sensor_fan_speed: "sensor.salon_clou_fan_speed" → "7"
+field 5 <- "": sensors.sensor_fan_speed: "sensor.salon_clou_fan_speed" → undefined
+field 6 <- "7": sensors.sensor_power: "sensor.smart_energy_monitor_poele_power" → "7"
+field 6 <- "": sensors.sensor_power: "sensor.smart_energy_monitor_poele_power" → undefined
+field 7 <- "7": sensors.sensor_status: "sensor.salon_clou_etat_detaille_du_poele" → "7"
+field 7 <- "": sensors.sensor_status: "sensor.salon_clou_etat_detaille_du_poele" → undefined
+field 8 <- "7": sensors.sensor_door: "binary_sensor.salon_clou_porte" → "7"
+field 8 <- "": sensors.sensor_door: "binary_sensor.salon_clou_porte" → undefined
+field 9 <- "7": sensors.sensor_alert: "sensor.salon_clou_alerte" → "7"
+field 9 <- "": sensors.sensor_alert: "sensor.salon_clou_alerte" → undefined
+field 10 <- "7": sensors.sensor_error: "sensor.salon_clou_erreur" → "7"
+field 10 <- "": sensors.sensor_error: "sensor.salon_clou_erreur" → undefined
+field 11 <- "7": sensors.sensor_heating_time: "sensor.salon_clou_duree_de_combustion" → "7"
+field 11 <- "": sensors.sensor_heating_time: "sensor.salon_clou_duree_de_combustion" → undefined
+field 12 <- "7": sensors.sensor_fuel_used: undefined → "7"
+field 12 <- "": the same config
+field 13 <- "7": sensors.sensor_igniter_starts: "sensor.salon_clou_demarrages_de_l_allumeur" → "7"
+field 13 <- "": sensors.sensor_igniter_starts: "sensor.salon_clou_demarrages_de_l_allumeur" → undefined
+field 14 <- "7": sensors.sensor_misfires: "sensor.salon_clou_rates_d_allumage" → "7"
+field 14 <- "": sensors.sensor_misfires: "sensor.salon_clou_rates_d_allumage" → undefined
+field 15 <- "7": sensors.sensor_overheatings: "sensor.salon_clou_surchauffes" → "7"
+field 15 <- "": sensors.sensor_overheatings: "sensor.salon_clou_surchauffes" → undefined
+field 16 <- "7": sensors.sensor_time_to_service: "sensor.salon_clou_time_to_service" → "7"
+field 16 <- "": sensors.sensor_time_to_service: "sensor.salon_clou_time_to_service" → undefined
+field 17 <- "7": sensors.sensor_pellet_quantity: "sensor.salon_clou_pellet_quantity" → "7"
+field 17 <- "": sensors.sensor_pellet_quantity: "sensor.salon_clou_pellet_quantity" → undefined
+field 18 <- "7": storage_counter: "counter.pellet_stock" → "7"
+field 18 <- "": storage_counter: "counter.pellet_stock" → undefined
+field 19 <- "7": pellet_cost: "input_number.pellet_cout_saison" → "7"
+field 19 <- "": pellet_cost: "input_number.pellet_cout_saison" → undefined
+field 20 <- "7": switch_eco_mode: "switch.salon_clou_mode_eco" → "7"
+field 20 <- "": switch_eco_mode: "switch.salon_clou_mode_eco" → undefined
+field 21 <- "7": number_power_level: "number.salon_clou_niveau_de_puissance" → "7"
+field 21 <- "": number_power_level: "number.salon_clou_niveau_de_puissance" → undefined
+field 22 <- "7": number_fan_speed: undefined → "7"
+field 22 <- "": the same config
+field 23 <- "7": pellet_quantity_threshold: 0.3 → 7
+field 23 <- "": pellet_quantity_threshold: 0.3 → null
+field 24 <- "7": storage_counter_threshold: 0.1 → 7
+field 24 <- "": storage_counter_threshold: 0.1 → null"
+`;
+
+exports[`what the editors write > tv, an action emptied one way or another, among others or alone 1`] = `
+"home <- undefined: custom_actions: {"home":{"action":"navigate","navigation_path":"/kept"}} → undefined
+home <- {}: custom_actions: {"home":{"action":"navigate","navigation_path":"/kept"}} → undefined
+home <- {"action":"none"}: custom_actions: {"home":{"action":"navigate","navigation_path":"/kept"}} → undefined
+home <- {"action":"more-info"}: custom_actions.home.action: "navigate" → "more-info"; custom_actions.home.navigation_path: "/kept" → undefined
+confirm <- undefined: the same config
+confirm <- {}: the same config
+confirm <- {"action":"none"}: the same config
+confirm <- {"action":"more-info"}: custom_actions.confirm: undefined → {"action":"more-info"}
+home <- undefined: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {}: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {"action":"none"}: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {"action":"more-info"}: custom_actions.home.action: "navigate" → "more-info"; custom_actions.home.navigation_path: "/kept" → undefined
+confirm <- undefined: the same config
+confirm <- {}: the same config
+confirm <- {"action":"none"}: the same config
+confirm <- {"action":"more-info"}: custom_actions.confirm: undefined → {"action":"more-info"}
+home <- undefined: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {}: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {"action":"none"}: custom_actions.home: {"action":"navigate","navigation_path":"/kept"} → undefined
+home <- {"action":"more-info"}: custom_actions.home.action: "navigate" → "more-info"; custom_actions.home.navigation_path: "/kept" → undefined
+confirm <- undefined: custom_actions.enter: {"action":"navigate","navigation_path":"/kept"} → undefined
+confirm <- {}: custom_actions.enter: {"action":"navigate","navigation_path":"/kept"} → undefined
+confirm <- {"action":"none"}: custom_actions.enter: {"action":"navigate","navigation_path":"/kept"} → undefined
+confirm <- {"action":"more-info"}: custom_actions.enter: {"action":"navigate","navigation_path":"/kept"} → undefined; custom_actions.confirm: undefined → {"action":"more-info"}"
+`;
+
+exports[`what the editors write > tv, on a config that holds only its type 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=entity required kind=media-player icon=mdi:television value="" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-accordion element-id=device_settings icon=mdi:cog
+sf-editor-input element-id=name kind=spaceship-label icon=mdi:cursor-text "Quadrant name" value=""
+sf-editor-dropdown-entity element-id=volume_entity kind=media-player icon=mdi:volume-high "Volume entity (optional)" value="" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-dropdown-entity element-id=app_entity kind=media-player icon=mdi:cast "Application entity (optional)" value="" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-dropdown-entity element-id=remote_entity kind=remote-device icon=mdi:remote "Remote entity (optional)" value="" items=1:{"entity_id":"remote.bravia_4k_vh22","attributes":{"friendly_name":"Bravia Remote","icon":"mdi:remote"}}
+sf-editor-accordion element-id=shortcuts icon=mdi:link-variant
+sf-editor-source-list element-id=sources "Quick-Select sources (Press Enter to add)"
+sf-editor-accordion element-id=custom_actions icon=mdi:remote-tv
+sf-editor-action element-id=power "Button power"
+sf-editor-action element-id=home "Button home"
+sf-editor-action element-id=menu "Button menu"
+sf-editor-action element-id=back "Button back"
+sf-editor-action element-id=up "Button up"
+sf-editor-action element-id=down "Button down"
+sf-editor-action element-id=left "Button left"
+sf-editor-action element-id=right "Button right"
+sf-editor-action element-id=confirm "Button confirm"
+sf-editor-action element-id=volume_mute "Button volume_mute"
+field 0 <- "7": entity: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": name: undefined → "7"
+field 1 <- "": the same config
+field 2 <- "7": volume_entity: undefined → "7"
+field 2 <- "": the same config
+field 3 <- "7": app_entity: undefined → "7"
+field 3 <- "": the same config
+field 4 <- "7": remote_entity: undefined → "7"
+field 4 <- "": the same config
+field 5 <- [{"name":"New","action":"navigate"}]: sources: undefined → [{"name":"New","action":"navigate"}]
+field 5 <- []: the same config
+field 6 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"power":{"action":"navigate","navigation_path":"/new"}}
+field 6 <- {"action":"none"}: the same config
+field 6 <- undefined: the same config
+field 7 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"home":{"action":"navigate","navigation_path":"/new"}}
+field 7 <- {"action":"none"}: the same config
+field 7 <- undefined: the same config
+field 8 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"menu":{"action":"navigate","navigation_path":"/new"}}
+field 8 <- {"action":"none"}: the same config
+field 8 <- undefined: the same config
+field 9 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"back":{"action":"navigate","navigation_path":"/new"}}
+field 9 <- {"action":"none"}: the same config
+field 9 <- undefined: the same config
+field 10 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"up":{"action":"navigate","navigation_path":"/new"}}
+field 10 <- {"action":"none"}: the same config
+field 10 <- undefined: the same config
+field 11 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"down":{"action":"navigate","navigation_path":"/new"}}
+field 11 <- {"action":"none"}: the same config
+field 11 <- undefined: the same config
+field 12 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"left":{"action":"navigate","navigation_path":"/new"}}
+field 12 <- {"action":"none"}: the same config
+field 12 <- undefined: the same config
+field 13 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"right":{"action":"navigate","navigation_path":"/new"}}
+field 13 <- {"action":"none"}: the same config
+field 13 <- undefined: the same config
+field 14 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"confirm":{"action":"navigate","navigation_path":"/new"}}
+field 14 <- {"action":"none"}: the same config
+field 14 <- undefined: the same config
+field 15 <- {"action":"navigate","navigation_path":"/new"}: custom_actions: undefined → {"volume_mute":{"action":"navigate","navigation_path":"/new"}}
+field 15 <- {"action":"none"}: the same config
+field 15 <- undefined: the same config
+press 0: nothing sent
+press 1: nothing sent
+press 2: nothing sent"
+`;
+
+exports[`what the editors write > tv, on the workbench config 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=entity required kind=media-player icon=mdi:television value="media_player.bravia_4k_vh22" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-accordion element-id=device_settings icon=mdi:cog
+sf-editor-input element-id=name kind=spaceship-label icon=mdi:cursor-text "Quadrant name" value="PLANET ORBIT EXIT"
+sf-editor-dropdown-entity element-id=volume_entity kind=media-player icon=mdi:volume-high "Volume entity (optional)" value="" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-dropdown-entity element-id=app_entity kind=media-player icon=mdi:cast "Application entity (optional)" value="" items=1:{"entity_id":"media_player.bravia_4k_vh22","attributes":{"friendly_name":"Bravia 4K TV","icon":"mdi:television"}}
+sf-editor-dropdown-entity element-id=remote_entity kind=remote-device icon=mdi:remote "Remote entity (optional)" value="remote.bravia_4k_vh22" items=1:{"entity_id":"remote.bravia_4k_vh22","attributes":{"friendly_name":"Bravia Remote","icon":"mdi:remote"}}
+sf-editor-accordion element-id=shortcuts icon=mdi:link-variant
+sf-editor-source-list element-id=sources "Quick-Select sources (Press Enter to add)"
+sf-editor-accordion element-id=custom_actions icon=mdi:remote-tv
+sf-editor-action element-id=power "Button power"
+sf-editor-action element-id=home "Button home" value={"action":"call-service","service":"remote.send_command","data":{"entity_id":"remote.bravia_4k_vh22","command":"HOME"}}
+sf-editor-action element-id=menu "Button menu"
+sf-editor-action element-id=back "Button back"
+sf-editor-action element-id=up "Button up"
+sf-editor-action element-id=down "Button down"
+sf-editor-action element-id=left "Button left"
+sf-editor-action element-id=right "Button right"
+sf-editor-action element-id=confirm "Button confirm"
+sf-editor-action element-id=volume_mute "Button volume_mute"
+field 0 <- "7": entity: "media_player.bravia_4k_vh22" → "7"
+field 0 <- "": entity: "media_player.bravia_4k_vh22" → undefined
+field 1 <- "7": name: "PLANET ORBIT EXIT" → "7"
+field 1 <- "": name: "PLANET ORBIT EXIT" → undefined
+field 2 <- "7": volume_entity: undefined → "7"
+field 2 <- "": the same config
+field 3 <- "7": app_entity: undefined → "7"
+field 3 <- "": the same config
+field 4 <- "7": remote_entity: "remote.bravia_4k_vh22" → "7"
+field 4 <- "": remote_entity: "remote.bravia_4k_vh22" → undefined
+field 5 <- [{"name":"New","action":"navigate"}]: sources.0.name: "Netflix" → "New"; sources.0.action: "call-service" → "navigate"; sources.0.service: "media_player.play_media" → undefined; sources.0.data: {"entity_id":"media_player.bravia_4k_vh22","media_content_type":"app","media_content_id":"com.netflix.ninja"} → undefined; sources.1: {"name":"YouTube","action":"call-service","service":"media_player.play_media","data":{"entity_id":"media_player.bravia_4… (207) → undefined
+field 5 <- []: sources: [{"name":"Netflix","action":"call-service","service":"media_player.play_media","data":{"entity_id":"media_player.bravia_… (405) → undefined
+field 6 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.power: undefined → {"action":"navigate","navigation_path":"/new"}
+field 6 <- {"action":"none"}: the same config
+field 6 <- undefined: the same config
+field 7 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.home.action: "call-service" → "navigate"; custom_actions.home.service: "remote.send_command" → undefined; custom_actions.home.data: {"entity_id":"remote.bravia_4k_vh22","command":"HOME"} → undefined; custom_actions.home.navigation_path: undefined → "/new"
+field 7 <- {"action":"none"}: custom_actions: {"home":{"action":"call-service","service":"remote.send_command","data":{"entity_id":"remote.bravia_4k_vh22","command":"HOME"}}} → undefined
+field 7 <- undefined: custom_actions: {"home":{"action":"call-service","service":"remote.send_command","data":{"entity_id":"remote.bravia_4k_vh22","command":"HOME"}}} → undefined
+field 8 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.menu: undefined → {"action":"navigate","navigation_path":"/new"}
+field 8 <- {"action":"none"}: the same config
+field 8 <- undefined: the same config
+field 9 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.back: undefined → {"action":"navigate","navigation_path":"/new"}
+field 9 <- {"action":"none"}: the same config
+field 9 <- undefined: the same config
+field 10 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.up: undefined → {"action":"navigate","navigation_path":"/new"}
+field 10 <- {"action":"none"}: the same config
+field 10 <- undefined: the same config
+field 11 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.down: undefined → {"action":"navigate","navigation_path":"/new"}
+field 11 <- {"action":"none"}: the same config
+field 11 <- undefined: the same config
+field 12 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.left: undefined → {"action":"navigate","navigation_path":"/new"}
+field 12 <- {"action":"none"}: the same config
+field 12 <- undefined: the same config
+field 13 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.right: undefined → {"action":"navigate","navigation_path":"/new"}
+field 13 <- {"action":"none"}: the same config
+field 13 <- undefined: the same config
+field 14 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.confirm: undefined → {"action":"navigate","navigation_path":"/new"}
+field 14 <- {"action":"none"}: the same config
+field 14 <- undefined: the same config
+field 15 <- {"action":"navigate","navigation_path":"/new"}: custom_actions.volume_mute: undefined → {"action":"navigate","navigation_path":"/new"}
+field 15 <- {"action":"none"}: the same config
+field 15 <- undefined: the same config
+press 0: nothing sent
+press 1: nothing sent
+press 2: nothing sent"
+`;
+
+exports[`what the editors write > vacuum, on a config that holds only its type 1`] = `
+"== opened
+button class=tab-btn "+" value=""
+press 0: vacuums: undefined → [{"entity":""}], other fields"
+`;
+
+exports[`what the editors write > vacuum, on the workbench config 1`] = `
+"== opened
+button class=tab-btn active "vacuum.dobby" value=""
+button class=tab-btn "+" value=""
+sf-editor-dropdown-entity element-id=entity kind=vacuum-entity required "Vacuum entity" value="vacuum.dobby" items=1:{"entity_id":"vacuum.dobby","attributes":{"friendly_name":"Dobby","icon":"mdi:robot-vacuum"}}
+sf-editor-accordion icon=mdi:play title=Default actions display
+sf-toggle-switch checked "Start?"
+sf-toggle-switch checked "Pause?"
+sf-toggle-switch checked "Stop?"
+sf-toggle-switch checked "Return to base?"
+sf-toggle-switch checked "Set fan speed?"
+sf-editor-accordion icon=mdi:radar title=Sensors
+sf-editor-input kind=vacuum-sensor element-id=battery "Battery" value="sensor.s7_batterie"
+sf-editor-input kind=vacuum-sensor element-id=map "Map" value="image.s7_map_0"
+sf-editor-input kind=vacuum-sensor element-id=current_clean_area "Current clean area" value="sensor.s7_surface_de_nettoyage"
+sf-editor-input kind=vacuum-sensor element-id=current_clean_duration "Current clean duration" value="sensor.s7_duree_de_nettoyage"
+sf-editor-input kind=vacuum-sensor element-id=mop_intensite "Mop intensite" value="select.s7_intensite_de_frottement"
+sf-editor-accordion icon=mdi:map-marker-multiple title=Shortcuts
+sf-editor-input element-id=service kind=shortcuts-top "Service to call" value="vacuum.send_command"
+sf-editor-input element-id=command kind=shortcuts-top "Command" value="app_segment_clean"
+button class=edit-btn "✎" value=""
+sf-button icon=mdi:delete-outline "Delete shortcut"
+button class=edit-btn "✎" value=""
+sf-button icon=mdi:delete-outline "Delete shortcut"
+button class=add-btn "+ Add shortcut" value=""
+sf-button icon=mdi:delete-outline "Delete vacuum"
+field 0 <- "7": vacuums.0.entity: "vacuum.dobby" → "7"
+field 0 <- "": vacuums.0.entity: "vacuum.dobby" → ""
+field 1 <- "7": vacuums.0.sensors.battery: "sensor.s7_batterie" → "7"
+field 1 <- "": vacuums.0.sensors.battery: "sensor.s7_batterie" → undefined
+field 2 <- "7": vacuums.0.sensors.map: "image.s7_map_0" → "7"
+field 2 <- "": vacuums.0.sensors.map: "image.s7_map_0" → undefined
+field 3 <- "7": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → "7"
+field 3 <- "": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → undefined
+field 4 <- "7": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → "7"
+field 4 <- "": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → undefined
+field 5 <- "7": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → "7"
+field 5 <- "": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → undefined
+field 6 <- "7": vacuums.0.shortcuts.service: "vacuum.send_command" → "7"
+field 6 <- "": vacuums.0.shortcuts.service: "vacuum.send_command" → undefined
+field 7 <- "7": vacuums.0.shortcuts.command: "app_segment_clean" → "7"
+field 7 <- "": vacuums.0.shortcuts.command: "app_segment_clean" → undefined
+press 0: nothing sent
+press 1: vacuums.1: undefined → {"entity":""}, other fields
+press 2: nothing sent
+press 3: vacuums.0.start: true → false, other fields
+press 4: vacuums.0.pause: true → false, other fields
+press 5: vacuums.0.stop: true → false, other fields
+press 6: vacuums.0.return_to_base: true → false, other fields
+press 7: vacuums.0.set_fan_speed: undefined → false, other fields
+press 8: nothing sent
+press 9: nothing sent
+press 10: nothing sent, other fields
+== 10
+sf-button icon=mdi:chevron-left "Back"
+sf-editor-input element-id=name kind=shortcut-name "Name" value="Bureau"
+sf-editor-dropdown-icon element-id=icon kind=shortcut-icon "Icon" value="mdi:desk-lamp" items=141:"sci:stove"
+sf-editor-input kind=segment type=number element-id=segment_0 "Segment 1" value="16"
+sf-button icon=mdi:delete-outline "Delete"
+button class=add-btn "+ Add segment" value=""
+field 0 <- "7": vacuums.0.entity: "vacuum.dobby" → "7"
+field 0 <- "": vacuums.0.entity: "vacuum.dobby" → ""
+field 1 <- "7": vacuums.0.sensors.battery: "sensor.s7_batterie" → "7"
+field 1 <- "": vacuums.0.sensors.battery: "sensor.s7_batterie" → undefined
+field 2 <- "7": vacuums.0.sensors.map: "image.s7_map_0" → "7"
+field 2 <- "": vacuums.0.sensors.map: "image.s7_map_0" → undefined
+field 3 <- "7": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → "7"
+field 3 <- "": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → undefined
+field 4 <- "7": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → "7"
+field 4 <- "": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → undefined
+field 5 <- "7": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → "7"
+field 5 <- "": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → undefined
+field 6 <- "7": vacuums.0.shortcuts.service: "vacuum.send_command" → "7"
+field 6 <- "": vacuums.0.shortcuts.service: "vacuum.send_command" → undefined
+field 7 <- "7": vacuums.0.shortcuts.command: "app_segment_clean" → "7"
+field 7 <- "": vacuums.0.shortcuts.command: "app_segment_clean" → undefined
+field 8 <- "7": vacuums.0.shortcuts.description.0.name: "Bureau" → "7"
+field 8 <- "": vacuums.0.shortcuts.description.0.name: "Bureau" → undefined
+field 9 <- "7": vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → "7"
+field 9 <- "": vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → undefined
+field 10 <- "7": vacuums.0.shortcuts.description.0.segments.0: 16 → 7
+field 10 <- "": vacuums.0.shortcuts.description.0.segments.0: 16 → 0
+press 0: nothing sent, other fields
+press 1: vacuums.1: undefined → {"entity":""}, other fields
+press 2: nothing sent
+press 3: vacuums.0.start: true → false, other fields
+press 4: vacuums.0.pause: true → false, other fields
+press 5: vacuums.0.stop: true → false, other fields
+press 6: vacuums.0.return_to_base: true → false, other fields
+press 7: vacuums.0.set_fan_speed: undefined → false, other fields
+press 8: nothing sent
+press 9: nothing sent
+press 10: nothing sent
+press 11: vacuums.0.shortcuts.description.0.name: "Bureau" → "Charlotte"; vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → "mdi:teddy-bear"; vacuums.0.shortcuts.description.0.segments.0: 16 → 18; vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 12: nothing sent, other fields
+== 10 > 12
+sf-editor-input element-id=name kind=shortcut-name "Name" value="Charlotte"
+sf-editor-dropdown-icon element-id=icon kind=shortcut-icon "Icon" value="mdi:teddy-bear" items=141:"sci:stove"
+sf-editor-input kind=segment type=number element-id=segment_0 "Segment 1" value="18"
+field 0 <- "7": vacuums.0.entity: "vacuum.dobby" → "7"
+field 0 <- "": vacuums.0.entity: "vacuum.dobby" → ""
+field 1 <- "7": vacuums.0.sensors.battery: "sensor.s7_batterie" → "7"
+field 1 <- "": vacuums.0.sensors.battery: "sensor.s7_batterie" → undefined
+field 2 <- "7": vacuums.0.sensors.map: "image.s7_map_0" → "7"
+field 2 <- "": vacuums.0.sensors.map: "image.s7_map_0" → undefined
+field 3 <- "7": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → "7"
+field 3 <- "": vacuums.0.sensors.current_clean_area: "sensor.s7_surface_de_nettoyage" → undefined
+field 4 <- "7": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → "7"
+field 4 <- "": vacuums.0.sensors.current_clean_duration: "sensor.s7_duree_de_nettoyage" → undefined
+field 5 <- "7": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → "7"
+field 5 <- "": vacuums.0.sensors.mop_intensite: "select.s7_intensite_de_frottement" → undefined
+field 6 <- "7": vacuums.0.shortcuts.service: "vacuum.send_command" → "7"
+field 6 <- "": vacuums.0.shortcuts.service: "vacuum.send_command" → undefined
+field 7 <- "7": vacuums.0.shortcuts.command: "app_segment_clean" → "7"
+field 7 <- "": vacuums.0.shortcuts.command: "app_segment_clean" → undefined
+field 8 <- "7": vacuums.0.shortcuts.description.1.name: "Charlotte" → "7"
+field 8 <- "": vacuums.0.shortcuts.description.1.name: "Charlotte" → undefined
+field 9 <- "7": vacuums.0.shortcuts.description.1.icon: "mdi:teddy-bear" → "7"
+field 9 <- "": vacuums.0.shortcuts.description.1.icon: "mdi:teddy-bear" → undefined
+field 10 <- "7": vacuums.0.shortcuts.description.1.segments.0: 18 → 7
+field 10 <- "": vacuums.0.shortcuts.description.1.segments.0: 18 → 0
+press 0: nothing sent, other fields
+press 1: vacuums.1: undefined → {"entity":""}, other fields
+press 2: nothing sent
+press 3: vacuums.0.start: true → false, other fields
+press 4: vacuums.0.pause: true → false, other fields
+press 5: vacuums.0.stop: true → false, other fields
+press 6: vacuums.0.return_to_base: true → false, other fields
+press 7: vacuums.0.set_fan_speed: undefined → false, other fields
+press 8: nothing sent
+press 9: nothing sent
+press 10: nothing sent, other fields
+press 11: vacuums.0.shortcuts.description.0.name: "Bureau" → "Charlotte"; vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → "mdi:teddy-bear"; vacuums.0.shortcuts.description.0.segments.0: 16 → 18; vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 12: nothing sent
+press 13: vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 14: vacuums.0.shortcuts.description.2: undefined → {"name":"","segments":[]}, other fields
+press 15: vacuums.0: {"entity":"vacuum.dobby","sensors":{"battery":"sensor.s7_batterie","mop_intensite":"select.s7_intensite_de_frottement","… (523) → undefined, other fields
+press 16: nothing sent, other fields
+press 17: vacuums.0.shortcuts.description.1.segments.0: 18 → undefined, other fields
+press 18: vacuums.0.shortcuts.description.1.segments.1: undefined → 0, other fields
+press 19: vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 13: vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 14: vacuums.0.shortcuts.description.2: undefined → {"name":"","segments":[]}, other fields
+press 15: vacuums.0: {"entity":"vacuum.dobby","sensors":{"battery":"sensor.s7_batterie","mop_intensite":"select.s7_intensite_de_frottement","… (523) → undefined, other fields
+press 16: nothing sent, other fields
+press 17: vacuums.0.shortcuts.description.0.segments.0: 16 → undefined, other fields
+press 18: vacuums.0.shortcuts.description.0.segments.1: undefined → 0, other fields
+press 19: vacuums.0.shortcuts.description.0.name: "Bureau" → "Charlotte"; vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → "mdi:teddy-bear"; vacuums.0.shortcuts.description.0.segments.0: 16 → 18; vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 11: vacuums.0.shortcuts.description.0.name: "Bureau" → "Charlotte"; vacuums.0.shortcuts.description.0.icon: "mdi:desk-lamp" → "mdi:teddy-bear"; vacuums.0.shortcuts.description.0.segments.0: 16 → 18; vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 12: nothing sent, other fields
+press 13: vacuums.0.shortcuts.description.1: {"name":"Charlotte","icon":"mdi:teddy-bear","segments":[18]} → undefined, other fields
+press 14: vacuums.0.shortcuts.description.2: undefined → {"name":"","segments":[]}, other fields
+press 15: vacuums.0: {"entity":"vacuum.dobby","sensors":{"battery":"sensor.s7_batterie","mop_intensite":"select.s7_intensite_de_frottement","… (523) → undefined, other fields"
+`;
+
+exports[`what the editors write > vehicles, on a config that holds only its type 1`] = `
+"== opened
+button class=add-btn "+ Add vehicle" value=""
+press 0: vehicles: undefined → [{"id":"","name":""}], other fields"
+`;
+
+exports[`what the editors write > vehicles, on the workbench config 1`] = `
+"== opened
+sf-editor-accordion icon=sf:landspeeder title=Captur II element-id=0 deletable
+sf-editor-dropdown-entity element-id=id kind=vehicle-id required icon=mdi:selection-ellipse-arrow-inside "Vehicle" value="b35bbd24dc8783e010d0d9da45678554" items=0:undefined
+sf-editor-input element-id=name kind=vehicle-name icon=mdi:cursor-text "Name" value="Captur II"
+sf-editor-input element-id=location kind=vehicle-sensor icon=mdi:map-marker "Location" value="device_tracker.captur_ii_emplacement"
+sf-editor-input element-id=location_last_activity kind=vehicle-sensor icon=mdi:clock-outline "Location last activity" value=""
+sf-editor-input element-id=mileage kind=vehicle-sensor icon=mdi:counter "Mileage" value="sensor.captur_ii_kilometrage"
+sf-editor-input element-id=lock_status kind=vehicle-sensor icon=mdi:lock-outline "Lock status" value="binary_sensor.captur_ii_serrure"
+sf-editor-input element-id=fuel_autonomy kind=vehicle-sensor icon=mdi:gas-station "Fuel autonomy" value="sensor.captur_ii_autonomie_en_carburant"
+sf-editor-input element-id=fuel_quantity kind=vehicle-sensor icon=mdi:fuel "Fuel quantity" value="sensor.captur_ii_quantite_de_carburant"
+sf-editor-input element-id=battery_autonomy kind=vehicle-sensor icon=mdi:ev-station "Battery autonomy" value="sensor.captur_ii_autonomie_de_la_batterie"
+sf-editor-input element-id=battery_level kind=vehicle-sensor icon=mdi:battery-medium "Battery level" value="sensor.captur_ii_batterie"
+sf-editor-input element-id=charging kind=vehicle-sensor icon=mdi:ev-plug-type2 "Charging status" value="binary_sensor.captur_ii_en_charge"
+sf-editor-input element-id=charge_state kind=vehicle-sensor icon=mdi:battery-charging "Charge state" value=""
+sf-editor-input element-id=plug_state kind=vehicle-sensor icon=mdi:power-plug-outline "Plug state" value="sensor.captur_ii_etat_du_branchement"
+sf-editor-input element-id=charging_remaining_time kind=vehicle-sensor icon=mdi:clock-fast "Remaining charging time" value="sensor.captur_ii_temps_de_charge_restant"
+button class=add-btn "+ Add vehicle" value=""
+field 0 <- "7": vehicles.0.id: "b35bbd24dc8783e010d0d9da45678554" → "7"
+field 0 <- "": vehicles.0.id: "b35bbd24dc8783e010d0d9da45678554" → undefined
+field 1 <- "7": vehicles.0.name: "Captur II" → "7"
+field 1 <- "": vehicles.0.name: "Captur II" → undefined
+field 2 <- "7": vehicles.0.location: "device_tracker.captur_ii_emplacement" → "7"
+field 2 <- "": vehicles.0.location: "device_tracker.captur_ii_emplacement" → undefined
+field 3 <- "7": vehicles.0.location_last_activity: "" → "7"
+field 3 <- "": vehicles.0.location_last_activity: "" → undefined
+field 4 <- "7": vehicles.0.mileage: "sensor.captur_ii_kilometrage" → "7"
+field 4 <- "": vehicles.0.mileage: "sensor.captur_ii_kilometrage" → undefined
+field 5 <- "7": vehicles.0.lock_status: "binary_sensor.captur_ii_serrure" → "7"
+field 5 <- "": vehicles.0.lock_status: "binary_sensor.captur_ii_serrure" → undefined
+field 6 <- "7": vehicles.0.fuel_autonomy: "sensor.captur_ii_autonomie_en_carburant" → "7"
+field 6 <- "": vehicles.0.fuel_autonomy: "sensor.captur_ii_autonomie_en_carburant" → undefined
+field 7 <- "7": vehicles.0.fuel_quantity: "sensor.captur_ii_quantite_de_carburant" → "7"
+field 7 <- "": vehicles.0.fuel_quantity: "sensor.captur_ii_quantite_de_carburant" → undefined
+field 8 <- "7": vehicles.0.battery_autonomy: "sensor.captur_ii_autonomie_de_la_batterie" → "7"
+field 8 <- "": vehicles.0.battery_autonomy: "sensor.captur_ii_autonomie_de_la_batterie" → undefined
+field 9 <- "7": vehicles.0.battery_level: "sensor.captur_ii_batterie" → "7"
+field 9 <- "": vehicles.0.battery_level: "sensor.captur_ii_batterie" → undefined
+field 10 <- "7": vehicles.0.charging: "binary_sensor.captur_ii_en_charge" → "7"
+field 10 <- "": vehicles.0.charging: "binary_sensor.captur_ii_en_charge" → undefined
+field 11 <- "7": vehicles.0.charge_state: "" → "7"
+field 11 <- "": vehicles.0.charge_state: "" → undefined
+field 12 <- "7": vehicles.0.plug_state: "sensor.captur_ii_etat_du_branchement" → "7"
+field 12 <- "": vehicles.0.plug_state: "sensor.captur_ii_etat_du_branchement" → undefined
+field 13 <- "7": vehicles.0.charging_remaining_time: "sensor.captur_ii_temps_de_charge_restant" → "7"
+field 13 <- "": vehicles.0.charging_remaining_time: "sensor.captur_ii_temps_de_charge_restant" → undefined
+press 0: vehicles.0: {"id":"b35bbd24dc8783e010d0d9da45678554","name":"Captur II","charging":"binary_sensor.captur_ii_en_charge","lock_status"… (635) → undefined, other fields
+press 1: vehicles.1: undefined → {"id":"","name":""}, other fields"
+`;
+
+exports[`what the editors write > water, on a config that holds only its type 1`] = `
+"== opened
+sf-editor-input element-id=header_message "Header message (optional)" value=""
+sf-editor-input element-id=filter_label "HA filter label (e.g. water)" value=""
+sf-editor-input element-id=first_floor_to_render "Default floor (Floor ID)" value=""
+sf-editor-dropdown-icon element-id=default_icon required "Default icon" value="mdi:water" items=141:"sci:stove"
+sf-editor-accordion title=Automations / No device icon=mdi:robot
+sf-button icon=mdi:eye-outline "Hide Arrosage Haie"
+sf-button icon=mdi:eye-outline "Hide Arrosage Terrasse"
+sf-button icon=mdi:eye-outline "Hide Batterie Arrosage"
+sf-button icon=mdi:eye-outline "Hide Chauffe Eau"
+sf-editor-accordion title=NodOn Chauffe Eau icon=mdi:devices
+sf-button icon=mdi:eye-outline "Hide Linkquality"
+sf-button icon=mdi:eye-outline "Hide Power"
+sf-button icon=mdi:eye-outline "Hide Switch Type"
+sf-editor-accordion title=Giex Valve icon=mdi:devices
+sf-button icon=mdi:eye-outline "Hide Battery"
+sf-button icon=mdi:eye-outline "Hide Water Valve"
+field 0 <- "7": header_message: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": filter_label: undefined → "7"
+field 1 <- "": the same config
+field 2 <- "7": first_floor_to_render: undefined → "7"
+field 2 <- "": the same config
+field 3 <- "7": default_icon: undefined → "7"
+field 3 <- "": the same config
+press 0: nothing sent
+press 1: ignored_entities: undefined → ["switch.arrosage_haie"], other fields
+press 2: ignored_entities: undefined → ["switch.arrosage_terrasse"], other fields
+press 3: ignored_entities: undefined → ["sensor.arrosage_batterie"], other fields
+press 4: ignored_entities: undefined → ["water_heater.chauffe_eau"], other fields
+press 5: nothing sent
+press 6: ignored_entities: undefined → ["sensor.nodon_chauffe_eau_linkquality"], other fields
+press 7: ignored_entities: undefined → ["sensor.nodon_chauffe_eau_power"], other fields
+press 8: ignored_entities: undefined → ["select.nodon_chauffe_eau_switch_type_on_off_2"], other fields
+press 9: nothing sent
+press 10: ignored_entities: undefined → ["sensor.giex_valve_battery"], other fields
+press 11: ignored_entities: undefined → ["switch.giex_valve_water"], other fields"
+`;
+
+exports[`what the editors write > water, on the workbench config 1`] = `
+"== opened
+sf-editor-input element-id=header_message "Header message (optional)" value="Water Management"
+sf-editor-input element-id=filter_label "HA filter label (e.g. water)" value="water"
+sf-editor-input element-id=first_floor_to_render "Default floor (Floor ID)" value="Extérieur"
+sf-editor-dropdown-icon element-id=default_icon required "Default icon" value="mdi:water" items=141:"sci:stove"
+sf-editor-accordion title=Automations / No device icon=mdi:robot
+sf-button icon=mdi:eye-outline "Hide Arrosage Haie"
+sf-button icon=mdi:eye-outline "Hide Arrosage Terrasse"
+sf-button icon=mdi:eye-outline "Hide Batterie Arrosage"
+sf-button icon=mdi:eye-outline "Hide Chauffe Eau"
+sf-editor-accordion title=NodOn Chauffe Eau icon=mdi:devices
+sf-button icon=mdi:eye-outline "Hide Linkquality"
+sf-button icon=mdi:eye-outline "Hide Power"
+sf-button icon=mdi:eye-outline "Hide Switch Type"
+sf-editor-accordion title=Giex Valve icon=mdi:devices
+sf-button icon=mdi:eye-outline "Hide Battery"
+sf-button icon=mdi:eye-outline "Hide Water Valve"
+field 0 <- "7": header_message: "Water Management" → "7"
+field 0 <- "": header_message: "Water Management" → undefined
+field 1 <- "7": filter_label: "water" → "7"
+field 1 <- "": filter_label: "water" → undefined
+field 2 <- "7": first_floor_to_render: "Extérieur" → "7"
+field 2 <- "": first_floor_to_render: "Extérieur" → undefined
+field 3 <- "7": default_icon: undefined → "7"
+field 3 <- "": the same config
+press 0: nothing sent
+press 1: ignored_entities.1: undefined → "switch.arrosage_haie", other fields
+press 2: ignored_entities.1: undefined → "switch.arrosage_terrasse", other fields
+press 3: ignored_entities.1: undefined → "sensor.arrosage_batterie", other fields
+press 4: ignored_entities.1: undefined → "water_heater.chauffe_eau", other fields
+press 5: nothing sent
+press 6: ignored_entities.1: undefined → "sensor.nodon_chauffe_eau_linkquality", other fields
+press 7: ignored_entities.1: undefined → "sensor.nodon_chauffe_eau_power", other fields
+press 8: ignored_entities.1: undefined → "select.nodon_chauffe_eau_switch_type_on_off_2", other fields
+press 9: nothing sent
+press 10: ignored_entities.1: undefined → "sensor.giex_valve_battery", other fields
+press 11: ignored_entities.1: undefined → "switch.giex_valve_water", other fields"
+`;
+
+exports[`what the editors write > weather, on a config that holds only its type 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=weather_entity kind=weather_entity required icon=mdi:city "Weather entity" value="" items=1:{"entity_id":"weather.la_chapelle_sur_erdre","attributes":{"friendly_name":"La Chapelle-sur-Erdre"}}
+sf-editor-slider element-id=weather_daily_forecast_limit kind=weather_daily_forecast_limit icon=mdi:counter min=1 max=15 step=1 "Forecast number of days" value="5"
+sf-editor-dropdown element-id=chart_first_kind_to_render kind=chart "First data targeted on the chart" value="" items=3:"Temperature"
+sf-editor-input element-id=entity_id kind=alert icon=mdi:weather-sunny-alert "Weather alert entity id" value=""
+sf-editor-input element-id=state_green kind=alert icon=mdi:state-machine "Green state" value=""
+sf-editor-input element-id=state_yellow kind=alert icon=mdi:state-machine "Yellow state" value=""
+sf-editor-input element-id=state_orange kind=alert icon=mdi:state-machine "Orange state" value=""
+sf-editor-input element-id=state_red kind=alert icon=mdi:state-machine "Red state" value=""
+field 0 <- "7": weather_entity: undefined → "7"
+field 0 <- "": the same config
+field 1 <- "7": weather_daily_forecast_limit: undefined → "7"
+field 1 <- "": the same config
+field 2 <- "7": chart_first_kind_to_render: undefined → "7"
+field 2 <- "": the same config
+field 3 <- "7": alert: undefined → {"entity_id":"7"}
+field 3 <- "": alert: undefined → {}
+field 4 <- "7": alert: undefined → {"state_green":"7"}
+field 4 <- "": alert: undefined → {}
+field 5 <- "7": alert: undefined → {"state_yellow":"7"}
+field 5 <- "": alert: undefined → {}
+field 6 <- "7": alert: undefined → {"state_orange":"7"}
+field 6 <- "": alert: undefined → {}
+field 7 <- "7": alert: undefined → {"state_red":"7"}
+field 7 <- "": alert: undefined → {}"
+`;
+
+exports[`what the editors write > weather, on the workbench config 1`] = `
+"== opened
+sf-editor-dropdown-entity element-id=weather_entity kind=weather_entity required icon=mdi:city "Weather entity" value="weather.la_chapelle_sur_erdre" items=1:{"entity_id":"weather.la_chapelle_sur_erdre","attributes":{"friendly_name":"La Chapelle-sur-Erdre"}}
+sf-editor-slider element-id=weather_daily_forecast_limit kind=weather_daily_forecast_limit icon=mdi:counter min=1 max=15 step=1 "Forecast number of days" value="10"
+sf-editor-dropdown element-id=chart_first_kind_to_render kind=chart "First data targeted on the chart" value="" items=3:"Temperature"
+sf-editor-input element-id=entity_id kind=alert icon=mdi:weather-sunny-alert "Weather alert entity id" value="sensor.44_weather_alert"
+sf-editor-input element-id=state_green kind=alert icon=mdi:state-machine "Green state" value="Vert"
+sf-editor-input element-id=state_yellow kind=alert icon=mdi:state-machine "Yellow state" value="Jaune"
+sf-editor-input element-id=state_orange kind=alert icon=mdi:state-machine "Orange state" value="Orange"
+sf-editor-input element-id=state_red kind=alert icon=mdi:state-machine "Red state" value="Rouge"
+field 0 <- "7": weather_entity: "weather.la_chapelle_sur_erdre" → "7"
+field 0 <- "": weather_entity: "weather.la_chapelle_sur_erdre" → undefined
+field 1 <- "7": weather_daily_forecast_limit: 10 → "7"
+field 1 <- "": weather_daily_forecast_limit: 10 → undefined
+field 2 <- "7": chart_first_kind_to_render: undefined → "7"
+field 2 <- "": the same config
+field 3 <- "7": alert.entity_id: "sensor.44_weather_alert" → "7"
+field 3 <- "": alert.entity_id: "sensor.44_weather_alert" → undefined
+field 4 <- "7": alert.state_green: "Vert" → "7"
+field 4 <- "": alert.state_green: "Vert" → undefined
+field 5 <- "7": alert.state_yellow: "Jaune" → "7"
+field 5 <- "": alert.state_yellow: "Jaune" → undefined
+field 6 <- "7": alert.state_orange: "Orange" → "7"
+field 6 <- "": alert.state_orange: "Orange" → undefined
+field 7 <- "7": alert.state_red: "Rouge" → "7"
+field 7 <- "": alert.state_red: "Rouge" → undefined"
+`;

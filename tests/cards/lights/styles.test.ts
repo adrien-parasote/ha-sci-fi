@@ -1,10 +1,18 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
-import { CSSResult } from 'lit';
+import {CSSResult} from 'lit';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../src/cards/lights/sci-fi-lights.js';
-import { SciFiLightsCard } from '../../../src/cards/lights/sci-fi-lights.js';
-import { lightStyles } from '../../../src/cards/lights/styles.js';
-import { makeMockHass, makeMockFloor, makeMockArea, makeMockEntityEntry, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import {SciFiLightsCard} from '../../../src/cards/lights/sci-fi-lights.js';
+import {lightStyles} from '../../../src/cards/lights/styles.js';
+import {
+  makeMockArea,
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockFloor,
+  makeMockHass,
+} from '../../fixtures/mock-hass.js';
 
 describe('lights styles', () => {
   afterEach(() => {
@@ -22,15 +30,29 @@ describe('lights styles', () => {
     const el = document.createElement('sci-fi-lights') as SciFiLightsCard;
     (el as any).setConfig(SciFiLightsCard.getStubConfig());
     el.hass = makeMockHass({
-      floors: { ground: makeMockFloor({ floor_id: 'ground', level: 0 }) },
-      areas: { living: makeMockArea({ area_id: 'living', floor_id: 'ground' }) },
-      entities: { 'light.salon': makeMockEntityEntry({ entity_id: 'light.salon', area_id: 'living', domain: 'light' }) },
-      states: { 'light.salon': makeMockEntity({ entity_id: 'light.salon', state: 'on' }) },
+      floors: {ground: makeMockFloor({floor_id: 'ground', level: 0})},
+      areas: {living: makeMockArea({area_id: 'living', floor_id: 'ground'})},
+      entities: {
+        'light.salon': makeMockEntityEntry({
+          entity_id: 'light.salon',
+          area_id: 'living',
+          domain: 'light',
+        }),
+      },
+      states: {
+        'light.salon': makeMockEntity({entity_id: 'light.salon', state: 'on'}),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
     const root = el.shadowRoot!;
-    const picked = Array.from(new Set(Array.from(root.querySelectorAll('[class]')).flatMap(n => Array.from(n.classList)))).slice(0, 2);
+    const picked = Array.from(
+      new Set(
+        Array.from(root.querySelectorAll('[class]')).flatMap((n) =>
+          Array.from(n.classList)
+        )
+      )
+    ).slice(0, 2);
     expect(picked.length, 'the card must render two classes').toBe(2);
     for (const cls of picked) {
       // Whole class name: '.containerX' must not satisfy '.container'

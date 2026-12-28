@@ -1,18 +1,21 @@
- 
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/stove/sci-fi-stove.js';
-import { SciFiStoveCard } from '../../../src/cards/stove/sci-fi-stove.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
-import { setLocale } from '../../../src/locales/localization.js';
+
+import {SciFiStoveCard} from '../../../src/cards/stove/sci-fi-stove.js';
+import {setLocale} from '../../../src/locales/localization.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 if (!customElements.get('sf-toast')) {
-  customElements.define('sf-toast', class extends HTMLElement {
-    addMessage() {}
-  });
+  customElements.define(
+    'sf-toast',
+    class extends HTMLElement {
+      addMessage() {}
+    }
+  );
 }
 
 describe('sci-fi-stove', () => {
@@ -43,27 +46,46 @@ describe('sci-fi-stove', () => {
   it('TC-STOVE-U-1111: renders error message if entity not found', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
     // a configured sensor is present, so only the main entity is missing (config-error-card FR-10)
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele', sensors: { sensor_power: 'sensor.poele_power' } });
-    el.hass = makeMockHass({ states: { 'sensor.poele_power': makeMockEntity({ entity_id: 'sensor.poele_power', state: '1' }) } });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+      sensors: {sensor_power: 'sensor.poele_power'},
+    });
+    el.hass = makeMockHass({
+      states: {
+        'sensor.poele_power': makeMockEntity({
+          entity_id: 'sensor.poele_power',
+          state: '1',
+        }),
+      },
+    });
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot!.textContent).to.include('Entité poêle non trouvée');
     // a config without `entity` never reaches the render: setConfig refuses it (decision 2026-11-04)
     const bare = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    expect(() => (bare as any).setConfig({ type: 'custom:sci-fi-stove' })).toThrow('You need to define an entity');
+    expect(() =>
+      (bare as any).setConfig({type: 'custom:sci-fi-stove'})
+    ).toThrow('You need to define an entity');
   });
 
   it('TC-STOVE-U-1105: renders header with friendly_name', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'off',
-          attributes: { friendly_name: 'Austroflamm Clou Pellet', hvac_modes: ['off', 'heat'] }
+          attributes: {
+            friendly_name: 'Austroflamm Clou Pellet',
+            hvac_modes: ['off', 'heat'],
+          },
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -75,15 +97,18 @@ describe('sci-fi-stove', () => {
 
   it('renders stove-image component with correct state', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'heat',
-          attributes: { friendly_name: 'Poêle', hvac_modes: ['off', 'heat'] }
+          attributes: {friendly_name: 'Poêle', hvac_modes: ['off', 'heat']},
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -94,15 +119,18 @@ describe('sci-fi-stove', () => {
 
   it('renders .content with .info panel', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'off',
-          attributes: { friendly_name: 'Poêle', hvac_modes: ['off'] }
+          attributes: {friendly_name: 'Poêle', hvac_modes: ['off']},
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -112,7 +140,10 @@ describe('sci-fi-stove', () => {
 
   it('renders .bottom interactive section', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
@@ -126,9 +157,9 @@ describe('sci-fi-stove', () => {
             temperature: 20,
             min_temp: 15,
             max_temp: 30,
-          }
+          },
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -145,7 +176,7 @@ describe('sci-fi-stove', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
       entity: 'climate.poele',
-      sensors: { sensor_pellet_quantity: 'sensor.poele_pellets' },
+      sensors: {sensor_pellet_quantity: 'sensor.poele_pellets'},
       pellet_quantity_threshold: 0.1,
     });
     el.hass = makeMockHass({
@@ -153,10 +184,13 @@ describe('sci-fi-stove', () => {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'heat',
-          attributes: { friendly_name: 'Poêle', hvac_modes: ['off', 'heat'] }
+          attributes: {friendly_name: 'Poêle', hvac_modes: ['off', 'heat']},
         }),
-        'sensor.poele_pellets': makeMockEntity({ entity_id: 'sensor.poele_pellets', state: '75' }),
-      }
+        'sensor.poele_pellets': makeMockEntity({
+          entity_id: 'sensor.poele_pellets',
+          state: '75',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -171,13 +205,20 @@ describe('sci-fi-stove', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
       entity: 'climate.poele',
-      sensors: { sensor_pellet_quantity: 'sensor.pellets' }
+      sensors: {sensor_pellet_quantity: 'sensor.pellets'},
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: [] } }),
-        'sensor.pellets': makeMockEntity({ entity_id: 'sensor.pellets', state: 'unavailable' })
-      }
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'heat',
+          attributes: {hvac_modes: []},
+        }),
+        'sensor.pellets': makeMockEntity({
+          entity_id: 'sensor.pellets',
+          state: 'unavailable',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -195,13 +236,17 @@ describe('sci-fi-stove', () => {
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: [] } }),
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'heat',
+          attributes: {hvac_modes: []},
+        }),
         'counter.sacs_pellets': makeMockEntity({
           entity_id: 'counter.sacs_pellets',
           state: '2',
-          attributes: { maximum: 10 }
+          attributes: {maximum: 10},
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -217,13 +262,20 @@ describe('sci-fi-stove', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
       entity: 'climate.poele',
-      sensors: { sensor_status: 'sensor.poele_status' },
+      sensors: {sensor_status: 'sensor.poele_status'},
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'off', attributes: { hvac_modes: [] } }),
-        'sensor.poele_status': makeMockEntity({ entity_id: 'sensor.poele_status', state: 'off' }),
-      }
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'off',
+          attributes: {hvac_modes: []},
+        }),
+        'sensor.poele_status': makeMockEntity({
+          entity_id: 'sensor.poele_status',
+          state: 'off',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -253,9 +305,9 @@ describe('sci-fi-stove', () => {
             temperature: 20,
             min_temp: 15,
             max_temp: 25,
-          }
+          },
         }),
-      }
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
@@ -266,26 +318,47 @@ describe('sci-fi-stove', () => {
 
     // Trigger hvac mode change via sf-button-card-select event
     const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
-    selects[0]!.dispatchEvent(new CustomEvent('button-select', {
-      bubbles: true, composed: true, detail: { id: 'heat' }
-    }));
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_hvac_mode', { entity_id: 'climate.poele', hvac_mode: 'heat' });
+    selects[0]!.dispatchEvent(
+      new CustomEvent('button-select', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'heat'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_hvac_mode', {
+      entity_id: 'climate.poele',
+      hvac_mode: 'heat',
+    });
 
     // Trigger temperature change via sf-wheel event
     const wheel = el.shadowRoot!.querySelector('sf-wheel')!;
-    wheel.dispatchEvent(new CustomEvent('wheel-change', {
-      bubbles: true, composed: true, detail: { id: '21' }
-    }));
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_temperature', { entity_id: 'climate.poele', temperature: 21 });
+    wheel.dispatchEvent(
+      new CustomEvent('wheel-change', {
+        bubbles: true,
+        composed: true,
+        detail: {id: '21'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_temperature', {
+      entity_id: 'climate.poele',
+      temperature: 21,
+    });
 
     // Trigger preset change via second sf-button-card-select event
-    selects[1]!.dispatchEvent(new CustomEvent('button-select', {
-      bubbles: true, composed: true, detail: { id: 'eco' }
-    }));
-    await new Promise(r => setTimeout(r, 10));
-    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_preset_mode', { entity_id: 'climate.poele', preset_mode: 'eco' });
+    selects[1]!.dispatchEvent(
+      new CustomEvent('button-select', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'eco'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
+    expect(callServiceMock).toHaveBeenCalledWith('climate', 'set_preset_mode', {
+      entity_id: 'climate.poele',
+      preset_mode: 'eco',
+    });
   });
 
   // ── Error branches: .catch handlers ──────────────────────────────────────
@@ -293,7 +366,10 @@ describe('sci-fi-stove', () => {
   it('hvac service error does not throw (error toast path, line 394)', async () => {
     const callServiceMock = vi.fn().mockRejectedValue(new Error('hvac error'));
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
@@ -315,17 +391,24 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
 
     const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
-    selects[0]!.dispatchEvent(new CustomEvent('button-select', {
-      bubbles: true, composed: true, detail: { id: 'heat' },
-    }));
-    await new Promise(r => setTimeout(r, 10));
+    selects[0]!.dispatchEvent(
+      new CustomEvent('button-select', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'heat'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
     expect(callServiceMock).toHaveBeenCalled();
   });
 
   it('temperature service error does not throw (error toast path, line 403)', async () => {
     const callServiceMock = vi.fn().mockRejectedValue(new Error('temp error'));
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
@@ -347,17 +430,26 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
 
     const wheel = el.shadowRoot!.querySelector('sf-wheel')!;
-    wheel.dispatchEvent(new CustomEvent('wheel-change', {
-      bubbles: true, composed: true, detail: { id: '22' },
-    }));
-    await new Promise(r => setTimeout(r, 10));
+    wheel.dispatchEvent(
+      new CustomEvent('wheel-change', {
+        bubbles: true,
+        composed: true,
+        detail: {id: '22'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
     expect(callServiceMock).toHaveBeenCalled();
   });
 
   it('preset service error does not throw (error toast path, line 412)', async () => {
-    const callServiceMock = vi.fn().mockRejectedValue(new Error('preset error'));
+    const callServiceMock = vi
+      .fn()
+      .mockRejectedValue(new Error('preset error'));
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
@@ -379,10 +471,14 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
 
     const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
-    selects[1]!.dispatchEvent(new CustomEvent('button-select', {
-      bubbles: true, composed: true, detail: { id: 'eco' },
-    }));
-    await new Promise(r => setTimeout(r, 10));
+    selects[1]!.dispatchEvent(
+      new CustomEvent('button-select', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'eco'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
     expect(callServiceMock).toHaveBeenCalled();
   });
 
@@ -391,14 +487,24 @@ describe('sci-fi-stove', () => {
   it('temperature NaN does not call callService (isNaN guard, line 399)', async () => {
     const callServiceMock = vi.fn();
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       callService: callServiceMock,
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'heat',
-          attributes: { hvac_modes: ['heat'], preset_modes: ['none'], preset_mode: 'none', temperature: 20, min_temp: 18, max_temp: 25 },
+          attributes: {
+            hvac_modes: ['heat'],
+            preset_modes: ['none'],
+            preset_mode: 'none',
+            temperature: 20,
+            min_temp: 18,
+            max_temp: 25,
+          },
         }),
       },
     });
@@ -407,10 +513,14 @@ describe('sci-fi-stove', () => {
 
     // detail.id = 'invalid' → parseFloat → NaN → early return
     const wheel = el.shadowRoot!.querySelector('sf-wheel')!;
-    wheel.dispatchEvent(new CustomEvent('wheel-change', {
-      bubbles: true, composed: true, detail: { id: 'invalid' },
-    }));
-    await new Promise(r => setTimeout(r, 10));
+    wheel.dispatchEvent(
+      new CustomEvent('wheel-change', {
+        bubbles: true,
+        composed: true,
+        detail: {id: 'invalid'},
+      })
+    );
+    await new Promise((r) => setTimeout(r, 10));
     expect(callServiceMock).not.toHaveBeenCalled();
   });
 
@@ -418,13 +528,23 @@ describe('sci-fi-stove', () => {
 
   it('_getHvacLabel falls back to raw mode string for unknown mode', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'dehumidify', // not in HVAC_ICONS
-          attributes: { hvac_modes: ['dehumidify'], preset_modes: [], preset_mode: 'none', temperature: 20, min_temp: 15, max_temp: 25 },
+          attributes: {
+            hvac_modes: ['dehumidify'],
+            preset_modes: [],
+            preset_mode: 'none',
+            temperature: 20,
+            min_temp: 15,
+            max_temp: 25,
+          },
         }),
       },
       allowImpossibleStates: true,
@@ -440,7 +560,10 @@ describe('sci-fi-stove', () => {
 
   it('_getPresetLabel falls back to raw preset string for unknown preset', async () => {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele' });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+    });
     el.hass = makeMockHass({
       states: {
         'climate.poele': makeMockEntity({
@@ -466,7 +589,12 @@ describe('sci-fi-stove', () => {
 
   // ── _renderTemperature: high/medium/low branches (lines 258-260) ──────────
 
-  function makeStoveWithSensors(insideTemp: string, combustionTemp: string, fanSpeed?: string, pressure?: string): SciFiStoveCard {
+  function makeStoveWithSensors(
+    insideTemp: string,
+    combustionTemp: string,
+    fanSpeed?: string,
+    pressure?: string
+  ): SciFiStoveCard {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
@@ -474,26 +602,45 @@ describe('sci-fi-stove', () => {
       sensors: {
         sensor_inside_temperature: 'sensor.inside',
         sensor_combustion_chamber_temperature: 'sensor.combustion',
-        ...(fanSpeed !== undefined ? { sensor_fan_speed: 'sensor.fan' } : {}),
-        ...(pressure !== undefined ? { sensor_pressure: 'sensor.pressure' } : {}),
+        ...(fanSpeed !== undefined ? {sensor_fan_speed: 'sensor.fan'} : {}),
+        ...(pressure !== undefined ? {sensor_pressure: 'sensor.pressure'} : {}),
       },
     });
     const states: Record<string, any> = {
       'climate.poele': makeMockEntity({
         entity_id: 'climate.poele',
         state: 'heat',
-        attributes: { hvac_modes: ['heat'], preset_modes: [], preset_mode: 'none', temperature: 20, min_temp: 15, max_temp: 25 },
+        attributes: {
+          hvac_modes: ['heat'],
+          preset_modes: [],
+          preset_mode: 'none',
+          temperature: 20,
+          min_temp: 15,
+          max_temp: 25,
+        },
       }),
-      'sensor.inside': makeMockEntity({ entity_id: 'sensor.inside', state: insideTemp }),
-      'sensor.combustion': makeMockEntity({ entity_id: 'sensor.combustion', state: combustionTemp }),
+      'sensor.inside': makeMockEntity({
+        entity_id: 'sensor.inside',
+        state: insideTemp,
+      }),
+      'sensor.combustion': makeMockEntity({
+        entity_id: 'sensor.combustion',
+        state: combustionTemp,
+      }),
     };
     if (fanSpeed !== undefined) {
-      states['sensor.fan'] = makeMockEntity({ entity_id: 'sensor.fan', state: fanSpeed });
+      states['sensor.fan'] = makeMockEntity({
+        entity_id: 'sensor.fan',
+        state: fanSpeed,
+      });
     }
     if (pressure !== undefined) {
-      states['sensor.pressure'] = makeMockEntity({ entity_id: 'sensor.pressure', state: pressure });
+      states['sensor.pressure'] = makeMockEntity({
+        entity_id: 'sensor.pressure',
+        state: pressure,
+      });
     }
-    el.hass = makeMockHass({ states });
+    el.hass = makeMockHass({states});
     return el;
   }
 
@@ -564,7 +711,8 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
     // No .temperature.off from pressure (only from temperature undefined)
     // Temperature tiles without temp data render as .off — but the pressure tile should not
-    expect(el.shadowRoot!.querySelector('sf-icon[icon="mdi:gauge"]')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-icon[icon="mdi:gauge"]')).not.to.be
+      .null;
   });
 
   // ── Status icon + colour, driven by sensor_status ─────────────────────────
@@ -579,12 +727,19 @@ describe('sci-fi-stove', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
       entity: 'climate.poele',
-      sensors: { sensor_status: 'sensor.poele_status' },
+      sensors: {sensor_status: 'sensor.poele_status'},
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: [] } }),
-        'sensor.poele_status': makeMockEntity({ entity_id: 'sensor.poele_status', state: status }),
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'heat',
+          attributes: {hvac_modes: []},
+        }),
+        'sensor.poele_status': makeMockEntity({
+          entity_id: 'sensor.poele_status',
+          state: status,
+        }),
       },
     });
     return el;
@@ -594,14 +749,16 @@ describe('sci-fi-stove', () => {
     const el = makeStoveWithStatus('combustion');
     document.body.appendChild(el);
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('sf-icon[icon="sci:stove-heat"]')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-icon[icon="sci:stove-heat"]')).not
+      .to.be.null;
   });
 
   it('TC-STOVE-U-1102: renders sf-icon sci:stove-off when the stove status is off', async () => {
     const el = makeStoveWithStatus('off');
     document.body.appendChild(el);
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('sf-icon[icon="sci:stove-off"]')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-icon[icon="sci:stove-off"]')).not.to
+      .be.null;
   });
 
   it('TC-STOVE-U-1103: status row carries the active colour class when the stove is burning', async () => {
@@ -610,7 +767,9 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
     const row = el.shadowRoot!.querySelector('.status.red');
     expect(row).not.to.be.null;
-    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal('combustion');
+    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal(
+      'combustion'
+    );
   });
 
   it('TC-STOVE-U-1104: status row carries the off colour class when the stove is off', async () => {
@@ -619,7 +778,9 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
     const row = el.shadowRoot!.querySelector('.status.off');
     expect(row).not.to.be.null;
-    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal('off');
+    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal(
+      'off'
+    );
   });
 
   it('TC-STOVE-U-1114: unknown status falls back to a label with every underscore replaced', async () => {
@@ -628,7 +789,9 @@ describe('sci-fi-stove', () => {
     await el.updateComplete;
     const row = el.shadowRoot!.querySelector('.status.off');
     expect(row).not.to.be.null;
-    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal('some unknown state');
+    expect(row!.querySelector('.stove-status')!.textContent?.trim()).to.equal(
+      'some unknown state'
+    );
   });
 
   // ── Registration + styles provenance ──────────────────────────────────────
@@ -651,20 +814,40 @@ describe('sci-fi-stove', () => {
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { friendly_name: 'Poêle Salon', hvac_modes: [] } }),
-        'sensor.poele_status': makeMockEntity({ entity_id: 'sensor.poele_status', state: 'combustion' }),
-        'sensor.pellet': makeMockEntity({ entity_id: 'sensor.pellet', state: '75' }),
-        'sensor.inside': makeMockEntity({ entity_id: 'sensor.inside', state: '21' }),
-        'counter.stock': makeMockEntity({ entity_id: 'counter.stock', state: '8', attributes: { maximum: 20 } }),
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'heat',
+          attributes: {friendly_name: 'Poêle Salon', hvac_modes: []},
+        }),
+        'sensor.poele_status': makeMockEntity({
+          entity_id: 'sensor.poele_status',
+          state: 'combustion',
+        }),
+        'sensor.pellet': makeMockEntity({
+          entity_id: 'sensor.pellet',
+          state: '75',
+        }),
+        'sensor.inside': makeMockEntity({
+          entity_id: 'sensor.inside',
+          state: '21',
+        }),
+        'counter.stock': makeMockEntity({
+          entity_id: 'counter.stock',
+          state: '8',
+          attributes: {maximum: 20},
+        }),
       },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    expect(el.shadowRoot!.querySelector('.header')!.textContent).to.include('Poêle Salon');
+    expect(el.shadowRoot!.querySelector('.header')!.textContent).to.include(
+      'Poêle Salon'
+    );
     expect(el.shadowRoot!.querySelector('.content .info')).not.to.be.null;
     expect(el.shadowRoot!.querySelector('sf-stove-image')).not.to.be.null;
-    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be.null;
+    expect(el.shadowRoot!.querySelector('sf-circle-progress-bar')).not.to.be
+      .null;
     expect(el.shadowRoot!.querySelector('sf-stack-bar')).not.to.be.null;
     expect(el.shadowRoot!.querySelector('.stove-status')).not.to.be.null;
   });
@@ -680,12 +863,19 @@ describe('sci-fi-stove', () => {
     (el as any).setConfig({
       type: 'custom:sci-fi-stove',
       entity: 'climate.poele',
-      sensors: { sensor_status: 'sensor.poele_status' },
+      sensors: {sensor_status: 'sensor.poele_status'},
     });
     el.hass = makeMockHass({
       states: {
-        'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'heat', attributes: { hvac_modes: [] } }),
-        'sensor.poele_status': makeMockEntity({ entity_id: 'sensor.poele_status', state: status }),
+        'climate.poele': makeMockEntity({
+          entity_id: 'climate.poele',
+          state: 'heat',
+          attributes: {hvac_modes: []},
+        }),
+        'sensor.poele_status': makeMockEntity({
+          entity_id: 'sensor.poele_status',
+          state: status,
+        }),
       },
     });
     document.body.appendChild(el);
@@ -694,19 +884,19 @@ describe('sci-fi-stove', () => {
 
   const CORE_STATUSES: ReadonlyArray<readonly [string, string, string]> = [
     // state, icon, colour class
-    ['off',              'sci:stove-off',  'off'],
-    ['pre_heating',      'sci:stove-heat', 'amber'],
-    ['ignition',         'sci:stove-heat', 'amber'],
-    ['pre_combustion',   'sci:stove-heat', 'red'],
-    ['combustion',       'sci:stove-heat', 'red'],
-    ['eco',              'sci:stove-eco',  'green'],
-    ['cooling',          'sci:stove-cool', 'blue'],
-    ['cold_start',       'sci:stove-heat', 'amber'],
-    ['cold_start_off',   'sci:stove-off',  'off'],
-    ['hybrid_init',      'sci:stove-heat', 'amber'],
-    ['hybrid_start',     'sci:stove-heat', 'red'],
-    ['wood_start',       'sci:stove-heat', 'amber'],
-    ['wood_combustion',  'sci:stove-heat', 'red'],
+    ['off', 'sci:stove-off', 'off'],
+    ['pre_heating', 'sci:stove-heat', 'amber'],
+    ['ignition', 'sci:stove-heat', 'amber'],
+    ['pre_combustion', 'sci:stove-heat', 'red'],
+    ['combustion', 'sci:stove-heat', 'red'],
+    ['eco', 'sci:stove-eco', 'green'],
+    ['cooling', 'sci:stove-cool', 'blue'],
+    ['cold_start', 'sci:stove-heat', 'amber'],
+    ['cold_start_off', 'sci:stove-off', 'off'],
+    ['hybrid_init', 'sci:stove-heat', 'amber'],
+    ['hybrid_start', 'sci:stove-heat', 'red'],
+    ['wood_start', 'sci:stove-heat', 'amber'],
+    ['wood_combustion', 'sci:stove-heat', 'red'],
     ['wood_burning_off', 'sci:stove-cool', 'blue'],
   ];
 
@@ -716,9 +906,14 @@ describe('sci-fi-stove', () => {
       await el.updateComplete;
       const row = el.shadowRoot!.querySelector('.status')!;
       expect(row.classList.contains(colour), `${status} colour`).to.be.true;
-      expect(row.querySelector('sf-icon')!.getAttribute('icon'), `${status} icon`).to.equal(icon);
-      expect(row.querySelector('.stove-status')!.textContent!.trim(), `${status} label`)
-        .to.not.contain('_');
+      expect(
+        row.querySelector('sf-icon')!.getAttribute('icon'),
+        `${status} icon`
+      ).to.equal(icon);
+      expect(
+        row.querySelector('.stove-status')!.textContent!.trim(),
+        `${status} label`
+      ).to.not.contain('_');
     });
   }
 
@@ -726,8 +921,12 @@ describe('sci-fi-stove', () => {
     const el = mountWithStatus('plasma_overdrive');
     await el.updateComplete;
     const row = el.shadowRoot!.querySelector('.status')!;
-    expect(row.querySelector('sf-icon')!.getAttribute('icon')).to.equal('sci:stove-unknow');
-    expect(row.querySelector('.stove-status')!.textContent!.trim()).to.equal('plasma overdrive');
+    expect(row.querySelector('sf-icon')!.getAttribute('icon')).to.equal(
+      'sci:stove-unknow'
+    );
+    expect(row.querySelector('.stove-status')!.textContent!.trim()).to.equal(
+      'plasma overdrive'
+    );
   });
 
   // ── O3 (ha-sci-fi-1qy): the dead Preset control ───────────────────────────
@@ -739,74 +938,119 @@ describe('sci-fi-stove', () => {
     extraConfig: Record<string, unknown>,
     attributes: Record<string, unknown>,
     extraStates: Record<string, any> = {},
-    callService = vi.fn().mockResolvedValue({} as any),
-  ): { el: SciFiStoveCard; callService: ReturnType<typeof vi.fn> } {
+    callService = vi.fn().mockResolvedValue({} as any)
+  ): {el: SciFiStoveCard; callService: ReturnType<typeof vi.fn>} {
     const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-    (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele', ...extraConfig });
+    (el as any).setConfig({
+      type: 'custom:sci-fi-stove',
+      entity: 'climate.poele',
+      ...extraConfig,
+    });
     el.hass = makeMockHass({
       callService,
       states: {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'heat',
-          attributes: { hvac_modes: ['off', 'heat'], temperature: 20, min_temp: 15, max_temp: 30, ...attributes },
+          attributes: {
+            hvac_modes: ['off', 'heat'],
+            temperature: 20,
+            min_temp: 15,
+            max_temp: 30,
+            ...attributes,
+          },
         }),
         ...extraStates,
       },
     });
     document.body.appendChild(el);
-    return { el, callService };
+    return {el, callService};
   }
 
   it('test_O3_eco_switch_renders_a_toggle_and_reflects_its_state', async () => {
-    const { el } = mountBottom(
-      { switch_eco_mode: 'switch.poele_eco_mode' },
-      { preset_modes: [], preset_mode: 'none' },
-      { 'switch.poele_eco_mode': makeMockEntity({ entity_id: 'switch.poele_eco_mode', state: 'on' }) },
+    const {el} = mountBottom(
+      {switch_eco_mode: 'switch.poele_eco_mode'},
+      {preset_modes: [], preset_mode: 'none'},
+      {
+        'switch.poele_eco_mode': makeMockEntity({
+          entity_id: 'switch.poele_eco_mode',
+          state: 'on',
+        }),
+      }
     );
     await el.updateComplete;
     const toggle = el.shadowRoot!.querySelector('sf-button-card')!;
     expect(toggle).not.to.be.null;
     expect(toggle.getAttribute('icon')).to.equal('mdi:leaf');
     // the dead preset select is gone
-    expect(el.shadowRoot!.querySelectorAll('sf-button-card-select').length).to.equal(1);
+    expect(
+      el.shadowRoot!.querySelectorAll('sf-button-card-select').length
+    ).to.equal(1);
   });
 
   it('test_O3_eco_switch_toggle_shows_inactive_icon_when_off', async () => {
-    const { el } = mountBottom(
-      { switch_eco_mode: 'switch.poele_eco_mode' },
-      { preset_modes: [], preset_mode: 'none' },
-      { 'switch.poele_eco_mode': makeMockEntity({ entity_id: 'switch.poele_eco_mode', state: 'off' }) },
+    const {el} = mountBottom(
+      {switch_eco_mode: 'switch.poele_eco_mode'},
+      {preset_modes: [], preset_mode: 'none'},
+      {
+        'switch.poele_eco_mode': makeMockEntity({
+          entity_id: 'switch.poele_eco_mode',
+          state: 'off',
+        }),
+      }
     );
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('sf-button-card')!.getAttribute('icon'))
-      .to.equal('mdi:circle-medium');
+    expect(
+      el.shadowRoot!.querySelector('sf-button-card')!.getAttribute('icon')
+    ).to.equal('mdi:circle-medium');
   });
 
   it('test_O3_eco_switch_toggle_calls_switch_toggle', async () => {
-    const { el, callService } = mountBottom(
-      { switch_eco_mode: 'switch.poele_eco_mode' },
-      { preset_modes: [], preset_mode: 'none' },
-      { 'switch.poele_eco_mode': makeMockEntity({ entity_id: 'switch.poele_eco_mode', state: 'off' }) },
+    const {el, callService} = mountBottom(
+      {switch_eco_mode: 'switch.poele_eco_mode'},
+      {preset_modes: [], preset_mode: 'none'},
+      {
+        'switch.poele_eco_mode': makeMockEntity({
+          entity_id: 'switch.poele_eco_mode',
+          state: 'off',
+        }),
+      }
     );
     await el.updateComplete;
-    el.shadowRoot!.querySelector('sf-button-card')!
-      .dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true, detail: {} }));
+    el.shadowRoot!.querySelector('sf-button-card')!.dispatchEvent(
+      new CustomEvent('button-click', {
+        bubbles: true,
+        composed: true,
+        detail: {},
+      })
+    );
     await el.updateComplete;
-    expect(callService).toHaveBeenCalledWith('switch', 'toggle', { entity_id: 'switch.poele_eco_mode' });
+    expect(callService).toHaveBeenCalledWith('switch', 'toggle', {
+      entity_id: 'switch.poele_eco_mode',
+    });
   });
 
   it('test_O3_eco_switch_toggle_error_does_not_throw', async () => {
     const failing = vi.fn().mockRejectedValue(new Error('eco error'));
-    const { el } = mountBottom(
-      { switch_eco_mode: 'switch.poele_eco_mode' },
-      { preset_modes: [], preset_mode: 'none' },
-      { 'switch.poele_eco_mode': makeMockEntity({ entity_id: 'switch.poele_eco_mode', state: 'off' }) },
-      failing,
+    const {el} = mountBottom(
+      {switch_eco_mode: 'switch.poele_eco_mode'},
+      {preset_modes: [], preset_mode: 'none'},
+      {
+        'switch.poele_eco_mode': makeMockEntity({
+          entity_id: 'switch.poele_eco_mode',
+          state: 'off',
+        }),
+      },
+      failing
     );
     await el.updateComplete;
-    el.shadowRoot!.querySelector('sf-button-card')!
-      .dispatchEvent(new CustomEvent('button-click', { bubbles: true, composed: true, detail: {} }));
+    el.shadowRoot!.querySelector('sf-button-card')!.dispatchEvent(
+      new CustomEvent('button-click', {
+        bubbles: true,
+        composed: true,
+        detail: {},
+      })
+    );
     await el.updateComplete;
     expect(failing).toHaveBeenCalled();
   });
@@ -814,27 +1058,34 @@ describe('sci-fi-stove', () => {
   it('test_O3_configured_but_absent_eco_switch_renders_no_dead_toggle', async () => {
     // switch_eco_mode points at an entity hass does not have (typo, or the
     // integration went away): no toggle, and the preset branch takes over.
-    const { el } = mountBottom(
-      { switch_eco_mode: 'switch.typo_eco_mode' },
-      { preset_modes: ['none', 'eco'], preset_mode: 'none' },
+    const {el} = mountBottom(
+      {switch_eco_mode: 'switch.typo_eco_mode'},
+      {preset_modes: ['none', 'eco'], preset_mode: 'none'}
     );
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('sf-button-card')).to.be.null;
-    expect(el.shadowRoot!.querySelectorAll('sf-button-card-select').length).to.equal(2);
+    expect(
+      el.shadowRoot!.querySelectorAll('sf-button-card-select').length
+    ).to.equal(2);
   });
 
   it('test_O3_configured_but_absent_eco_switch_renders_nothing_without_presets', async () => {
-    const { el } = mountBottom(
-      { switch_eco_mode: 'switch.typo_eco_mode' },
-      { preset_modes: [], preset_mode: 'none' },
+    const {el} = mountBottom(
+      {switch_eco_mode: 'switch.typo_eco_mode'},
+      {preset_modes: [], preset_mode: 'none'}
     );
     await el.updateComplete;
     expect(el.shadowRoot!.querySelector('sf-button-card')).to.be.null;
-    expect(el.shadowRoot!.querySelectorAll('sf-button-card-select').length).to.equal(1);
+    expect(
+      el.shadowRoot!.querySelectorAll('sf-button-card-select').length
+    ).to.equal(1);
   });
 
   it('test_O3_preset_modes_keep_the_historical_select_when_no_eco_switch', async () => {
-    const { el } = mountBottom({}, { preset_modes: ['none', 'eco'], preset_mode: 'eco' });
+    const {el} = mountBottom(
+      {},
+      {preset_modes: ['none', 'eco'], preset_mode: 'eco'}
+    );
     await el.updateComplete;
     const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
     expect(selects.length).to.equal(2);
@@ -843,9 +1094,11 @@ describe('sci-fi-stove', () => {
   });
 
   it('test_O3_no_dead_control_when_neither_switch_nor_presets', async () => {
-    const { el } = mountBottom({}, { preset_modes: [], preset_mode: 'none' });
+    const {el} = mountBottom({}, {preset_modes: [], preset_mode: 'none'});
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelectorAll('sf-button-card-select').length).to.equal(1);
+    expect(
+      el.shadowRoot!.querySelectorAll('sf-button-card-select').length
+    ).to.equal(1);
     expect(el.shadowRoot!.querySelector('sf-button-card')).to.be.null;
     // the other two controls are untouched
     expect(el.shadowRoot!.querySelector('sf-wheel')).not.to.be.null;
@@ -858,13 +1111,15 @@ describe('sci-fi-stove', () => {
       entity: 'climate.poele',
       switch_eco_mode: 'switch.poele_eco_mode',
     });
-    expect((el as any).getRelevantEntities()).to.include('switch.poele_eco_mode');
+    expect((el as any).getRelevantEntities()).to.include(
+      'switch.poele_eco_mode'
+    );
   });
 
   it('IT-STOVE-I-1103: sci-fi-stove.ts declares no inline css`` block', () => {
     const src = fs.readFileSync(
       path.resolve(__dirname, '../../../src/cards/stove/sci-fi-stove.ts'),
-      'utf8',
+      'utf8'
     );
     expect(src).to.not.match(/\bcss`/);
     expect(src).to.contain("from './styles.js'");
@@ -904,45 +1159,75 @@ describe('sci-fi-stove', () => {
     const mountCapturing = async (
       language: string,
       config: Record<string, unknown>,
-      states: Record<string, unknown>,
-    ): Promise<{ el: SciFiStoveCard; messages: Array<{ text: string; error: boolean }> }> => {
+      states: Record<string, unknown>
+    ): Promise<{
+      el: SciFiStoveCard;
+      messages: Array<{text: string; error: boolean}>;
+    }> => {
       const el = document.createElement('sci-fi-stove') as SciFiStoveCard;
-      (el as any).setConfig({ type: 'custom:sci-fi-stove', entity: 'climate.poele', ...config });
+      (el as any).setConfig({
+        type: 'custom:sci-fi-stove',
+        entity: 'climate.poele',
+        ...config,
+      });
       const hass = makeMockHass({
         callService: vi.fn().mockResolvedValue({} as any),
         states: states as any,
       });
-      el.hass = { ...hass, locale: { ...hass.locale, language } } as any;
+      el.hass = {...hass, locale: {...hass.locale, language}} as any;
       document.body.appendChild(el);
       await el.updateComplete;
-      await settle();   // the locale load the base class kicked off
+      await settle(); // the locale load the base class kicked off
 
-      const messages: Array<{ text: string; error: boolean }> = [];
+      const messages: Array<{text: string; error: boolean}> = [];
       const toast = el.shadowRoot!.querySelector('sf-toast') as any;
-      toast.addMessage = (text: string, error: boolean) => { messages.push({ text, error }); };
-      return { el, messages };
+      toast.addMessage = (text: string, error: boolean) => {
+        messages.push({text, error});
+      };
+      return {el, messages};
     };
 
     /** Drive the three climate controls of the bottom bar, in order. */
     const driveClimateControls = async (el: SciFiStoveCard): Promise<void> => {
       const selects = el.shadowRoot!.querySelectorAll('sf-button-card-select');
-      selects[0]!.dispatchEvent(new CustomEvent('button-select', { bubbles: true, composed: true, detail: { id: 'heat' } }));
+      selects[0]!.dispatchEvent(
+        new CustomEvent('button-select', {
+          bubbles: true,
+          composed: true,
+          detail: {id: 'heat'},
+        })
+      );
       await settle();
 
       el.shadowRoot!.querySelector('sf-wheel')!.dispatchEvent(
-        new CustomEvent('wheel-change', { bubbles: true, composed: true, detail: { id: '21' } }));
+        new CustomEvent('wheel-change', {
+          bubbles: true,
+          composed: true,
+          detail: {id: '21'},
+        })
+      );
       await settle();
 
-      selects[1]!.dispatchEvent(new CustomEvent('button-select', { bubbles: true, composed: true, detail: { id: 'eco' } }));
+      selects[1]!.dispatchEvent(
+        new CustomEvent('button-select', {
+          bubbles: true,
+          composed: true,
+          detail: {id: 'eco'},
+        })
+      );
       await settle();
     };
 
     const climateStates = () => ({
-      'climate.poele': makeMockEntity({ entity_id: 'climate.poele', state: 'off', attributes: stoveAttrs }),
+      'climate.poele': makeMockEntity({
+        entity_id: 'climate.poele',
+        state: 'off',
+        attributes: stoveAttrs,
+      }),
     });
 
     it('O5 — HVAC, temperature and preset toasts read English when HA is in English', async () => {
-      const { el, messages } = await mountCapturing('en', {}, climateStates());
+      const {el, messages} = await mountCapturing('en', {}, climateStates());
       await driveClimateControls(el);
 
       expect(messages.map((m) => m.text)).to.deep.equal([
@@ -954,7 +1239,7 @@ describe('sci-fi-stove', () => {
     });
 
     it('O5 — the same three read French when HA is in French', async () => {
-      const { el, messages } = await mountCapturing('fr', {}, climateStates());
+      const {el, messages} = await mountCapturing('fr', {}, climateStates());
       await driveClimateControls(el);
 
       expect(messages.map((m) => m.text)).to.deep.equal([
@@ -967,20 +1252,38 @@ describe('sci-fi-stove', () => {
     it('O5 — the eco toast follows the language too', async () => {
       const states = {
         ...climateStates(),
-        'switch.eco': makeMockEntity({ entity_id: 'switch.eco', state: 'off' }),
+        'switch.eco': makeMockEntity({entity_id: 'switch.eco', state: 'off'}),
       };
 
-      const en = await mountCapturing('en', { switch_eco_mode: 'switch.eco' }, states);
-      en.el.shadowRoot!.querySelector('sf-button-card')!.dispatchEvent(
-        new CustomEvent('button-click', { bubbles: true, composed: true }));
+      const en = await mountCapturing(
+        'en',
+        {switch_eco_mode: 'switch.eco'},
+        states
+      );
+      en.el
+        .shadowRoot!.querySelector('sf-button-card')!
+        .dispatchEvent(
+          new CustomEvent('button-click', {bubbles: true, composed: true})
+        );
       await settle();
-      expect(en.messages.map((m) => m.text)).to.deep.equal(['Eco mode changed']);
+      expect(en.messages.map((m) => m.text)).to.deep.equal([
+        'Eco mode changed',
+      ]);
 
-      const fr = await mountCapturing('fr', { switch_eco_mode: 'switch.eco' }, states);
-      fr.el.shadowRoot!.querySelector('sf-button-card')!.dispatchEvent(
-        new CustomEvent('button-click', { bubbles: true, composed: true }));
+      const fr = await mountCapturing(
+        'fr',
+        {switch_eco_mode: 'switch.eco'},
+        states
+      );
+      fr.el
+        .shadowRoot!.querySelector('sf-button-card')!
+        .dispatchEvent(
+          new CustomEvent('button-click', {bubbles: true, composed: true})
+        );
       await settle();
-      expect(fr.messages.map((m) => m.text)).to.deep.equal(['Mode éco modifié']);
+      expect(fr.messages.map((m) => m.text)).to.deep.equal([
+        'Mode éco modifié',
+      ]);
     });
 
     // The first shape of this guard only scanned `_showToast(` call sites, and
@@ -996,21 +1299,25 @@ describe('sci-fi-stove', () => {
         'climate.poele': makeMockEntity({
           entity_id: 'climate.poele',
           state: 'off',
-          attributes: { hvac_modes: ['off', 'heat'] },
+          attributes: {hvac_modes: ['off', 'heat']},
         }),
       };
 
       const en = await mountCapturing('en', {}, noName);
-      expect(en.el.shadowRoot!.querySelector('.header')!.textContent!.trim()).to.equal('Stove');
+      expect(
+        en.el.shadowRoot!.querySelector('.header')!.textContent!.trim()
+      ).to.equal('Stove');
 
       const fr = await mountCapturing('fr', {}, noName);
-      expect(fr.el.shadowRoot!.querySelector('.header')!.textContent!.trim()).to.equal('Poêle');
+      expect(
+        fr.el.shadowRoot!.querySelector('.header')!.textContent!.trim()
+      ).to.equal('Poêle');
     });
 
     it('O5 — no accented French literal is left in the card source', () => {
       const src = fs.readFileSync(
         path.resolve(__dirname, '../../../src/cards/stove/sci-fi-stove.ts'),
-        'utf8',
+        'utf8'
       );
       // Comments legitimately hold French; code must not. Their CONTENT is
       // blanked and their newlines kept, so the line numbers reported below are
@@ -1028,8 +1335,10 @@ describe('sci-fi-stove', () => {
         .split('\n')
         .map((line, i) => [i + 1, line] as const)
         .filter(([, line]) => /[éèêàâîôûùçÉÈÊÀÂÎÔÛÙÇ]/.test(line));
-      expect(accented, `French left in code: ${accented.map(([n, l]) => `${n}: ${l.trim()}`).join(' | ')}`)
-        .to.have.lengthOf(0);
+      expect(
+        accented,
+        `French left in code: ${accented.map(([n, l]) => `${n}: ${l.trim()}`).join(' | ')}`
+      ).to.have.lengthOf(0);
     });
   });
 });

@@ -3,7 +3,7 @@
  * Tests for sf-circle-progress-bar — port from sf-circle_progress_bar.js (main branch)
  * RED phase: written before implementation.
  */
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 
 afterEach(() => {
   document.body.replaceChildren();

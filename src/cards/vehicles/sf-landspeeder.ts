@@ -3,11 +3,13 @@
  * Ported from main:src/components/landspeeder/sf-landspeeder.js
  * Spec 12 § sf-landspeeder
  */
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import type { SciFiVehicleEntry } from './config.js';
+import {msg} from '@lit/localize';
+import {LitElement, type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../styles/common.js';
+import type {HassEntityAttributes, HomeAssistantExt} from '../../types/ha.js';
+import type {SciFiVehicleEntry} from './config.js';
 import {
   CHARGE_STATE_ICONS,
   PLUG_STATE_ICONS,
@@ -16,12 +18,20 @@ import {
   VEHICLE_PLUG_STATES_ERROR,
   VEHICLE_SENSOR_ON_STATE,
 } from './vehicle_const.js';
+
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
-import { LANDSPEEDER_SVG } from './landspeeder-svg.js';
-import { isUnusable } from '../../utils/entity-state.js';
+
+import {isUnusable} from '../../utils/entity-state.js';
+import {LANDSPEEDER_SVG} from './landspeeder-svg.js';
 
 const TAG = 'sf-landspeeder';
+
+/** The attributes of a tracked place: a zone or a tracker without GPS gives no position. */
+type LocationAttributes = HassEntityAttributes & {
+  readonly latitude?: number | null;
+  readonly longitude?: number | null;
+};
 
 @customElement(TAG)
 export class SciFiLandspeeder extends LitElement {
@@ -270,8 +280,9 @@ export class SciFiLandspeeder extends LitElement {
     `,
   ];
 
-  @property({ type: Object }) vehicle: SciFiVehicleEntry | null = null;
-  @property({ type: Object }) hass: any = null;
+  @property({type: Object}) vehicle: SciFiVehicleEntry | null = null;
+  @property({type: Object}) hass: Pick<HomeAssistantExt, 'states'> =
+    null as unknown as HomeAssistantExt;
 
   protected override render(): TemplateResult | typeof nothing {
     if (!this.vehicle || !this.hass) return nothing;
@@ -288,20 +299,20 @@ export class SciFiLandspeeder extends LitElement {
 
   private _getLabel(key: string): string {
     const labels: Record<string, string> = {
-      home:                           msg('home'),
-      not_home:                       msg('not home'),
-      unavailable:                    msg('unavailable'),
-      not_in_charge:                  msg('Not in charge'),
-      waiting_for_a_planned_charge:   msg('Waiting for planned charge'),
-      waiting_for_current_charge:     msg('Waiting for current charge'),
-      charge_in_progress:             msg('In progress'),
-      charge_ended:                   msg('Ended'),
-      charge_error:                   msg('Error'),
-      energy_flap_opened:             msg('Flap opened'),
-      unplugged:                      msg('Unplugged'),
-      plugged:                        msg('Plugged'),
-      plugged_waiting_for_charge:     msg('Waiting for charge'),
-      plug_error:                     msg('Error'),
+      home: msg('home'),
+      not_home: msg('not home'),
+      unavailable: msg('unavailable'),
+      not_in_charge: msg('Not in charge'),
+      waiting_for_a_planned_charge: msg('Waiting for planned charge'),
+      waiting_for_current_charge: msg('Waiting for current charge'),
+      charge_in_progress: msg('In progress'),
+      charge_ended: msg('Ended'),
+      charge_error: msg('Error'),
+      energy_flap_opened: msg('Flap opened'),
+      unplugged: msg('Unplugged'),
+      plugged: msg('Plugged'),
+      plugged_waiting_for_charge: msg('Waiting for charge'),
+      plug_error: msg('Error'),
     };
     return (key in labels ? labels[key] : undefined) ?? key;
   }
@@ -316,9 +327,13 @@ export class SciFiLandspeeder extends LitElement {
 
   private _renderTop(): TemplateResult {
     const v = this.vehicle!;
-    const location = this.hass.states[v.location ?? '']?.state ?? VEHICLE_CHARGE_STATES_UNAVAILABLE;
-    const locationGps = this.hass.states[v.location ?? '']?.attributes;
-    const lastActivity = this.hass.states[v.location_last_activity ?? '']?.state;
+    const location =
+      this.hass.states[v.location ?? '']?.state ??
+      VEHICLE_CHARGE_STATES_UNAVAILABLE;
+    const locationGps: LocationAttributes | undefined =
+      this.hass.states[v.location ?? '']?.attributes;
+    const lastActivity =
+      this.hass.states[v.location_last_activity ?? '']?.state;
     const mileageState = this.hass.states[v.mileage ?? ''];
     const mileage = mileageState?.state;
     const mileageUnit = mileageState?.attributes?.unit_of_measurement ?? 'km';
@@ -329,17 +344,26 @@ export class SciFiLandspeeder extends LitElement {
           <sf-icon icon="mdi:map-marker"></sf-icon>
           <div class="location">
             <div>${this._getLabel(location)}</div>
-            ${locationGps?.latitude !== null && locationGps?.latitude !== undefined ? html`
+            ${
+              locationGps?.latitude !== null &&
+              locationGps?.latitude !== undefined
+                ? html`
               <sf-button
                 icon="mdi:open-in-new"
                 label="${msg('Open in maps')}"
                 @button-click="${() => this._openLocation(locationGps.latitude, locationGps.longitude)}"
               ></sf-button>
-            ` : nothing}
+            `
+                : nothing
+            }
           </div>
-          ${lastActivity ? html`
+          ${
+            lastActivity
+              ? html`
             <div class="sub-info">${new Date(lastActivity).toLocaleString()}</div>
-          ` : nothing}
+          `
+              : nothing
+          }
         </div>
         <div class="component">
           <sf-icon icon="mdi:counter"></sf-icon>
@@ -349,7 +373,10 @@ export class SciFiLandspeeder extends LitElement {
     `;
   }
 
-  private _openLocation(latitude: number, longitude: number): void {
+  private _openLocation(
+    latitude: number | null | undefined,
+    longitude: number | null | undefined
+  ): void {
     if (latitude === null || latitude === undefined) return;
     const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
     const url = isApple
@@ -384,7 +411,9 @@ export class SciFiLandspeeder extends LitElement {
     // A binary_sensor of class lock is `off` when locked; a lock entity says `locked`.
     // Ref: https://www.home-assistant.io/integrations/binary_sensor/#device-class
     const isLocked = state === 'off' || state === 'locked';
-    const icon = isLocked ? 'mdi:lock-check-outline' : 'mdi:lock-open-alert-outline';
+    const icon = isLocked
+      ? 'mdi:lock-check-outline'
+      : 'mdi:lock-open-alert-outline';
     return html`
       <div class="lock">
         <div class="${isLocked ? '' : 'orange'}">
@@ -414,16 +443,24 @@ export class SciFiLandspeeder extends LitElement {
       <div class="fuel">
         <div>
           <div class="components">
-            ${fuelAutonomy === null ? nothing : html`
+            ${
+              fuelAutonomy === null
+                ? nothing
+                : html`
             <div class="component">
               <sf-icon icon="mdi:gas-station"></sf-icon>
               <div>${fuelAutonomy}</div>
-            </div>`}
-            ${fuelQty === null ? nothing : html`
+            </div>`
+            }
+            ${
+              fuelQty === null
+                ? nothing
+                : html`
             <div class="component">
               <sf-icon icon="mdi:fuel"></sf-icon>
               <div>${fuelQty}</div>
-            </div>`}
+            </div>`
+            }
           </div>
           <div class="h-path"></div>
           <div class="circle"></div>
@@ -436,15 +473,19 @@ export class SciFiLandspeeder extends LitElement {
     const v = this.vehicle!;
     if (!v.battery_level && !v.battery_autonomy) return nothing;
 
-    const rawBattery = parseFloat(this.hass.states[v.battery_level ?? '']?.state ?? '');
+    const rawBattery = parseFloat(
+      this.hass.states[v.battery_level ?? '']?.state ?? ''
+    );
     if (isNaN(rawBattery)) return nothing;
 
     const batteryLevel = Math.round(rawBattery / 10) * 10;
     // AP#3 and vehicles.md:93 both say: round FIRST, then threshold. The row in
     // § middle zone said `rawBattery >= 60`, which disagreed with them and with
     // the icon — 19.6 rounds to 20, shows mdi:battery-20, and used to be red.
-    const batteryColor = batteryLevel >= 60 ? 'green' : batteryLevel >= 20 ? 'orange' : 'red';
-    const isCharging = this.hass.states[v.charging ?? '']?.state === VEHICLE_SENSOR_ON_STATE;
+    const batteryColor =
+      batteryLevel >= 60 ? 'green' : batteryLevel >= 20 ? 'orange' : 'red';
+    const isCharging =
+      this.hass.states[v.charging ?? '']?.state === VEHICLE_SENSOR_ON_STATE;
 
     const batteryIcon = this._getBatteryLevelIcon(batteryLevel, isCharging);
     const autonomyState = this.hass.states[v.battery_autonomy ?? ''];
@@ -472,13 +513,18 @@ export class SciFiLandspeeder extends LitElement {
     `;
   }
 
-  private _getBatteryLevelIcon(batteryLevel: number, isCharging: boolean): string {
+  private _getBatteryLevelIcon(
+    batteryLevel: number,
+    isCharging: boolean
+  ): string {
     if (!isCharging) {
       if (batteryLevel === 100) return 'mdi:battery';
       if (batteryLevel === 0) return 'mdi:battery-outline';
       return `mdi:battery-${batteryLevel}`;
     }
-    return batteryLevel <= 10 ? 'mdi:battery-charging-10' : `mdi:battery-charging-${batteryLevel}`;
+    return batteryLevel <= 10
+      ? 'mdi:battery-charging-10'
+      : `mdi:battery-charging-${batteryLevel}`;
   }
 
   private _renderCharging(): TemplateResult | typeof nothing {
@@ -487,12 +533,16 @@ export class SciFiLandspeeder extends LitElement {
 
     const chargeState = this.hass.states[v.charge_state ?? '']?.state;
     const plugState = this.hass.states[v.plug_state ?? '']?.state;
-    const isCharging = this.hass.states[v.charging ?? '']?.state === VEHICLE_SENSOR_ON_STATE;
+    const isCharging =
+      this.hass.states[v.charging ?? '']?.state === VEHICLE_SENSOR_ON_STATE;
     const chargingTimeState = this.hass.states[v.charging_remaining_time ?? ''];
 
     const stateClass = (() => {
-      if (chargeState === VEHICLE_CHARGE_STATES_CHARGE_ERROR ||
-          plugState === VEHICLE_PLUG_STATES_ERROR) return 'error';
+      if (
+        chargeState === VEHICLE_CHARGE_STATES_CHARGE_ERROR ||
+        plugState === VEHICLE_PLUG_STATES_ERROR
+      )
+        return 'error';
       return isCharging ? 'on' : 'off';
     })();
 
@@ -517,12 +567,16 @@ export class SciFiLandspeeder extends LitElement {
               <sf-icon icon="${plugIcon}"></sf-icon>
               <div>${plugState ? this._getLabel(plugState) : '--'}</div>
             </div>
-            ${isCharging && chargingTimeState ? html`
+            ${
+              isCharging && chargingTimeState
+                ? html`
               <div class="component">
                 <sf-icon icon="mdi:update"></sf-icon>
                 <div>${chargingTimeState.state} ${chargingTimeState.attributes?.unit_of_measurement ?? 'min'}</div>
               </div>
-            ` : nothing}
+            `
+                : nothing
+            }
           </div>
         </div>
       </div>

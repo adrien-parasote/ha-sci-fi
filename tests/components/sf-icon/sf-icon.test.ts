@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach, afterEach, } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 
 import '../../../src/components/sf-icon/sf-icon.js';
-import type { SfIcon } from '../../../src/components/sf-icon/sf-icon.js';
+
+import type {SfIcon} from '../../../src/components/sf-icon/sf-icon.js';
 
 describe('sf-icon', () => {
   afterEach(() => {
@@ -33,7 +34,7 @@ describe('sf-icon', () => {
     const el = document.createElement('sf-icon') as SfIcon;
     el.icon = 'sf:custom';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 50));
     const path = el.querySelector('path')!;
     expect(path.getAttribute('d')).to.equal('M10 10 H 90 V 90 H 10 L 10 10');
   });
@@ -52,7 +53,7 @@ describe('sf-icon', () => {
       const el = document.createElement('sf-icon') as SfIcon;
       el.icon = 'invalidformat';
       document.body.appendChild(el);
-      await new Promise(r => setTimeout(r, 10));
+      await new Promise((r) => setTimeout(r, 10));
       await el.updateComplete;
       const path = el.querySelector('path')!;
       expect(path.getAttribute('d')).to.include('M11.5,2C6.81,2');
@@ -64,16 +65,25 @@ describe('sf-icon', () => {
   it('TC-402: renders native ha-icon if ha-icon is registered as a custom element', async () => {
     // Define ha-icon custom element for this test if not already defined
     if (!customElements.get('ha-icon')) {
-      customElements.define('ha-icon', class extends HTMLElement {
-        static get observedAttributes() { return ['icon']; }
-        icon = '';
-        attributeChangedCallback(name: string, oldVal: string, newVal: string) {
-          if (name === 'icon') {
-            this.icon = newVal;
-            this.innerHTML = `<span class="mock-ha-icon-content">${newVal}</span>`;
+      customElements.define(
+        'ha-icon',
+        class extends HTMLElement {
+          static get observedAttributes() {
+            return ['icon'];
+          }
+          icon = '';
+          attributeChangedCallback(
+            name: string,
+            oldVal: string,
+            newVal: string
+          ) {
+            if (name === 'icon') {
+              this.icon = newVal;
+              this.innerHTML = `<span class="mock-ha-icon-content">${newVal}</span>`;
+            }
           }
         }
-      });
+      );
     }
 
     const el = document.createElement('sf-icon') as SfIcon;
@@ -83,7 +93,7 @@ describe('sf-icon', () => {
 
     const haIcon = el.querySelector('ha-icon');
     expect((haIcon as any).icon).to.equal('mdi:weather-sunny');
-    
+
     // Verify CSS styles mapping
     const styleAttr = haIcon?.getAttribute('style');
     expect(styleAttr).to.include('--mdc-icon-size');
@@ -104,7 +114,7 @@ describe('sf-icon', () => {
     const el = document.createElement('sf-icon') as SfIcon;
     el.icon = 'sf:stove';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     const svgElement = el.querySelector('svg')!;
@@ -117,7 +127,7 @@ describe('sf-icon', () => {
     const el = document.createElement('sf-icon') as SfIcon;
     el.icon = 'sci:clear-day';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     const svgElement = el.querySelector('svg')!;

@@ -1,12 +1,12 @@
-import { defineConfig } from 'vitest/config';
-import { createRequire } from 'module';
+import {createRequire} from 'module';
+import {defineConfig} from 'vitest/config';
 
 const require = createRequire(import.meta.url);
-const { version } = require('./package.json');
+const {version} = require('./package.json');
 
 export default defineConfig({
   define: {
-    __DEV__: true,          // test environment = dev mode (enables HMR guard)
+    __DEV__: true, // test environment = dev mode (enables HMR guard)
     __VERSION__: JSON.stringify(version),
   },
   test: {
@@ -37,15 +37,5 @@ export default defineConfig({
     typecheck: {
       tsconfig: './tsconfig.test.json',
     },
-    // Use happy-dom for LitElement/DOM tests
-    environmentMatchGlobs: [
-      ['tests/utils/**', 'happy-dom'],
-      ['tests/components/**', 'happy-dom'],
-      ['tests/cards/**', 'happy-dom'],
-      // dev/ workbench modules read document + localStorage at import time
-      ['tests/dev/**', 'happy-dom'],
-      ['tests/selectors/**', 'node'],
-      ['tests/types/**', 'node'],
-    ],
   },
 });

@@ -3,8 +3,7 @@
  * Ported from main:src/helpers/entities/plug/plug_const.js
  * and main:src/cards/plugs/const.js
  */
-
-import { DOMAIN } from '../../types/domains.js';
+import {DOMAIN} from '../../types/domains.js';
 
 // ── Switch service ────────────────────────────────────────────────────────────
 

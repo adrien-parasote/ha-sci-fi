@@ -8,15 +8,15 @@
  *  - _dispatchChange()    — dispatch 'config-changed' + sync local state
  *  - getLabel(key)        — i18n label dictionary (80+ keys)
  */
+import {msg, str, updateWhenLocaleChanges} from '@lit/localize';
+import {LitElement, type TemplateResult, html} from 'lit';
+import {property} from 'lit/decorators.js';
 
-import { msg, str, updateWhenLocaleChanges } from '@lit/localize';
-import { LitElement, html, type TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
-import type { HomeAssistantExt } from '../types/ha.js';
-import type { SciFiBaseConfig } from '../types/config.js';
-import { syncLocale } from '../locales/sync-locale.js';
+import {syncLocale} from '../locales/sync-locale.js';
+import type {SciFiBaseConfig} from '../types/config.js';
+import type {HomeAssistantExt} from '../types/ha.js';
+
 import '../components/sf-icon/sf-icon.js';
-
 
 /**
  * Labels shared by two or more card editors, or reached only through a
@@ -70,19 +70,19 @@ export function sharedEditorLabels(): Record<string, string> {
 
 /** Section-title icons shared by two or more card editors. Static, no i18n. */
 const SHARED_SECTION_ICONS: Record<string, string> = {
-    'section-title-header':              'mdi:page-layout-header',
-    'section-title-settings':            'mdi:tune-vertical-variant',
-    'section-title-vehicle':             'mdi:selection-ellipse-arrow-inside',
-    'section-title-weather':             'mdi:theme-light-dark',
-    'section-title-technical':           'mdi:cog-outline',
-    'section-title-appearance':          'mdi:palette-outline',
-    'section-title-entity':              'mdi:selection-ellipse-arrow-inside',
-    'section-title-storage':             'mdi:archive-outline',
-    'section-title-energy':              'mdi:flash-outline',
-    'section-title-other':               'mdi:dots-horizontal-circle-outline',
-    'section-title-monitoring':          'mdi:monitor-eye',
-    'section-title-device':              'mdi:devices',
-    'section-title-custom-actions':      'mdi:gesture-tap-button',
+  'section-title-header': 'mdi:page-layout-header',
+  'section-title-settings': 'mdi:tune-vertical-variant',
+  'section-title-vehicle': 'mdi:selection-ellipse-arrow-inside',
+  'section-title-weather': 'mdi:theme-light-dark',
+  'section-title-technical': 'mdi:cog-outline',
+  'section-title-appearance': 'mdi:palette-outline',
+  'section-title-entity': 'mdi:selection-ellipse-arrow-inside',
+  'section-title-storage': 'mdi:archive-outline',
+  'section-title-energy': 'mdi:flash-outline',
+  'section-title-other': 'mdi:dots-horizontal-circle-outline',
+  'section-title-monitoring': 'mdi:monitor-eye',
+  'section-title-device': 'mdi:devices',
+  'section-title-custom-actions': 'mdi:gesture-tap-button',
 };
 
 export abstract class SciFiBaseEditor extends LitElement {
@@ -92,7 +92,7 @@ export abstract class SciFiBaseEditor extends LitElement {
     return this._hassInternal;
   }
 
-  @property({ attribute: false })
+  @property({attribute: false})
   set hass(hass: HomeAssistantExt | undefined) {
     this._hassInternal = hass;
     syncLocale(hass);
@@ -106,7 +106,7 @@ export abstract class SciFiBaseEditor extends LitElement {
    */
   protected onHass(_hass: HomeAssistantExt): void {}
 
-  @property({ attribute: false })
+  @property({attribute: false})
   config!: SciFiBaseConfig;
 
   constructor() {
@@ -127,12 +127,15 @@ export abstract class SciFiBaseEditor extends LitElement {
    * Returns Mutable<T> so callers can freely assign cloned (non-readonly) fields.
    * Falls back to an empty object if config is not yet set.
    */
-  protected _getNewConfig<T extends SciFiBaseConfig>(): { -readonly [K in keyof T]: T[K] } {
+  protected _getNewConfig<T extends SciFiBaseConfig>(): {
+    -readonly [K in keyof T]: T[K];
+  } {
     return this.config
-      ? (JSON.parse(JSON.stringify(this.config)) as { -readonly [K in keyof T]: T[K] })
-      : ({} as { -readonly [K in keyof T]: T[K] });
+      ? (JSON.parse(JSON.stringify(this.config)) as {
+          -readonly [K in keyof T]: T[K];
+        })
+      : ({} as {-readonly [K in keyof T]: T[K]});
   }
-
 
   /**
    * Updates local config reference synchronously (prevents stale state/race
@@ -143,10 +146,10 @@ export abstract class SciFiBaseEditor extends LitElement {
   protected _dispatchChange(newConfig: SciFiBaseConfig): void {
     this.config = newConfig; // CRITICAL: sync local ref before Lovelace updates
     this.dispatchEvent(
-      new CustomEvent<{ config: SciFiBaseConfig }>('config-changed', {
+      new CustomEvent<{config: SciFiBaseConfig}>('config-changed', {
         bubbles: true,
         composed: true,
-        detail: { config: newConfig },
+        detail: {config: newConfig},
       })
     );
   }
@@ -171,7 +174,10 @@ export abstract class SciFiBaseEditor extends LitElement {
    * Returns '' for unknown keys to prevent crashes.
    */
   getLabel(key: string): string {
-    const labels: Record<string, string> = { ...sharedEditorLabels(), ...this.cardLabels };
+    const labels: Record<string, string> = {
+      ...sharedEditorLabels(),
+      ...this.cardLabels,
+    };
     return (key in labels ? labels[key] : '') ?? '';
   }
 
@@ -180,19 +186,39 @@ export abstract class SciFiBaseEditor extends LitElement {
     return shown ? msg(str`Hide ${name}`) : msg(str`Show ${name}`);
   }
 
+  /** Who a row of a list of persons is about: the picture, or the initial without one, and the name. */
+  protected renderPerson(person: {
+    readonly friendlyName: string;
+    readonly entityPicture: string | null;
+  }): TemplateResult {
+    const initial = person.friendlyName.charAt(0).toUpperCase();
+    return html`
+      <div class="avatar">
+        ${
+          person.entityPicture
+            ? html`<img src="${person.entityPicture}" alt="${person.friendlyName}" />`
+            : html`<span class="avatar-initial">${initial}</span>`
+        }
+      </div>
+      <div class="person-name">${person.friendlyName}</div>
+    `;
+  }
+
   /**
    * Section icon + label for use inside <h1>. Falls back to a neutral icon for
    * a key neither the kernel nor the card declares.
    */
   getSectionTitle(key: string): TemplateResult {
-    const icons: Record<string, string> = { ...SHARED_SECTION_ICONS, ...this.cardSectionIcons };
+    const icons: Record<string, string> = {
+      ...SHARED_SECTION_ICONS,
+      ...this.cardSectionIcons,
+    };
     const icon = icons[key] ?? 'mdi:circle-small';
     return html`
       <sf-icon icon="${icon}" style="--icon-width:16px;--icon-height:16px;"></sf-icon>
       <span>${this.getLabel(key)}</span>
     `;
   }
-
 
   // ─── Sealed render ──────────────────────────────────────────────────────────
 

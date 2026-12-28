@@ -1,30 +1,58 @@
 // ─── Workbench App — Main entry point ────────────────────────────────────────
 // Orchestrates all workbench modules.
-
-import { CARDS } from '../cards/_registry.js';
-import { registerMockHaIcon } from './ha-icon.js';
-import { setupConsoleProxy, log, setConsoleFilter, filterConsoleLines, clearConsole, copyFilteredConsole } from './console.js';
-import { buildMockHass, buildLiveHass, republishedHass } from './mock-hass.js';
-import { setHaStatus, setLiveMode, openConnectModal, closeConnectModal } from './ui-helpers.js';
-import { initViewModes, setViewMode, setDeviceSize, setOrientation, getViewMode } from './view-modes.js';
-import { initWorkMode, setWorkMode, getWorkMode } from './work-mode.js';
-import { setEditTab, handleYamlInput, copyConfigYaml, updateCardConfig, mountUiEditor, getEditorEl } from './editor.js';
+import {CARDS} from '../cards/_registry.js';
+import {createBundleLoader} from './bundle-loader.js';
+import {
+  clearConsole,
+  copyFilteredConsole,
+  filterConsoleLines,
+  log,
+  setConsoleFilter,
+  setupConsoleProxy,
+} from './console.js';
+import {
+  copyConfigYaml,
+  getEditorEl,
+  handleYamlInput,
+  mountUiEditor,
+  setEditTab,
+  updateCardConfig,
+} from './editor.js';
 import {
   connectToHA,
   disconnectHA,
-  refreshLiveStates,
-  tryAutoReconnect,
-  isLiveMode,
-  getLiveHass,
-  getHaConnection,
-  getHaAuth,
   getCurrentLanguage,
+  getHaAuth,
+  getHaConnection,
+  getLiveHass,
+  isLiveMode,
+  refreshLiveStates,
   setCurrentLanguage,
+  tryAutoReconnect,
 } from './ha-connection.js';
-import { mountIconBrowser } from './icon-browser.js';
-import { handleHassAction } from './hass-action.js';
-import { createBundleLoader } from './bundle-loader.js';
-import { reloadWorkbench, restoreSelection, takeReloadState } from './reload-state.js';
+import {registerMockHaIcon} from './ha-icon.js';
+import {handleHassAction} from './hass-action.js';
+import {mountIconBrowser} from './icon-browser.js';
+import {buildHass, republishedHass} from './mock-hass.js';
+import {
+  reloadWorkbench,
+  restoreSelection,
+  takeReloadState,
+} from './reload-state.js';
+import {
+  closeConnectModal,
+  openConnectModal,
+  setHaStatus,
+  setLiveMode,
+} from './ui-helpers.js';
+import {
+  getViewMode,
+  initViewModes,
+  setDeviceSize,
+  setOrientation,
+  setViewMode,
+} from './view-modes.js';
+import {getWorkMode, initWorkMode, setWorkMode} from './work-mode.js';
 
 // The workbench document's own path, recorded before the pushState override below can move the
 // address bar (a hexa tile link goes to `/dev/lights`): « ↺ Recharger carte » navigates back here.
@@ -68,15 +96,26 @@ function updateCardHass(hass) {
   }
 }
 
+/** The hass of the moment: the live house when connected, else the mock one in a scenario's states. */
+function currentHass(scenarioData) {
+  return buildHass({
+    isLive: isLiveMode(),
+    liveHass: getLiveHass(),
+    haConnection: getHaConnection(),
+    haAuth: getHaAuth(),
+    language: currentLanguage,
+    scenarioData,
+  });
+}
+
 function updateHassLanguage() {
   // Use current scenario data so states are preserved when switching language
   const card = CARDS[currentCard];
-  const scenarioData = (card && currentScenario && card.scenarios?.[currentScenario])
-    ? card.scenarios[currentScenario]
-    : {};
-  const hass = isLiveMode() && getLiveHass()
-    ? buildLiveHass(getLiveHass(), currentLanguage, getHaConnection(), getHaAuth())
-    : buildMockHass(scenarioData, currentLanguage);
+  const scenarioData =
+    card && currentScenario && card.scenarios?.[currentScenario]
+      ? card.scenarios[currentScenario]
+      : {};
+  const hass = currentHass(scenarioData);
 
   if (cardEl) {
     cardEl.hass = hass;
@@ -88,6 +127,61 @@ function updateHassLanguage() {
 }
 
 // ─── Card rendering ──────────────────────────────────────────────────────────
+/**
+ * Set the config to draw: the scenario's own (its `_config` property), else the card's.
+ * Recomputed when the scenario changed since activeConfig was last set. A card change needs no check
+ * here: selectCard sets `activeConfig = null`, which forces the recompute (and renderCard drops a
+ * render for a card no longer selected).
+ */
+function refreshActiveConfig(card, scenarioKey, scenarioData) {
+  if (activeConfig && lastScenarioKey === scenarioKey) return;
+  activeConfig = {...(scenarioData._config ?? card.config)};
+  lastScenarioKey = scenarioKey;
+  if (window.jsyaml) {
+    document.getElementById('yaml-textarea').value = jsyaml.dump(activeConfig);
+  }
+}
+
+/** No HA frontend here: play its part for the card's hass-action (FR-16). */
+function answerHassActions(el) {
+  el.addEventListener('hass-action', (e) =>
+    handleHassAction(e.detail, {
+      hass: e.currentTarget.hass,
+      live: isLiveMode(),
+      scenario: currentScenarioData,
+    })
+  );
+}
+
+/** Mount the graphical editor of the card shown; its changes redraw the card. */
+function mountCurrentEditor() {
+  mountUiEditor({
+    currentCard,
+    CARDS,
+    activeConfig,
+    cardEl,
+    isLive: isLiveMode(),
+    liveHass: getLiveHass(),
+    haConnection: getHaConnection(),
+    haAuth: getHaAuth(),
+    language: currentLanguage,
+    scenarioData: currentScenarioData,
+    onConfigChanged: (newConfig) => {
+      activeConfig = newConfig;
+      updateCardConfig(
+        newConfig,
+        cardEl,
+        isLiveMode(),
+        getLiveHass(),
+        getHaConnection(),
+        getHaAuth(),
+        currentLanguage,
+        currentScenarioData
+      );
+    },
+  });
+}
+
 async function renderCard(cardKey, scenarioKey) {
   const card = CARDS[cardKey];
   if (!card) return;
@@ -121,60 +215,30 @@ async function renderCard(cardKey, scenarioKey) {
 
     mount.innerHTML = '';
 
-    const hass = isLiveMode() && getLiveHass()
-      ? buildLiveHass(getLiveHass(), currentLanguage, getHaConnection(), getHaAuth())
-      : buildMockHass(scenarioKey && card.scenarios[scenarioKey] ? card.scenarios[scenarioKey] : {}, currentLanguage);
-
-    // Scenario-level config override: if scenario has a `_config` property, use it.
-    // Recompute when the scenario changed since activeConfig was last set. A card change needs
-    // no check here: selectCard sets `activeConfig = null`, which forces the recompute (and a
-    // render for a card no longer selected was already dropped above).
-    const scenarioData = scenarioKey && card.scenarios[scenarioKey] ? card.scenarios[scenarioKey] : {};
-    const scenarioConfig = scenarioData._config ?? null;
+    const scenarioData =
+      scenarioKey && card.scenarios[scenarioKey]
+        ? card.scenarios[scenarioKey]
+        : {};
+    const hass = currentHass(scenarioData);
     currentScenarioData = scenarioData; // keep in sync for onConfigChanged
+    refreshActiveConfig(card, scenarioKey, scenarioData);
 
-    const scenarioChanged = lastScenarioKey !== scenarioKey;
-
-    if (!activeConfig || scenarioChanged) {
-      activeConfig = scenarioConfig ? { ...scenarioConfig } : { ...card.config };
-      lastScenarioKey = scenarioKey;
-      if (window.jsyaml) {
-        document.getElementById('yaml-textarea').value = jsyaml.dump(activeConfig);
-      }
-    }
-
+    // Assigned before the check: a card the bundle lacks still replaces the one shown before it, so
+    // the YAML editor reports an error instead of configuring a card that left the page.
     cardEl = document.createElement(card.tag);
-    if (!customElements.get(card.tag)) throw new Error(`<${card.tag}> non enregistré`);
-    // No HA frontend here: play its part for the card's hass-action (FR-16).
-    cardEl.addEventListener('hass-action', (e) => handleHassAction(e.detail, {
-      hass: e.currentTarget.hass,
-      live: isLiveMode(),
-      scenario: currentScenarioData,
-    }));
+    if (!customElements.get(card.tag))
+      throw new Error(`<${card.tag}> non enregistré`);
+    answerHassActions(cardEl);
     cardEl.setConfig(activeConfig);
     mount.appendChild(cardEl);
     cardEl.hass = hass;
 
-    if (workMode === 'edit') {
-      mountUiEditor({
-        currentCard,
-        CARDS,
-        activeConfig,
-        cardEl,
-        isLive: isLiveMode(),
-        liveHass: getLiveHass(),
-        haConnection: getHaConnection(),
-        haAuth: getHaAuth(),
-        language: currentLanguage,
-        scenarioData: currentScenarioData,
-        onConfigChanged: (newConfig) => {
-          activeConfig = newConfig;
-          updateCardConfig(newConfig, cardEl, isLiveMode(), getLiveHass(), getHaConnection(), getHaAuth(), currentLanguage, currentScenarioData);
-        },
-      });
-    }
+    if (workMode === 'edit') mountCurrentEditor();
 
-    log(`🃏 ${card.label}${isLiveMode() ? ' [LIVE]' : ` [${scenarioKey || 'mock'}]`}`, isLiveMode() ? 'live' : 'info');
+    log(
+      `🃏 ${card.label}${isLiveMode() ? ' [LIVE]' : ` [${scenarioKey || 'mock'}]`}`,
+      isLiveMode() ? 'live' : 'info'
+    );
   } catch (err) {
     log(`❌ ${err.message}`, 'error');
     errorBanner.textContent = `Erreur: ${err.message}`;
@@ -205,7 +269,8 @@ function buildScenarios(cardKey, selected) {
 
   // iconpicker has no scenarios
   if (card.type === 'iconpicker') {
-    list.innerHTML = '<em style="color:var(--text-dim);font-size:12px;padding:4px 0;">Aucun scénario</em>';
+    list.innerHTML =
+      '<em style="color:var(--text-dim);font-size:12px;padding:4px 0;">Aucun scénario</em>';
     currentScenario = null;
     return;
   }
@@ -218,7 +283,9 @@ function buildScenarios(cardKey, selected) {
     btn.innerHTML = `<span class="dot"></span>${name}`;
     btn.onclick = () => {
       if (isLiveMode()) return;
-      list.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+      list
+        .querySelectorAll('.scenario-btn')
+        .forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       currentScenario = name;
       renderCard(currentCard, currentScenario);
@@ -235,15 +302,20 @@ function buildScenarios(cardKey, selected) {
  */
 function selectCard(key, scenario, config) {
   currentCard = key;
-  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', Object.keys(CARDS)[i] === key));
+  document
+    .querySelectorAll('.tab')
+    .forEach((t, i) =>
+      t.classList.toggle('active', Object.keys(CARDS)[i] === key)
+    );
   document.getElementById('preview-title').textContent = CARDS[key].label;
   buildScenarios(key, scenario);
   if (config) {
     // renderCard keeps a non-null activeConfig only when the scenario has not changed since it last set it.
-    activeConfig = { ...config };
+    activeConfig = {...config};
     lastScenarioKey = currentScenario;
     if (window.jsyaml) {
-      document.getElementById('yaml-textarea').value = jsyaml.dump(activeConfig);
+      document.getElementById('yaml-textarea').value =
+        jsyaml.dump(activeConfig);
     }
   } else {
     activeConfig = null;
@@ -267,10 +339,17 @@ async function setLanguage(lang) {
   currentLanguage = lang;
   setCurrentLanguage(lang);
   localStorage.setItem('wb-lang', lang);
-  document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-lang-fr').classList.toggle('active', lang === 'fr');
+  document
+    .getElementById('btn-lang-en')
+    .classList.toggle('active', lang === 'en');
+  document
+    .getElementById('btn-lang-fr')
+    .classList.toggle('active', lang === 'fr');
 
-  log(`🇬🇧 Langue basculée sur : ${lang === 'en' ? 'Anglais' : 'Français'}`, 'info');
+  log(
+    `🇬🇧 Langue basculée sur : ${lang === 'en' ? 'Anglais' : 'Français'}`,
+    'info'
+  );
 
   // Force locale change immediately
   if (window.__sciFiSetLocale) {
@@ -298,14 +377,14 @@ function setWorkModeFunc(mode) {
 
 // ─── Navigation intercept ────────────────────────────────────────────────────
 const PATH_TO_TAB = {
-  'lights': 'lights',
-  'stove': 'stove',
-  'vacuum': 'vacuum',
-  'vehicles': 'vehicles',
-  'radiators': 'climates',
-  'plug': 'plugs',
-  'weather': 'weather',
-  'media': 'tv',
+  lights: 'lights',
+  stove: 'stove',
+  vacuum: 'vacuum',
+  vehicles: 'vehicles',
+  radiators: 'climates',
+  plug: 'plugs',
+  weather: 'weather',
+  media: 'tv',
 };
 
 const origPushState = window.history.pushState;
@@ -330,31 +409,70 @@ window.history.pushState = function (state, title, url) {
 
 // ─── Event listener setup ────────────────────────────────────────────────────
 function setupEventListeners() {
+  setupDisplayListeners();
+  setupConnectionListeners();
+  setupEditorListeners();
+  setupConsoleListeners();
+}
+
+/** View and work modes, device, orientation and language. */
+function setupDisplayListeners() {
   // View mode buttons
-  document.getElementById('btn-mode-card').addEventListener('click', () => setViewMode('card'));
-  document.getElementById('btn-mode-panel').addEventListener('click', () => setViewMode('panel'));
+  document
+    .getElementById('btn-mode-card')
+    .addEventListener('click', () => setViewMode('card'));
+  document
+    .getElementById('btn-mode-panel')
+    .addEventListener('click', () => setViewMode('panel'));
 
   // Work mode buttons
-  document.getElementById('btn-work-view').addEventListener('click', () => setWorkModeFunc('view'));
-  document.getElementById('btn-work-edit').addEventListener('click', () => setWorkModeFunc('edit'));
+  document
+    .getElementById('btn-work-view')
+    .addEventListener('click', () => setWorkModeFunc('view'));
+  document
+    .getElementById('btn-work-edit')
+    .addEventListener('click', () => setWorkModeFunc('edit'));
 
   // Device size buttons
-  document.getElementById('btn-dev-desktop').addEventListener('click', () => setDeviceSize('desktop'));
-  document.getElementById('btn-dev-tablet').addEventListener('click', () => setDeviceSize('tablet'));
-  document.getElementById('btn-dev-phone').addEventListener('click', () => setDeviceSize('phone'));
+  document
+    .getElementById('btn-dev-desktop')
+    .addEventListener('click', () => setDeviceSize('desktop'));
+  document
+    .getElementById('btn-dev-tablet')
+    .addEventListener('click', () => setDeviceSize('tablet'));
+  document
+    .getElementById('btn-dev-phone')
+    .addEventListener('click', () => setDeviceSize('phone'));
 
   // Orientation buttons
-  document.getElementById('btn-orient-portrait').addEventListener('click', () => setOrientation('portrait'));
-  document.getElementById('btn-orient-landscape').addEventListener('click', () => setOrientation('landscape'));
+  document
+    .getElementById('btn-orient-portrait')
+    .addEventListener('click', () => setOrientation('portrait'));
+  document
+    .getElementById('btn-orient-landscape')
+    .addEventListener('click', () => setOrientation('landscape'));
 
   // Language buttons
-  document.getElementById('btn-lang-en').addEventListener('click', () => setLanguage('en'));
-  document.getElementById('btn-lang-fr').addEventListener('click', () => setLanguage('fr'));
+  document
+    .getElementById('btn-lang-en')
+    .addEventListener('click', () => setLanguage('en'));
+  document
+    .getElementById('btn-lang-fr')
+    .addEventListener('click', () => setLanguage('fr'));
+}
 
+/** Connection to Home Assistant, refresh and reload. */
+function setupConnectionListeners() {
   // Connect buttons
-  document.getElementById('btn-connect-toolbar').addEventListener('click', () => openConnectModal());
-  document.getElementById('btn-connect-panel').addEventListener('click', () => openConnectModal());
-  document.getElementById('btn-connect-action').addEventListener('click', () => connectToHA(onLiveUpdate));
+  document
+    .getElementById('btn-connect-toolbar')
+    .addEventListener('click', () => openConnectModal());
+  document
+    .getElementById('btn-connect-panel')
+    .addEventListener('click', () => openConnectModal());
+  document
+    .getElementById('btn-connect-action')
+    .addEventListener('click', () => connectToHA(onLiveUpdate));
   document.getElementById('btn-disconnect').addEventListener('click', () => {
     disconnectHA(() => renderCard(currentCard, currentScenario));
   });
@@ -365,38 +483,32 @@ function setupEventListeners() {
   });
 
   // Reload card button
-  document.getElementById('btn-reload-card').addEventListener('click', () => reloadCard());
+  document
+    .getElementById('btn-reload-card')
+    .addEventListener('click', () => reloadCard());
 
   // Close connect modal
-  document.getElementById('btn-connect-cancel').addEventListener('click', () => closeConnectModal());
+  document
+    .getElementById('btn-connect-cancel')
+    .addEventListener('click', () => closeConnectModal());
+}
 
+/** The graphical and YAML editors. */
+function setupEditorListeners() {
   // Edit tab buttons — remount GUI editor if panel is empty (e.g. after YAML tab or page reload)
   document.getElementById('btn-edit-tab-gui').addEventListener('click', () => {
     setEditTab('gui', activeConfig);
     const guiMount = document.getElementById('gui-editor-mount');
-    if (guiMount && !guiMount.firstChild) {
-      mountUiEditor({
-        currentCard,
-        CARDS,
-        activeConfig,
-        cardEl,
-        isLive: isLiveMode(),
-        liveHass: getLiveHass(),
-        haConnection: getHaConnection(),
-        haAuth: getHaAuth(),
-        language: currentLanguage,
-        scenarioData: currentScenarioData,
-        onConfigChanged: (newConfig) => {
-          activeConfig = newConfig;
-          updateCardConfig(newConfig, cardEl, isLiveMode(), getLiveHass(), getHaConnection(), getHaAuth(), currentLanguage, currentScenarioData);
-        },
-      });
-    }
+    if (guiMount && !guiMount.firstChild) mountCurrentEditor();
   });
-  document.getElementById('btn-edit-tab-yaml').addEventListener('click', () => setEditTab('yaml', activeConfig));
+  document
+    .getElementById('btn-edit-tab-yaml')
+    .addEventListener('click', () => setEditTab('yaml', activeConfig));
 
   // Copy YAML button
-  document.getElementById('btn-copy-yaml').addEventListener('click', () => copyConfigYaml());
+  document
+    .getElementById('btn-copy-yaml')
+    .addEventListener('click', () => copyConfigYaml());
 
   // YAML textarea input
   document.getElementById('yaml-textarea').addEventListener('input', () => {
@@ -407,21 +519,33 @@ function setupEventListeners() {
       haConnection: getHaConnection(),
       haAuth: getHaAuth(),
       language: currentLanguage,
-      onConfigParsed: (parsed) => { activeConfig = parsed; },
+      onConfigParsed: (parsed) => {
+        activeConfig = parsed;
+      },
     });
   });
+}
 
+function setupConsoleListeners() {
   // Console filter buttons
-  document.querySelectorAll('.console-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => setConsoleFilter(btn.getAttribute('data-filter')));
+  document.querySelectorAll('.console-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () =>
+      setConsoleFilter(btn.getAttribute('data-filter'))
+    );
   });
 
   // Console copy / clear
-  document.getElementById('btn-console-copy').addEventListener('click', () => copyFilteredConsole());
-  document.getElementById('btn-console-clear').addEventListener('click', () => clearConsole());
+  document
+    .getElementById('btn-console-copy')
+    .addEventListener('click', () => copyFilteredConsole());
+  document
+    .getElementById('btn-console-clear')
+    .addEventListener('click', () => clearConsole());
 
   // Console search
-  document.getElementById('console-search').addEventListener('input', () => filterConsoleLines());
+  document
+    .getElementById('console-search')
+    .addEventListener('input', () => filterConsoleLines());
 }
 
 // ─── Live update callback ────────────────────────────────────────────────────
@@ -444,23 +568,33 @@ window.addEventListener('mock-hass-state-changed', (e) => {
 });
 
 // ─── Init sequence ───────────────────────────────────────────────────────────
-const { viewMode: initialViewMode, deviceSize: initialDeviceSize } = initViewModes();
+const {viewMode: initialViewMode, deviceSize: initialDeviceSize} =
+  initViewModes();
 
 buildTabs();
 setHaStatus('offline', 'Non connecté — données mockées');
 setLanguage(currentLanguage);
 setWorkModeFunc(workMode);
 setEditTab(localStorage.getItem('wb-edit-tab') || 'gui', activeConfig);
-const { card: startCard, scenario: startScenario, config: startConfig } =
-  restoreSelection(takeReloadState(sessionStorage), CARDS, 'hexa');
+const {
+  card: startCard,
+  scenario: startScenario,
+  config: startConfig,
+} = restoreSelection(takeReloadState(sessionStorage), CARDS, 'hexa');
 selectCard(startCard, startScenario, startConfig);
 setViewMode(initialViewMode);
 setDeviceSize(initialDeviceSize);
 
 log('🚀 Workbench démarré', 'info');
-log('💡 "npm run build" pour mettre à jour · "↺ Recharger" pour voir les changements', 'info');
+log(
+  '💡 "npm run build" pour mettre à jour · "↺ Recharger" pour voir les changements',
+  'info'
+);
 log('🔗 Clique "Se connecter" pour utiliser tes vraies données HA', 'info');
-log(`🖼️ Mode d'affichage : ${initialViewMode === 'panel' ? 'Panel (plein écran)' : 'Card (normal)'} — toggle dans la toolbar`, 'info');
+log(
+  `🖼️ Mode d'affichage : ${initialViewMode === 'panel' ? 'Panel (plein écran)' : 'Card (normal)'} — toggle dans la toolbar`,
+  'info'
+);
 
 // Attach event listeners (replaces inline onclick handlers)
 setupEventListeners();

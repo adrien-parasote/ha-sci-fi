@@ -3,8 +3,20 @@
  * Tests — bridge-warn (warnOnce / resetBridgeWarnings)
  * Spec: docs/specs/bridge-error-matrix/spec.md FR-1
  */
-import { expect, describe, it, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
-import { warnOnce, resetBridgeWarnings } from '../../../src/cards/bridge/bridge-warn.js';
+import {
+  type MockInstance,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import {
+  resetBridgeWarnings,
+  warnOnce,
+} from '../../../src/cards/bridge/bridge-warn.js';
 
 describe('bridge-warn', () => {
   let warn: MockInstance<typeof console.warn>;
@@ -21,15 +33,24 @@ describe('bridge-warn', () => {
     warnOnce('not-found', 'sensor.a');
     warnOnce('not-found', 'sensor.a');
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenLastCalledWith('[sf-bridge] entity not found:', 'sensor.a');
+    expect(warn).toHaveBeenLastCalledWith(
+      '[sf-bridge] entity not found:',
+      'sensor.a'
+    );
 
     warnOnce('not-found', 'sensor.b');
     expect(warn).toHaveBeenCalledTimes(2);
-    expect(warn).toHaveBeenLastCalledWith('[sf-bridge] entity not found:', 'sensor.b');
+    expect(warn).toHaveBeenLastCalledWith(
+      '[sf-bridge] entity not found:',
+      'sensor.b'
+    );
 
     warnOnce('non-numeric', 'sensor.a');
     expect(warn).toHaveBeenCalledTimes(3);
-    expect(warn).toHaveBeenLastCalledWith('[sf-bridge] non-numeric state:', 'sensor.a');
+    expect(warn).toHaveBeenLastCalledWith(
+      '[sf-bridge] non-numeric state:',
+      'sensor.a'
+    );
 
     resetBridgeWarnings();
     warnOnce('not-found', 'sensor.a');

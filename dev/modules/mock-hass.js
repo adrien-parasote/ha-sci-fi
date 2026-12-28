@@ -1,9 +1,15 @@
 // ─── Mock HASS builder module ────────────────────────────────────────────────
 // Builds mock and live hass objects for the workbench.
+import {callService} from 'home-assistant-js-websocket';
 
-import { MOCK_STATES, MOCK_AREAS, MOCK_FLOORS, MOCK_ENTITIES, MOCK_DEVICES } from './mock-data.js';
-import { log } from './console.js';
-import { callService } from 'home-assistant-js-websocket';
+import {log} from './console.js';
+import {
+  MOCK_AREAS,
+  MOCK_DEVICES,
+  MOCK_ENTITIES,
+  MOCK_FLOORS,
+  MOCK_STATES,
+} from './mock-data.js';
 
 /**
  * Merge scenario overrides into MOCK_STATES.
@@ -13,7 +19,7 @@ import { callService } from 'home-assistant-js-websocket';
  * @returns {Object} Merged states
  */
 export function resolveScenario(overrides) {
-  const states = { ...MOCK_STATES };
+  const states = {...MOCK_STATES};
 
   for (const key of Object.keys(overrides)) {
     if (key.startsWith('$match:')) {
@@ -61,7 +67,7 @@ function normalizeStates(rawStates) {
   return Object.fromEntries(
     Object.entries(rawStates).map(([id, state]) => [
       id,
-      state?.entity_id ? state : { ...state, entity_id: id },
+      state?.entity_id ? state : {...state, entity_id: id},
     ])
   );
 }
@@ -84,12 +90,13 @@ function buildHourlyForecast(hours = 120) {
     const hour = dt.getHours();
     // Simulated temperature profile (colder at night, warmer in afternoon)
     const baseTemp = 18 - dayIdx * 2;
-    const tempOffset = 6 * Math.sin((hour - 8) / 12 * Math.PI);
+    const tempOffset = 6 * Math.sin(((hour - 8) / 12) * Math.PI);
     hourly.push({
       datetime: dt.toISOString(),
       condition: HOURLY_CONDITIONS[dayIdx % HOURLY_CONDITIONS.length],
       temperature: Math.round(baseTemp + tempOffset),
-      precipitation: Math.random() > 0.75 ? parseFloat((Math.random() * 2).toFixed(1)) : 0,
+      precipitation:
+        Math.random() > 0.75 ? parseFloat((Math.random() * 2).toFixed(1)) : 0,
       wind_speed: Math.round(10 + Math.random() * 15),
     });
   }
@@ -102,28 +109,29 @@ function createSubscribeMessage(states) {
     if (msg.type === 'weather/subscribe_forecast') {
       if (msg.forecast_type === 'hourly') {
         const hourly = buildHourlyForecast();
-        setTimeout(() => cb({ forecast: hourly }), 50);
+        setTimeout(() => cb({forecast: hourly}), 50);
       } else {
         // Return unwrapped daily forecast to matching callback
-        setTimeout(() => cb({ forecast: dailyForecast(states) }), 50);
+        setTimeout(() => cb({forecast: dailyForecast(states)}), 50);
       }
     }
-    return Promise.resolve(() => { });
+    return Promise.resolve(() => {});
   };
 }
 
 function createMockConnection(states, scenarioOverrides, subscribeMessage) {
   return {
-    subscribeEvents: () => () => { },
+    subscribeEvents: () => () => {},
     sendMessagePromise: async (msg) => {
-      if (msg.type === 'weather/subscribe_forecast') return { forecast: dailyForecast(states) };
+      if (msg.type === 'weather/subscribe_forecast')
+        return {forecast: dailyForecast(states)};
       if (msg && msg.type === 'logbook/get_events') {
         return mockLogbookEvents(scenarioOverrides);
       }
       return {};
     },
-    addEventListener: () => { },
-    removeEventListener: () => { },
+    addEventListener: () => {},
+    removeEventListener: () => {},
     subscribeMessage,
   };
 }
@@ -138,7 +146,8 @@ function mutatedState(current, service, data) {
   if (service === 'toggle') return current === 'on' ? 'off' : 'on';
   if (service === 'open_cover') return 'open';
   if (service === 'close_cover') return 'closed';
-  if (service === 'set_value' && data?.value !== undefined) return String(data.value);
+  if (service === 'set_value' && data?.value !== undefined)
+    return String(data.value);
   return undefined; // press (input_button) and the rest: no visual change
 }
 
@@ -153,7 +162,7 @@ function mutatedState(current, service, data) {
 function applyServiceMutation(states, entityId, service, data) {
   const next = mutatedState(states[entityId].state, service, data);
   if (next === undefined) return states;
-  return { ...states, [entityId]: { ...states[entityId], state: next } };
+  return {...states, [entityId]: {...states[entityId], state: next}};
 }
 
 /**
@@ -164,15 +173,18 @@ function applyServiceMutation(states, entityId, service, data) {
  * `{ ...hass }` keeps callService, so the card's hass stays the publisher's.
  */
 export function republishedHass(cardHass, detail) {
-  if (!cardHass || !detail || detail.source !== cardHass.callService) return undefined;
-  return { ...cardHass, states: detail.states };
+  if (!cardHass || !detail || detail.source !== cardHass.callService)
+    return undefined;
+  return {...cardHass, states: detail.states};
 }
 
 /** 24h of mock power data, one point every 30 min — for the plugs power chart. */
 function buildMockHistory(points = 48) {
   const now = Date.now();
-  return Array.from({ length: points }, (_, i) => ({
-    last_changed: new Date(now - (points - 1 - i) * 30 * 60 * 1000).toISOString(),
+  return Array.from({length: points}, (_, i) => ({
+    last_changed: new Date(
+      now - (points - 1 - i) * 30 * 60 * 1000
+    ).toISOString(),
     state: String(Math.round(10 + Math.random() * 25)),
   }));
 }
@@ -196,12 +208,26 @@ export function buildMockHass(scenarioOverrides = {}, language = 'fr') {
     floors: MOCK_FLOORS,
     entities: MOCK_ENTITIES,
     devices: MOCK_DEVICES,
-    user: { name: 'Adrien', id: 'adrien', is_admin: true },
+    user: {name: 'Adrien', id: 'adrien', is_admin: true},
     language,
-    locale: { language, number_format: 'comma_decimal', time_format: '24', date_format: 'DMY', time_zone: 'Europe/Paris', first_weekday: 'monday' },
-    config: { unit_system: { length: 'km', temperature: '°C' }, time_zone: 'Europe/Paris' },
-    themes: { darkMode: true, theme: 'default' },
-    connection: createMockConnection(states, scenarioOverrides, subscribeMessage),
+    locale: {
+      language,
+      number_format: 'comma_decimal',
+      time_format: '24',
+      date_format: 'DMY',
+      time_zone: 'Europe/Paris',
+      first_weekday: 'monday',
+    },
+    config: {
+      unit_system: {length: 'km', temperature: '°C'},
+      time_zone: 'Europe/Paris',
+    },
+    themes: {darkMode: true, theme: 'default'},
+    connection: createMockConnection(
+      states,
+      scenarioOverrides,
+      subscribeMessage
+    ),
     subscribeMessage,
     callService: function callService(domain, service, data) {
       log(`🔧 callService(${domain}.${service})`, 'ok');
@@ -211,7 +237,11 @@ export function buildMockHass(scenarioOverrides = {}, language = 'fr') {
         current = applyServiceMutation(current, entityId, service, data);
         // Notify cards of state change via a custom event on the hass object
         // `source` names the publisher, so a card that holds another hass ignores it (republishedHass).
-        window.dispatchEvent(new CustomEvent('mock-hass-state-changed', { detail: { states: current, source: callService } }));
+        window.dispatchEvent(
+          new CustomEvent('mock-hass-state-changed', {
+            detail: {states: current, source: callService},
+          })
+        );
       }
 
       return Promise.resolve();
@@ -232,6 +262,31 @@ export function buildMockHass(scenarioOverrides = {}, language = 'fr') {
 }
 
 /**
+ * The hass to give a card or its editor: the live house when connected, else the mock one.
+ *
+ * @param {Object} source
+ * @param {boolean} source.isLive - Whether in live mode
+ * @param {Object|null} source.liveHass - Live hass object, null until its first states
+ * @param {Object|null} source.haConnection - HA connection
+ * @param {Object|null} source.haAuth - HA auth
+ * @param {string} source.language - Language code
+ * @param {Object} source.scenarioData - States of the scenario the mock house is in
+ * @returns {Object} hass object
+ */
+export function buildHass({
+  isLive,
+  liveHass,
+  haConnection,
+  haAuth,
+  language,
+  scenarioData,
+}) {
+  return isLive && liveHass
+    ? buildLiveHass(liveHass, language, haConnection, haAuth)
+    : buildMockHass(scenarioData, language);
+}
+
+/**
  * Wrap a real HA connection into a hass-compatible object.
  *
  * @param {Object} baseHass - Base hass object built from live HA data
@@ -244,7 +299,7 @@ export function buildLiveHass(baseHass, language = 'fr', haConnection, haAuth) {
   return {
     ...baseHass,
     language,
-    locale: { ...baseHass.locale, language },
+    locale: {...baseHass.locale, language},
     callService: async (domain, service, serviceData, target) => {
       log(`🔧 live callService(${domain}.${service})`, 'live');
       await callService(haConnection, domain, service, serviceData, target);
@@ -252,7 +307,7 @@ export function buildLiveHass(baseHass, language = 'fr', haConnection, haAuth) {
     callWS: async (msg) => haConnection.sendMessagePromise(msg),
     subscribeMessage: (cb, msg) => {
       if (haConnection) return haConnection.subscribeMessage(cb, msg);
-      return Promise.resolve(() => { });
+      return Promise.resolve(() => {});
     },
     callApi: async (method, path, parameters) => {
       if (!haAuth) throw new Error('Not connected to HA');
@@ -262,10 +317,10 @@ export function buildLiveHass(baseHass, language = 'fr', haConnection, haAuth) {
       const res = await fetch(url, {
         method,
         headers: {
-          'Authorization': `Bearer ${haAuth.accessToken}`,
+          Authorization: `Bearer ${haAuth.accessToken}`,
           'Content-Type': 'application/json',
         },
-        ...(parameters ? { body: JSON.stringify(parameters) } : {}),
+        ...(parameters ? {body: JSON.stringify(parameters)} : {}),
       });
       if (!res.ok) throw new Error(`HA API ${res.status}: ${path}`);
       return res.json();
@@ -279,17 +334,32 @@ export function buildLiveHass(baseHass, language = 'fr', haConnection, haAuth) {
 function mockLogbookEvents(scenarioOverrides = {}) {
   const now = Date.now();
   const baseLogs = [
-    { entity_id: 'switch.valve_main', state: 'on', when: new Date(now - 15 * 60 * 1000).toISOString(), name: 'Vanne Principale' },
-    { entity_id: 'switch.arrosage_terrasse', state: 'off', when: new Date(now - 30 * 60 * 1000).toISOString(), name: 'Arrosage Terrasse' },
-    { entity_id: 'switch.arrosage_haie', state: 'off', when: new Date(now - 45 * 60 * 1000).toISOString(), name: 'Arrosage Haie' },
+    {
+      entity_id: 'switch.valve_main',
+      state: 'on',
+      when: new Date(now - 15 * 60 * 1000).toISOString(),
+      name: 'Vanne Principale',
+    },
+    {
+      entity_id: 'switch.arrosage_terrasse',
+      state: 'off',
+      when: new Date(now - 30 * 60 * 1000).toISOString(),
+      name: 'Arrosage Terrasse',
+    },
+    {
+      entity_id: 'switch.arrosage_haie',
+      state: 'off',
+      when: new Date(now - 45 * 60 * 1000).toISOString(),
+      name: 'Arrosage Haie',
+    },
   ];
-  
+
   if (scenarioOverrides['switch.arrosage_terrasse']?.state === 'on') {
     baseLogs.unshift({
       entity_id: 'switch.arrosage_terrasse',
       state: 'on',
       when: new Date(now - 5 * 60 * 1000).toISOString(),
-      name: 'Arrosage Terrasse'
+      name: 'Arrosage Terrasse',
     });
   }
   if (scenarioOverrides['switch.arrosage_haie']?.state === 'on') {
@@ -297,7 +367,7 @@ function mockLogbookEvents(scenarioOverrides = {}) {
       entity_id: 'switch.arrosage_haie',
       state: 'on',
       when: new Date(now - 2 * 60 * 1000).toISOString(),
-      name: 'Arrosage Haie'
+      name: 'Arrosage Haie',
     });
   }
 
@@ -307,7 +377,7 @@ function mockLogbookEvents(scenarioOverrides = {}) {
       state: 'on',
       when: new Date(now - 3 * 60 * 1000).toISOString(),
       name: 'Fuite Cuisine',
-      device_class: 'moisture'
+      device_class: 'moisture',
     });
   }
   if (scenarioOverrides['switch.valve_main']?.state === 'unavailable') {
@@ -315,9 +385,9 @@ function mockLogbookEvents(scenarioOverrides = {}) {
       entity_id: 'switch.valve_main',
       state: 'unavailable',
       when: new Date(now - 1 * 60 * 1000).toISOString(),
-      name: 'Vanne Principale'
+      name: 'Vanne Principale',
     });
   }
-  
+
   return baseLogs;
 }

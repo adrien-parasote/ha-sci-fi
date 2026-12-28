@@ -6,16 +6,16 @@
  *
  * Spec 10 § sf-editor-slider
  */
+import {type CSSResultGroup, type TemplateResult, css, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
-import { html, css, type CSSResultGroup, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { SfEditorInput } from './sf-editor-input.js';
+import {SfEditorInput} from './sf-editor-input.js';
 
 @customElement('sf-editor-slider')
 export class SfEditorSlider extends SfEditorInput {
-  @property({ type: Number }) min = 0;
-  @property({ type: Number }) max = 100;
-  @property({ type: Number }) step = 1;
+  @property({type: Number}) min = 0;
+  @property({type: Number}) max = 100;
+  @property({type: Number}) step = 1;
 
   static override styles: CSSResultGroup = [
     SfEditorInput.styles,

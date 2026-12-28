@@ -1,8 +1,10 @@
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { bareButtonStyles } from '../styles/bare-button.js';
-import { sciFiCommonStyles } from '../styles/common.js';
-import { preventHeldEnter } from './buttons/sf-button.js';
+import {LitElement, type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {bareButtonStyles} from '../styles/bare-button.js';
+import {sciFiCommonStyles} from '../styles/common.js';
+import {preventHeldEnter} from './buttons/sf-button.js';
+
 import './sf-hexa-tile.js';
 
 export interface HexaCell {
@@ -85,7 +87,7 @@ export class SciFiHexaRow extends LitElement {
     `,
   ];
 
-  @property({ type: Array })
+  @property({type: Array})
   cells: HexaCell[] = [];
 
   protected override render(): TemplateResult | TemplateResult[] {

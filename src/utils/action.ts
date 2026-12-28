@@ -1,4 +1,4 @@
-import type { ActionConfig } from '../types/config.js';
+import type {ActionConfig} from '../types/config.js';
 
 /**
  * Dispatches a native Home Assistant Lovelace action event up the DOM tree.

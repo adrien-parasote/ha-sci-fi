@@ -7,18 +7,21 @@
  *
  * Spec 10 § sf-editor-multi-entity
  */
+import {type TemplateResult, css, html, nothing} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
-import { html, css, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { editorChipsStyles } from '../../styles/editor-inputs-shared.js';
-import { SfEditorDropdownEntity, type EditorHassEntity } from './sf-editor-dropdown-entity.js';
+import {editorChipsStyles} from '../../styles/editor-inputs-shared.js';
+import {
+  type EditorHassEntity,
+  SfEditorDropdownEntity,
+} from './sf-editor-dropdown-entity.js';
 
 @customElement('sf-editor-multi-entity')
 export class SfEditorMultiEntity extends SfEditorDropdownEntity {
   /** Currently selected entity IDs — use property binding `.values="${array}"` */
-  @property({ attribute: false }) values: string[] = [];
+  @property({attribute: false}) values: string[] = [];
 
-  static override styles: import("lit").CSSResultGroup = [
+  static override styles: import('lit').CSSResultGroup = [
     SfEditorDropdownEntity.styles,
     editorChipsStyles,
     css`
@@ -51,28 +54,25 @@ export class SfEditorMultiEntity extends SfEditorDropdownEntity {
     this._dispatch(entityId, 'add');
   }
 
-  private _removeChip(index: number): void {
-    this._dispatch(String(index), 'remove');
-  }
-
   private _renderChips(): TemplateResult[] {
-    return this.values.map((entityId, i) => html`
+    return this.values.map(
+      (entityId, i) => html`
       <div class="chip">
         <span class="chip-text">${entityId}</span>
-        <button
-          class="chip-delete"
-          @click="${(e: Event) => { e.stopPropagation(); this._removeChip(i); }}"
-        >✕</button>
+        ${this.renderChipDelete(i)}
       </div>
-    `);
+    `
+    );
   }
 
   override render(): TemplateResult {
     const chosen = this.values.length > 0;
     return this._renderField(
       this._filterQuery,
-      { icon: Boolean(this.icon), value: chosen || this._open },
-      chosen ? html`<div class="chips-row">${this._renderChips()}</div>` : nothing
+      {icon: Boolean(this.icon), value: chosen || this._open},
+      chosen
+        ? html`<div class="chips-row">${this._renderChips()}</div>`
+        : nothing
     );
   }
 }

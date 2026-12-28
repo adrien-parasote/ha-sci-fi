@@ -1,5 +1,9 @@
-import { expect, describe, it } from 'vitest';
-import { VACUUM_STATE_CLEANING, VACUUM_ICONS } from '../../../src/cards/vacuum/vacuum_const.js';
+import {describe, expect, it} from 'vitest';
+
+import {
+  VACUUM_ICONS,
+  VACUUM_STATE_CLEANING,
+} from '../../../src/cards/vacuum/vacuum_const.js';
 
 describe('vacuum constants', () => {
   it('defines correct status mapping', () => {

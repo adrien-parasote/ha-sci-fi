@@ -3,7 +3,7 @@
  * Ported from main:src/cards/vehicles/style.js
  * Variables inlined from main:src/helpers/styles/common_style.js
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const vehicleStyles = css`
   /* display:flex so ha-card can use flex:1 — works in both card mode (intrinsic

@@ -8,27 +8,38 @@
  * The port is visually neutral: the folded CSS is compared with a baseline
  * captured on the pre-port sheets at base commit 5251aa3 (IT-EIT-I-05 binds it).
  */
+import {execFileSync} from 'node:child_process';
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from 'node:fs';
+import {dirname, join, relative, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe, expect, it} from 'vitest';
 
-import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync, rmSync, mkdirSync, symlinkSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, join, relative, sep } from 'node:path';
-import { flattenStyles, foldCss, diffFolded, type FoldedCss } from './css-equivalence.js';
-import { blankComments } from '../helpers/blank-comments.js';
-import { sciFiEditorCommonStyles } from '../../src/styles/editor-common.js';
-
-import { SfEditorAccordion } from '../../src/components/editor-inputs/sf-editor-accordion.js';
-import { SfEditorAction } from '../../src/components/editor-inputs/sf-editor-action.js';
-import { SfEditorChips } from '../../src/components/editor-inputs/sf-editor-chips.js';
-import { SfEditorColorPicker } from '../../src/components/editor-inputs/sf-editor-color-picker.js';
-import { SfEditorDropdownEntity } from '../../src/components/editor-inputs/sf-editor-dropdown-entity.js';
-import { SfEditorDropdownIcon } from '../../src/components/editor-inputs/sf-editor-dropdown-icon.js';
-import { SfEditorDropdown } from '../../src/components/editor-inputs/sf-editor-dropdown.js';
-import { SfEditorInput } from '../../src/components/editor-inputs/sf-editor-input.js';
-import { SfEditorMultiEntity } from '../../src/components/editor-inputs/sf-editor-multi-entity.js';
-import { SfEditorSlider } from '../../src/components/editor-inputs/sf-editor-slider.js';
-import { SfEditorSourceList } from '../../src/components/editor-inputs/sf-editor-source-list.js';
+import {SfEditorAccordion} from '../../src/components/editor-inputs/sf-editor-accordion.js';
+import {SfEditorAction} from '../../src/components/editor-inputs/sf-editor-action.js';
+import {SfEditorChips} from '../../src/components/editor-inputs/sf-editor-chips.js';
+import {SfEditorColorPicker} from '../../src/components/editor-inputs/sf-editor-color-picker.js';
+import {SfEditorDropdownEntity} from '../../src/components/editor-inputs/sf-editor-dropdown-entity.js';
+import {SfEditorDropdownIcon} from '../../src/components/editor-inputs/sf-editor-dropdown-icon.js';
+import {SfEditorDropdown} from '../../src/components/editor-inputs/sf-editor-dropdown.js';
+import {SfEditorInput} from '../../src/components/editor-inputs/sf-editor-input.js';
+import {SfEditorMultiEntity} from '../../src/components/editor-inputs/sf-editor-multi-entity.js';
+import {SfEditorSlider} from '../../src/components/editor-inputs/sf-editor-slider.js';
+import {SfEditorSourceList} from '../../src/components/editor-inputs/sf-editor-source-list.js';
+import {sciFiEditorCommonStyles} from '../../src/styles/editor-common.js';
+import {blankComments} from '../helpers/blank-comments.js';
+import {
+  type FoldedCss,
+  diffFolded,
+  flattenStyles,
+  foldCss,
+} from './css-equivalence.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -38,7 +49,7 @@ const SHARED_PATH = join(ROOT, 'src', 'styles', 'editor-inputs-shared.ts');
 const BASELINE_REL = 'tests/styles/editor-inputs-css-baseline.json';
 const BASELINE_PATH = join(ROOT, BASELINE_REL);
 
-export const COMPONENTS: Record<string, { styles?: unknown }> = {
+export const COMPONENTS: Record<string, {styles?: unknown}> = {
   'sf-editor-accordion': SfEditorAccordion,
   'sf-editor-action': SfEditorAction,
   'sf-editor-chips': SfEditorChips,
@@ -56,39 +67,88 @@ export const COMPONENTS: Record<string, { styles?: unknown }> = {
 const TOKEN_TABLE: Record<string, [string, string]> = {
   '--editor-accent': ['var(--primary-color, #00d2ff)', '#00d2ff'],
   '--editor-text': ['var(--primary-text-color, #e0e8ff)', '#e0e8ff'],
-  '--editor-text-secondary': ['var(--secondary-text-color, rgba(224, 232, 255, 0.6))', 'rgba(224, 232, 255, 0.6)'],
-  '--editor-text-hint': ['var(--secondary-text-color, rgba(224, 232, 255, 0.5))', 'rgba(224, 232, 255, 0.5)'],
-  '--editor-text-disabled': ['var(--disabled-text-color, rgba(224, 232, 255, 0.3))', 'rgba(224, 232, 255, 0.3)'],
+  '--editor-text-secondary': [
+    'var(--secondary-text-color, rgba(224, 232, 255, 0.6))',
+    'rgba(224, 232, 255, 0.6)',
+  ],
+  '--editor-text-hint': [
+    'var(--secondary-text-color, rgba(224, 232, 255, 0.5))',
+    'rgba(224, 232, 255, 0.5)',
+  ],
+  '--editor-text-disabled': [
+    'var(--disabled-text-color, rgba(224, 232, 255, 0.3))',
+    'rgba(224, 232, 255, 0.3)',
+  ],
   '--editor-error': ['var(--error-color, #ff4444)', '#ff4444'],
   '--editor-error-soft': ['rgba(255, 68, 68, 0.12)', 'rgba(255, 68, 68, 0.12)'],
   '--editor-error-faint': ['rgba(255, 68, 68, 0.1)', 'rgba(255, 68, 68, 0.1)'],
-  '--editor-surface': ['rgba(255, 255, 255, 0.02)', 'rgba(255, 255, 255, 0.02)'],
-  '--editor-surface-input': ['rgba(255, 255, 255, 0.04)', 'rgba(255, 255, 255, 0.04)'],
+  '--editor-surface': [
+    'rgba(255, 255, 255, 0.02)',
+    'rgba(255, 255, 255, 0.02)',
+  ],
+  '--editor-surface-input': [
+    'rgba(255, 255, 255, 0.04)',
+    'rgba(255, 255, 255, 0.04)',
+  ],
   '--editor-field-bg': ['rgba(0, 0, 0, 0.3)', 'rgba(0, 0, 0, 0.3)'],
-  '--editor-field-border': ['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.1)'],
-  '--editor-accent-border': ['rgba(0, 210, 255, 0.2)', 'rgba(0, 210, 255, 0.2)'],
+  '--editor-field-border': [
+    'rgba(255, 255, 255, 0.1)',
+    'rgba(255, 255, 255, 0.1)',
+  ],
+  '--editor-accent-border': [
+    'rgba(0, 210, 255, 0.2)',
+    'rgba(0, 210, 255, 0.2)',
+  ],
   '--editor-accent-faint': ['rgba(0, 210, 255, 0.1)', 'rgba(0, 210, 255, 0.1)'],
   '--editor-chip-bg': ['rgba(0, 210, 255, 0.12)', 'rgba(0, 210, 255, 0.12)'],
-  '--editor-accent-track': ['rgba(0, 210, 255, 0.15)', 'rgba(0, 210, 255, 0.15)'],
-  '--editor-chip-border': ['rgba(0, 210, 255, 0.25)', 'rgba(0, 210, 255, 0.25)'],
+  '--editor-accent-track': [
+    'rgba(0, 210, 255, 0.15)',
+    'rgba(0, 210, 255, 0.15)',
+  ],
+  '--editor-chip-border': [
+    'rgba(0, 210, 255, 0.25)',
+    'rgba(0, 210, 255, 0.25)',
+  ],
   '--editor-accent-line': ['rgba(0, 210, 255, 0.3)', 'rgba(0, 210, 255, 0.3)'],
-  '--editor-accent-strong-border': ['rgba(0, 210, 255, 0.4)', 'rgba(0, 210, 255, 0.4)'],
-  '--editor-accent-strong': ['rgba(0, 210, 255, 0.8)', 'rgba(0, 210, 255, 0.8)'],
-  '--editor-popup-bg': ['var(--ha-card-background, rgba(15, 20, 35, 0.98))', 'rgba(15, 20, 35, 0.98)'],
+  '--editor-accent-strong-border': [
+    'rgba(0, 210, 255, 0.4)',
+    'rgba(0, 210, 255, 0.4)',
+  ],
+  '--editor-accent-strong': [
+    'rgba(0, 210, 255, 0.8)',
+    'rgba(0, 210, 255, 0.8)',
+  ],
+  '--editor-popup-bg': [
+    'var(--ha-card-background, rgba(15, 20, 35, 0.98))',
+    'rgba(15, 20, 35, 0.98)',
+  ],
   '--editor-shadow': ['rgba(0, 0, 0, 0.4)', 'rgba(0, 0, 0, 0.4)'],
-  '--editor-accordion-border': ['var(--secondary-light-color, rgb(102, 156, 210))', 'rgb(102, 156, 210)'],
-  '--editor-accordion-header-bg': ['var(--secondary-light-alpha-color, rgba(102, 156, 210, 0.5))', 'rgba(102, 156, 210, 0.5)'],
-  '--editor-accordion-accent': ['var(--primary-light-color, rgb(105, 211, 251))', 'rgb(105, 211, 251)'],
+  '--editor-accordion-border': [
+    'var(--secondary-light-color, rgb(102, 156, 210))',
+    'rgb(102, 156, 210)',
+  ],
+  '--editor-accordion-header-bg': [
+    'var(--secondary-light-alpha-color, rgba(102, 156, 210, 0.5))',
+    'rgba(102, 156, 210, 0.5)',
+  ],
+  '--editor-accordion-accent': [
+    'var(--primary-light-color, rgb(105, 211, 251))',
+    'rgb(105, 211, 251)',
+  ],
   '--editor-font-small': ['var(--font-size-small, 12px)', '12px'],
   '--editor-radius': ['var(--border-radius, 5px)', '5px'],
   '--editor-border-width': ['var(--border-width, 1px)', '1px'],
   '--editor-accordion-shade-top': ['rgba(0, 0, 0, 0.7)', 'rgba(0, 0, 0, 0.7)'],
-  '--editor-accordion-shade-bottom': ['rgba(0, 0, 0, 0.2)', 'rgba(0, 0, 0, 0.2)'],
+  '--editor-accordion-shade-bottom': [
+    'rgba(0, 0, 0, 0.2)',
+    'rgba(0, 0, 0, 0.2)',
+  ],
 };
 
 const PRE_EXISTING: Record<string, string> = {
   '--editor-gap': '10px',
-  '--editor-section-color': 'var(--secondary-text-color, rgba(224, 232, 255, 0.6))',
+  '--editor-section-color':
+    'var(--secondary-text-color, rgba(224, 232, 255, 0.6))',
   '--editor-border': 'var(--divider-color, rgba(0, 210, 255, 0.2))',
   '--editor-chip-bg': 'rgba(0, 210, 255, 0.12)',
   '--editor-chip-color': 'var(--primary-text-color, #e0e8ff)',
@@ -120,7 +180,10 @@ export function inputSources(): Array<[string, string]> {
     .sort()
     .map((f) => join(INPUTS_DIR, f));
   files.push(SHARED_PATH);
-  return files.map((p) => [relative(ROOT, p), blankComments(readFileSync(p, 'utf8'))]);
+  return files.map((p) => [
+    relative(ROOT, p),
+    blankComments(readFileSync(p, 'utf8')),
+  ]);
 }
 
 // ── § Resolver ──────────────────────────────────────────────────────────────
@@ -149,7 +212,7 @@ function parseVarAt(css: string, i: number): VarRef {
   const argStart = i + 4;
   const name = norm(css.slice(argStart, comma < 0 ? j : comma));
   const fallback = comma < 0 ? null : css.slice(comma + 1, j).trim();
-  return { start: i, end: j + 1, name, fallback, fbStart: comma + 1, fbEnd: j };
+  return {start: i, end: j + 1, name, fallback, fbStart: comma + 1, fbEnd: j};
 }
 
 /** Every `var(` of a css text, nested ones included. */
@@ -175,7 +238,9 @@ function parseHostDecls(css: string): Array<[string, string]> {
 }
 
 const DECLARED: Record<string, string> = Object.fromEntries(
-  parseHostDecls(flattenStyles(sciFiEditorCommonStyles)).filter(([n]) => n.startsWith('--editor-')),
+  parseHostDecls(flattenStyles(sciFiEditorCommonStyles)).filter(([n]) =>
+    n.startsWith('--editor-')
+  )
 );
 
 /** Collects and drops the `--_x: V;` locals of the `:host` rules only; returns the stripped css and the map. */
@@ -185,7 +250,7 @@ function takeLocals(css: string): [string, Record<string, string>] {
     rule.replace(/(--_[\w-]+)\s*:\s*([^;]+);/g, (_m, n: string, v: string) => {
       locals[n] = v.trim();
       return '';
-    }),
+    })
   );
   return [stripped, locals];
 }
@@ -193,15 +258,19 @@ function takeLocals(css: string): [string, Record<string, string>] {
 export function resolveVars(
   css: string,
   mode: 'declared' | 'fallback' | 'locals',
-  declared: Record<string, string> = DECLARED,
+  declared: Record<string, string> = DECLARED
 ): string {
   let text = css;
   let locals: Record<string, string> = {};
-  if (mode === 'locals' || mode === 'fallback') [text, locals] = takeLocals(text);
+  if (mode === 'locals' || mode === 'fallback')
+    [text, locals] = takeLocals(text);
 
   let i = text.indexOf('var(');
   while (i >= 0) {
-    if (/[-\w]/.test(text[i - 1] ?? '')) { i = text.indexOf('var(', i + 1); continue; }
+    if (/[-\w]/.test(text[i - 1] ?? '')) {
+      i = text.indexOf('var(', i + 1);
+      continue;
+    }
     const ref = parseVarAt(text, i);
     let replacement: string | null = null;
     let rescan = false;
@@ -212,28 +281,46 @@ export function resolveVars(
         replacement = v;
       }
     } else if (mode === 'locals') {
-      if (ref.name.startsWith('--_') && ref.name in locals) replacement = locals[ref.name]!;
+      if (ref.name.startsWith('--_') && ref.name in locals)
+        replacement = locals[ref.name]!;
     } else {
       rescan = true;
       if (ref.fallback !== null) replacement = ref.fallback;
       else if (ref.name in locals) replacement = locals[ref.name]!;
       else throw new Error(`no fallback for ${ref.name}`);
     }
-    if (replacement === null) { i = text.indexOf('var(', ref.end); continue; }
+    if (replacement === null) {
+      i = text.indexOf('var(', ref.end);
+      continue;
+    }
     text = text.slice(0, i) + replacement + text.slice(ref.end);
-    i = rescan ? text.indexOf('var(', i) : text.indexOf('var(', i + replacement.length);
+    i = rescan
+      ? text.indexOf('var(', i)
+      : text.indexOf('var(', i + replacement.length);
   }
   return text;
 }
 
-export function foldComponent(cls: { styles?: unknown }, mode: 'declared' | 'fallback' | 'locals', declared?: Record<string, string>): FoldedCss {
-  const folded = foldCss(resolveVars(flattenStyles(cls.styles), mode, declared));
+export function foldComponent(
+  cls: {styles?: unknown},
+  mode: 'declared' | 'fallback' | 'locals',
+  declared?: Record<string, string>
+): FoldedCss {
+  const folded = foldCss(
+    resolveVars(flattenStyles(cls.styles), mode, declared)
+  );
   // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), the
   // dropdown's menu in the top layer with its clear row, and the content of a closed accordion taken out of the Tab order.
   const added = (rule: string) =>
     rule.startsWith('@media (prefers-reduced-motion') ||
-    ['.clear-item', '.dropdown-menu:popover-open', '.tab input:not(:checked) ~ .content'].includes(rule);
-  return Object.fromEntries(Object.entries(folded).filter(([rule]) => !added(rule)));
+    [
+      '.clear-item',
+      '.dropdown-menu:popover-open',
+      '.tab input:not(:checked) ~ .content',
+    ].includes(rule);
+  return Object.fromEntries(
+    Object.entries(folded).filter(([rule]) => !added(rule))
+  );
 }
 
 // ── FR-2 / FR-3 scanner ─────────────────────────────────────────────────────
@@ -266,7 +353,7 @@ function colourLiterals(css: string): number[] {
     const re = new RegExp(
       '#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])|(?<![-a-zA-Z])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(|' +
         `(?<![-a-zA-Z])(?:${NAMED_COLOURS.join('|')})(?![-a-zA-Z])`,
-      'gi',
+      'gi'
     );
     let m: RegExpExecArray | null;
     while ((m = re.exec(value))) {
@@ -285,47 +372,65 @@ export function scanCss(css: string): string[] {
   const vars = allVars(css);
   const spans: Array<[number, number]> = [];
   for (const v of vars) {
-    if (!v.name.startsWith('--editor-')) problems.push(`var(${v.name}) is not an --editor-* token`);
-    else if (v.fallback === null) problems.push(`var(${v.name}) has no fallback`);
+    if (!v.name.startsWith('--editor-'))
+      problems.push(`var(${v.name}) is not an --editor-* token`);
+    else if (v.fallback === null)
+      problems.push(`var(${v.name}) has no fallback`);
     else spans.push([v.fbStart, v.fbEnd]);
   }
   for (const at of colourLiterals(css)) {
     if (!spans.some(([s, e]) => at >= s && at < e)) {
-      problems.push(`colour literal outside a fallback: ${css.slice(at, at + 24).split(/[;\n]/)[0]}`);
+      problems.push(
+        `colour literal outside a fallback: ${css.slice(at, at + 24).split(/[;\n]/)[0]}`
+      );
     }
   }
   return problems;
 }
 
-function readBaseline(): { baseCommit: string; inEditor: Record<string, FoldedCss>; standalone: { accordion: FoldedCss } } {
+function readBaseline(): {
+  baseCommit: string;
+  inEditor: Record<string, FoldedCss>;
+  standalone: {accordion: FoldedCss};
+} {
   return JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
 }
 
 function git(...args: string[]): string {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+  return execFileSync('git', args, {cwd: ROOT, encoding: 'utf8'}).trim();
 }
 
 // ── unit ────────────────────────────────────────────────────────────────────
 
 describe('editor-inputs-theme — unit', () => {
   it('TC-EIT-U-01: no --_ local in editor-inputs', () => {
-    expect(inputSources().map(([f]) => f)).toContain(join('src', 'styles', 'editor-inputs-shared.ts'));
-    const hits = inputSources().flatMap(([f, src]) => (src.match(/--_/g) ?? []).map(() => f));
+    expect(inputSources().map(([f]) => f)).toContain(
+      join('src', 'styles', 'editor-inputs-shared.ts')
+    );
+    const hits = inputSources().flatMap(([f, src]) =>
+      (src.match(/--_/g) ?? []).map(() => f)
+    );
     expect(hits).toEqual([]);
   });
 
   it('TC-EIT-U-02: every var( is an --editor-* with fallback, colours only as fallbacks', () => {
-    const problems = inputSources().flatMap(([f, src]) => cssBlocks(src).flatMap((b) => scanCss(b).map((p) => `${f}: ${p}`)));
+    const problems = inputSources().flatMap(([f, src]) =>
+      cssBlocks(src).flatMap((b) => scanCss(b).map((p) => `${f}: ${p}`))
+    );
     expect(problems).toEqual([]);
     expect(readFileSync(COMMON_PATH, 'utf8')).not.toContain('color-mix(');
   });
 
   it('TC-EIT-U-03: reads match the token table; editor-common declares each once', () => {
-    const decls = parseHostDecls(flattenStyles(sciFiEditorCommonStyles)).filter(([n]) => n.startsWith('--editor-'));
+    const decls = parseHostDecls(flattenStyles(sciFiEditorCommonStyles)).filter(
+      ([n]) => n.startsWith('--editor-')
+    );
     const names = decls.map(([n]) => n);
     expect(names.filter((n, k) => names.indexOf(n) !== k)).toEqual([]);
-    for (const [token, [declared]] of Object.entries(TOKEN_TABLE)) expect(DECLARED[token], token).toBe(declared);
-    for (const [token, value] of Object.entries(PRE_EXISTING)) expect(DECLARED[token], token).toBe(value);
+    for (const [token, [declared]] of Object.entries(TOKEN_TABLE))
+      expect(DECLARED[token], token).toBe(declared);
+    for (const [token, value] of Object.entries(PRE_EXISTING))
+      expect(DECLARED[token], token).toBe(value);
 
     const problems: string[] = [];
     for (const [f, src] of inputSources()) {
@@ -334,7 +439,10 @@ describe('editor-inputs-theme — unit', () => {
           if (!v.name.startsWith('--editor-')) continue;
           const row = TOKEN_TABLE[v.name];
           if (!row) problems.push(`${f}: ${v.name} not in the token table`);
-          else if (norm(v.fallback ?? '') !== row[1]) problems.push(`${f}: ${v.name} fallback "${v.fallback}" != "${row[1]}"`);
+          else if (norm(v.fallback ?? '') !== row[1])
+            problems.push(
+              `${f}: ${v.name} fallback "${v.fallback}" != "${row[1]}"`
+            );
         }
       }
     }
@@ -342,27 +450,54 @@ describe('editor-inputs-theme — unit', () => {
   });
 
   it('TC-EIT-U-04: no editor-input imports editor-common', () => {
-    const hits = inputSources().filter(([, src]) => /import[^;]*(editor-common|sciFiEditorCommonStyles)/.test(src));
+    const hits = inputSources().filter(([, src]) =>
+      /import[^;]*(editor-common|sciFiEditorCommonStyles)/.test(src)
+    );
     expect(hits.map(([f]) => f)).toEqual([]);
   });
 
   it('TC-EIT-U-05: dropdown-entity secondary text reads --editor-text-hint', () => {
-    const src = blankComments(readFileSync(join(INPUTS_DIR, 'sf-editor-dropdown-entity.ts'), 'utf8'));
-    expect(cssBlocks(src).join('')).toContain('var(--editor-text-hint, rgba(224, 232, 255, 0.5))');
-    expect(DECLARED['--editor-text-hint']).toBe('var(--secondary-text-color, rgba(224, 232, 255, 0.5))');
-    expect(DECLARED['--editor-text-secondary']).toBe('var(--secondary-text-color, rgba(224, 232, 255, 0.6))');
+    const src = blankComments(
+      readFileSync(join(INPUTS_DIR, 'sf-editor-dropdown-entity.ts'), 'utf8')
+    );
+    expect(cssBlocks(src).join('')).toContain(
+      'var(--editor-text-hint, rgba(224, 232, 255, 0.5))'
+    );
+    expect(DECLARED['--editor-text-hint']).toBe(
+      'var(--secondary-text-color, rgba(224, 232, 255, 0.5))'
+    );
+    expect(DECLARED['--editor-text-secondary']).toBe(
+      'var(--secondary-text-color, rgba(224, 232, 255, 0.6))'
+    );
   });
 
   it('TC-EIT-U-06: resolver fixtures', () => {
-    expect(resolveVars('a: var(--x, rgba(1, 2, 3, 0.5));', 'fallback')).toBe('a: rgba(1, 2, 3, 0.5);');
-    expect(resolveVars('a: var(--x, var(--y, #fff));', 'fallback')).toBe('a: #fff;');
-    expect(resolveVars('a: var(--editor-accent, #00d2ff);', 'declared', { '--editor-accent': 'var(--primary-color, #00d2ff)' }))
-      .toBe('a: var(--primary-color, #00d2ff);');
-    expect(() => resolveVars('a: var(--editor-nope, #000);', 'declared')).toThrow('undeclared token');
-    expect(() => resolveVars('a: var(--z);', 'fallback')).toThrow('no fallback');
+    expect(resolveVars('a: var(--x, rgba(1, 2, 3, 0.5));', 'fallback')).toBe(
+      'a: rgba(1, 2, 3, 0.5);'
+    );
+    expect(resolveVars('a: var(--x, var(--y, #fff));', 'fallback')).toBe(
+      'a: #fff;'
+    );
+    expect(
+      resolveVars('a: var(--editor-accent, #00d2ff);', 'declared', {
+        '--editor-accent': 'var(--primary-color, #00d2ff)',
+      })
+    ).toBe('a: var(--primary-color, #00d2ff);');
+    expect(() =>
+      resolveVars('a: var(--editor-nope, #000);', 'declared')
+    ).toThrow('undeclared token');
+    expect(() => resolveVars('a: var(--z);', 'fallback')).toThrow(
+      'no fallback'
+    );
     // locals are taken from the :host rule only (§ Resolver step 3)
-    expect(norm(resolveVars(':host { --_a: 1px; } .x { --_b: 2px; b: var(--_a); }', 'locals')))
-      .toBe(':host { } .x { --_b: 2px; b: 1px; }');
+    expect(
+      norm(
+        resolveVars(
+          ':host { --_a: 1px; } .x { --_b: 2px; b: var(--_a); }',
+          'locals'
+        )
+      )
+    ).toBe(':host { } .x { --_b: 2px; b: 1px; }');
   });
 
   it.each([
@@ -380,7 +515,10 @@ describe('editor-inputs-theme — unit', () => {
   });
 
   it('TC-EIT-U-08: ADR-018 carries the 2026-11-05 addendum', () => {
-    const adr = readFileSync(join(ROOT, 'docs', 'adr', 'ADR-018_palette-fixed-identity.md'), 'utf8');
+    const adr = readFileSync(
+      join(ROOT, 'docs', 'adr', 'ADR-018_palette-fixed-identity.md'),
+      'utf8'
+    );
     const at = adr.indexOf('## Addendum — 2026-11-05');
     expect(at).toBeGreaterThanOrEqual(0);
     const tail = adr.slice(at);
@@ -393,13 +531,26 @@ describe('editor-inputs-theme — unit', () => {
 // ── integration ─────────────────────────────────────────────────────────────
 
 describe('editor-inputs-theme — integration', () => {
-  it.each(Object.keys(COMPONENTS))('IT-EIT-I-01: %s in a card editor folds to the baseline', (name) => {
-    const baseline = readBaseline();
-    expect(diffFolded(baseline.inEditor[name]!, foldComponent(COMPONENTS[name]!, 'declared'))).toEqual([]);
-  });
+  it.each(Object.keys(COMPONENTS))(
+    'IT-EIT-I-01: %s in a card editor folds to the baseline',
+    (name) => {
+      const baseline = readBaseline();
+      expect(
+        diffFolded(
+          baseline.inEditor[name]!,
+          foldComponent(COMPONENTS[name]!, 'declared')
+        )
+      ).toEqual([]);
+    }
+  );
 
   it('IT-EIT-I-02: the water-card accordion folds to the fallback baseline', () => {
-    expect(diffFolded(readBaseline().standalone.accordion, foldComponent(SfEditorAccordion, 'fallback'))).toEqual([]);
+    expect(
+      diffFolded(
+        readBaseline().standalone.accordion,
+        foldComponent(SfEditorAccordion, 'fallback')
+      )
+    ).toEqual([]);
   });
 
   it('IT-EIT-I-03: every <sf-editor- mount is a card editor with editor-common, or the water card', () => {
@@ -414,7 +565,13 @@ describe('editor-inputs-theme — integration', () => {
     walk(join(ROOT, 'src'));
     const mounts = files
       .filter((p) => !p.startsWith(INPUTS_DIR + sep))
-      .map((p) => [relative(ROOT, p).split(sep).join('/'), blankComments(readFileSync(p, 'utf8'))] as const)
+      .map(
+        (p) =>
+          [
+            relative(ROOT, p).split(sep).join('/'),
+            blankComments(readFileSync(p, 'utf8')),
+          ] as const
+      )
       .filter(([, src]) => src.includes('<sf-editor-'));
     expect(mounts.length).toBeGreaterThan(0);
 
@@ -422,7 +579,10 @@ describe('editor-inputs-theme — integration', () => {
     let editors = 0;
     for (const [rel, src] of mounts) {
       if (rel === 'src/cards/water/sci-fi-water-management.ts') continue;
-      if (!/^src\/cards\/.+-editor\.ts$/.test(rel)) { problems.push(`${rel}: not a card editor`); continue; }
+      if (!/^src\/cards\/.+-editor\.ts$/.test(rel)) {
+        problems.push(`${rel}: not a card editor`);
+        continue;
+      }
       const m = /static\s+[^=;]*styles[^=;]*=/.exec(src);
       let init = '';
       if (m) {
@@ -436,39 +596,66 @@ describe('editor-inputs-theme — integration', () => {
         }
         init = src.slice(m.index, j);
       }
-      if (!/\bsciFiEditorCommonStyles\b/.test(init)) problems.push(`${rel}: static styles lacks sciFiEditorCommonStyles`);
+      if (!/\bsciFiEditorCommonStyles\b/.test(init))
+        problems.push(`${rel}: static styles lacks sciFiEditorCommonStyles`);
       else editors++;
     }
     expect(problems).toEqual([]);
-    expect({ editors, total: mounts.length }).toEqual({ editors: 11, total: 12 });
+    expect({editors, total: mounts.length}).toEqual({editors: 11, total: 12});
   });
 
   it('IT-EIT-I-04: mutation controls go red', () => {
     const baseline = readBaseline();
-    const accCss = flattenStyles(SfEditorAccordion.styles).replace('#ff4444', '#ff4445');
+    const accCss = flattenStyles(SfEditorAccordion.styles).replace(
+      '#ff4444',
+      '#ff4445'
+    );
     expect(accCss).toContain('#ff4445');
-    expect(diffFolded(baseline.standalone.accordion, foldCss(resolveVars(accCss, 'fallback')))).not.toEqual([]);
+    expect(
+      diffFolded(
+        baseline.standalone.accordion,
+        foldCss(resolveVars(accCss, 'fallback'))
+      )
+    ).not.toEqual([]);
 
-    const mutated = { ...DECLARED, '--editor-accent': 'var(--primary-color, #00d2fe)' };
-    expect(diffFolded(baseline.inEditor['sf-editor-input']!, foldComponent(SfEditorInput, 'declared', mutated))).not.toEqual([]);
+    const mutated = {
+      ...DECLARED,
+      '--editor-accent': 'var(--primary-color, #00d2fe)',
+    };
+    expect(
+      diffFolded(
+        baseline.inEditor['sf-editor-input']!,
+        foldComponent(SfEditorInput, 'declared', mutated)
+      )
+    ).not.toEqual([]);
 
-    const entry: FoldedCss = structuredClone(baseline.inEditor['sf-editor-input']!);
-    const rule = Object.keys(entry).find((k) => Object.keys(entry[k]!).length > 0)!;
+    const entry: FoldedCss = structuredClone(
+      baseline.inEditor['sf-editor-input']!
+    );
+    const rule = Object.keys(entry).find(
+      (k) => Object.keys(entry[k]!).length > 0
+    )!;
     delete entry[rule]![Object.keys(entry[rule]!)[0]!];
-    expect(diffFolded(entry, foldComponent(SfEditorInput, 'declared'))).not.toEqual([]);
+    expect(
+      diffFolded(entry, foldComponent(SfEditorInput, 'declared'))
+    ).not.toEqual([]);
   });
 
   it('IT-EIT-I-05: the baseline regenerates from its base commit', async () => {
-    const { baseCommit, inEditor, standalone } = readBaseline();
+    const {baseCommit, inEditor, standalone} = readBaseline();
     expect(baseCommit).toMatch(/^[0-9a-f]{40}$/);
     expect(git('rev-parse', '--is-shallow-repository')).toBe('false');
     git('merge-base', '--is-ancestor', baseCommit, 'HEAD'); // throws when not an ancestor
     // under tests/ so the tsconfig include (decorators) applies; gitignored
     const dir = join(ROOT, 'tests', `.eit-base-${process.pid}`);
-    rmSync(dir, { recursive: true, force: true });
-    mkdirSync(dir, { recursive: true });
+    rmSync(dir, {recursive: true, force: true});
+    mkdirSync(dir, {recursive: true});
     const define = customElements.define.bind(customElements);
-    customElements.define = (n: string, c: CustomElementConstructor, o?: ElementDefinitionOptions) => {
+    customElements.define = (
+      n: string,
+      c: CustomElementConstructor,
+      o?: ElementDefinitionOptions
+    ) => {
       if (!customElements.get(n)) define(n, c, o);
     };
     try {
@@ -477,20 +664,27 @@ describe('editor-inputs-theme — integration', () => {
       execFileSync('tar', ['-xf', tar, '-C', dir]);
       // No sheet compared here comes from the icons, and their old sources import a package the project no longer has.
       const icons = join('src', 'components', 'sf-icon');
-      rmSync(join(dir, icons), { recursive: true });
+      rmSync(join(dir, icons), {recursive: true});
       symlinkSync(join(ROOT, icons), join(dir, icons));
       for (const [name, cls] of Object.entries(COMPONENTS)) {
-        const mod = (await import(join(dir, 'src', 'components', 'editor-inputs', `${name}.ts`))) as Record<string, { styles?: unknown }>;
-        const base = mod[(cls as { name: string }).name]!;
+        const mod = (await import(
+          join(dir, 'src', 'components', 'editor-inputs', `${name}.ts`)
+        )) as Record<string, {styles?: unknown}>;
+        const base = mod[(cls as {name: string}).name]!;
         expect(base, name).toBeDefined();
-        expect(diffFolded(inEditor[name]!, foldComponent(base, 'locals')), name).toEqual([]);
+        expect(
+          diffFolded(inEditor[name]!, foldComponent(base, 'locals')),
+          name
+        ).toEqual([]);
         if (name === 'sf-editor-accordion') {
-          expect(diffFolded(standalone.accordion, foldComponent(base, 'fallback'))).toEqual([]);
+          expect(
+            diffFolded(standalone.accordion, foldComponent(base, 'fallback'))
+          ).toEqual([]);
         }
       }
     } finally {
       customElements.define = define;
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, {recursive: true, force: true});
     }
   }, 60_000);
 });

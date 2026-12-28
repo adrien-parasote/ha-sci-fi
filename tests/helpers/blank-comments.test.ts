@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { blankComments } from './blank-comments.js';
+import {describe, expect, it} from 'vitest';
+
+import {blankComments} from './blank-comments.js';
 
 // Counts the css tagged templates left after the comments are blanked.
-const cssCount = (src: string): number => (blankComments(src).match(/css`/g) ?? []).length;
+const cssCount = (src: string): number =>
+  (blankComments(src).match(/css`/g) ?? []).length;
 
 describe('blankComments', () => {
   // Mutant: a line-regex blanker (`//.*$`) returns 0 here — the `//` sits in a string.
@@ -20,7 +22,9 @@ describe('blankComments', () => {
     expect(blanked.length).toBe(tpl.length);
 
     // a nested template inside ${...} and a // after a double-quoted string
-    expect(cssCount('const q = "a//b"; const t = `${ `x` } ${ css`y` }`;')).toBe(1);
+    expect(
+      cssCount('const q = "a//b"; const t = `${ `x` } ${ css`y` }`;')
+    ).toBe(1);
 
     // comments INSIDE ${...} are blanked too (the scanner re-enters code mode there)
     expect(cssCount('const t = `${ /* css`y` */ 1 }`;')).toBe(0);

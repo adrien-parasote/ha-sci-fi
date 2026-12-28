@@ -5,13 +5,12 @@
  *
  * Co-located with the card by ADR-017 — this card is the only consumer.
  */
-
-import type { SciFiBaseConfig } from '../../types/config.js';
+import type {SciFiBaseConfig} from '../../types/config.js';
 
 export interface SciFiPlugSensorEntry {
   readonly show?: boolean;
   readonly name?: string;
-  readonly power?: boolean;  // true = this is the power consumption sensor (for graph)
+  readonly power?: boolean; // true = this is the power consumption sensor (for graph)
   readonly icon?: string;
 }
 
@@ -19,8 +18,8 @@ export interface SciFiPlugDevice {
   readonly device_id: string;
   readonly entity_id: string;
   readonly name?: string;
-  readonly active_icon?: string;    // default: mdi:power-socket-fr
-  readonly inactive_icon?: string;  // default: sci:power-socket-fr-off
+  readonly active_icon?: string; // default: mdi:power-socket-fr
+  readonly inactive_icon?: string; // default: sci:power-socket-fr-off
   // ADR-005: sensors = dict keyed by entity_id (NOT {power: string, energy: string})
   readonly sensors?: Readonly<Record<string, SciFiPlugSensorEntry>>;
 }

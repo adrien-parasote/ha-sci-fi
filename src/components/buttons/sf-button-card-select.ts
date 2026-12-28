@@ -1,6 +1,13 @@
-import { css, html, type PropertyValues, type TemplateResult, type CSSResultGroup } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { SciFiCardButton } from './sf-button-card.js';
+import {
+  type CSSResultGroup,
+  type PropertyValues,
+  type TemplateResult,
+  css,
+  html,
+} from 'lit';
+import {customElement, property, state} from 'lit/decorators.js';
+
+import {SciFiCardButton} from './sf-button-card.js';
 
 export interface ButtonSelectItem {
   id: string;
@@ -26,13 +33,19 @@ function consume(e: Event): void {
   e.stopPropagation();
 }
 
-const isHeldOnce = (e: KeyboardEvent): boolean => e.repeat && ONCE_KEYS.includes(e.key);
+const isHeldOnce = (e: KeyboardEvent): boolean =>
+  e.repeat && ONCE_KEYS.includes(e.key);
 
 /** A click made with a pointer counts its presses; one made with a key or from code does not. */
-const isPointerClick = (e?: Event): boolean => e instanceof MouseEvent && e.detail > 0;
+const isPointerClick = (e?: Event): boolean =>
+  e instanceof MouseEvent && e.detail > 0;
 
-const sameChoices = (before: ButtonSelectItem[], after: ButtonSelectItem[]): boolean =>
-  before.length === after.length && before.every((item, i) => item.id === after[i]!.id);
+const sameChoices = (
+  before: ButtonSelectItem[],
+  after: ButtonSelectItem[]
+): boolean =>
+  before.length === after.length &&
+  before.every((item, i) => item.id === after[i]!.id);
 
 @customElement('sf-button-card-select')
 export class SciFiCardSelectButton extends SciFiCardButton {
@@ -121,10 +134,10 @@ export class SciFiCardSelectButton extends SciFiCardButton {
     ] as CSSResultGroup;
   }
 
-  @property({ type: Array })
+  @property({type: Array})
   items: ButtonSelectItem[] = [];
 
-  @property({ type: String })
+  @property({type: String})
   position = 'top';
 
   @state()
@@ -139,7 +152,9 @@ export class SciFiCardSelectButton extends SciFiCardButton {
       return;
     }
     // A list opened in this very update has shown no other choices yet.
-    const shown = changed.has('_open') ? undefined : (changed.get('items') as ButtonSelectItem[] | undefined);
+    const shown = changed.has('_open')
+      ? undefined
+      : (changed.get('items') as ButtonSelectItem[] | undefined);
     if (!shown || sameChoices(shown, this.items)) return;
     this._open = false;
     // Before the new items are drawn: the one that has the focus may be gone afterwards.
@@ -148,7 +163,7 @@ export class SciFiCardSelectButton extends SciFiCardButton {
 
   protected override updated(changed: PropertyValues): void {
     if (this._open && changed.has('_open')) {
-      this.__itemButtons()[0]?.focus({ preventScroll: this.__openedByPointer });
+      this.__itemButtons()[0]?.focus({preventScroll: this.__openedByPointer});
     }
   }
 
@@ -191,7 +206,9 @@ export class SciFiCardSelectButton extends SciFiCardButton {
   }
 
   private __itemButtons(): HTMLButtonElement[] {
-    return [...(this.shadowRoot?.querySelectorAll<HTMLButtonElement>('.item') ?? [])];
+    return [
+      ...(this.shadowRoot?.querySelectorAll<HTMLButtonElement>('.item') ?? []),
+    ];
   }
 
   private __focusBtn(options?: FocusOptions): void {
@@ -200,7 +217,7 @@ export class SciFiCardSelectButton extends SciFiCardButton {
 
   private __close(e?: Event): void {
     this._open = false;
-    this.__focusBtn({ preventScroll: isPointerClick(e) });
+    this.__focusBtn({preventScroll: isPointerClick(e)});
   }
 
   private __select(e: Event, idx: number): void {

@@ -3,14 +3,14 @@
  * Spec 12 § sci-fi-vehicles.ts — Full reconstruction: header + landspeeder + AC actions.
  * Aligned with main branch architecture (sf-landspeeder component, Renault AC service).
  */
+import {msg} from '@lit/localize';
+import {type TemplateResult, html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
 
-import { html, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import { vehicleStyles } from './styles.js';
-import type { SciFiVehiclesConfig, SciFiVehicleEntry } from './config.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import type {SciFiVehicleEntry, SciFiVehiclesConfig} from './config.js';
+import {vehicleStyles} from './styles.js';
 import {
   HASS_RENAULT_SERVICE,
   HASS_RENAULT_SERVICE_ACTION_START_AC,
@@ -75,7 +75,9 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
    * and the landspeeder — the whole card became the generic error card. The
    * Error Handling line that declared the case impossible was simply wrong.
    */
-  override willUpdate(changedProperties: Map<string | number | symbol, unknown>): void {
+  override willUpdate(
+    changedProperties: Map<string | number | symbol, unknown>
+  ): void {
     super.willUpdate(changedProperties);
     const count = this.config?.vehicles?.length ?? 0;
     if (count === 0) return;
@@ -130,12 +132,14 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
 
   private _prev = (): void => {
     const len = this.config.vehicles.length;
-    this._active_vehicle_id = this._active_vehicle_id === 0 ? len - 1 : this._active_vehicle_id - 1;
+    this._active_vehicle_id =
+      this._active_vehicle_id === 0 ? len - 1 : this._active_vehicle_id - 1;
   };
 
   private _next = (): void => {
     const len = this.config.vehicles.length;
-    this._active_vehicle_id = this._active_vehicle_id === len - 1 ? 0 : this._active_vehicle_id + 1;
+    this._active_vehicle_id =
+      this._active_vehicle_id === len - 1 ? 0 : this._active_vehicle_id + 1;
   };
 
   // ── ACTIONS ───────────────────────────────────────────────────────────────
@@ -146,7 +150,7 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
     // while the payload stayed `_selected_temp_id + 16` — so an imperial user
     // read "16 °F" and the car received 16 °C. `renault.ac_start` takes Celsius
     // (AP#5), so the label is Celsius too: what is shown is what is sent.
-    const tempItems = Array.from({ length: 10 }, (_, idx) => ({
+    const tempItems = Array.from({length: 10}, (_, idx) => ({
       id: String(idx),
       text: `${idx + AC_TEMP_MIN_C} ${AC_TEMP_UNIT}`,
     }));
@@ -181,7 +185,7 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
     `;
   }
 
-  private _onTempChange = (e: CustomEvent<{ id: string }>): void => {
+  private _onTempChange = (e: CustomEvent<{id: string}>): void => {
     this._selected_temp_id = Number(e.detail.id);
   };
 
@@ -191,15 +195,23 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
     void this._callService(
       HASS_RENAULT_SERVICE,
       HASS_RENAULT_SERVICE_ACTION_START_AC,
-      { vehicle: v.id, temperature },
+      {vehicle: v.id, temperature},
       msg('done')
-    ).finally(() => { this._is_ac_loading = false; });
+    ).finally(() => {
+      this._is_ac_loading = false;
+    });
   }
 
   private _stopAc(v: SciFiVehicleEntry): void {
     this._is_ac_loading = true;
-    void this._callService(HASS_RENAULT_SERVICE, HASS_RENAULT_SERVICE_ACTION_STOP_AC, { vehicle: v.id }, msg('done'))
-      .finally(() => { this._is_ac_loading = false; });
+    void this._callService(
+      HASS_RENAULT_SERVICE,
+      HASS_RENAULT_SERVICE_ACTION_STOP_AC,
+      {vehicle: v.id},
+      msg('done')
+    ).finally(() => {
+      this._is_ac_loading = false;
+    });
   }
 
   // ── STATIC CONFIG ─────────────────────────────────────────────────────────
@@ -213,7 +225,10 @@ export class SciFiVehiclesCard extends SciFiBaseCard {
   }
 
   static getStubConfig(): SciFiVehiclesConfig {
-    return { type: `custom:${TAG}`, vehicles: [{ id: 'v1', name: msg('My vehicle') }] };
+    return {
+      type: `custom:${TAG}`,
+      vehicles: [{id: 'v1', name: msg('My vehicle')}],
+    };
   }
 }
 

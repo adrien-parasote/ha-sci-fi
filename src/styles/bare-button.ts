@@ -3,8 +3,7 @@
  * One class only: placed after the common sheet and before the component's own rules, it outranks
  * the `button` rule of the first and yields to any class of the second.
  */
-
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const bareButtonStyles = css`
   .bare {

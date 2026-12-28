@@ -5,8 +5,7 @@
  *
  * Co-located with the card by ADR-017 — this card is the only consumer.
  */
-
-import type { SciFiBaseConfig } from '../../types/config.js';
+import type {SciFiBaseConfig} from '../../types/config.js';
 
 // RÈGLE : tous les champs optionnels sauf entity/type/items.
 // Sous-section absente = non rendue. (spec bridge.md §TypeScript Interfaces)
@@ -28,23 +27,23 @@ export interface BridgeToggleEntry {
 }
 
 export interface BridgeAlertsConfig {
-  icon?: string;                      // section icon (default: 'mdi:shield-alert')
-  smoke?: BridgeSmokeEntry[];         // OPTIONNEL — absent = sous-section masquée
-  smoke_switch?: string;              // OPTIONNEL
-  toggles?: BridgeToggleEntry[];      // OPTIONNEL — absent = sous-section masquée
-  occupancy?: string;                 // OPTIONNEL — absent = badge masqué
+  icon?: string; // section icon (default: 'mdi:shield-alert')
+  smoke?: BridgeSmokeEntry[]; // OPTIONNEL — absent = sous-section masquée
+  smoke_switch?: string; // OPTIONNEL
+  toggles?: BridgeToggleEntry[]; // OPTIONNEL — absent = sous-section masquée
+  occupancy?: string; // OPTIONNEL — absent = badge masqué
 }
 
 export interface BridgeAccessEntry {
-  entity: string;   // cover.*
+  entity: string; // cover.*
   name: string;
-  icon?: string;    // override (default: 'mdi:garage')
-  lock?: string;    // lock.* — OPTIONNEL
+  icon?: string; // override (default: 'mdi:garage')
+  lock?: string; // lock.* — OPTIONNEL
 }
 
 // access wrappé pour supporter l'icon section (spec bridge.md §Interfaces)
 export interface BridgeAccessConfig {
-  icon?: string;          // section icon (default: 'mdi:door-closed')
+  icon?: string; // section icon (default: 'mdi:door-closed')
   items: BridgeAccessEntry[];
 }
 
@@ -54,7 +53,7 @@ export interface BridgeAutomationEntry {
   entity: string;
   name: string;
   type: BridgeAutomationType;
-  icon?: string;  // override (default: auto par domain)
+  icon?: string; // override (default: auto par domain)
   // slider only:
   min?: number;
   max?: number;
@@ -64,15 +63,15 @@ export interface BridgeAutomationEntry {
 
 // automations wrappé pour supporter l'icon section
 export interface BridgeAutomationsConfig {
-  icon?: string;          // section icon (default: 'mdi:robot')
+  icon?: string; // section icon (default: 'mdi:robot')
   items: BridgeAutomationEntry[];
 }
 
 export interface BridgeCycleEntry {
   entity: string;
   name: string;
-  icon: string;                   // REQUIS — icône visible de l'appareil
-  running_states?: string[];      // for sensor entities (non-binary)
+  icon: string; // REQUIS — icône visible de l'appareil
+  running_states?: string[]; // for sensor entities (non-binary)
 }
 
 export interface BridgeConsumableEntry {
@@ -82,13 +81,13 @@ export interface BridgeConsumableEntry {
 }
 
 export interface BridgeAppliancesConfig {
-  icon?: string;                          // section icon (default: 'mdi:washing-machine')
+  icon?: string; // section icon (default: 'mdi:washing-machine')
   cycles: BridgeCycleEntry[];
-  consumables?: BridgeConsumableEntry[];  // OPTIONNEL
+  consumables?: BridgeConsumableEntry[]; // OPTIONNEL
 }
 
 export interface BridgeStoveConfig {
-  icon?: string;          // section icon (default: 'sci:stove')
+  icon?: string; // section icon (default: 'sci:stove')
   pellet_quantity: string;
   pellet_stock: string;
   status: string;
@@ -96,21 +95,21 @@ export interface BridgeStoveConfig {
 }
 
 export interface BridgeVehicleConfig {
-  icon?: string;          // section icon (default: 'sci:landspeeder')
+  icon?: string; // section icon (default: 'sci:landspeeder')
   power_sensor: string;
-  name?: string;          // optional display name override (e.g. entity name chip)
+  name?: string; // optional display name override (e.g. entity name chip)
 }
 
 /** A single action button in the bridge Actions panel */
 export interface BridgeActionItem {
-  entity: string;         // input_button, script, or automation entity
-  name?: string;          // display label
-  icon?: string;          // icon override (default: 'mdi:play')
-  color?: string;         // accent color override (CSS color or --sf-* token)
+  entity: string; // input_button, script, or automation entity
+  name?: string; // display label
+  icon?: string; // icon override (default: 'mdi:play')
+  color?: string; // accent color override (CSS color or --sf-* token)
 }
 
 export interface BridgeActionsConfig {
-  icon?: string;          // section icon (default: 'mdi:lightning-bolt')
+  icon?: string; // section icon (default: 'mdi:lightning-bolt')
   items: BridgeActionItem[];
 }
 
@@ -124,5 +123,5 @@ export interface SciFiBridgeConfig extends SciFiBaseConfig {
   appliances?: BridgeAppliancesConfig;
   stove?: BridgeStoveConfig;
   vehicle?: BridgeVehicleConfig;
-  actions?: BridgeActionsConfig;  // configurable action buttons panel
+  actions?: BridgeActionsConfig; // configurable action buttons panel
 }

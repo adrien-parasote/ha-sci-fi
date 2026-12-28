@@ -1,10 +1,16 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
-import { CSSResult } from 'lit';
+import {CSSResult} from 'lit';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../src/cards/climates/sci-fi-climates.js';
-import { SciFiClimatesCard } from '../../../src/cards/climates/sci-fi-climates.js';
-import { climateStyles } from '../../../src/cards/climates/styles.js';
-import { makeMockHass, makeMockEntity, makeMockEntityEntry } from '../../fixtures/mock-hass.js';
+
+import {SciFiClimatesCard} from '../../../src/cards/climates/sci-fi-climates.js';
+import {climateStyles} from '../../../src/cards/climates/styles.js';
+import {
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockHass,
+} from '../../fixtures/mock-hass.js';
 
 describe('climates styles', () => {
   afterEach(() => {
@@ -22,13 +28,29 @@ describe('climates styles', () => {
     const el = document.createElement('sci-fi-climates') as SciFiClimatesCard;
     el.setConfig(SciFiClimatesCard.getStubConfig());
     el.hass = makeMockHass({
-      entities: { 'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', domain: 'climate' }) },
-      states: { 'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'heat' }) },
+      entities: {
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          domain: 'climate',
+        }),
+      },
+      states: {
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'heat',
+        }),
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
     const root = el.shadowRoot!;
-    const picked = Array.from(new Set(Array.from(root.querySelectorAll('[class]')).flatMap(n => Array.from(n.classList)))).slice(0, 2);
+    const picked = Array.from(
+      new Set(
+        Array.from(root.querySelectorAll('[class]')).flatMap((n) =>
+          Array.from(n.classList)
+        )
+      )
+    ).slice(0, 2);
     expect(picked.length, 'the card must render two classes').toBe(2);
     for (const cls of picked) {
       // Whole class name: '.containerX' must not satisfy '.container'

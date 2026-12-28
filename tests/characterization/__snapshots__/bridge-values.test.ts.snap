@@ -1,0 +1,254 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a section with nothing to show > access, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "",
+]
+`;
+
+exports[`a section with nothing to show > actions, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "",
+]
+`;
+
+exports[`a section with nothing to show > alerts, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "Alerts",
+]
+`;
+
+exports[`a section with nothing to show > appliances, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "Appliances",
+]
+`;
+
+exports[`a section with nothing to show > automations, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "",
+]
+`;
+
+exports[`a section with nothing to show > crew, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "",
+]
+`;
+
+exports[`a section with nothing to show > stove, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "Stove -- -- % --",
+]
+`;
+
+exports[`a section with nothing to show > vehicle, without Home Assistant, without a config, with an empty one 1`] = `
+[
+  "",
+  "",
+  "Vehicle -- W Unavailable",
+]
+`;
+
+exports[`an entity that is not there > is named once in the console, whatever its section 1`] = `
+[
+  [
+    "[sf-bridge] entity not found:",
+    "person.p",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "binary_sensor.s",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "switch.w",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "switch.t",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "binary_sensor.o",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "automation.a",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "input_number.n",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "cover.c",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "lock.l",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "binary_sensor.y",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "binary_sensor.k",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "sensor.q",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "counter.st",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "sensor.x",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "sensor.v",
+  ],
+  [
+    "[sf-bridge] entity not found:",
+    "script.z",
+  ],
+]
+`;
+
+exports[`the icons and the labels nobody configured > of an access that is closed 1`] = `
+[
+  "<sf-icon icon="mdi:door-closed"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-accent-on, #00ff9d);"></sf-icon>",
+  "<button class="access-btn " title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Code required" aria-label="Code required" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock" class="lock-locked"></sf-icon>",
+  "<sf-icon icon="mdi:d" style="--icon-color: var(--sf-accent-on, #00ff9d);"></sf-icon>",
+  "<button class="access-btn " title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Lock unavailable" aria-label="Lock unavailable" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock-question" class="lock-unknown"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-accent-on, #00ff9d);"></sf-icon>",
+  "<button class="access-btn " title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+]
+`;
+
+exports[`the icons and the labels nobody configured > of an access that is open 1`] = `
+[
+  "<sf-icon icon="mdi:door-closed"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-warning, #ffd60a);"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn " title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Code required" aria-label="Code required" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock" class="lock-locked"></sf-icon>",
+  "<sf-icon icon="mdi:d" style="--icon-color: var(--sf-warning, #ffd60a);"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn " title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Lock unavailable" aria-label="Lock unavailable" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock-question" class="lock-unknown"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-warning, #ffd60a);"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn " title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+]
+`;
+
+exports[`the icons and the labels nobody configured > of an access that is unavailable 1`] = `
+[
+  "<sf-icon icon="mdi:door-closed"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-text-disabled, rgba(224, 232, 255, 0.3));"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Code required" aria-label="Code required" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock" class="lock-locked"></sf-icon>",
+  "<sf-icon icon="mdi:d" style="--icon-color: var(--sf-text-disabled, rgba(224, 232, 255, 0.3));"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+  "<button class="lock-btn" title="Lock unavailable" aria-label="Lock unavailable" disabled="" aria-disabled="true"></button>",
+  "<sf-icon icon="mdi:lock-question" class="lock-unknown"></sf-icon>",
+  "<sf-icon icon="mdi:garage" style="--icon-color: var(--sf-text-disabled, rgba(224, 232, 255, 0.3));"></sf-icon>",
+  "<button class="access-btn disabled" title="Open"></button>",
+  "<sf-icon icon="mdi:arrow-up"></sf-icon>",
+  "<button class="access-btn disabled" title="Close"></button>",
+  "<sf-icon icon="mdi:arrow-down"></sf-icon>",
+]
+`;
+
+exports[`what each button says once done > the access, its lock locked 1`] = `
+[
+  "cover.open_cover: C — Opening…",
+  "cover.close_cover: C — Closing…",
+  "lock.unlock: Door unlocked",
+]
+`;
+
+exports[`what each button says once done > the access, its lock locking 1`] = `
+[
+  "cover.open_cover: C — Opening…",
+  "cover.close_cover: C — Closing…",
+  "nothing: C — Closing…",
+]
+`;
+
+exports[`what each button says once done > the access, its lock unlocked 1`] = `
+[
+  "cover.open_cover: C — Opening…",
+  "cover.close_cover: C — Closing…",
+  "lock.lock: Door locked",
+]
+`;
+
+exports[`what each button says once done > the actions, with and without a name 1`] = `
+[
+  "script.turn_on: 📣 a",
+  "script.turn_on: 📣 B",
+]
+`;
+
+exports[`what each button says once done > the sirens and the alerts, off 1`] = `
+[
+  "switch.turn_on: Sirens on",
+  "switch.turn_on: T activated",
+]
+`;
+
+exports[`what each button says once done > the sirens and the alerts, on 1`] = `
+[
+  "switch.turn_off: Sirens off",
+  "switch.turn_off: T deactivated",
+]
+`;

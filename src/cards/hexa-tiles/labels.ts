@@ -9,8 +9,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function hexaTilesLabels(): Record<string, string> {
   return {
@@ -30,7 +29,9 @@ export function hexaTilesLabels(): Record<string, string> {
     'input-tap-action': msg('Tap action'),
     'input-hold-action': msg('Hold action'),
     'input-double-tap-action': msg('Double tap action'),
-    'hint-double-tap-delay': msg('A double tap action delays every tap by 250 ms'),
+    'hint-double-tap-delay': msg(
+      'A double tap action delays every tap by 250 ms'
+    ),
     'hint-current-state': msg('Current state'),
     'input-state-key': msg('State'),
     'input-state-color': msg('Color'),
@@ -43,8 +44,8 @@ export function hexaTilesLabels(): Record<string, string> {
 
 export function hexaTilesSectionIcons(): Record<string, string> {
   return {
-    'section-title-tile':                'mdi:hexagon-slice-6',
-    'section-title-visibility':          'mdi:eye-outline',
-    'section-title-actions':             'mdi:gesture-tap',
+    'section-title-tile': 'mdi:hexagon-slice-6',
+    'section-title-visibility': 'mdi:eye-outline',
+    'section-title-actions': 'mdi:gesture-tap',
   };
 }

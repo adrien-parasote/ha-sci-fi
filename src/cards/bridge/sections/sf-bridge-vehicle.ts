@@ -6,26 +6,41 @@
  * - Idle      → sci:landspeeder           (grey)
  * - Unavail.  → sci:landspeeder-error-plug (red dim)
  */
-import { html, LitElement, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { BridgeVehicleConfig } from '../config.js';
-import { readSlotOrWarn } from '../bridge-warn.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import type {HomeAssistantExt} from '../../../types/ha.js';
+import {readSlotOrWarn} from '../bridge-warn.js';
+import type {BridgeVehicleConfig} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 
 const TAG = 'sf-bridge-vehicle';
 
 /** Pick the right sci-fi plug icon + CSS color based on charging state */
-function plugIcon(isCharging: boolean, isUnavailable: boolean): { icon: string; color: string } {
+function plugIcon(
+  isCharging: boolean,
+  isUnavailable: boolean
+): {icon: string; color: string} {
   if (isUnavailable) {
-    return { icon: 'sci:landspeeder-error-plug', color: 'var(--sf-error, #ff4d6d)' };
+    return {
+      icon: 'sci:landspeeder-error-plug',
+      color: 'var(--sf-error, #ff4d6d)',
+    };
   }
   if (isCharging) {
-    return { icon: 'sci:landspeeder-plugged', color: 'var(--sf-primary, #00d2ff)' };
+    return {
+      icon: 'sci:landspeeder-plugged',
+      color: 'var(--sf-primary, #00d2ff)',
+    };
   }
-  return { icon: 'sci:landspeeder', color: 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))' };
+  return {
+    icon: 'sci:landspeeder',
+    color: 'var(--sf-text-disabled, rgba(224, 232, 255, 0.3))',
+  };
 }
 
 @localized()
@@ -33,8 +48,8 @@ function plugIcon(isCharging: boolean, isUnavailable: boolean): { icon: string; 
 export class SfBridgeVehicle extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ attribute: false }) config!: BridgeVehicleConfig;
-  @property({ attribute: false }) hass: any;
+  @property({attribute: false}) config!: BridgeVehicleConfig;
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
@@ -53,17 +68,19 @@ export class SfBridgeVehicle extends LitElement {
       }
     }
 
-    const { icon: vehicleIcon, color: iconColor } = plugIcon(isCharging, isUnavailable);
+    const {icon: vehicleIcon, color: iconColor} = plugIcon(
+      isCharging,
+      isUnavailable
+    );
     const statusLabel = isCharging
       ? msg('Charging')
       : isUnavailable
-      ? msg('Unavailable')
-      : msg('Not connected');
+        ? msg('Unavailable')
+        : msg('Not connected');
 
     // Optional friendly name from entity
-    const entityName = this.config.name
-      || stateObj?.attributes?.friendly_name
-      || null;
+    const entityName =
+      this.config.name || stateObj?.attributes?.friendly_name || null;
 
     return html`
       <div class="bridge-section">
@@ -89,9 +106,13 @@ export class SfBridgeVehicle extends LitElement {
               </span>
             </div>
             <div class="vehicle-status-label">${statusLabel}</div>
-            ${entityName ? html`
+            ${
+              entityName
+                ? html`
               <div class="vehicle-entity-name">${entityName}</div>
-            ` : ''}
+            `
+                : ''
+            }
           </div>
         </div>
       </div>

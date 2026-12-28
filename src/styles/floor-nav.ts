@@ -18,9 +18,9 @@
  * Guarded by tests/styles/card-css-baseline.test.ts: both cards must resolve to
  * exactly the CSS they resolved to before the hoist.
  */
+import {css} from 'lit';
 
-import { css } from 'lit';
-import { bareButtonStyles } from './bare-button.js';
+import {bareButtonStyles} from './bare-button.js';
 
 export const floorNavStyles = css`
   ${bareButtonStyles}

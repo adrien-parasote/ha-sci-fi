@@ -9,14 +9,15 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg } from '@lit/localize';
+import {msg} from '@lit/localize';
 
 export function climatesLabels(): Record<string, string> {
   return {
     'section-title-state': msg('State'),
     'section-title-mode': msg('Mode'),
-    'text-switch-climate-global-turn-on_off': msg('Display global turn on/off button ?'),
+    'text-switch-climate-global-turn-on_off': msg(
+      'Display global turn on/off button ?'
+    ),
     'input-message-header-section-winter': msg('Winter period message'),
     'input-icon-header-section-winter': msg('Winter period icon'),
     'input-message-header-section-summer': msg('Summer period message'),
@@ -44,7 +45,7 @@ export function climatesLabels(): Record<string, string> {
 
 export function climatesSectionIcons(): Record<string, string> {
   return {
-    'section-title-state':               'mdi:state-machine',
-    'section-title-mode':                'mdi:state-machine',
+    'section-title-state': 'mdi:state-machine',
+    'section-title-mode': 'mdi:state-machine',
   };
 }

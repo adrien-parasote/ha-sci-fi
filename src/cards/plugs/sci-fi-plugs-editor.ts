@@ -10,28 +10,29 @@
  *
  * Spec 10 § sci-fi-plugs-editor
  */
+import {msg, str} from '@lit/localize';
+import {type TemplateResult, html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
 
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { DOMAIN } from '../../types/domains.js';
-import { html, type TemplateResult } from 'lit';
-import { msg, str } from '@lit/localize';
-import { customElement, state } from 'lit/decorators.js';
-import { SciFiBaseEditor } from '../../utils/base-editor.js';
-import { withKey } from '../../utils/with-key.js';
-import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
+import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
+import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
+import {DOMAIN} from '../../types/domains.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import {withKey} from '../../utils/with-key.js';
 import type {
-  SciFiPlugsConfig,
   SciFiPlugDevice,
   SciFiPlugSensorEntry,
+  SciFiPlugsConfig,
 } from './config.js';
-import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
-import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
 import '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import '../../components/editor-inputs/sf-editor-dropdown-icon.js';
 import '../../components/editor-inputs/sf-editor-accordion.js';
-import { plugsLabels, plugsSectionIcons } from './labels.js';
+
+import {plugsLabels, plugsSectionIcons} from './labels.js';
 
 @customElement('sci-fi-plugs-editor')
 export class SciFiPlugsEditor extends SciFiBaseEditor {
@@ -52,29 +53,31 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
     if (this._switchEntities.length > 0) return;
     const states = Object.values(hass.states);
     this._switchEntities = states
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.SWITCH}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.SWITCH}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:power-plug',
+          icon: e.attributes['icon'] ?? 'mdi:power-plug',
         },
       }));
     this._sensorEntities = states
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.SENSOR}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.SENSOR}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: (e.attributes['icon'] as string | undefined) ?? 'mdi:flash',
+          icon: e.attributes['icon'] ?? 'mdi:flash',
         },
       }));
   }
 
   private _addDevice(): void {
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
-    const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
-    devices.push({ device_id: '', entity_id: '' });
+    const devices = [...(newConfig.devices ?? [])].map((d) => ({
+      ...d,
+    })) as unknown as SciFiPlugDevice[];
+    devices.push({device_id: '', entity_id: ''});
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
   }
@@ -83,34 +86,59 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
     const index = parseInt(e.detail.id, 10);
     if (isNaN(index)) return;
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
-    const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
+    const devices = [...(newConfig.devices ?? [])].map((d) => ({
+      ...d,
+    })) as unknown as SciFiPlugDevice[];
     devices.splice(index, 1);
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
   }
 
-  private _updateDeviceField(index: number, field: string, value: string): void {
+  private _updateDeviceField(
+    index: number,
+    field: string,
+    value: string
+  ): void {
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
-    const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
+    const devices = [...(newConfig.devices ?? [])].map((d) => ({
+      ...d,
+    })) as unknown as SciFiPlugDevice[];
     devices[index] = withKey(devices[index], field, value);
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
   }
 
-  private _updateSensor(index: number, isPower: boolean, entityId: string): void {
+  private _updateSensor(
+    index: number,
+    isPower: boolean,
+    entityId: string
+  ): void {
     const newConfig = this._getNewConfig<SciFiPlugsConfig>();
-    const devices = ([...(newConfig.devices ?? [])].map(d => ({ ...d })) as unknown as SciFiPlugDevice[]);
-    const device = { ...devices[index]! };
+    const devices = [...(newConfig.devices ?? [])].map((d) => ({
+      ...d,
+    })) as unknown as SciFiPlugDevice[];
+    const device = {...devices[index]!};
     // Only the sensor the field shows is replaced, in its place: the field shows the first of its kind.
-    const shown = isPower ? this._getPowerSensorEntityId(device) : this._getEnergySensorEntityId(device);
+    const shown = isPower
+      ? this._getPowerSensorEntityId(device)
+      : this._getEnergySensorEntityId(device);
     if (shown === entityId) return;
-    const others = Object.entries(device.sensors ?? {}).filter(([id]) => id === shown || id !== entityId);
-    const chosen = { show: true, name: isPower ? msg('Power') : msg('Energy'), power: isPower };
-    const added: [string, SciFiPlugSensorEntry][] = entityId ? [[entityId, chosen]] : [];
+    const others = Object.entries(device.sensors ?? {}).filter(
+      ([id]) => id === shown || id !== entityId
+    );
+    const chosen = {
+      show: true,
+      name: isPower ? msg('Power') : msg('Energy'),
+      power: isPower,
+    };
+    const added: [string, SciFiPlugSensorEntry][] = entityId
+      ? [[entityId, chosen]]
+      : [];
     const sensors = shown
-      ? others.flatMap(entry => (entry[0] === shown ? added : [entry]))
+      ? others.flatMap((entry) => (entry[0] === shown ? added : [entry]))
       : [...others, ...added];
-    device.sensors = sensors.length > 0 ? Object.fromEntries(sensors) : undefined;
+    device.sensors =
+      sensors.length > 0 ? Object.fromEntries(sensors) : undefined;
     devices[index] = device;
     (newConfig as unknown as Record<string, unknown>)['devices'] = devices;
     this._dispatchChange(newConfig);
@@ -119,7 +147,7 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
   private _getPowerSensorEntityId(device: SciFiPlugDevice): string {
     if (!device.sensors) return '';
     for (const [key, entry] of Object.entries(device.sensors)) {
-      if ((entry).power === true) return key;
+      if (entry.power === true) return key;
     }
     return '';
   }
@@ -127,13 +155,17 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
   private _getEnergySensorEntityId(device: SciFiPlugDevice): string {
     if (!device.sensors) return '';
     for (const [key, entry] of Object.entries(device.sensors)) {
-      if ((entry).power !== true) return key;
+      if (entry.power !== true) return key;
     }
     return '';
   }
 
-  private _renderDevice(device: SciFiPlugDevice, index: number): TemplateResult {
-    const title = device.name || device.entity_id || msg(str`Device ${index + 1}`);
+  private _renderDevice(
+    device: SciFiPlugDevice,
+    index: number
+  ): TemplateResult {
+    const title =
+      device.name || device.entity_id || msg(str`Device ${index + 1}`);
     return html`
       <sf-editor-accordion
         title="${title}"

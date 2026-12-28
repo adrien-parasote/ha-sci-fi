@@ -3,9 +3,17 @@
  * Port from sf-stack_bar.js (main branch) — adapted to --sf-* tokens
  * Used by: sci-fi-stove (storage counter stack visualization)
  */
-import { LitElement, css, html, svg, type TemplateResult, type SVGTemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { sciFiCommonStyles } from '../styles/common.js';
+import {
+  LitElement,
+  type SVGTemplateResult,
+  type TemplateResult,
+  css,
+  html,
+  svg,
+} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../styles/common.js';
 
 const BAR_NUMBER = 20;
 
@@ -53,10 +61,10 @@ export class SciFiStackBar extends LitElement {
     `,
   ];
 
-  @property({ type: Number }) val = 0;
-  @property({ type: Number }) max = 100;
-  @property({ type: String }) text = '';
-  @property({ type: Number }) threshold = 0.5;
+  @property({type: Number}) val = 0;
+  @property({type: Number}) max = 100;
+  @property({type: String}) text = '';
+  @property({type: Number}) threshold = 0.5;
 
   protected override render(): TemplateResult {
     const warning = this.val / this.max <= this.threshold;
@@ -80,11 +88,15 @@ export class SciFiStackBar extends LitElement {
 
   private _buildRows(warning: boolean): SVGTemplateResult {
     const nbColored = Math.floor((this.val * BAR_NUMBER) / this.max);
-    const rows = Array.from({ length: BAR_NUMBER }, (_, i) => i);
-    return svg`${rows.map(nb => this._buildRow(nb, nb <= BAR_NUMBER - nbColored - 1, warning))}`;
+    const rows = Array.from({length: BAR_NUMBER}, (_, i) => i);
+    return svg`${rows.map((nb) => this._buildRow(nb, nb <= BAR_NUMBER - nbColored - 1, warning))}`;
   }
 
-  private _buildRow(nb: number, disabled: boolean, warning: boolean): SVGTemplateResult {
+  private _buildRow(
+    nb: number,
+    disabled: boolean,
+    warning: boolean
+  ): SVGTemplateResult {
     const yPos = 5 + nb * 10;
     const cls = disabled ? 'dark' : warning ? 'warning' : 'light';
     return svg`<path d="M 5 ${yPos} L 95 ${yPos}" class="path ${cls}"/>`;

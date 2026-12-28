@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, vi, afterEach } from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+
 import '../../../src/cards/climates/sf-radiator.js';
-import type { SciFiRadiator } from '../../../src/cards/climates/sf-radiator.js';
-import { makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import type {SciFiRadiator} from '../../../src/cards/climates/sf-radiator.js';
+import {makeMockEntity} from '../../fixtures/mock-hass.js';
 
 describe('sf-radiator', () => {
   afterEach(() => {
@@ -29,15 +31,21 @@ describe('sf-radiator', () => {
         max_temp: 30,
         preset_modes: ['none', 'frost_protection', 'eco', 'comfort', 'boost'],
         preset_mode: 'eco',
-        hvac_modes: ['off', 'heat', 'cool', 'auto']
-      }
+        hvac_modes: ['off', 'heat', 'cool', 'auto'],
+      },
     });
     document.body.appendChild(el);
     await el.updateComplete;
 
-    expect(el.shadowRoot!.querySelector('.name')!.textContent).to.equal('Salon');
-    expect(el.shadowRoot!.querySelector('.radical')!.textContent.trim()).to.equal('21');
-    expect(el.shadowRoot!.querySelector('.decimal')!.textContent).to.include('.5');
+    expect(el.shadowRoot!.querySelector('.name')!.textContent).to.equal(
+      'Salon'
+    );
+    expect(
+      el.shadowRoot!.querySelector('.radical')!.textContent.trim()
+    ).to.equal('21');
+    expect(el.shadowRoot!.querySelector('.decimal')!.textContent).to.include(
+      '.5'
+    );
   });
 
   it('triggers change-temperature when sf-wheel dispatches wheel-change', async () => {
@@ -50,8 +58,8 @@ describe('sf-radiator', () => {
         current_temperature: 21.5,
         temperature: 22,
         min_temp: 7,
-        max_temp: 30
-      }
+        max_temp: 30,
+      },
     });
 
     const handler = vi.fn();
@@ -61,13 +69,15 @@ describe('sf-radiator', () => {
     await el.updateComplete;
 
     const wheel = el.shadowRoot!.querySelector('sf-wheel')!;
-    wheel.dispatchEvent(new CustomEvent('wheel-change', {
-      detail: { action: 'temperature', value: 23 }
-    }));
+    wheel.dispatchEvent(
+      new CustomEvent('wheel-change', {
+        detail: {action: 'temperature', value: 23},
+      })
+    );
 
     expect(handler.mock.calls[0]![0]!.detail).to.deep.equal({
       id: 'climate.salon',
-      temperature: 23
+      temperature: 23,
     });
   });
 
@@ -80,8 +90,8 @@ describe('sf-radiator', () => {
         friendly_name: 'Salon',
         current_temperature: 21.5,
         temperature: 22,
-        hvac_modes: ['heat', 'cool']
-      }
+        hvac_modes: ['heat', 'cool'],
+      },
     });
 
     const handler = vi.fn();
@@ -90,16 +100,20 @@ describe('sf-radiator', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const selectElements = el.shadowRoot!.querySelectorAll('sf-button-card-select');
+    const selectElements = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    );
     const modeSelect = selectElements[1]!;
-    modeSelect.dispatchEvent(new CustomEvent('button-select', {
-      detail: { action: 'mode', id: 'cool' }
-    }));
+    modeSelect.dispatchEvent(
+      new CustomEvent('button-select', {
+        detail: {action: 'mode', id: 'cool'},
+      })
+    );
 
     expect(handler).toHaveBeenCalledOnce();
     expect(handler.mock.calls[0]![0]!.detail).to.deep.equal({
       id: 'climate.salon',
-      mode: 'cool'
+      mode: 'cool',
     });
   });
 
@@ -113,8 +127,8 @@ describe('sf-radiator', () => {
         current_temperature: 21.5,
         temperature: 22,
         preset_modes: ['eco', 'comfort'],
-        preset_mode: 'eco'
-      }
+        preset_mode: 'eco',
+      },
     });
 
     const handler = vi.fn();
@@ -123,16 +137,20 @@ describe('sf-radiator', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const selectElements = el.shadowRoot!.querySelectorAll('sf-button-card-select');
+    const selectElements = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    );
     const presetSelect = selectElements[0]!;
-    presetSelect.dispatchEvent(new CustomEvent('button-select', {
-      detail: { action: 'preset', id: 'comfort' }
-    }));
+    presetSelect.dispatchEvent(
+      new CustomEvent('button-select', {
+        detail: {action: 'preset', id: 'comfort'},
+      })
+    );
 
     expect(handler).toHaveBeenCalledOnce();
     expect(handler.mock.calls[0]![0]!.detail).to.deep.equal({
       id: 'climate.salon',
-      mode: 'comfort'
+      mode: 'comfort',
     });
   });
 
@@ -147,25 +165,27 @@ describe('sf-radiator', () => {
         temperature: 22,
         preset_modes: ['eco', 'comfort'],
         preset_mode: 'comfort',
-        hvac_modes: ['heat', 'cool']
-      }
+        hvac_modes: ['heat', 'cool'],
+      },
     });
 
     el.cardStyles = {
       mode: {
-        icons: { comfort: 'mdi:fire' },
-        colors: { comfort: '#ff0000' }
+        icons: {comfort: 'mdi:fire'},
+        colors: {comfort: '#ff0000'},
       },
       state: {
-        icons: { heat: 'mdi:radiator' },
-        colors: { heat: '#00ff00' }
-      }
+        icons: {heat: 'mdi:radiator'},
+        colors: {heat: '#00ff00'},
+      },
     };
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const selectElements = el.shadowRoot!.querySelectorAll('sf-button-card-select');
+    const selectElements = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    );
     expect(selectElements.length).to.equal(2);
 
     const presetSelect = selectElements[0] as any;
@@ -186,23 +206,25 @@ describe('sf-radiator', () => {
         temperature: 22,
         preset_modes: ['none', 'frost_protection', 'eco', 'comfort'],
         preset_mode: 'eco',
-        hvac_modes: ['heat', 'cool', 'auto']
-      }
+        hvac_modes: ['heat', 'cool', 'auto'],
+      },
     });
 
     el.cardStyles = {
       mode: {
-        icons: { eco: 'mdi:eco-leaf', frost_protection: 'mdi:snowflake' },
-        colors: { eco: '#00ff00', frost_protection: '#0000ff' }
-      }
+        icons: {eco: 'mdi:eco-leaf', frost_protection: 'mdi:snowflake'},
+        colors: {eco: '#00ff00', frost_protection: '#0000ff'},
+      },
     };
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const selectElements = el.shadowRoot!.querySelectorAll('sf-button-card-select');
+    const selectElements = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    );
     const presetSelect = selectElements[0] as any;
-    
+
     // Under state 'auto' and current preset 'eco' (not frost / frost_protection):
     // filter returns true only when m === 'frost_protection'
     expect(presetSelect.items.length).to.equal(1);
@@ -220,17 +242,21 @@ describe('sf-radiator', () => {
         temperature: 22,
         preset_modes: ['none', 'frost_protection', 'eco', 'comfort'],
         preset_mode: 'frost_protection',
-        hvac_modes: ['heat', 'cool', 'auto']
-      }
+        hvac_modes: ['heat', 'cool', 'auto'],
+      },
     });
     await el.updateComplete;
 
-    const presetSelect2 = el.shadowRoot!.querySelectorAll('sf-button-card-select')[0] as any;
+    const presetSelect2 = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    )[0] as any;
     // Under state 'auto' and current preset 'frost_protection':
     // filter returns true only when m === 'eco' or 'comfort'
     expect(presetSelect2.items.length).to.equal(2);
-    expect(presetSelect2.items.some((item: any) => item.id === 'eco')).to.be.true;
-    expect(presetSelect2.items.some((item: any) => item.id === 'comfort')).to.be.true;
+    expect(presetSelect2.items.some((item: any) => item.id === 'eco')).to.be
+      .true;
+    expect(presetSelect2.items.some((item: any) => item.id === 'comfort')).to.be
+      .true;
   });
 
   it('correctly maps frost preset protection custom icons', async () => {
@@ -244,21 +270,25 @@ describe('sf-radiator', () => {
         temperature: 22,
         preset_modes: ['eco', 'frost'],
         preset_mode: 'eco',
-        hvac_modes: ['heat', 'cool']
-      }
+        hvac_modes: ['heat', 'cool'],
+      },
     });
 
     el.cardStyles = {
       mode: {
-        icons: { frost_protection: 'mdi:snowflake-frost' }
-      }
+        icons: {frost_protection: 'mdi:snowflake-frost'},
+      },
     };
 
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const presetSelect = el.shadowRoot!.querySelectorAll('sf-button-card-select')[0] as any;
-    const frostItem = presetSelect.items.find((item: any) => item.id === 'frost');
+    const presetSelect = el.shadowRoot!.querySelectorAll(
+      'sf-button-card-select'
+    )[0] as any;
+    const frostItem = presetSelect.items.find(
+      (item: any) => item.id === 'frost'
+    );
     expect(frostItem).to.exist;
     expect(frostItem.icon).to.equal('mdi:snowflake-frost');
   });
@@ -269,13 +299,21 @@ describe('sf-radiator', () => {
     const CARD_STYLES = {
       // What the editor writes and what the frozen contract declares: a hyphen.
       mode: {
-        icons: { 'comfort-1': 'mdi:numeric-1-box', 'comfort-2': 'mdi:numeric-2-box', frost_protection: 'mdi:snowflake' },
-        colors: { 'comfort-1': '#111111', 'comfort-2': '#222222', frost_protection: '#333333' },
+        icons: {
+          'comfort-1': 'mdi:numeric-1-box',
+          'comfort-2': 'mdi:numeric-2-box',
+          frost_protection: 'mdi:snowflake',
+        },
+        colors: {
+          'comfort-1': '#111111',
+          'comfort-2': '#222222',
+          frost_protection: '#333333',
+        },
       },
       // The `off` state is what an unmapped mode must fall back to.
       state: {
-        icons: { off: 'mdi:power-off', heat: 'mdi:fire' },
-        colors: { off: '#6c757d', heat: '#ff7f50' },
+        icons: {off: 'mdi:power-off', heat: 'mdi:fire'},
+        colors: {off: '#6c757d', heat: '#ff7f50'},
       },
     };
 
@@ -302,19 +340,24 @@ describe('sf-radiator', () => {
     };
 
     const presetButton = (el: SciFiRadiator) =>
-      el.shadowRoot!.querySelector('sf-button-card-select[title="Preset"]') as any;
+      el.shadowRoot!.querySelector(
+        'sf-button-card-select[title="Preset"]'
+      ) as any;
 
     // HA reports `comfort_1`; the config spells it `comfort-1`. The lookup used
     // the raw HA key, so a configured icon and colour were silently dropped.
     it.each([
       ['comfort_1', 'mdi:numeric-1-box', '#111111'],
       ['comfort_2', 'mdi:numeric-2-box', '#222222'],
-    ])('applies the configured style for %s', async (presetMode, icon, color) => {
-      const el = await mount(presetMode as string);
-      const btn = presetButton(el);
-      expect(btn.icon).to.equal(icon);
-      expect(btn.getAttribute('style')).to.include(color as string);
-    });
+    ])(
+      'applies the configured style for %s',
+      async (presetMode, icon, color) => {
+        const el = await mount(presetMode as string);
+        const btn = presetButton(el);
+        expect(btn.icon).to.equal(icon);
+        expect(btn.getAttribute('style')).to.include(color as string);
+      }
+    );
 
     // TC-BTG-U-19 (audit, no new test): mutating the unmapped-mode fallback to the placeholder icon/colour turns
     // the two cases below red (checked on a scratch copy).
@@ -329,7 +372,9 @@ describe('sf-radiator', () => {
 
     it('falls back to the off icon and colour for an unmapped hvac mode', async () => {
       const el = await mount('eco', 'dry');
-      const btn = el.shadowRoot!.querySelector('sf-button-card-select[title="Mode"]') as any;
+      const btn = el.shadowRoot!.querySelector(
+        'sf-button-card-select[title="Mode"]'
+      ) as any;
       expect(btn.icon).to.equal('mdi:power-off');
       expect(btn.getAttribute('style')).to.include('#6c757d');
     });
@@ -352,4 +397,3 @@ describe('sf-radiator', () => {
     });
   });
 });
-

@@ -14,12 +14,17 @@
  * A regeneration means "this visual change is intended" and must be reviewed in
  * the workbench.
  */
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe, expect, it} from 'vitest';
 
-import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-import { flattenStyles, foldCss, diffFolded, type FoldedCss } from './css-equivalence.js';
+import {
+  type FoldedCss,
+  diffFolded,
+  flattenStyles,
+  foldCss,
+} from './css-equivalence.js';
 
 import '../../src/cards/bridge/sci-fi-bridge.js';
 import '../../src/cards/climates/sci-fi-climates.js';
@@ -47,12 +52,16 @@ const CARD_TAGS = [
   'sci-fi-weather',
 ] as const;
 
-const BASELINE = join(dirname(fileURLToPath(import.meta.url)), 'card-css-baseline.json');
+const BASELINE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'card-css-baseline.json'
+);
 
 function currentFolded(): Record<string, FoldedCss> {
   const out: Record<string, FoldedCss> = {};
   for (const tag of CARD_TAGS) {
-    const cls = customElements.get(tag) as (CustomElementConstructor & { styles?: unknown }) | undefined;
+    const cls = customElements.get(tag) as
+      (CustomElementConstructor & {styles?: unknown}) | undefined;
     if (!cls) throw new Error(`custom element not registered: ${tag}`);
     out[tag] = foldCss(flattenStyles(cls.styles));
   }
@@ -68,7 +77,10 @@ describe('card CSS baseline (ADR-017 step 8)', () => {
     return;
   }
 
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, FoldedCss>;
+  const baseline = JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<
+    string,
+    FoldedCss
+  >;
   const current = currentFolded();
 
   for (const tag of CARD_TAGS) {

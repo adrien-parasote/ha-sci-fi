@@ -1,6 +1,5 @@
 // ─── HA Connection module ────────────────────────────────────────────────────
 // Manages the WebSocket connection to Home Assistant (connect, disconnect, reconnect).
-
 import {
   ERR_HASS_HOST_REQUIRED,
   createConnection,
@@ -11,9 +10,9 @@ import {
   subscribeServices,
 } from 'home-assistant-js-websocket';
 
-import { log } from './console.js';
-import { setHaStatus, setLiveMode, closeConnectModal } from './ui-helpers.js';
-import { buildLiveHass } from './mock-hass.js';
+import {log} from './console.js';
+import {buildLiveHass} from './mock-hass.js';
+import {closeConnectModal, setHaStatus, setLiveMode} from './ui-helpers.js';
 
 // ─── Module state ────────────────────────────────────────────────────────────
 let haConnection = null;
@@ -29,8 +28,10 @@ function getAuthOptions(hassUrl, token) {
   if (token) {
     return {
       hassUrl,
-      async loadTokens() { return null; },
-      saveTokens() { },
+      async loadTokens() {
+        return null;
+      },
+      saveTokens() {},
       accessToken: token,
     };
   }
@@ -38,9 +39,15 @@ function getAuthOptions(hassUrl, token) {
   return {
     hassUrl,
     async loadTokens() {
-      try { return JSON.parse(localStorage.getItem('hassTokens') || 'null'); } catch { return null; }
+      try {
+        return JSON.parse(localStorage.getItem('hassTokens') || 'null');
+      } catch {
+        return null;
+      }
     },
-    saveTokens: (tokens) => { localStorage.setItem('hassTokens', JSON.stringify(tokens)); },
+    saveTokens: (tokens) => {
+      localStorage.setItem('hassTokens', JSON.stringify(tokens));
+    },
   };
 }
 
@@ -57,28 +64,46 @@ async function loadLiveData(onLiveUpdate) {
     entities: {},
     user: {},
     language: currentLanguage,
-    locale: { language: currentLanguage, number_format: 'comma_decimal', time_format: '24', date_format: 'DMY', time_zone: 'Europe/Paris', first_weekday: 'monday' },
-    themes: { darkMode: true, theme: 'default' },
+    locale: {
+      language: currentLanguage,
+      number_format: 'comma_decimal',
+      time_format: '24',
+      date_format: 'DMY',
+      time_zone: 'Europe/Paris',
+      first_weekday: 'monday',
+    },
+    themes: {darkMode: true, theme: 'default'},
     connection: haConnection,
   };
 
   // Load registries in parallel
   const [areas, floors, devices, entities, user, config] = await Promise.all([
-    haConnection.sendMessagePromise({ type: 'config/area_registry/list' }),
-    haConnection.sendMessagePromise({ type: 'config/floor_registry/list' }),
-    haConnection.sendMessagePromise({ type: 'config/device_registry/list' }),
-    haConnection.sendMessagePromise({ type: 'config/entity_registry/list' }),
+    haConnection.sendMessagePromise({type: 'config/area_registry/list'}),
+    haConnection.sendMessagePromise({type: 'config/floor_registry/list'}),
+    haConnection.sendMessagePromise({type: 'config/device_registry/list'}),
+    haConnection.sendMessagePromise({type: 'config/entity_registry/list'}),
     getUser(haConnection),
     getConfig(haConnection),
   ]);
 
-  areas.forEach(a => { baseHass.areas[a.area_id] = a; });
-  floors.forEach(f => { baseHass.floors[f.floor_id] = f; });
-  devices.forEach(d => { baseHass.devices[d.id] = d; });
-  entities.forEach(e => { baseHass.entities[e.entity_id] = e; });
+  areas.forEach((a) => {
+    baseHass.areas[a.area_id] = a;
+  });
+  floors.forEach((f) => {
+    baseHass.floors[f.floor_id] = f;
+  });
+  devices.forEach((d) => {
+    baseHass.devices[d.id] = d;
+  });
+  entities.forEach((e) => {
+    baseHass.entities[e.entity_id] = e;
+  });
   baseHass.user = user;
   baseHass.config = config;
-  log(`✅ ${areas.length} zones · ${floors.length} étages · ${entities.length} entités`, 'ok');
+  log(
+    `✅ ${areas.length} zones · ${floors.length} étages · ${entities.length} entités`,
+    'ok'
+  );
 
   // Sync language with connected Home Assistant configuration if available
   if (config && config.language) {
@@ -86,9 +111,16 @@ async function loadLiveData(onLiveUpdate) {
     if (haLang === 'fr' || haLang === 'en') {
       currentLanguage = haLang;
       localStorage.setItem('wb-lang', haLang);
-      document.getElementById('btn-lang-en').classList.toggle('active', haLang === 'en');
-      document.getElementById('btn-lang-fr').classList.toggle('active', haLang === 'fr');
-      log(`🌐 Langue détectée depuis Home Assistant : ${config.language} (mappée sur ${haLang})`, 'ok');
+      document
+        .getElementById('btn-lang-en')
+        .classList.toggle('active', haLang === 'en');
+      document
+        .getElementById('btn-lang-fr')
+        .classList.toggle('active', haLang === 'fr');
+      log(
+        `🌐 Langue détectée depuis Home Assistant : ${config.language} (mappée sur ${haLang})`,
+        'ok'
+      );
     }
   }
 
@@ -123,7 +155,7 @@ export async function connectToHA(onLiveUpdate) {
   const tokenInput = document.getElementById('ha-token').value.trim();
 
   if (!urlInput) {
-    alert('Saisis l\'URL de ton instance HA');
+    alert("Saisis l'URL de ton instance HA");
     return;
   }
 
@@ -138,10 +170,10 @@ export async function connectToHA(onLiveUpdate) {
     if (tokenInput) {
       // Long-lived token — build auth object manually
       auth = {
-        data: { hassUrl, access_token: tokenInput },
+        data: {hassUrl, access_token: tokenInput},
         accessToken: tokenInput,
         expired: false,
-        refreshAccessToken: async () => { },
+        refreshAccessToken: async () => {},
       };
     } else {
       // OAuth flow
@@ -149,14 +181,17 @@ export async function connectToHA(onLiveUpdate) {
       try {
         auth = await getAuth(authOptions);
       } catch (err) {
-        if (err === ERR_HASS_HOST_REQUIRED || err.toString().includes('ERR_HASS_HOST_REQUIRED')) {
+        if (
+          err === ERR_HASS_HOST_REQUIRED ||
+          err.toString().includes('ERR_HASS_HOST_REQUIRED')
+        ) {
           authOptions.hassUrl = hassUrl;
           auth = await getAuth(authOptions);
         } else throw err;
       }
     }
 
-    haConnection = await createConnection({ auth });
+    haConnection = await createConnection({auth});
     haAuth = auth;
 
     // Persist credentials for auto-reconnect on page reload
@@ -183,7 +218,6 @@ export async function connectToHA(onLiveUpdate) {
 
     // Load all HA data
     await loadLiveData(onLiveUpdate);
-
   } catch (err) {
     log(`❌ Erreur de connexion: ${err}`, 'error');
     setHaStatus('error', `Erreur: ${err}`);
@@ -197,8 +231,14 @@ export async function connectToHA(onLiveUpdate) {
  */
 export function disconnectHA(onDisconnect) {
   if (haConnection) haConnection.close();
-  if (unsubEntities) { unsubEntities(); unsubEntities = null; }
-  if (unsubServices) { unsubServices(); unsubServices = null; }
+  if (unsubEntities) {
+    unsubEntities();
+    unsubEntities = null;
+  }
+  if (unsubServices) {
+    unsubServices();
+    unsubServices = null;
+  }
   haConnection = null;
   haAuth = null;
   liveHass = null;
@@ -231,98 +271,102 @@ export function refreshLiveStates(updateCardHass) {
   log('↻ États rafraîchis', 'live');
 }
 
+/** Open the connection with the OAuth tokens saved, or those the redirect back brings. */
+async function openOAuthConnection(hassUrl) {
+  const auth = await getAuth(getAuthOptions(hassUrl, null));
+  haConnection = await createConnection({auth});
+  haAuth = auth;
+}
+
+/** Finish the login Home Assistant just redirected back from. */
+function finishOAuthLogin(onLiveUpdate) {
+  const stateRaw =
+    new URLSearchParams(window.location.search).get('state') || '';
+  let oauthUrl = '';
+  try {
+    oauthUrl = JSON.parse(atob(stateRaw)).hassUrl || '';
+  } catch {
+    /* empty */
+  }
+  const savedUrl = oauthUrl || localStorage.getItem('hassUrl') || '';
+  log('🔄 Retour OAuth — finalisation de la connexion…', 'info');
+  setHaStatus('connecting', 'Finalisation OAuth…');
+  setTimeout(async () => {
+    try {
+      await openOAuthConnection(savedUrl);
+      // lgtm [js/clear-text-storage-of-sensitive-data]
+      if (savedUrl) localStorage.setItem('hassUrl', savedUrl);
+      // Clean auth_callback from URL without reload
+      window.history.replaceState({}, document.title, window.location.pathname);
+      await loadLiveData(onLiveUpdate);
+    } catch (err) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      log(
+        `❌ Finalisation OAuth échouée (${err}) — clique "Se connecter" pour réessayer`,
+        'error'
+      );
+      setHaStatus('offline', 'Non connecté — données mockées');
+    }
+  }, 100);
+}
+
+/** Reconnect silently with the long-lived token saved. */
+function reconnectWithToken(savedUrl, savedToken, onLiveUpdate) {
+  // Pre-fill the modal fields so the user can click once if auto-reconnect fails
+  const urlEl = document.getElementById('ha-url');
+  const tokenEl = document.getElementById('ha-token');
+  if (urlEl) urlEl.value = savedUrl;
+  if (tokenEl) tokenEl.value = savedToken;
+
+  log('🔄 Token long-lived trouvé — reconnexion auto…', 'info');
+  setHaStatus('connecting', 'Reconnexion auto…');
+
+  setTimeout(async () => {
+    try {
+      const auth = {
+        data: {hassUrl: savedUrl, access_token: savedToken},
+        accessToken: savedToken,
+        expired: false,
+        refreshAccessToken: async () => {},
+      };
+      haConnection = await createConnection({auth});
+      haAuth = auth;
+      log('✅ Reconnexion auto (token) réussie', 'ok');
+      await loadLiveData(onLiveUpdate);
+    } catch (err) {
+      log(
+        `⚠️ Reconnexion auto échouée (${err}) — modal pré-rempli, clique "Se connecter"`,
+        'warn'
+      );
+      setHaStatus('offline', 'Non connecté — credentials sauvegardés');
+      const modal = document.getElementById('connect-modal');
+      if (modal) modal.classList.add('open');
+    }
+  }, 200);
+}
+
 /**
- * Try auto-reconnect from saved OAuth callback or token.
- * @param {function} onLiveUpdate - Callback called when live entity states update
+ * Reconnect without a new login. The hassTokens saved hold the refresh token, which getAuth() uses to
+ * get a new access token.
  */
-export function tryAutoReconnect(onLiveUpdate) {
-  // Case 1: OAuth callback — HA redirected back after login
-  if (window.location.search.includes('auth_callback=1')) {
-    const stateRaw = new URLSearchParams(window.location.search).get('state') || '';
-    let oauthUrl = '';
-    try { oauthUrl = JSON.parse(atob(stateRaw)).hassUrl || ''; } catch { /* empty */ }
-    const savedUrl = oauthUrl || localStorage.getItem('hassUrl') || '';
-    log('🔄 Retour OAuth — finalisation de la connexion…', 'info');
-    setHaStatus('connecting', 'Finalisation OAuth…');
-    setTimeout(async () => {
-      try {
-        const authOptions = getAuthOptions(savedUrl, null);
-        const auth = await getAuth(authOptions);
-        haConnection = await createConnection({ auth });
-        haAuth = auth;
-        // lgtm [js/clear-text-storage-of-sensitive-data]
-        if (savedUrl) localStorage.setItem('hassUrl', savedUrl);
-        // Clean auth_callback from URL without reload
-        window.history.replaceState({}, document.title, window.location.pathname);
-        await loadLiveData(onLiveUpdate);
-      } catch (err) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        log(`❌ Finalisation OAuth échouée (${err}) — clique "Se connecter" pour réessayer`, 'error');
-        setHaStatus('offline', 'Non connecté — données mockées');
-      }
-    }, 100);
-    return;
-  }
-
-  // Case 2: Long-lived token saved — reconnect silently on page load
-  const savedToken = localStorage.getItem('hassToken');
-  const savedUrl = localStorage.getItem('hassUrl');
-
-  if (savedToken && savedUrl) {
-    // Pre-fill the modal fields so the user can click once if auto-reconnect fails
-    const urlEl = document.getElementById('ha-url');
-    const tokenEl = document.getElementById('ha-token');
-    if (urlEl) urlEl.value = savedUrl;
-    if (tokenEl) tokenEl.value = savedToken;
-
-    log('🔄 Token long-lived trouvé — reconnexion auto…', 'info');
-    setHaStatus('connecting', 'Reconnexion auto…');
-
-    setTimeout(async () => {
-      try {
-        const auth = {
-          data: { hassUrl: savedUrl, access_token: savedToken },
-          accessToken: savedToken,
-          expired: false,
-          refreshAccessToken: async () => { },
-        };
-        haConnection = await createConnection({ auth });
-        haAuth = auth;
-        log('✅ Reconnexion auto (token) réussie', 'ok');
-        await loadLiveData(onLiveUpdate);
-      } catch (err) {
-        log(`⚠️ Reconnexion auto échouée (${err}) — modal pré-rempli, clique "Se connecter"`, 'warn');
-        setHaStatus('offline', 'Non connecté — credentials sauvegardés');
-        const modal = document.getElementById('connect-modal');
-        if (modal) modal.classList.add('open');
-      }
-    }, 200);
-    return;
-  }
-
-  // Case 3: OAuth tokens saved — reconnect without re-authentication
-  // hassTokens contains the refresh token, getAuth() will use it to get a new access token.
-  const savedOAuthRaw = localStorage.getItem('hassTokens');
-  const savedOAuthUrl = savedUrl || localStorage.getItem('hassUrl');
-  if (!savedOAuthRaw || !savedOAuthUrl) return;
-
+function reconnectWithOAuth(savedUrl, onLiveUpdate) {
   // Pre-fill only the URL field (no token to show for OAuth)
-  const urlEl2 = document.getElementById('ha-url');
-  if (urlEl2) urlEl2.value = savedOAuthUrl;
+  const urlEl = document.getElementById('ha-url');
+  if (urlEl) urlEl.value = savedUrl;
 
   log('🔄 Tokens OAuth trouvés — reconnexion auto…', 'info');
   setHaStatus('connecting', 'Reconnexion auto (OAuth)…');
 
   setTimeout(async () => {
     try {
-      const authOptions = getAuthOptions(savedOAuthUrl, null);
-      const auth = await getAuth(authOptions);
-      haConnection = await createConnection({ auth });
-      haAuth = auth;
+      await openOAuthConnection(savedUrl);
       log('✅ Reconnexion auto (OAuth) réussie', 'ok');
       await loadLiveData(onLiveUpdate);
     } catch (err) {
-      log(`⚠️ Reconnexion OAuth auto échouée (${err}) — clique "Se connecter"`, 'warn');
+      log(
+        `⚠️ Reconnexion OAuth auto échouée (${err}) — clique "Se connecter"`,
+        'warn'
+      );
       setHaStatus('offline', 'Non connecté — données mockées');
       const modal = document.getElementById('connect-modal');
       if (modal) modal.classList.add('open');
@@ -330,23 +374,54 @@ export function tryAutoReconnect(onLiveUpdate) {
   }, 200);
 }
 
+/**
+ * Try auto-reconnect from saved OAuth callback or token.
+ * @param {function} onLiveUpdate - Callback called when live entity states update
+ */
+export function tryAutoReconnect(onLiveUpdate) {
+  if (window.location.search.includes('auth_callback=1')) {
+    finishOAuthLogin(onLiveUpdate);
+    return;
+  }
+
+  const savedUrl = localStorage.getItem('hassUrl');
+  if (!savedUrl) return;
+
+  const savedToken = localStorage.getItem('hassToken');
+  if (savedToken) reconnectWithToken(savedUrl, savedToken, onLiveUpdate);
+  else if (localStorage.getItem('hassTokens'))
+    reconnectWithOAuth(savedUrl, onLiveUpdate);
+}
+
 /** @returns {boolean} Whether currently in live mode */
-export function isLiveMode() { return isLive; }
+export function isLiveMode() {
+  return isLive;
+}
 
 /** @returns {Object|null} Live hass object */
-export function getLiveHass() { return liveHass; }
+export function getLiveHass() {
+  return liveHass;
+}
 
 /** @returns {Object|null} HA websocket connection */
-export function getHaConnection() { return haConnection; }
+export function getHaConnection() {
+  return haConnection;
+}
 
 /** @returns {Object|null} HA auth object */
-export function getHaAuth() { return haAuth; }
+export function getHaAuth() {
+  return haAuth;
+}
 
 /** @returns {string} Current language code */
-export function getCurrentLanguage() { return currentLanguage; }
+export function getCurrentLanguage() {
+  return currentLanguage;
+}
 
 /**
  * Set the current language code.
  * @param {string} lang
  */
-export function setCurrentLanguage(lang) { currentLanguage = lang; }
+export function setCurrentLanguage(lang) {
+  currentLanguage = lang;
+}

@@ -2,17 +2,38 @@
  * DOMAIN value table, type canary and plug constant — lot domain-constants
  * (spec docs/specs/domain-constants/spec.md, FR-1, FR-2, FR-6).
  */
-import { describe, it, expect } from 'vitest';
-import { DOMAIN, type Domain } from '../../src/types/domains.js';
-import { getEntitiesByAreaAndDomain } from '../../src/selectors/house.js';
-import { HASS_PLUG_SERVICE } from '../../src/cards/plugs/plug_const.js';
-import { makeMockHass, makeMockEntityEntry } from '../fixtures/mock-hass.js';
+import {describe, expect, it} from 'vitest';
+
+import {HASS_PLUG_SERVICE} from '../../src/cards/plugs/plug_const.js';
+import {getEntitiesByAreaAndDomain} from '../../src/selectors/house.js';
+import {DOMAIN, type Domain} from '../../src/types/domains.js';
+import {makeMockEntityEntry, makeMockHass} from '../fixtures/mock-hass.js';
 
 const EXPECTED = [
-  'light', 'climate', 'sensor', 'binary_sensor', 'switch', 'cover', 'lock', 'media_player',
-  'vacuum', 'weather', 'person', 'zone', 'remote', 'select', 'number', 'counter',
-  'automation', 'script', 'input_boolean', 'input_select', 'input_number', 'input_button',
-  'valve', 'homeassistant',
+  'light',
+  'climate',
+  'sensor',
+  'binary_sensor',
+  'switch',
+  'cover',
+  'lock',
+  'media_player',
+  'vacuum',
+  'weather',
+  'person',
+  'zone',
+  'remote',
+  'select',
+  'number',
+  'counter',
+  'automation',
+  'script',
+  'input_boolean',
+  'input_select',
+  'input_number',
+  'input_button',
+  'valve',
+  'homeassistant',
 ];
 
 describe('DOMAIN', () => {
@@ -28,12 +49,14 @@ describe('DOMAIN', () => {
   it('TC-DC-U-02 types the selector parameter as Domain (a misspelt domain does not compile)', () => {
     const hass = makeMockHass({
       entities: {
-        'light.a': makeMockEntityEntry({ entity_id: 'light.a', area_id: 'x' }),
-        'switch.b': makeMockEntityEntry({ entity_id: 'switch.b', area_id: 'x' }),
+        'light.a': makeMockEntityEntry({entity_id: 'light.a', area_id: 'x'}),
+        'switch.b': makeMockEntityEntry({entity_id: 'switch.b', area_id: 'x'}),
       },
     });
     const ok: Domain = DOMAIN.LIGHT;
-    expect(getEntitiesByAreaAndDomain(hass, 'x', ok).map((e) => e.entity_id)).toEqual(['light.a']);
+    expect(
+      getEntitiesByAreaAndDomain(hass, 'x', ok).map((e) => e.entity_id)
+    ).toEqual(['light.a']);
     // @ts-expect-error — 'lite' is not a Domain: tsc consumes this directive only if the parameter is typed
     expect(getEntitiesByAreaAndDomain(hass, 'x', 'lite')).toEqual([]);
   });

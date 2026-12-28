@@ -2,8 +2,8 @@
  * Pure helpers of the stove card diagnostics (door, alert, error).
  * Spec: docs/specs/stove-diagnostics/spec.md FR-3, FR-5, FR-7, FR-14.
  */
-import { DOMAIN } from '../../types/domains.js';
-import type { HassEntity } from '../../types/ha.js';
+import {DOMAIN} from '../../types/domains.js';
+import type {HassEntity} from '../../types/ha.js';
 
 export type DiagnosticKind = 'door' | 'alert' | 'error';
 
@@ -44,35 +44,42 @@ export function configuredId(raw: unknown): string | undefined {
 export function readDiagnostic(
   states: Readonly<Record<string, HassEntity>>,
   id: string | undefined,
-  domainPrefix: string,
+  domainPrefix: string
 ): HassEntity | undefined {
-  if (!id || !id.startsWith(domainPrefix) || !Object.prototype.hasOwnProperty.call(states, id)) return undefined;
+  if (
+    !id ||
+    !id.startsWith(domainPrefix) ||
+    !Object.prototype.hasOwnProperty.call(states, id)
+  )
+    return undefined;
   return states[id];
 }
 
-const normalized = (entity: { state: unknown }): string | undefined =>
+const normalized = (entity: {state: unknown}): string | undefined =>
   typeof entity.state === 'string' ? entity.state.trim() : undefined;
 
 /** FR-5: the door is open only on `on`, any case and spacing. */
-export function isDoorOpen(entity: { state: unknown }): boolean {
+export function isDoorOpen(entity: {state: unknown}): boolean {
   return normalized(entity)?.toLowerCase() === 'on';
 }
 
 /** FR-5: an alert or an error is reported unless blank, none, unavailable or unknown. */
-export function isReported(entity: { state: unknown }): boolean {
+export function isReported(entity: {state: unknown}): boolean {
   const s = normalized(entity);
   return s !== undefined && s !== '' && !QUIET_STATES.includes(s.toLowerCase());
 }
 
 /** FR-7: a non-blank string (trimmed) or a finite number; anything else is no code. */
 export function errorCode(raw: unknown): string | undefined {
-  if (typeof raw === 'string') return raw.trim() === '' ? undefined : raw.trim();
+  if (typeof raw === 'string')
+    return raw.trim() === '' ? undefined : raw.trim();
   // Number.isFinite never coerces: it is true only for a finite number value.
   if (Number.isFinite(raw)) return String(raw);
   return undefined;
 }
 
-const sameAsCode = (label: string, code: string): boolean => label.trim().toLowerCase() === code.toLowerCase();
+const sameAsCode = (label: string, code: string): boolean =>
+  label.trim().toLowerCase() === code.toLowerCase();
 
 /** FR-7: `label (code)`, the code alone when the label is the untranslated code, the label without a code. */
 export function errorText(label: string, code: string | undefined): string {
@@ -88,7 +95,8 @@ export function capText(text: string): string {
 /** FR-14 (B-3): the label is cut, never the code, itself cut to 32 characters. */
 export function capErrorText(label: string, code: string | undefined): string {
   const full = errorText(label, code);
-  if (code === undefined || sameAsCode(label, code) || full.length <= TEXT_CAP) return capText(full);
+  if (code === undefined || sameAsCode(label, code) || full.length <= TEXT_CAP)
+    return capText(full);
   const suffix = ` (${code.slice(0, CODE_CAP)})`;
   if (label.length + suffix.length <= TEXT_CAP) return `${label}${suffix}`;
   return `${label.slice(0, TEXT_CAP - suffix.length - 1)}…${suffix}`;

@@ -475,6 +475,8 @@ import '../../components/sf-toast.js';
 
 ### renderCard() — Structure
 
+La grille est dessinée en deux temps : `_renderHouseSections()` (équipage, alertes, automatisations, accès), puis `_renderMachineSections()` (électroménager, poêle, voiture, actions).
+
 ```html
 <!-- renderCard() rend la coquille ha-card, le titre optionnel, la grille, puis le toast -->
 <ha-card @bridge-toast="${this._onBridgeToast}">

@@ -1,23 +1,26 @@
 /**
  * <sci-fi-tv-editor> — Graphical editor for the sci-fi-tv card.
  */
+import {msg} from '@lit/localize';
+import {type TemplateResult, html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
 
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { DOMAIN } from '../../types/domains.js';
-import { msg } from '@lit/localize';
-import { html, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { SciFiBaseEditor } from '../../utils/base-editor.js';
-import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
-import type { SciFiTVConfig, SciFiTVCustomActions } from './config.js';
-import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
+import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
+import type {ActionConfig} from '../../types/config.js';
+import {DOMAIN} from '../../types/domains.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import type {SciFiTVConfig, SciFiTVCustomActions} from './config.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
 import '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import '../../components/editor-inputs/sf-editor-source-list.js';
 import '../../components/editor-inputs/sf-editor-action.js';
 import '../../components/editor-inputs/sf-editor-accordion.js';
-import { tvButtonLabel, tvLabels, tvSectionIcons } from './labels.js';
+
+import {tvButtonLabel, tvLabels, tvSectionIcons} from './labels.js';
 
 /**
  * Remote buttons the user can bind a custom action to — every one of them a
@@ -30,8 +33,16 @@ import { tvButtonLabel, tvLabels, tvSectionIcons } from './labels.js';
  * ever write dead config (ha-sci-fi-ecr).
  */
 const TV_CUSTOM_ACTION_IDS = [
-  'power', 'home', 'menu', 'back',
-  'up', 'down', 'left', 'right', 'confirm', 'volume_mute',
+  'power',
+  'home',
+  'menu',
+  'back',
+  'up',
+  'down',
+  'left',
+  'right',
+  'confirm',
+  'volume_mute',
 ] as const satisfies ReadonlyArray<keyof SciFiTVCustomActions>;
 
 @customElement('sci-fi-tv-editor')
@@ -52,57 +63,62 @@ export class SciFiTVEditor extends SciFiBaseEditor {
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._mediaPlayers.length > 0) return;
     const states = Object.values(hass.states);
-    
+
     this._mediaPlayers = states
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.MEDIA_PLAYER}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.MEDIA_PLAYER}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes?.['friendly_name'],
-          icon: (e.attributes?.['icon'] as string | undefined) ?? 'mdi:television',
+          icon: e.attributes?.['icon'] ?? 'mdi:television',
         },
       }));
-    
+
     this._remotes = states
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.REMOTE}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.REMOTE}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes?.['friendly_name'],
-          icon: (e.attributes?.['icon'] as string | undefined) ?? 'mdi:remote',
+          icon: e.attributes?.['icon'] ?? 'mdi:remote',
         },
       }));
   }
 
-  private _handleDropdownUpdate(e: CustomEvent): void {
+  private _handleDropdownUpdate(e: CustomEvent<InputUpdateDetail>): void {
     const field = e.detail.id;
     const val = e.detail.value;
     const newConfig = this._getNewConfig<SciFiTVConfig>();
-    (newConfig as any)[field] = val || undefined;
+    (newConfig as Record<string, unknown>)[field] = val || undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleInputUpdate(e: CustomEvent): void {
+  private _handleInputUpdate(e: CustomEvent<InputUpdateDetail>): void {
     const field = e.detail.id;
     const val = e.detail.value;
     const newConfig = this._getNewConfig<SciFiTVConfig>();
-    (newConfig as any)[field] = val || undefined;
+    (newConfig as Record<string, unknown>)[field] = val || undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleSourceListUpdate(e: CustomEvent): void {
+  private _handleSourceListUpdate(
+    e: CustomEvent<InputUpdateDetail<SciFiTVConfig['sources']>>
+  ): void {
     const newConfig = this._getNewConfig<SciFiTVConfig>();
     const sources = e.detail.value; // It receives the whole array from sf-editor-source-list
-    (newConfig as any)['sources'] = sources && sources.length > 0 ? sources : undefined;
+    (newConfig as Record<string, unknown>)['sources'] =
+      sources && sources.length > 0 ? sources : undefined;
     this._dispatchChange(newConfig);
   }
 
-  private _handleActionUpdate(e: CustomEvent): void {
+  private _handleActionUpdate(
+    e: CustomEvent<InputUpdateDetail<ActionConfig | undefined>>
+  ): void {
     const newConfig = this._getNewConfig<SciFiTVConfig>();
     const actionId = e.detail.id; // 'home', 'menu', etc.
     const actionConfig = e.detail.value;
 
-    const customActions = { ...(newConfig.custom_actions || {}) };
+    const customActions = {...(newConfig.custom_actions || {})};
 
     // The confirm selector displays `confirm ?? enter`, and `enter` no longer has
     // a selector of its own — so this handler is the ONLY place that can clear a
@@ -114,7 +130,11 @@ export class SciFiTVEditor extends SciFiBaseEditor {
     }
 
     // If the action is empty or undefined, remove it from custom_actions
-    if (!actionConfig || Object.keys(actionConfig).length === 0 || actionConfig.action === 'none') {
+    if (
+      !actionConfig ||
+      Object.keys(actionConfig).length === 0 ||
+      actionConfig.action === 'none'
+    ) {
       delete customActions[actionId as keyof typeof customActions];
     } else {
       customActions[actionId as keyof typeof customActions] = actionConfig;
@@ -125,7 +145,7 @@ export class SciFiTVEditor extends SciFiBaseEditor {
     } else {
       newConfig.custom_actions = customActions;
     }
-    
+
     this._dispatchChange(newConfig);
   }
 
@@ -237,17 +257,22 @@ export class SciFiTVEditor extends SciFiBaseEditor {
         element-id="custom_actions"
         icon="mdi:remote-tv"
       >
-        ${TV_CUSTOM_ACTION_IDS.map(actionId => html`
+        ${TV_CUSTOM_ACTION_IDS.map(
+          (actionId) => html`
           <sf-editor-action
             element-id="${actionId}"
             .label=${tvButtonLabel(actionId)}
             .hass="${this.hass}"
-            .value="${actionId === 'confirm'
-              ? (config.custom_actions?.confirm ?? config.custom_actions?.enter)
-              : config.custom_actions?.[actionId]}"
+            .value="${
+              actionId === 'confirm'
+                ? (config.custom_actions?.confirm ??
+                  config.custom_actions?.enter)
+                : config.custom_actions?.[actionId]
+            }"
             @input-update="${this._handleActionUpdate}"
           ></sf-editor-action>
-        `)}
+        `
+        )}
       </sf-editor-accordion>
     `;
   }

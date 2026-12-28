@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
+
 import '../../../src/components/editor-inputs/sf-editor-source-list.js';
-import { SfEditorSourceList } from '../../../src/components/editor-inputs/sf-editor-source-list.js';
-import { setLocale } from '../../../src/locales/localization.js';
+
+import {SfEditorSourceList} from '../../../src/components/editor-inputs/sf-editor-source-list.js';
+import {setLocale} from '../../../src/locales/localization.js';
 
 for (const tag of ['sf-editor-input', 'sf-editor-action', 'sf-icon']) {
   if (!customElements.get(tag)) {
@@ -11,9 +13,11 @@ for (const tag of ['sf-editor-input', 'sf-editor-action', 'sf-icon']) {
 }
 
 async function createElement(
-  props: Partial<{ label: string; values: any[]; elementId: string }> = {}
+  props: Partial<{label: string; values: any[]; elementId: string}> = {}
 ): Promise<SfEditorSourceList> {
-  const el = document.createElement('sf-editor-source-list') as SfEditorSourceList;
+  const el = document.createElement(
+    'sf-editor-source-list'
+  ) as SfEditorSourceList;
   Object.assign(el, props);
   document.body.appendChild(el);
   await el.updateComplete;
@@ -28,7 +32,7 @@ describe('SfEditorSourceList', () => {
 
   it('renders add button when values is empty', async () => {
     await setLocale('fr');
-    const el = await createElement({ values: [] });
+    const el = await createElement({values: []});
     const btn = el.shadowRoot!.querySelector('.add-btn');
     expect(btn).not.toBeNull();
     expect(btn!.textContent).toContain('Ajouter');
@@ -37,8 +41,8 @@ describe('SfEditorSourceList', () => {
   it('renders 2 .source-item elements for 2 object sources', async () => {
     const el = await createElement({
       values: [
-        { name: 'Source A', action: 'none' },
-        { name: 'Source B', action: 'navigate' },
+        {name: 'Source A', action: 'none'},
+        {name: 'Source B', action: 'navigate'},
       ],
     });
     const items = el.shadowRoot!.querySelectorAll('.source-item');
@@ -46,7 +50,7 @@ describe('SfEditorSourceList', () => {
   });
 
   it('_addSource dispatches input-update with value of length 1 (from empty)', async () => {
-    const el = await createElement({ elementId: 'sl1', values: [] });
+    const el = await createElement({elementId: 'sl1', values: []});
     const received: CustomEvent[] = [];
     el.addEventListener('input-update', (e) => received.push(e as CustomEvent));
 
@@ -59,7 +63,7 @@ describe('SfEditorSourceList', () => {
   it('_removeSource(0) dispatches input-update with value of length 0', async () => {
     const el = await createElement({
       elementId: 'sl2',
-      values: [{ name: 'Only', action: 'none' }],
+      values: [{name: 'Only', action: 'none'}],
     });
     const received: CustomEvent[] = [];
     el.addEventListener('input-update', (e) => received.push(e as CustomEvent));
@@ -73,7 +77,7 @@ describe('SfEditorSourceList', () => {
   it('_updateSourceName updates name on object source', async () => {
     const el = await createElement({
       elementId: 'sl3',
-      values: [{ name: 'Old', action: 'none' }],
+      values: [{name: 'Old', action: 'none'}],
     });
     const received: CustomEvent[] = [];
     el.addEventListener('input-update', (e) => received.push(e as CustomEvent));
@@ -99,12 +103,15 @@ describe('SfEditorSourceList', () => {
   it('_updateSourceAction updates action fields and preserves name', async () => {
     const el = await createElement({
       elementId: 'sl5',
-      values: [{ name: 'Keep', action: 'none' }],
+      values: [{name: 'Keep', action: 'none'}],
     });
     const received: CustomEvent[] = [];
     el.addEventListener('input-update', (e) => received.push(e as CustomEvent));
 
-    (el as any)._updateSourceAction(0, { action: 'navigate', navigation_path: '/test' });
+    (el as any)._updateSourceAction(0, {
+      action: 'navigate',
+      navigation_path: '/test',
+    });
 
     const updated = received[0]!.detail.value[0];
     expect(updated.name).toBe('Keep');
@@ -113,7 +120,7 @@ describe('SfEditorSourceList', () => {
   });
 
   it('elementId is passed as detail.id in dispatched events', async () => {
-    const el = await createElement({ elementId: 'source-list-xyz', values: [] });
+    const el = await createElement({elementId: 'source-list-xyz', values: []});
     const received: CustomEvent[] = [];
     el.addEventListener('input-update', (e) => received.push(e as CustomEvent));
 

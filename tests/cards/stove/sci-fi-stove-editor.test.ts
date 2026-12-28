@@ -1,17 +1,19 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
+import {describe, expect, it} from 'vitest';
+
 import '../../../src/cards/stove/sci-fi-stove-editor.js';
-import type { SciFiStoveEditor } from '../../../src/cards/stove/sci-fi-stove-editor.js';
-import { setLocale } from '../../../src/locales/localization.js';
+
 import {
   STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
   STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,
 } from '../../../src/cards/stove/config.js';
+import type {SciFiStoveEditor} from '../../../src/cards/stove/sci-fi-stove-editor.js';
+import {setLocale} from '../../../src/locales/localization.js';
 
 function makeConfig(overrides: Record<string, unknown> = {}) {
-  return { type: 'custom:sci-fi-stove', ...overrides };
+  return {type: 'custom:sci-fi-stove', ...overrides};
 }
 
 async function createElement(): Promise<SciFiStoveEditor> {
@@ -46,21 +48,31 @@ describe('sci-fi-stove-editor', () => {
 
   it('dispatches config-changed on sensor field update', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ sensors: {} }));
+    el.setConfig(makeConfig({sensors: {}}));
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'sensor_inside_temperature', kind: 'sensor', value: 'sensor.temp' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'sensor_inside_temperature',
+          kind: 'sensor',
+          value: 'sensor.temp',
+        },
+      })
+    );
 
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.sensors?.sensor_inside_temperature).toBe('sensor.temp');
+    expect(received[0]!.detail.config.sensors?.sensor_inside_temperature).toBe(
+      'sensor.temp'
+    );
   });
 
   it('dispatches config-changed on technical slider update (parses float)', async () => {
@@ -69,14 +81,22 @@ describe('sci-fi-stove-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'pellet_quantity_threshold', kind: 'technical', value: '0.3' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'pellet_quantity_threshold',
+          kind: 'technical',
+          value: '0.3',
+        },
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.pellet_quantity_threshold).toBe(0.3);
@@ -88,14 +108,18 @@ describe('sci-fi-stove-editor', () => {
     await el.updateComplete;
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     const card = el.shadowRoot!.querySelector('.card')!;
-    card.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'storage_counter', kind: 'storage', value: 'counter.bags' },
-    }));
+    card.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {id: 'storage_counter', kind: 'storage', value: 'counter.bags'},
+      })
+    );
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.storage_counter).toBe('counter.bags');
@@ -105,25 +129,41 @@ describe('sci-fi-stove-editor', () => {
     await setLocale('fr');
     try {
       const el = await createElement();
-      el.setConfig(makeConfig({ pellet_cost: 'input_number.pellet_cout_saison' }));
+      el.setConfig(
+        makeConfig({pellet_cost: 'input_number.pellet_cout_saison'})
+      );
       await el.updateComplete;
-      const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((n) => n.getAttribute('element-id'));
+      const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(
+        (n) => n.getAttribute('element-id')
+      );
       expect(order[order.indexOf('storage_counter') + 1]).toBe('pellet_cost');
-      const input = el.shadowRoot!.querySelector('[element-id="pellet_cost"]') as HTMLElement & { value: string };
+      const input = el.shadowRoot!.querySelector(
+        '[element-id="pellet_cost"]'
+      ) as HTMLElement & {value: string};
       expect(input.getAttribute('kind')).toBe('entity');
       expect(input.getAttribute('label')).toBe('Coût des pellets');
       expect(input.getAttribute('icon')).toBe('mdi:cash');
       expect(input.value).toBe('input_number.pellet_cout_saison');
 
       const received: CustomEvent[] = [];
-      el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-      el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-        bubbles: true,
-        composed: false,
-        detail: { id: 'pellet_cost', kind: 'entity', value: 'input_number.pellet_cost' },
-      }));
+      el.addEventListener('config-changed', (e) =>
+        received.push(e as CustomEvent)
+      );
+      el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+        new CustomEvent('input-update', {
+          bubbles: true,
+          composed: false,
+          detail: {
+            id: 'pellet_cost',
+            kind: 'entity',
+            value: 'input_number.pellet_cost',
+          },
+        })
+      );
       expect(received).toHaveLength(1);
-      expect(received[0]!.detail.config.pellet_cost).toBe('input_number.pellet_cost');
+      expect(received[0]!.detail.config.pellet_cost).toBe(
+        'input_number.pellet_cost'
+      );
     } finally {
       await setLocale('en');
     }
@@ -131,89 +171,173 @@ describe('sci-fi-stove-editor', () => {
 
   it('TC-SPL-U-1123: exposes number_power_level right after the eco switch', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ number_power_level: 'number.stove_power_level' }));
+    el.setConfig(makeConfig({number_power_level: 'number.stove_power_level'}));
     await el.updateComplete;
-    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((n) => n.getAttribute('element-id'));
-    expect(order[order.indexOf('switch_eco_mode') + 1]).toBe('number_power_level');
-    const input = el.shadowRoot!.querySelector('[element-id="number_power_level"]') as HTMLElement & { value: string };
+    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(
+      (n) => n.getAttribute('element-id')
+    );
+    expect(order[order.indexOf('switch_eco_mode') + 1]).toBe(
+      'number_power_level'
+    );
+    const input = el.shadowRoot!.querySelector(
+      '[element-id="number_power_level"]'
+    ) as HTMLElement & {value: string};
     expect(input.getAttribute('kind')).toBe('entity');
     expect(input.getAttribute('label')).toBe('Power level number');
     expect(input.value).toBe('number.stove_power_level');
 
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-    el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'number_power_level', kind: 'entity', value: 'input_number.stove_power' },
-    }));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
+    el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'number_power_level',
+          kind: 'entity',
+          value: 'input_number.stove_power',
+        },
+      })
+    );
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.number_power_level).toBe('input_number.stove_power');
+    expect(received[0]!.detail.config.number_power_level).toBe(
+      'input_number.stove_power'
+    );
   });
 
   it('TC-SFS-U-1108: exposes number_fan_speed right after number_power_level', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ number_fan_speed: 'number.stove_fan_speed' }));
+    el.setConfig(makeConfig({number_fan_speed: 'number.stove_fan_speed'}));
     await el.updateComplete;
-    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((n) => n.getAttribute('element-id'));
-    expect(order[order.indexOf('number_power_level') + 1]).toBe('number_fan_speed');
-    const input = el.shadowRoot!.querySelector('[element-id="number_fan_speed"]') as HTMLElement & { value: string };
+    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(
+      (n) => n.getAttribute('element-id')
+    );
+    expect(order[order.indexOf('number_power_level') + 1]).toBe(
+      'number_fan_speed'
+    );
+    const input = el.shadowRoot!.querySelector(
+      '[element-id="number_fan_speed"]'
+    ) as HTMLElement & {value: string};
     expect(input.getAttribute('kind')).toBe('entity');
     expect(input.getAttribute('label')).toBe('Fan speed number');
     expect(input.value).toBe('number.stove_fan_speed');
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-    el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'number_fan_speed', kind: 'entity', value: 'number.other_fan' },
-    }));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
+    el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {
+          id: 'number_fan_speed',
+          kind: 'entity',
+          value: 'number.other_fan',
+        },
+      })
+    );
     expect(received).toHaveLength(1);
-    expect(received[0]!.detail.config.number_fan_speed).toBe('number.other_fan');
+    expect(received[0]!.detail.config.number_fan_speed).toBe(
+      'number.other_fan'
+    );
   });
 
   it('TC-SDG-U-09: exposes the three diagnostic sensors right after sensor_status', async () => {
     const el = await createElement();
-    el.setConfig(makeConfig({ sensors: {
-      sensor_door: 'binary_sensor.stove_door', sensor_alert: 'sensor.stove_alert', sensor_error: 'sensor.stove_error',
-    } }));
+    el.setConfig(
+      makeConfig({
+        sensors: {
+          sensor_door: 'binary_sensor.stove_door',
+          sensor_alert: 'sensor.stove_alert',
+          sensor_error: 'sensor.stove_error',
+        },
+      })
+    );
     await el.updateComplete;
-    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((n) => n.getAttribute('element-id'));
+    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(
+      (n) => n.getAttribute('element-id')
+    );
     const i = order.indexOf('sensor_status');
-    expect(order.slice(i + 1, i + 4)).toEqual(['sensor_door', 'sensor_alert', 'sensor_error']);
-    for (const [id, label] of [['sensor_door', 'Stove door'], ['sensor_alert', 'Stove alert'], ['sensor_error', 'Stove error']]) {
-      expect(el.shadowRoot!.querySelector(`[element-id="${id}"]`)!.getAttribute('label')).toBe(label);
+    expect(order.slice(i + 1, i + 4)).toEqual([
+      'sensor_door',
+      'sensor_alert',
+      'sensor_error',
+    ]);
+    for (const [id, label] of [
+      ['sensor_door', 'Stove door'],
+      ['sensor_alert', 'Stove alert'],
+      ['sensor_error', 'Stove error'],
+    ]) {
+      expect(
+        el
+          .shadowRoot!.querySelector(`[element-id="${id}"]`)!
+          .getAttribute('label')
+      ).toBe(label);
     }
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-    el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'sensor_alert', kind: 'sensor', value: 'light.x' },
-    }));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
+    el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {id: 'sensor_alert', kind: 'sensor', value: 'light.x'},
+      })
+    );
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.sensors.sensor_alert).toBe('light.x');
   });
 
   it('TC-SWC-U-07: exposes the five wear counters right after sensor_error', async () => {
-    const keys = ['sensor_heating_time', 'sensor_fuel_used', 'sensor_igniter_starts', 'sensor_misfires', 'sensor_overheatings'];
-    const labels = ['Heating time', 'Fuel used', 'Igniter starts', 'Misfires', 'Overheatings'];
+    const keys = [
+      'sensor_heating_time',
+      'sensor_fuel_used',
+      'sensor_igniter_starts',
+      'sensor_misfires',
+      'sensor_overheatings',
+    ];
+    const labels = [
+      'Heating time',
+      'Fuel used',
+      'Igniter starts',
+      'Misfires',
+      'Overheatings',
+    ];
     const el = await createElement();
-    el.setConfig(makeConfig({ sensors: Object.fromEntries(keys.map((k) => [k, `sensor.stove_${k.slice(7)}`])) }));
+    el.setConfig(
+      makeConfig({
+        sensors: Object.fromEntries(
+          keys.map((k) => [k, `sensor.stove_${k.slice(7)}`])
+        ),
+      })
+    );
     await el.updateComplete;
-    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map((n) => n.getAttribute('element-id'));
+    const order = [...el.shadowRoot!.querySelectorAll('[element-id]')].map(
+      (n) => n.getAttribute('element-id')
+    );
     const i = order.indexOf('sensor_error');
     expect(order.slice(i + 1, i + 6)).toEqual(keys);
     keys.forEach((k, j) => {
-      expect(el.shadowRoot!.querySelector(`[element-id="${k}"]`)!.getAttribute('label')).toBe(labels[j]);
+      expect(
+        el
+          .shadowRoot!.querySelector(`[element-id="${k}"]`)!
+          .getAttribute('label')
+      ).toBe(labels[j]);
     });
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
-    el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-      bubbles: true,
-      composed: false,
-      detail: { id: 'sensor_misfires', kind: 'sensor', value: 'sensor.m' },
-    }));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
+    el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: false,
+        detail: {id: 'sensor_misfires', kind: 'sensor', value: 'sensor.m'},
+      })
+    );
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.sensors.sensor_misfires).toBe('sensor.m');
   });
@@ -226,9 +350,13 @@ describe('sci-fi-stove-editor', () => {
    */
   describe('O1/O4/O6 — the field contract (regression)', () => {
     const labelOf = (el: SciFiStoveEditor, id: string): string | null =>
-      el.shadowRoot!.querySelector(`[element-id="${id}"]`)!.getAttribute('label');
+      el
+        .shadowRoot!.querySelector(`[element-id="${id}"]`)!
+        .getAttribute('label');
 
-    const mounted = async (overrides: Record<string, unknown> = {}): Promise<SciFiStoveEditor> => {
+    const mounted = async (
+      overrides: Record<string, unknown> = {}
+    ): Promise<SciFiStoveEditor> => {
       const el = await createElement();
       el.setConfig(makeConfig(overrides));
       await el.updateComplete;
@@ -240,7 +368,7 @@ describe('sci-fi-stove-editor', () => {
     // the second as Consume: whoever configured through the UI filled the wrong
     // field. docs/cards/stove.md agrees with the card.
     it('O1 — labels each power sensor the way the card renders it', async () => {
-      const el = await mounted({ sensors: {} });
+      const el = await mounted({sensors: {}});
       expect(labelOf(el, 'sensor_actual_power')).toBe('Stove power rendered');
       expect(labelOf(el, 'sensor_power')).toBe('Stove power consumed');
     });
@@ -248,47 +376,62 @@ describe('sci-fi-stove-editor', () => {
     // O4 — the `entity` field borrowed the status sensor's label key, so the
     // climate entity showed up as "Stove status".
     it('O4 — labels the main entity field with its own key', async () => {
-      const el = await mounted({ sensors: {} });
+      const el = await mounted({sensors: {}});
       expect(labelOf(el, 'entity')).toBe('Stove entity');
       expect(labelOf(el, 'entity')).not.toBe(labelOf(el, 'sensor_status'));
     });
 
     // O6 — nothing asserted that the real sensor keys are rendered at all.
     it('O6 — renders an input for every key of the sensors contract', async () => {
-      const el = await mounted({ sensors: {} });
+      const el = await mounted({sensors: {}});
       // `entity` is the climate dropdown (bead ha-sci-fi-iu8m), the rest free text
-      const ids = [...el.shadowRoot!.querySelectorAll('sf-editor-input, sf-editor-dropdown-entity')]
-        .map((n) => n.getAttribute('element-id'));
-      expect(ids).toEqual(expect.arrayContaining([
-        'entity',
-        'sensor_actual_power',
-        'sensor_combustion_chamber_temperature',
-        'sensor_inside_temperature',
-        'sensor_pressure',
-        'sensor_fan_speed',
-        'sensor_power',
-        'sensor_status',
-        'sensor_time_to_service',
-        'sensor_pellet_quantity',
-        'storage_counter',
-        'switch_eco_mode',
-      ]));
+      const ids = [
+        ...el.shadowRoot!.querySelectorAll(
+          'sf-editor-input, sf-editor-dropdown-entity'
+        ),
+      ].map((n) => n.getAttribute('element-id'));
+      expect(ids).toEqual(
+        expect.arrayContaining([
+          'entity',
+          'sensor_actual_power',
+          'sensor_combustion_chamber_temperature',
+          'sensor_inside_temperature',
+          'sensor_pressure',
+          'sensor_fan_speed',
+          'sensor_power',
+          'sensor_status',
+          'sensor_time_to_service',
+          'sensor_pellet_quantity',
+          'storage_counter',
+          'switch_eco_mode',
+        ])
+      );
     });
 
     // O6 — and that a real key, not an invented one, round-trips.
     it('O6 — emits a real sensor key under config.sensors', async () => {
-      const el = await mounted({ sensors: {} });
+      const el = await mounted({sensors: {}});
       const received: CustomEvent[] = [];
-      el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+      el.addEventListener('config-changed', (e) =>
+        received.push(e as CustomEvent)
+      );
 
-      el.shadowRoot!.querySelector('.card')!.dispatchEvent(new CustomEvent('input-update', {
-        bubbles: true,
-        composed: false,
-        detail: { id: 'sensor_pellet_quantity', kind: 'sensor', value: 'sensor.pellets' },
-      }));
+      el.shadowRoot!.querySelector('.card')!.dispatchEvent(
+        new CustomEvent('input-update', {
+          bubbles: true,
+          composed: false,
+          detail: {
+            id: 'sensor_pellet_quantity',
+            kind: 'sensor',
+            value: 'sensor.pellets',
+          },
+        })
+      );
 
       expect(received).toHaveLength(1);
-      expect(received[0]!.detail.config.sensors.sensor_pellet_quantity).toBe('sensor.pellets');
+      expect(received[0]!.detail.config.sensors.sensor_pellet_quantity).toBe(
+        'sensor.pellets'
+      );
     });
   });
 
@@ -303,18 +446,22 @@ describe('sci-fi-stove-editor', () => {
       const el = await createElement();
       el.setConfig(makeConfig());
       await el.updateComplete;
-      const slider = el.shadowRoot!.querySelector(`sf-editor-slider[element-id="${id}"]`) as HTMLElement & { value: string };
+      const slider = el.shadowRoot!.querySelector(
+        `sf-editor-slider[element-id="${id}"]`
+      ) as HTMLElement & {value: string};
       return slider.value;
     };
 
     it('O2 — the pellet slider starts on the default the card applies', async () => {
-      expect(await sliderValue('pellet_quantity_threshold'))
-        .toBe(String(STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT));
+      expect(await sliderValue('pellet_quantity_threshold')).toBe(
+        String(STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT)
+      );
     });
 
     it('O3 — the storage slider starts on the default the card applies', async () => {
-      expect(await sliderValue('storage_counter_threshold'))
-        .toBe(String(STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT));
+      expect(await sliderValue('storage_counter_threshold')).toBe(
+        String(STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT)
+      );
     });
 
     // The value docs/cards/stove.md publishes, and what every delivered
@@ -331,22 +478,34 @@ describe('sci-fi-stove-editor', () => {
     it('O2/O3 — the user doc publishes those defaults, in its table and its example', () => {
       const doc = fs.readFileSync(
         path.resolve(__dirname, '../../../docs/cards/stove.md'),
-        'utf8',
+        'utf8'
       );
       const published = (field: string): string[] => [
-        ...[...doc.matchAll(new RegExp(`^\\| \`${field}\`.*\\| \`([0-9.]+)\` \\|$`, 'gm'))].map((m) => m[1]!),
-        ...[...doc.matchAll(new RegExp(`^${field}: ([0-9.]+)$`, 'gm'))].map((m) => m[1]!),
+        ...[
+          ...doc.matchAll(
+            new RegExp(`^\\| \`${field}\`.*\\| \`([0-9.]+)\` \\|$`, 'gm')
+          ),
+        ].map((m) => m[1]!),
+        ...[...doc.matchAll(new RegExp(`^${field}: ([0-9.]+)$`, 'gm'))].map(
+          (m) => m[1]!
+        ),
       ];
 
       const pellet = published('pellet_quantity_threshold');
-      expect(pellet, 'the doc states pellet_quantity_threshold twice').to.have.lengthOf(2);
+      expect(
+        pellet,
+        'the doc states pellet_quantity_threshold twice'
+      ).to.have.lengthOf(2);
       expect(pellet.map(Number)).to.deep.equal([
         STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
         STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
       ]);
 
       const storage = published('storage_counter_threshold');
-      expect(storage, 'the doc states storage_counter_threshold twice').to.have.lengthOf(2);
+      expect(
+        storage,
+        'the doc states storage_counter_threshold twice'
+      ).to.have.lengthOf(2);
       expect(storage.map(Number)).to.deep.equal([
         STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,
         STOVE_STORAGE_COUNTER_THRESHOLD_DEFAULT,

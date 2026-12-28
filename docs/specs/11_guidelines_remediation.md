@@ -93,7 +93,7 @@ hacs.json                       [MODIFY] name, render_readme, filename — PAS d
 
 | Type | Identifier | Documented at |
 |---|---|---|
-| Function | `fireHassAction(node: HTMLElement, config: any, action: 'tap' | 'hold' | 'double_tap')` | This spec § "Lovelace Action Dispatcher" |
+| Function | `fireHassAction(element: HTMLElement, config: { entity?: string; tap_action?: ActionConfig; hold_action?: ActionConfig; double_tap_action?: ActionConfig }, action: 'tap' | 'hold' | 'double_tap'): void` | This spec § "Lovelace Action Dispatcher" |
 
 ### External Invocations
 
@@ -134,10 +134,9 @@ export function fireHassAction(
   element: HTMLElement,
   config: {
     entity?: string;
-    tap_action?: any;
-    hold_action?: any;
-    double_tap_action?: any;
-    [key: string]: any;
+    tap_action?: ActionConfig;
+    hold_action?: ActionConfig;
+    double_tap_action?: ActionConfig;
   },
   action: 'tap' | 'hold' | 'double_tap'
 ): void {
@@ -161,13 +160,13 @@ export function fireHassAction(
 The `SciFiBaseCard` abstract class MUST implement a lightweight local declaration of the `LovelaceCard` interface inside `src/utils/base-card.ts` (or import it from `src/types/ha.ts`) to ensure compilation correctness:
 ```typescript
 export interface LovelaceCard extends HTMLElement {
-  hass?: any;
-  setConfig(config: any): void;
+  hass?: HomeAssistantExt;
+  setConfig(config: SciFiBaseConfig): void;
   getCardSize?(): number;
 }
 ```
-- `setConfig(config: any)`: Stores the user configuration.
-- `set hass(hass: any)`: Home Assistant calls this setter whenever state changes. The base card MUST store it and trigger a reactive update.
+- `setConfig(config: SciFiBaseConfig)`: Stores the user configuration.
+- `set hass(hass: HomeAssistantExt)`: Home Assistant calls this setter whenever state changes. The base card MUST store it and trigger a reactive update.
 - `getCardSize(): number`: Instance method returning the visual height in rows. By default, it returns `3`. Child cards override this with their drawn height, measured 400 px wide, at 50 px per row and rounded up (`vacuum=15`, `vehicles=15`, `stove=15`, `climates=13`, `plugs=13`, `weather=13`, `lights=9`, `tv=8`, `water-management=7`). `hexa-tiles` counts 160 px plus 153 per row of two tiles, five rows at least, and never less than the window (`min-height: 100vh`); `bridge` adds up what its sections draw ([bridge.md](./cards/bridge.md#hauteur-annoncée--getcardsize)). Both the base class and all subclass overrides MUST handle undefined or invalid configurations gracefully by returning the default height `3` early (e.g., if `this.config` is not yet set or is incomplete).
 
 ---

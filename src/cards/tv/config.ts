@@ -5,8 +5,7 @@
  *
  * Co-located with the card by ADR-017 — this card is the only consumer.
  */
-
-import type { SciFiBaseConfig, ActionConfig } from '../../types/config.js';
+import type {ActionConfig, SciFiBaseConfig} from '../../types/config.js';
 
 export interface SciFiTVCustomActions {
   readonly up?: ActionConfig;
@@ -29,6 +28,6 @@ export interface SciFiTVConfig extends SciFiBaseConfig {
   readonly remote_entity?: string;
   readonly app_entity?: string;
   readonly name?: string;
-  readonly sources?: readonly (string | (ActionConfig & { name: string }))[];
+  readonly sources?: readonly (string | (ActionConfig & {name: string}))[];
   readonly custom_actions?: Readonly<SciFiTVCustomActions>;
 }

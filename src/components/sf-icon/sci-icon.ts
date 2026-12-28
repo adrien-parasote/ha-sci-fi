@@ -13,9 +13,9 @@
  *   --icon-height (default: 24px)
  *   --icon-color  (default: currentColor)
  */
+import {customElement} from 'lit/decorators.js';
 
-import { customElement } from 'lit/decorators.js';
-import { SfIcon } from './sf-icon.js';
+import {SfIcon} from './sf-icon.js';
 
 @customElement('sci-icon')
 export class SciIcon extends SfIcon {

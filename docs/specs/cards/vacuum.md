@@ -534,7 +534,7 @@ Current vacuum: `const vacuum = this.config.vacuums[this._vacuum_selected_id]`.
 private _renderHeader(v: SciFiVacuumEntry): TemplateResult {
   const entityState = this.hass.states[v.entity];
   const name = entityState?.attributes?.friendly_name ?? v.entity;
-  const fanSpeed = (entityState?.attributes as any)?.fan_speed as string | undefined;
+  const fanSpeed = entityState?.attributes?.fan_speed as string | undefined;
 
   const batteryState = v.sensors?.battery
     ? this.hass.states[v.sensors.battery]
@@ -566,13 +566,13 @@ private _renderHeader(v: SciFiVacuumEntry): TemplateResult {
         ` : nothing}
         <div class="spacer"></div>
         ${mopState ? html`
-          <sf-icon icon="${(mopState.attributes as any).icon ?? 'mdi:water-opacity'}"></sf-icon>
+          <sf-icon icon="${mopState.attributes.icon ?? 'mdi:water-opacity'}"></sf-icon>
           <div>${mopState.state}</div>
         ` : nothing}
         <div class="spacer"></div>
         ${batteryState ? html`
-          <sf-icon class="${batteryClass}" icon="${(batteryState.attributes as any).icon ?? 'mdi:battery'}"></sf-icon>
-          <div class="${batteryClass}">${batteryState.state}${(batteryState.attributes as any).unit_of_measurement ?? ''}</div>
+          <sf-icon class="${batteryClass}" icon="${batteryState.attributes.icon ?? 'mdi:battery'}"></sf-icon>
+          <div class="${batteryClass}">${batteryState.state}${batteryState.attributes.unit_of_measurement ?? ''}</div>
         ` : nothing}
       </div>
     </div>
@@ -648,9 +648,9 @@ private _renderInfo(v: SciFiVacuumEntry): TemplateResult {
           <div class="data">
             <sf-icon icon="${s.icon}"></sf-icon>
             <div class="value">${displayValue}</div>
-            <div class="unit">${(s.state!.attributes as any).unit_of_measurement ?? ''}</div>
+            <div class="unit">${s.state!.attributes.unit_of_measurement ?? ''}</div>
           </div>
-          <div class="name">${(s.state!.attributes as any).friendly_name ?? s.label}</div>
+          <div class="name">${s.state!.attributes.friendly_name ?? s.label}</div>
         </div>
       `;
       })}
@@ -701,7 +701,7 @@ private _renderActions(v: SciFiVacuumEntry): TemplateResult {
   // set_fan_speed is excluded from the action bar — it is handled by the fan icon click in header
   const BAR_ACTIONS = VACUUM_ACTION_KEYS.filter(k => k !== VACUUM_ACTION_SET_FAN_SPEED);
   const enabledActions = BAR_ACTIONS
-    .filter((k) => (v as any)[k] !== false)
+    .filter((k) => v[k] !== false)
     .map((k) => ({ key: k, icon: VACUUM_ACTIONS_ICONS[k] }));
 
   const shortcuts = v.shortcuts?.description ?? [];
@@ -772,7 +772,7 @@ private readonly _next = (): void => {
 ```ts
 private _getFanSpeedItems(entityId: string, currentFanSpeed: string | undefined) {
   const state = this.hass.states[entityId];
-  const speeds = ((state?.attributes as any)?.fan_speed_list as string[] | undefined)
+  const speeds = (state?.attributes?.fan_speed_list as string[] | undefined)
     ?? ['quiet', 'standard', 'strong', 'max'];
   return speeds.map(speed => ({
     id: speed,

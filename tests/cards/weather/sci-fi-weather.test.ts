@@ -1,9 +1,10 @@
- 
 // @vitest-environment happy-dom
-import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+
 import '../../../src/cards/weather/sci-fi-weather.js';
-import { SciFiWeatherCard } from '../../../src/cards/weather/sci-fi-weather.js';
-import { makeMockHass, makeMockEntity } from '../../fixtures/mock-hass.js';
+
+import {SciFiWeatherCard} from '../../../src/cards/weather/sci-fi-weather.js';
+import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 vi.mock('chart.js', () => {
   class DummyClass {}
@@ -16,7 +17,7 @@ vi.mock('chart.js', () => {
         if ((globalThis as any).__mockChartShouldThrow) {
           throw new Error('Mock Init Failure');
         }
-        this.data = config.data || { labels: [], datasets: [{ data: [] }] };
+        this.data = config.data || {labels: [], datasets: [{data: []}]};
         this.options = config.options || {};
       }
       update() {}
@@ -30,7 +31,7 @@ vi.mock('chart.js', () => {
     LinearScale: DummyClass,
     CategoryScale: DummyClass,
     Filler: DummyClass,
-    Tooltip: DummyClass
+    Tooltip: DummyClass,
   };
 });
 
@@ -71,8 +72,8 @@ describe('sci-fi-weather', () => {
           state_green: 'Vert',
           state_yellow: 'Jaune',
           state_orange: 'Orange',
-          state_red: 'Rouge'
-        }
+          state_red: 'Rouge',
+        },
       });
       el.hass = makeMockHass({
         states: {
@@ -83,7 +84,7 @@ describe('sci-fi-weather', () => {
               temperature: 24,
               temperature_unit: '°C',
               friendly_name: 'Home',
-            }
+            },
           }),
           'sun.sun': makeMockEntity({
             entity_id: 'sun.sun',
@@ -91,29 +92,53 @@ describe('sci-fi-weather', () => {
             attributes: {
               next_dawn: '2026-05-25T04:00:00.000Z',
               next_dusk: '2026-05-24T20:00:00.000Z',
-            }
+            },
           }),
-          'sensor.home_daily_precipitation': makeMockEntity({ state: '2', attributes: { unit_of_measurement: 'mm' } }),
-          'sensor.home_freeze_chance': makeMockEntity({ state: '0', attributes: { unit_of_measurement: '%' } }),
-          'sensor.home_rain_chance': makeMockEntity({ state: '10', attributes: { unit_of_measurement: '%' } }),
-          'sensor.home_snow_chance': makeMockEntity({ state: '0', attributes: { unit_of_measurement: '%' } }),
-          'sensor.home_cloud_cover': makeMockEntity({ state: '20', attributes: { unit_of_measurement: '%' } }),
+          'sensor.home_daily_precipitation': makeMockEntity({
+            state: '2',
+            attributes: {unit_of_measurement: 'mm'},
+          }),
+          'sensor.home_freeze_chance': makeMockEntity({
+            state: '0',
+            attributes: {unit_of_measurement: '%'},
+          }),
+          'sensor.home_rain_chance': makeMockEntity({
+            state: '10',
+            attributes: {unit_of_measurement: '%'},
+          }),
+          'sensor.home_snow_chance': makeMockEntity({
+            state: '0',
+            attributes: {unit_of_measurement: '%'},
+          }),
+          'sensor.home_cloud_cover': makeMockEntity({
+            state: '20',
+            attributes: {unit_of_measurement: '%'},
+          }),
           'sensor.meteo_alert': makeMockEntity({
             entity_id: 'sensor.meteo_alert',
             state: 'Orange',
             attributes: {
-              'Crues': 'Orange',
-              'Orages': 'Jaune'
-            }
-          })
-        }
+              Crues: 'Orange',
+              Orages: 'Jaune',
+            },
+          }),
+        },
       });
       // Mock subscriptions to populate forecast data immediately
-      el.hass.connection.subscribeMessage = async (callback: any, params: any) => {
+      el.hass.connection.subscribeMessage = async (
+        callback: any,
+        params: any
+      ) => {
         if (params.forecast_type === 'hourly') {
-          callback({ forecast: [{ datetime: '2026-05-24T12:00:00Z', temperature: 25 }] });
+          callback({
+            forecast: [{datetime: '2026-05-24T12:00:00Z', temperature: 25}],
+          });
         } else if (params.forecast_type === 'daily') {
-          callback({ forecast: [{ datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15 }] });
+          callback({
+            forecast: [
+              {datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15},
+            ],
+          });
         }
         return () => {};
       };
@@ -163,19 +188,36 @@ describe('sci-fi-weather', () => {
     beforeEach(async () => {
       (el as any).setConfig({
         type: 'custom:sci-fi-weather',
-        weather_entity: 'weather.home'
+        weather_entity: 'weather.home',
       });
       el.hass = makeMockHass({
         states: {
-          'weather.home': makeMockEntity({ entity_id: 'weather.home', state: 'sunny', attributes: { temperature: 24 } }),
-          'sun.sun': makeMockEntity({ entity_id: 'sun.sun', state: 'above_horizon', attributes: {} })
-        }
+          'weather.home': makeMockEntity({
+            entity_id: 'weather.home',
+            state: 'sunny',
+            attributes: {temperature: 24},
+          }),
+          'sun.sun': makeMockEntity({
+            entity_id: 'sun.sun',
+            state: 'above_horizon',
+            attributes: {},
+          }),
+        },
       });
-      el.hass.connection.subscribeMessage = async (callback: any, params: any) => {
+      el.hass.connection.subscribeMessage = async (
+        callback: any,
+        params: any
+      ) => {
         if (params.forecast_type === 'hourly') {
-          callback({ forecast: [{ datetime: '2026-05-24T12:00:00Z', temperature: 25 }] });
+          callback({
+            forecast: [{datetime: '2026-05-24T12:00:00Z', temperature: 25}],
+          });
         } else if (params.forecast_type === 'daily') {
-          callback({ forecast: [{ datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15 }] });
+          callback({
+            forecast: [
+              {datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15},
+            ],
+          });
         }
         return () => {};
       };
@@ -183,15 +225,19 @@ describe('sci-fi-weather', () => {
     });
 
     it('IT-WEATHER-I-001: Chart Interaction (Dropdown updates chartDataKind)', async () => {
-      const dropdownBtn = el.shadowRoot!.querySelector('.dropdow-button') as HTMLButtonElement;
+      const dropdownBtn = el.shadowRoot!.querySelector(
+        '.dropdow-button'
+      ) as HTMLButtonElement;
       expect(dropdownBtn).not.to.be.null;
       dropdownBtn.click(); // Open dropdown
       await el.updateComplete;
 
       const dropdownItems = el.shadowRoot!.querySelectorAll('.dropdown-item');
       expect(dropdownItems.length).to.be.greaterThan(1);
-      
-      const windSpeedItem = Array.from(dropdownItems).find(i => i.textContent?.includes('Wind speeds')) as HTMLElement;
+
+      const windSpeedItem = Array.from(dropdownItems).find((i) =>
+        i.textContent?.includes('Wind speeds')
+      ) as HTMLElement;
       if (windSpeedItem) {
         windSpeedItem.click();
         await el.updateComplete;
@@ -201,12 +247,17 @@ describe('sci-fi-weather', () => {
 
     it('IT-WEATHER-I-002: Day Selection updates _day_selected', async () => {
       // Mock daily forecast to return 2 days
-      el.hass.connection.subscribeMessage = async (callback: any, params: any) => {
+      el.hass.connection.subscribeMessage = async (
+        callback: any,
+        params: any
+      ) => {
         if (params.forecast_type === 'daily') {
-          callback({ forecast: [
-            { datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15 },
-            { datetime: '2026-05-25T00:00:00Z', temperature: 22, templow: 14 }
-          ] });
+          callback({
+            forecast: [
+              {datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15},
+              {datetime: '2026-05-25T00:00:00Z', temperature: 22, templow: 14},
+            ],
+          });
         }
         return () => {};
       };
@@ -216,7 +267,7 @@ describe('sci-fi-weather', () => {
 
       const weathers = el.shadowRoot!.querySelectorAll('.weather');
       expect(weathers.length).to.equal(2);
-      
+
       const secondDay = weathers[1] as HTMLElement;
       secondDay.click();
       await el.updateComplete;
@@ -244,18 +295,20 @@ describe('sci-fi-weather', () => {
         ctx: {
           save: vi.fn(),
           restore: vi.fn(),
-          drawImage: drawImageSpy
+          drawImage: drawImageSpy,
         },
         data: {
-          datasets: [{
-            weather: ['sunny-day'],
-            data: [25]
-          }]
+          datasets: [
+            {
+              weather: ['sunny-day'],
+              data: [25],
+            },
+          ],
         },
-        chartArea: { top: 10 },
+        chartArea: {top: 10},
         getDatasetMeta: () => ({
-          data: [{ x: 50 }]
-        })
+          data: [{x: 50}],
+        }),
       };
 
       const originalImage = globalThis.Image;
@@ -275,12 +328,17 @@ describe('sci-fi-weather', () => {
 
       // Test initialization failure error handling
       (globalThis as any).__mockChartShouldThrow = true;
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleWarnSpy = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => {});
 
       (el as any)._chart = undefined;
       (el as any)._renderChart();
 
-      expect(consoleWarnSpy).toHaveBeenCalledWith("Chart.js failed to init", expect.any(Error));
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        'Chart.js failed to init',
+        expect.any(Error)
+      );
 
       (globalThis as any).__mockChartShouldThrow = false;
       consoleWarnSpy.mockRestore();
@@ -296,10 +354,16 @@ describe('sci-fi-weather', () => {
     it('_getChartData answers the precipitation and wind_speed series', () => {
       // Seed hourly forecast with precipitation and wind_speed data
       (el as any)._hourlyForecast = [
-        { datetime: '2026-05-24T12:00:00Z', temperature: 22, precipitation: 3.5, wind_speed: 45, condition: 'rainy' },
+        {
+          datetime: '2026-05-24T12:00:00Z',
+          temperature: 22,
+          precipitation: 3.5,
+          wind_speed: 45,
+          condition: 'rainy',
+        },
       ];
       (el as any)._dailyForecast = [
-        { datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15 },
+        {datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15},
       ];
       (el as any)._day_selected = 0;
 
@@ -321,13 +385,26 @@ describe('sci-fi-weather', () => {
       // Force a real chart to be present so the if (this._chart) branch fires
       (el as any)._chartDataKind = 'temperature';
       (el as any)._hourlyForecast = [
-        { datetime: '2026-05-24T12:00:00Z', temperature: 22, precipitation: 1, wind_speed: 30, condition: 'sunny' },
+        {
+          datetime: '2026-05-24T12:00:00Z',
+          temperature: 22,
+          precipitation: 1,
+          wind_speed: 30,
+          condition: 'sunny',
+        },
       ];
-      (el as any)._dailyForecast = [{ datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15 }];
+      (el as any)._dailyForecast = [
+        {datetime: '2026-05-24T00:00:00Z', temperature: 25, templow: 15},
+      ];
 
       // Simulate chart already initialized (by setting a stub object with update spy)
       const updateSpy = vi.fn();
-      (el as any)._chart = { data: { datasets: [] }, options: {}, update: updateSpy, destroy: vi.fn() };
+      (el as any)._chart = {
+        data: {datasets: []},
+        options: {},
+        update: updateSpy,
+        destroy: vi.fn(),
+      };
 
       // Fire _selectChartDataKind with a mock event
       const mockEvent = new Event('click');
@@ -347,7 +424,11 @@ describe('sci-fi-weather', () => {
           'weather.home': makeMockEntity({
             entity_id: 'weather.home',
             state: 'sunny',
-            attributes: { temperature: 24, temperature_unit: '°C', friendly_name: 'Home' },
+            attributes: {
+              temperature: 24,
+              temperature_unit: '°C',
+              friendly_name: 'Home',
+            },
           }),
           'sun.sun': makeMockEntity({
             entity_id: 'sun.sun',
@@ -387,10 +468,11 @@ describe('sci-fi-weather', () => {
     // spellings exist in the wild, so both must render their chart.
     it.each(['temperature', 'precipitation', 'wind', 'wind_speed'])(
       'renders the chart for chart_first_kind_to_render: %s',
-      async kind => {
+      async (kind) => {
         await mount(kind);
         expect(card.shadowRoot!.querySelector('.sf-error-card')).to.be.null;
-        expect(card.shadowRoot!.querySelector('.chart-header .dropdow-button')).not.to.be.null;
+        expect(card.shadowRoot!.querySelector('.chart-header .dropdow-button'))
+          .not.to.be.null;
       }
     );
 

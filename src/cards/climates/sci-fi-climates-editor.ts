@@ -8,21 +8,19 @@
  *
  * Spec 10 § sci-fi-climates-editor
  */
+import {type TemplateResult, html, nothing} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
+import {live} from 'lit/directives/live.js';
 
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { DOMAIN } from '../../types/domains.js';
-import { html, nothing, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { live } from 'lit/directives/live.js';
-import { SciFiBaseEditor } from '../../utils/base-editor.js';
-import { withKey } from '../../utils/with-key.js';
-import { DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS } from './config.js';
-import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
-import type {
-  SciFiClimatesConfig,
-} from './config.js';
-import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
-import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
+import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
+import {DOMAIN} from '../../types/domains.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import {withKey} from '../../utils/with-key.js';
+import {DEFAULT_STATE_COLORS, DEFAULT_STATE_ICONS} from './config.js';
+import type {SciFiClimatesConfig} from './config.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
 import '../../components/editor-inputs/sf-editor-dropdown-icon.js';
@@ -30,12 +28,20 @@ import '../../components/editor-inputs/sf-editor-multi-entity.js';
 import '../../components/editor-inputs/sf-editor-color-picker.js';
 import '../../components/sf-toggle-switch/sf-toggle-switch.js';
 import '../../components/buttons/sf-button.js';
-import { climatesLabels, climatesSectionIcons } from './labels.js';
 
-type EditTarget = { key: string; kind: 'state' | 'mode' };
+import {climatesLabels, climatesSectionIcons} from './labels.js';
+
+type EditTarget = {key: string; kind: 'state' | 'mode'};
 
 const STATE_KEYS = ['auto', 'heat', 'off'] as const;
-const MODE_KEYS = ['frost_protection', 'eco', 'comfort', 'comfort-1', 'comfort-2', 'boost'] as const;
+const MODE_KEYS = [
+  'frost_protection',
+  'eco',
+  'comfort',
+  'comfort-1',
+  'comfort-2',
+  'boost',
+] as const;
 
 @customElement('sci-fi-climates-editor')
 export class SciFiClimatesEditor extends SciFiBaseEditor {
@@ -56,17 +62,17 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._climateEntities.length > 0) return;
     this._climateEntities = Object.values(hass.states)
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'] as string | undefined,
+          icon: e.attributes['icon'],
         },
       }));
   }
 
-  private _toggleHeader(e: CustomEvent<{ checked: boolean }>): void {
+  private _toggleHeader(e: CustomEvent<{checked: boolean}>): void {
     const newConfig = this._getNewConfig<SciFiClimatesConfig>();
     newConfig.header = {
       ...(newConfig.header ?? {}),
@@ -89,12 +95,13 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
     } else if (e.detail.type === 'remove') {
       current.splice(parseInt(e.detail.value, 10), 1);
     }
-    (newConfig as unknown as Record<string, unknown>)['entities_to_exclude'] = current;
+    (newConfig as unknown as Record<string, unknown>)['entities_to_exclude'] =
+      current;
     this._dispatchChange(newConfig);
   }
 
   private _startEdit(key: string, kind: 'state' | 'mode'): void {
-    this._editTarget = { key, kind };
+    this._editTarget = {key, kind};
     this._edit = true;
   }
 
@@ -114,8 +121,12 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   private _renderStateRow(key: string): TemplateResult {
     const config = this.config as SciFiClimatesConfig;
-    const icon = (config.state_icons as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_ICONS[key]!;
-    const color = (config.state_colors as Record<string, string> | undefined)?.[key] || DEFAULT_STATE_COLORS[key]!;
+    const icon =
+      (config.state_icons as Record<string, string> | undefined)?.[key] ||
+      DEFAULT_STATE_ICONS[key];
+    const color =
+      (config.state_colors as Record<string, string> | undefined)?.[key] ||
+      DEFAULT_STATE_COLORS[key];
     return html`
       <div class="row">
         <sf-editor-dropdown-icon
@@ -134,8 +145,10 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   private _renderModeRow(key: string): TemplateResult {
     const config = this.config as SciFiClimatesConfig;
-    const icon = (config.mode_icons as Record<string, string> | undefined)?.[key] ?? '';
-    const color = (config.mode_colors as Record<string, string> | undefined)?.[key] ?? '';
+    const icon =
+      (config.mode_icons as Record<string, string> | undefined)?.[key] ?? '';
+    const color =
+      (config.mode_colors as Record<string, string> | undefined)?.[key] ?? '';
     return html`
       <div class="row">
         <sf-editor-dropdown-icon
@@ -154,15 +167,25 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   private _renderEditView(): TemplateResult {
     if (!this._editTarget) return html``;
-    const { key, kind } = this._editTarget;
+    const {key, kind} = this._editTarget;
     const config = this.config as SciFiClimatesConfig;
     const iconGroup = kind === 'state' ? 'state_icons' : 'mode_icons';
     const colorGroup = kind === 'state' ? 'state_colors' : 'mode_colors';
-    const [defaultIcon, defaultColor] = kind === 'state' ? [DEFAULT_STATE_ICONS[key], DEFAULT_STATE_COLORS[key]] : [];
-    const configuredIcon = ((config as unknown as Record<string, unknown>)[iconGroup] as Record<string, string> | undefined)?.[key];
+    const [defaultIcon, defaultColor] =
+      kind === 'state'
+        ? [DEFAULT_STATE_ICONS[key], DEFAULT_STATE_COLORS[key]]
+        : [];
+    const configuredIcon = (
+      (config as unknown as Record<string, unknown>)[iconGroup] as
+        Record<string, string> | undefined
+    )?.[key];
     const icon = configuredIcon || (defaultIcon ?? '');
-    const color = ((config as unknown as Record<string, unknown>)[colorGroup] as Record<string, string> | undefined)?.[key]
-      || (defaultColor ?? '');
+    const color =
+      (
+        (config as unknown as Record<string, unknown>)[colorGroup] as
+          Record<string, string> | undefined
+      )?.[key] ||
+      (defaultColor ?? '');
     const titleKey = `edit-section-${kind}-${key}-title`;
     return html`
       <div class="head">
@@ -210,7 +233,9 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
               label="${this.getLabel('text-switch-climate-global-turn-on_off')}"
               @sf-toggle-change="${this._toggleHeader}"
             ></sf-toggle-switch>
-            ${headerDisplay ? html`
+            ${
+              headerDisplay
+                ? html`
               <sf-editor-input
                 element-id="icon_winter_state"
                 kind="header"
@@ -243,7 +268,9 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
                 .value="${config.header?.message_summer_state ?? ''}"
                 @input-update="${this._updateHeader}"
               ></sf-editor-input>
-            ` : nothing}
+            `
+                : nothing
+            }
           </section>
 
           <!-- Exclude entities -->
@@ -262,13 +289,13 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
           <!-- States -->
           <section>
             <h1>${this.getSectionTitle('section-title-state')}</h1>
-            ${STATE_KEYS.map(k => this._renderStateRow(k))}
+            ${STATE_KEYS.map((k) => this._renderStateRow(k))}
           </section>
 
           <!-- Modes -->
           <section>
             <h1>${this.getSectionTitle('section-title-mode')}</h1>
-            ${MODE_KEYS.map(k => this._renderModeRow(k))}
+            ${MODE_KEYS.map((k) => this._renderModeRow(k))}
           </section>
 
         </div>

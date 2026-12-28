@@ -3,7 +3,6 @@
 
 # P0 Security mock innerHTML and sandbox YAML loader
 P0:tests/components/sf-icon/sf-icon.test.ts:innerHTML assignment
-P0:dev/modules/ha-icon.js:innerHTML assignment
 P0:dev/modules/console.js:innerHTML assignment
 P0:dev/modules/editor.js:innerHTML assignment
 P0:dev/modules/editor.js:Unsafe YAML load

@@ -1,4 +1,0 @@
-# The format is not checked for now, on any file of the project. The lint still is.
-# To be removed by the change that installs Prettier and formats every file at once.
-format: none
-reason: "Decided by the owner: .prettierrc exists but Prettier is not installed, and 331 of 337 TypeScript files did not follow it. Formatting is put off to the planned types and lint pass (audit lot 10), which formats the whole project at once."

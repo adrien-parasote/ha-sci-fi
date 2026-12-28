@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {join} from 'node:path';
+import {describe, expect, it} from 'vitest';
 
 const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -12,12 +12,19 @@ const PLUGS_SPEC = 'docs/specs/cards/plugs.md';
 const VEH_SPEC = 'docs/specs/cards/vehicles.md';
 
 const ALIAS_RE = new RegExp(['TC', '(?:PLG|VEH)', '000\\d'].join('-'), 'g');
-const TITLE_RE = /\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
+const TITLE_RE =
+  /\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
 const SKIP_RE = /\b(?:it|test|describe)(?:\.\w+)*\.(?:skip|skipIf|todo|only)\b/;
-const titlesOf = (src: string): string[] => [...src.matchAll(TITLE_RE)].map((m) => m[2] ?? '');
-const aliasesIn = (src: string): string[] => titlesOf(src).flatMap((t) => t.match(ALIAS_RE) ?? []);
+const titlesOf = (src: string): string[] =>
+  [...src.matchAll(TITLE_RE)].map((m) => m[2] ?? '');
+const aliasesIn = (src: string): string[] =>
+  titlesOf(src).flatMap((t) => t.match(ALIAS_RE) ?? []);
 const headCount = (spec: string, id: string): number =>
-  spec.split('\n').filter((l) => new RegExp(`^\\|\\s*(?:\\*\\*)?(${id})(?:\\*\\*)?\\s*\\|`).test(l)).length;
+  spec
+    .split('\n')
+    .filter((l) =>
+      new RegExp(`^\\|\\s*(?:\\*\\*)?(${id})(?:\\*\\*)?\\s*\\|`).test(l)
+    ).length;
 const walk = (dir: string): string[] =>
   readdirSync(join(root, dir)).flatMap((n) => {
     if (n === 'node_modules') return [];
@@ -54,7 +61,9 @@ describe('alias ids declared', () => {
     expect(aliasesIn(`it.each([1, 2])('${a} x', () => {});`)).toEqual([a]);
     const b = vehAlias('0002');
     expect(aliasesIn(`it('${b} x', () => {});`)).toEqual([b]);
-    expect(aliasesIn(`it('${j('TC', 'GHOST', 'U', '99')} x', () => {});`)).toEqual([]);
+    expect(
+      aliasesIn(`it('${j('TC', 'GHOST', 'U', '99')} x', () => {});`)
+    ).toEqual([]);
   });
 
   it('TC-AOI-U-03: no file under tests/ cites an alias; the four new title starts exist', () => {
@@ -62,11 +71,17 @@ describe('alias ids declared', () => {
       expect(read(f).match(ALIAS_RE) ?? [], f).toEqual([]);
     }
     for (const [file, start] of NEW_STARTS) {
-      expect(titlesOf(read(file)).some((t) => t.startsWith(start)), start).toBe(true);
+      expect(
+        titlesOf(read(file)).some((t) => t.startsWith(start)),
+        start
+      ).toBe(true);
     }
     for (const [file, start] of NEW_STARTS) {
       const id = start.split(/[ :]/)[0] ?? '';
-      expect(titlesOf(read(file)).filter((t) => t.startsWith(`${id},`)), id).toEqual([]);
+      expect(
+        titlesOf(read(file)).filter((t) => t.startsWith(`${id},`)),
+        id
+      ).toEqual([]);
     }
   });
 
@@ -79,13 +94,31 @@ describe('alias ids declared', () => {
 
   it('TC-AOI-U-05: file-tree lines end with declared ids, tables keep their aliases', () => {
     const cases: [string, string, string, string, string, string][] = [
-      [PLUGS_SPEC, '└── tests/cards/plugs/sci-fi-plugs.test.ts', plg(1301), plg(1302), plgAlias('0001'), plgAlias('0002')],
-      [VEH_SPEC, '└── tests/cards/vehicles/sci-fi-vehicles.test.ts', veh(1201), veh(1202), vehAlias('0001'), vehAlias('0002')],
+      [
+        PLUGS_SPEC,
+        '└── tests/cards/plugs/sci-fi-plugs.test.ts',
+        plg(1301),
+        plg(1302),
+        plgAlias('0001'),
+        plgAlias('0002'),
+      ],
+      [
+        VEH_SPEC,
+        '└── tests/cards/vehicles/sci-fi-vehicles.test.ts',
+        veh(1201),
+        veh(1202),
+        vehAlias('0001'),
+        vehAlias('0002'),
+      ],
     ];
     for (const [spec, prefix, id1, id2, al1, al2] of cases) {
       const lines = read(spec).split('\n');
       const tree = lines.find((l) => l.startsWith(prefix)) ?? '';
-      expect(tree.endsWith(`preserve ${id1} (getConfigElement) and ${id2} (getStubConfig)`)).toBe(true);
+      expect(
+        tree.endsWith(
+          `preserve ${id1} (getConfigElement) and ${id2} (getStubConfig)`
+        )
+      ).toBe(true);
       expect(tree).not.toMatch(new RegExp(ALIAS_RE.source));
       expect(lines.filter((l) => l.includes(`| ${al1} |`)).length).toBe(1);
       expect(lines.filter((l) => l.includes(`| ${al2} |`)).length).toBe(1);

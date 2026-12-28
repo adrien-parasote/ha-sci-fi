@@ -1,0 +1,658 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the action input > shows the fields of a page and writes each 1`] = `
+{
+  "shown": [
+    [
+      "Action type (e.g. call-service, navigate, none)",
+      "navigate",
+    ],
+    [
+      "Navigation path",
+      "/a",
+    ],
+  ],
+  "wrote": [
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "new",
+          "navigation_path": "/a",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "none",
+          "navigation_path": "/a",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "navigate",
+          "navigation_path": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "navigate",
+          "navigation_path": "",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`the action input > shows the fields of a page with no path and writes each 1`] = `
+{
+  "shown": [
+    [
+      "Action type (e.g. call-service, navigate, none)",
+      "navigate",
+    ],
+    [
+      "Navigation path",
+      "",
+    ],
+  ],
+  "wrote": [
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "none",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "navigate",
+          "navigation_path": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "navigate",
+          "navigation_path": "",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`the action input > shows the fields of a service and writes each 1`] = `
+{
+  "shown": [
+    [
+      "Action type (e.g. call-service, navigate, none)",
+      "call-service",
+    ],
+    [
+      "Service (e.g. media_player.play_media)",
+      "light.turn_on",
+    ],
+    [
+      "Entity ID (data.entity_id)",
+      "light.a",
+    ],
+  ],
+  "wrote": [
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "new",
+          "data": {
+            "brightness": 3,
+            "entity_id": "light.a",
+          },
+          "service": "light.turn_on",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "none",
+          "data": {
+            "brightness": 3,
+            "entity_id": "light.a",
+          },
+          "service": "light.turn_on",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "brightness": 3,
+            "entity_id": "light.a",
+          },
+          "service": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "brightness": 3,
+            "entity_id": "light.a",
+          },
+          "service": "",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "brightness": 3,
+            "entity_id": "new",
+          },
+          "service": "light.turn_on",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "brightness": 3,
+            "entity_id": "",
+          },
+          "service": "light.turn_on",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`the action input > shows the fields of a service with no detail and writes each 1`] = `
+{
+  "shown": [
+    [
+      "Action type (e.g. call-service, navigate, none)",
+      "call-service",
+    ],
+    [
+      "Service (e.g. media_player.play_media)",
+      "",
+    ],
+    [
+      "Entity ID (data.entity_id)",
+      "",
+    ],
+  ],
+  "wrote": [
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "none",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "service": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "service": "",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "entity_id": "new",
+          },
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "call-service",
+          "data": {
+            "entity_id": "",
+          },
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`the action input > shows the fields of nothing and writes each 1`] = `
+{
+  "shown": [
+    [
+      "Action type (e.g. call-service, navigate, none)",
+      "",
+    ],
+  ],
+  "wrote": [
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "new",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "new",
+      },
+    ],
+    [
+      {
+        "id": "it",
+        "kind": "action",
+        "value": {
+          "action": "none",
+        },
+      },
+      {
+        "id": "",
+        "kind": "",
+        "value": "",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`the source list > adds a source, to a list or to none 1`] = `
+[
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      "HDMI 1",
+      {
+        "action": "none",
+      },
+      {
+        "action": "call-service",
+        "name": "New source",
+      },
+    ],
+  },
+]
+`;
+
+exports[`the source list > adds a source, to a list or to none 2`] = `
+[
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "call-service",
+        "name": "New source",
+      },
+    ],
+  },
+]
+`;
+
+exports[`the source list > shows the name and the action of each source 1`] = `
+{
+  "actions": [
+    {
+      "action": "navigate",
+      "navigation_path": "/1",
+    },
+    null,
+    {
+      "action": "none",
+    },
+  ],
+  "names": [
+    [
+      "Source name",
+      "One",
+    ],
+    [
+      "Source name",
+      "HDMI 1",
+    ],
+    [
+      "Source name",
+      "",
+    ],
+  ],
+}
+`;
+
+exports[`the source list > writes the name and the action of source 0, and removes it alone 1`] = `
+[
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "Renamed",
+        "navigation_path": "/1",
+      },
+      "HDMI 1",
+      {
+        "action": "none",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/new",
+      },
+      "HDMI 1",
+      {
+        "action": "none",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      "HDMI 1",
+      {
+        "action": "none",
+      },
+    ],
+  },
+]
+`;
+
+exports[`the source list > writes the name and the action of source 1, and removes it alone 1`] = `
+[
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      "Renamed",
+      {
+        "action": "none",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      {
+        "action": "navigate",
+        "name": "HDMI 1",
+        "navigation_path": "/new",
+      },
+      {
+        "action": "none",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      {
+        "action": "none",
+      },
+    ],
+  },
+]
+`;
+
+exports[`the source list > writes the name and the action of source 2, and removes it alone 1`] = `
+[
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      "HDMI 1",
+      {
+        "action": "none",
+        "name": "Renamed",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      "HDMI 1",
+      {
+        "action": "navigate",
+        "name": undefined,
+        "navigation_path": "/new",
+      },
+    ],
+  },
+  {
+    "id": "it",
+    "kind": "source-list",
+    "value": [
+      {
+        "action": "navigate",
+        "name": "One",
+        "navigation_path": "/1",
+      },
+      "HDMI 1",
+    ],
+  },
+]
+`;

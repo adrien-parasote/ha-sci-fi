@@ -6,33 +6,38 @@
  * ADR-005: sensors = Record<entityId, SciFiPlugSensorEntry> (not {power: string, energy: string}).
  * CSS selectors required by tests: .header, .header .title, .content, .footer, .image, .sensors .sensor
  */
+import {msg} from '@lit/localize';
+import Chart, {type ChartDataset} from 'chart.js/auto';
+import {type TemplateResult, html, nothing} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
 
-import { html, nothing, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
-import Chart from 'chart.js/auto';
-
-import { SciFiBaseCard } from '../../utils/base-card.js';
-import { sciFiCommonStyles } from '../../styles/common.js';
-import { prefersReducedMotion } from '../../styles/reduced-motion.js';
-import { plugStyles } from './styles.js';
-import type { SciFiPlugsConfig, SciFiPlugDevice, SciFiPlugSensorEntry } from './config.js';
-import { DOMAIN } from '../../types/domains.js';
+import {sciFiCommonStyles} from '../../styles/common.js';
+import {prefersReducedMotion} from '../../styles/reduced-motion.js';
+import {DOMAIN} from '../../types/domains.js';
+import {SciFiBaseCard} from '../../utils/base-card.js';
+import type {
+  SciFiPlugDevice,
+  SciFiPlugSensorEntry,
+  SciFiPlugsConfig,
+} from './config.js';
 import {
-  PLUG_STATE_ON,
-  HASS_PLUG_SERVICE,
-  HASS_PLUG_SERVICE_ACTION_TURN_ON,
-  HASS_PLUG_SERVICE_ACTION_TURN_OFF,
   CHART_BG_COLOR,
   CHART_BORDER_COLOR,
+  HASS_PLUG_SERVICE,
+  HASS_PLUG_SERVICE_ACTION_TURN_OFF,
+  HASS_PLUG_SERVICE_ACTION_TURN_ON,
+  PLUG_STATE_ON,
 } from './plug_const.js';
+import {plugStyles} from './styles.js';
 
 import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
 import '../../components/buttons/sf-button-card.js';
 import '../../components/buttons/sf-button-card-select.js';
 import '../../components/sf-toast.js';
-import type { ButtonSelectItem } from '../../components/buttons/sf-button-card-select.js';
+
+import type {ButtonSelectItem} from '../../components/buttons/sf-button-card-select.js';
+import type {HassEntity} from '../../types/ha.js';
 
 const TAG = 'sci-fi-plugs';
 
@@ -49,10 +54,16 @@ const HISTORY_MAX_POINTS = 5000;
  * id. A key absent from the map means "never attempted".
  */
 type HistoryStatus = 'loading' | 'loaded' | 'empty' | 'error';
+/** The power bars. `fill` and `tension` are options of a line, which the bar type does not declare. */
+type PowerDataset = ChartDataset<'bar', number[]> & {
+  fill: boolean;
+  tension: number;
+};
+
 interface HistoryAttempt {
   status: HistoryStatus;
   token: number;
-  datasets: unknown[];
+  datasets: PowerDataset[];
   labels: string[];
   reason?: 'timeout' | 'request';
 }
@@ -73,11 +84,13 @@ class HistoryTimeoutError extends Error {
 /** FR-8: an object with a finite numeric state and a parseable timestamp (B-8). */
 function isHistoryPoint(el: unknown): el is HistoryPoint {
   if (typeof el !== 'object' || el === null) return false;
-  const { state, last_changed } = el as Record<string, unknown>;
-  return typeof state === 'string'
-    && Number.isFinite(parseFloat(state))
-    && typeof last_changed === 'string'
-    && !Number.isNaN(Date.parse(last_changed));
+  const {state, last_changed} = el as Record<string, unknown>;
+  return (
+    typeof state === 'string' &&
+    Number.isFinite(parseFloat(state)) &&
+    typeof last_changed === 'string' &&
+    !Number.isNaN(Date.parse(last_changed))
+  );
 }
 
 @customElement(TAG)
@@ -138,7 +151,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    * error card. The vacuum card specifies this clamp (its willUpdate reset case); the plugs spec
    * declared the case impossible instead.
    */
-  override willUpdate(changedProperties: Map<string | number | symbol, unknown>): void {
+  override willUpdate(
+    changedProperties: Map<string | number | symbol, unknown>
+  ): void {
     super.willUpdate(changedProperties);
     const count = this.config?.devices?.length ?? 0;
     if (count === 0) return;
@@ -153,7 +168,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    * evaluated on every update, whatever changed and whatever the mount order.
    * FR-3: a present key (error included) never starts one.
    */
-  protected override updated(changedProperties: Map<string | number | symbol, unknown>): void {
+  protected override updated(
+    changedProperties: Map<string | number | symbol, unknown>
+  ): void {
     super.updated(changedProperties);
     // Off the page nothing would destroy a chart; connectedCallback asks for this update again.
     if (!this.isConnected) return;
@@ -187,8 +204,11 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   /** B-6: an answer lost while detached would leave a spinner forever; restart it. */
   override connectedCallback(): void {
     super.connectedCallback();
-    const kept = [...this._historyAttempts].filter(([, a]) => a.status !== 'loading');
-    if (kept.length !== this._historyAttempts.size) this._historyAttempts = new Map(kept);
+    const kept = [...this._historyAttempts].filter(
+      ([, a]) => a.status !== 'loading'
+    );
+    if (kept.length !== this._historyAttempts.size)
+      this._historyAttempts = new Map(kept);
     // The chart went with the disconnection: updated() draws the loaded record again.
     this.requestUpdate();
   }
@@ -211,10 +231,13 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   override setConfig(config: SciFiPlugsConfig): void {
     super.setConfig(config);
     const keys = new Set(
-      (config.devices ?? []).map(d => this._powerKey(d)).filter((k): k is string => k !== undefined)
+      (config.devices ?? [])
+        .map((d) => this._powerKey(d))
+        .filter((k): k is string => k !== undefined)
     );
     const kept = [...this._historyAttempts].filter(([key]) => keys.has(key));
-    if (kept.length !== this._historyAttempts.size) this._historyAttempts = new Map(kept);
+    if (kept.length !== this._historyAttempts.size)
+      this._historyAttempts = new Map(kept);
     this._destroyChart();
   }
 
@@ -240,7 +263,11 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   }
 
   private _deviceName(device: SciFiPlugDevice): string {
-    return device.name || this.hass.states[device.entity_id]?.attributes.friendly_name || device.entity_id;
+    return (
+      device.name ||
+      this.hass.states[device.entity_id]?.attributes.friendly_name ||
+      device.entity_id
+    );
   }
 
   // ── Header ─────────────────────────────────────────────────────────────────
@@ -252,22 +279,28 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const name = this._deviceName(device);
 
     // Device registry lookup (area icon + model/manufacturer)
-    const haDevice = (this.hass as any).devices?.[device.device_id];
-    const areaId = haDevice?.area_id as string | undefined;
-    const area = areaId ? (this.hass as any).areas?.[areaId] : null;
-    const areaIcon = (area?.icon as string | undefined) ?? 'mdi:power-socket-fr';
-    const manufacturer = (haDevice?.manufacturer as string | undefined) ?? '';
-    const model = (haDevice?.model as string | undefined) ?? '';
-    const subTitle = [model, manufacturer].filter(Boolean).join(` ${msg('by')} `);
+    const haDevice = this.hass.devices?.[device.device_id];
+    const areaId = haDevice?.area_id;
+    const area = areaId ? this.hass.areas?.[areaId] : null;
+    const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
+    const manufacturer = haDevice?.manufacturer ?? '';
+    const model = haDevice?.model ?? '';
+    const subTitle = [model, manufacturer]
+      .filter(Boolean)
+      .join(` ${msg('by')} `);
 
     return html`
       <div class="header">
         <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}"></sf-icon>
         <div class="info">
           <div class="title ${isOn ? 'on' : ''}">${name}</div>
-          ${isUnavailable
-            ? html`<div class="offline-tag">${msg('OFFLINE')}</div>`
-            : subTitle ? html`<div class="sub-title">${subTitle}</div>` : nothing}
+          ${
+            isUnavailable
+              ? html`<div class="offline-tag">${msg('OFFLINE')}</div>`
+              : subTitle
+                ? html`<div class="sub-title">${subTitle}</div>`
+                : nothing
+          }
         </div>
       </div>
     `;
@@ -281,7 +314,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    */
   private _isUnavailable(device: SciFiPlugDevice): boolean {
     const state = this.hass.states[device.entity_id]?.state;
-    return state === undefined || state === 'unavailable' || state === 'unknown';
+    return (
+      state === undefined || state === 'unavailable' || state === 'unknown'
+    );
   }
 
   // ── Content ────────────────────────────────────────────────────────────────
@@ -290,12 +325,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const switchState = this.hass.states[device.entity_id];
     const isOn = switchState?.state === PLUG_STATE_ON;
     const icon = isOn
-      ? (device.active_icon || 'mdi:power-socket-fr')
-      : (device.inactive_icon || 'sci:power-socket-fr-off');
+      ? device.active_icon || 'mdi:power-socket-fr'
+      : device.inactive_icon || 'sci:power-socket-fr-off';
 
     const sensorEntries = Object.entries(device.sensors ?? {});
     // Non-power visible sensors for the sensor list
-    const visibleSensors = sensorEntries.filter(([, e]) => e.show !== false && !e.power);
+    const visibleSensors = sensorEntries.filter(
+      ([, e]) => e.show !== false && !e.power
+    );
 
     return html`
       <div class="content">
@@ -308,10 +345,13 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
-
   // ── Image zone ─────────────────────────────────────────────────────────────
 
-  private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): TemplateResult {
+  private _renderImage(
+    isOn: boolean,
+    icon: string,
+    device: SciFiPlugDevice
+  ): TemplateResult {
     const isUnavailable = this._isUnavailable(device);
     // Both containers carry the state class: only `.cirle-container.off` stops
     // the animation (styles.ts), so leaving the left one bare animated the
@@ -363,16 +403,26 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           .map(([entityId, entry]) => {
             const sensorState = this.hass.states[entityId];
             if (!sensorState) return nothing;
-            const domain = entityId.split('.')[0]!;
+            const domain = entityId.split('.')[0];
             // plugs.md § Adversarial Fixes 1 says "disable interaction buttons",
             // plural: the child-lock toggle and the select dropdown are
             // interaction buttons too, and stayed live while the socket was
             // unreachable (review round 1).
             if (domain === DOMAIN.SELECT) {
-              return this._renderSelectSensor(entityId, entry, sensorState, isUnavailable);
+              return this._renderSelectSensor(
+                entityId,
+                entry,
+                sensorState,
+                isUnavailable
+              );
             }
             if (domain === DOMAIN.SWITCH) {
-              return this._renderLockSensor(entityId, entry, sensorState, isUnavailable);
+              return this._renderLockSensor(
+                entityId,
+                entry,
+                sensorState,
+                isUnavailable
+              );
             }
             return this._renderValueSensor(entityId, entry, sensorState);
           })}
@@ -384,14 +434,16 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderSelectSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any,
+    sensorState: HassEntity,
     isUnavailable = false
   ): TemplateResult {
-    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const label =
+      entry.name || sensorState.attributes?.friendly_name || entityId;
     const icon = entry.icon || 'mdi:format-list-bulleted';
-    const currentValue: string = sensorState.state ?? '';
-    const options: string[] = (sensorState.attributes?.options as string[] | undefined) ?? [];
-    const items: ButtonSelectItem[] = options.map(o => ({
+    const currentValue = sensorState.state ?? '';
+    const options: string[] =
+      (sensorState.attributes?.options as string[] | undefined) ?? [];
+    const items: ButtonSelectItem[] = options.map((o) => ({
       id: o,
       text: o,
       icon: 'mdi:circle-medium',
@@ -408,7 +460,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           .items="${isUnavailable ? [] : items}"
           position="top"
           ?disabled="${isUnavailable}"
-          @button-select="${(e: CustomEvent) => {
+          @button-select="${(e: CustomEvent<ButtonSelectItem>) => {
             if (isUnavailable) return;
             this._onSelectChange(e, entityId);
           }}"
@@ -421,10 +473,11 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderLockSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any,
+    sensorState: HassEntity,
     isUnavailable = false
   ): TemplateResult {
-    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const label =
+      entry.name || sensorState.attributes?.friendly_name || entityId;
     const icon = entry.icon || 'mdi:lock-outline';
     const isOn = sensorState.state === 'on';
     return html`
@@ -451,11 +504,12 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   private _renderValueSensor(
     entityId: string,
     entry: SciFiPlugSensorEntry,
-    sensorState: any
+    sensorState: HassEntity
   ): TemplateResult {
     const val = sensorState.state;
-    const unit = (sensorState.attributes)['unit_of_measurement'] as string | undefined;
-    const label = entry.name || sensorState.attributes?.friendly_name || entityId;
+    const unit = sensorState.attributes['unit_of_measurement'];
+    const label =
+      entry.name || sensorState.attributes?.friendly_name || entityId;
     const icon = entry.icon || 'mdi:information-outline';
     return html`
       <div class="sensor">
@@ -466,17 +520,29 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     `;
   }
 
-  private _onSelectChange(e: CustomEvent, entityId: string): void {
-    const value: string = (e.detail as ButtonSelectItem).id;
-    void this._callService(DOMAIN.SELECT, 'select_option', { entity_id: entityId, option: value }, msg('done'));
+  private _onSelectChange(
+    e: CustomEvent<ButtonSelectItem>,
+    entityId: string
+  ): void {
+    const value = e.detail.id;
+    void this._callService(
+      DOMAIN.SELECT,
+      'select_option',
+      {entity_id: entityId, option: value},
+      msg('done')
+    );
   }
 
   private _onLockToggle(entityId: string): void {
     const currentState = this.hass.states[entityId]?.state;
     const service = currentState === 'on' ? 'turn_off' : 'turn_on';
-    void this._callService(DOMAIN.SWITCH, service, { entity_id: entityId }, msg('done'));
+    void this._callService(
+      DOMAIN.SWITCH,
+      service,
+      {entity_id: entityId},
+      msg('done')
+    );
   }
-
 
   // ── Footer ─────────────────────────────────────────────────────────────────
 
@@ -491,15 +557,17 @@ export class SciFiPlugsCard extends SciFiBaseCard {
           ${this.config.devices?.map((d, i) => {
             const isOn = this.hass.states[d.entity_id]?.state === PLUG_STATE_ON;
             const icon = isOn
-              ? (d.active_icon || 'mdi:power-socket-fr')
-              : (d.inactive_icon || 'sci:power-socket-fr-off');
+              ? d.active_icon || 'mdi:power-socket-fr'
+              : d.inactive_icon || 'sci:power-socket-fr-off';
             return html`
               <sf-button
                 icon="${icon}"
                 label="${this._deviceName(d)}"
                 ?current="${i === this._selected_plug_id}"
                 class="${i === this._selected_plug_id ? 'active' : ''}"
-                @button-click="${() => { this._selected_plug_id = i; }}"
+                @button-click="${() => {
+                  this._selected_plug_id = i;
+                }}"
               ></sf-button>
             `;
           })}
@@ -513,12 +581,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
 
   private _prev = (): void => {
     const len = this.config.devices?.length ?? 0;
-    this._selected_plug_id = this._selected_plug_id === 0 ? len - 1 : this._selected_plug_id - 1;
+    this._selected_plug_id =
+      this._selected_plug_id === 0 ? len - 1 : this._selected_plug_id - 1;
   };
 
   private _next = (): void => {
     const len = this.config.devices?.length ?? 0;
-    this._selected_plug_id = this._selected_plug_id === len - 1 ? 0 : this._selected_plug_id + 1;
+    this._selected_plug_id =
+      this._selected_plug_id === len - 1 ? 0 : this._selected_plug_id + 1;
   };
 
   // ── Toggle ─────────────────────────────────────────────────────────────────
@@ -528,8 +598,10 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
     void this._callService(
       HASS_PLUG_SERVICE,
-      isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
-      { entity_id: device.entity_id },
+      isOn
+        ? HASS_PLUG_SERVICE_ACTION_TURN_OFF
+        : HASS_PLUG_SERVICE_ACTION_TURN_ON,
+      {entity_id: device.entity_id},
       msg('done')
     );
   }
@@ -546,11 +618,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const status = key ? this._historyAttempts.get(key)?.status : undefined;
     return html`
       <div class="chart-bottom chart-section" tabindex="-1">
-        ${status === 'loading'
-          ? html`<div class="history-loading" role="status">${msg('Loading history…')}</div>`
-          : nothing}
-        ${status === 'error'
-          ? html`<div class="history-error" role="alert">
+        ${
+          status === 'loading'
+            ? html`<div class="history-loading" role="status">${msg('Loading history…')}</div>`
+            : nothing
+        }
+        ${
+          status === 'error'
+            ? html`<div class="history-error" role="alert">
               <span>${msg('Power history unavailable')}</span>
               <sf-button
                 class="history-retry"
@@ -559,7 +634,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
                 @button-click="${this._retryHistory}"
               ></sf-button>
             </div>`
-          : nothing}
+            : nothing
+        }
         <div class="msg-container">${status === 'empty' ? msg('No power data to display') : ''}</div>
         <div class="chart-container" style="display: ${status === 'loaded' ? 'block' : 'none'}"></div>
       </div>
@@ -567,7 +643,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   }
 
   private _powerKey(device: SciFiPlugDevice | undefined): string | undefined {
-    return Object.entries(device?.sensors ?? {}).find(([, e]) => e.power === true)?.[0];
+    return Object.entries(device?.sensors ?? {}).find(
+      ([, e]) => e.power === true
+    )?.[0];
   }
 
   private _selectedPowerKey(): string | undefined {
@@ -587,7 +665,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   /** FR-7: the new loading record is in place before any await. */
   private _startHistory(key: string): void {
     const token = ++this._historyToken;
-    this._setAttempt(key, { status: 'loading', token, datasets: [], labels: [] });
+    this._setAttempt(key, {status: 'loading', token, datasets: [], labels: []});
     void this._loadPowerChart(key, token, this._cardGeneration);
   }
 
@@ -599,7 +677,9 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     const key = this._selectedPowerKey();
     if (!key || this._historyAttempts.get(key)?.status !== 'error') return;
     this._startHistory(key);
-    (this.shadowRoot?.querySelector('.chart-section') as HTMLElement | null)?.focus();
+    (
+      this.shadowRoot?.querySelector('.chart-section') as HTMLElement | null
+    )?.focus();
   };
 
   /**
@@ -607,29 +687,52 @@ export class SciFiPlugsCard extends SciFiBaseCard {
    * current one and the card was not disconnected since (FR-17). What it
    * shows is rendered from the selected key's record, never from here.
    */
-  private async _loadPowerChart(key: string, token: number, generation: number): Promise<void> {
+  private async _loadPowerChart(
+    key: string,
+    token: number,
+    generation: number
+  ): Promise<void> {
     let attempt: HistoryAttempt;
     try {
-      const path = `history/period/${this._historyStart()}?minimal_response=true&no_attributes=true`
-        + `&significant_changes_only=false&filter_entity_id=${encodeURIComponent(key)}`;
+      const path =
+        `history/period/${this._historyStart()}?minimal_response=true&no_attributes=true` +
+        `&significant_changes_only=false&filter_entity_id=${encodeURIComponent(key)}`;
       // Ref: https://developers.home-assistant.io/docs/api/rest/ (GET /api/history/period/<timestamp>)
-      const request = new Promise<unknown>(resolve => resolve(this.hass.callApi<unknown>('GET', path)));
-      attempt = this._attemptFromAnswer(await this._withTimeout(request, HISTORY_BUDGET_MS), token);
+      const request = new Promise<unknown>((resolve) =>
+        resolve(this.hass.callApi<unknown>('GET', path))
+      );
+      attempt = this._attemptFromAnswer(
+        await this._withTimeout(request, HISTORY_BUDGET_MS),
+        token
+      );
     } catch (e) {
       const reason = e instanceof HistoryTimeoutError ? 'timeout' : 'request';
-      attempt = { status: 'error', token, datasets: [], labels: [], reason };
+      attempt = {status: 'error', token, datasets: [], labels: [], reason};
     }
-    if (generation !== this._cardGeneration || this._historyAttempts.get(key)?.token !== token) return;
+    if (
+      generation !== this._cardGeneration ||
+      this._historyAttempts.get(key)?.token !== token
+    )
+      return;
     this._setAttempt(key, attempt);
   }
 
   /** FR-8: malformed → error; zero points → empty; else the latest 5000 points (B-7). */
   private _attemptFromAnswer(data: unknown, token: number): HistoryAttempt {
     if (!Array.isArray(data) || (data.length > 0 && !Array.isArray(data[0]))) {
-      return { status: 'error', token, datasets: [], labels: [], reason: 'request' };
+      return {
+        status: 'error',
+        token,
+        datasets: [],
+        labels: [],
+        reason: 'request',
+      };
     }
-    const points = ((data[0] ?? []) as unknown[]).filter(isHistoryPoint).slice(-HISTORY_MAX_POINTS);
-    if (points.length === 0) return { status: 'empty', token, datasets: [], labels: [] };
+    const points = ((data[0] ?? []) as unknown[])
+      .filter(isHistoryPoint)
+      .slice(-HISTORY_MAX_POINTS);
+    if (points.length === 0)
+      return {status: 'empty', token, datasets: [], labels: []};
     const history = this._parseHistory(points);
     return {
       status: 'loaded',
@@ -656,8 +759,14 @@ export class SciFiPlugsCard extends SciFiBaseCard {
         this._historyTimers.delete(timer);
       };
       promise.then(
-        value => { settle(); resolve(value); },
-        (error: unknown) => { settle(); reject(error instanceof Error ? error : new Error(String(error))); }
+        (value) => {
+          settle();
+          resolve(value);
+        },
+        (error: unknown) => {
+          settle();
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
       );
     });
   }
@@ -676,7 +785,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return res;
   }
 
-  private _buildChartDatasets(data: number[]): unknown[] {
+  private _buildChartDatasets(data: number[]): PowerDataset[] {
     return [
       {
         data,
@@ -691,10 +800,15 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   }
 
   private _buildChartLabels(keys: string[]): string[] {
-    return keys.map(k => {
+    return keys.map((k) => {
       const d = new Date(k);
-      if (d.getHours() === 0 && d.getMinutes() === 0) return d.toLocaleDateString();
-      return d.toLocaleDateString() + '-' + d.toLocaleTimeString([], { timeStyle: 'short' });
+      if (d.getHours() === 0 && d.getMinutes() === 0)
+        return d.toLocaleDateString();
+      return (
+        d.toLocaleDateString() +
+        '-' +
+        d.toLocaleTimeString([], {timeStyle: 'short'})
+      );
     });
   }
 
@@ -708,7 +822,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     return new Date(Date.now() - HISTORY_WINDOW_MS).toISOString();
   }
 
-  private _drawChart(datasets: unknown[], labels: string[]): void {
+  private _drawChart(datasets: PowerDataset[], labels: string[]): void {
     const container = this.shadowRoot?.querySelector('.chart-container');
     if (!container) return;
     // Guard: reuse existing canvas rather than stacking new ones on each hass update
@@ -721,37 +835,39 @@ export class SciFiPlugsCard extends SciFiBaseCard {
     if (!ctx) return;
     this._chart = new Chart(ctx, {
       type: 'bar',
-      data: { labels, datasets: datasets as any },
+      data: {labels, datasets},
       options: {
         animation: !prefersReducedMotion() && {
-          delay: (context: any) => {
+          delay: (context) => {
             if (context.type === 'data' && context.mode === 'default') {
-              return (context.dataIndex as number) * 10 + (context.datasetIndex as number) * 10;
+              return context.dataIndex * 10 + context.datasetIndex * 10;
             }
             return 0;
           },
         },
         scales: {
-          y: { display: false, suggestedMin: 0 },
+          y: {display: false, suggestedMin: 0},
           x: {
             ticks: {
               align: 'start',
-              callback: function (this: any, val: any, index: number) {
-                return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val) : null;
+              callback: function (val, index) {
+                return index % Math.floor(this.max / 3) === 0
+                  ? this.getLabelForValue(val as number)
+                  : null;
               },
               color: 'rgb(102, 156, 210)',
-              font: { size: 10 },
+              font: {size: 10},
             },
           },
         },
         plugins: {
-          title: { display: false },
-          legend: { display: false },
+          title: {display: false},
+          legend: {display: false},
           tooltip: {
             enabled: true,
             callbacks: {
-              title: (items: any[]) => `${msg('Power')} (${items[0]?.label ?? ''})`,
-              label: (context: any) => String(context.raw),
+              title: (items) => `${msg('Power')} (${items[0]?.label ?? ''})`,
+              label: (context) => String(context.raw),
             },
           },
         },
@@ -774,7 +890,7 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   }
 
   static getStubConfig(): SciFiPlugsConfig {
-    return { type: `custom:${TAG}`, devices: [] };
+    return {type: `custom:${TAG}`, devices: []};
   }
 }
 

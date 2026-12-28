@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-import { expect, describe, it } from 'vitest';
-import { bridgeToast } from '../../../src/cards/bridge/bridge-toast.js';
+import {describe, expect, it} from 'vitest';
+
+import {bridgeToast} from '../../../src/cards/bridge/bridge-toast.js';
 
 describe('bridgeToast', () => {
   it('dispatches bridge-toast event on the element', () => {
@@ -62,7 +63,9 @@ describe('bridgeToast', () => {
     document.body.appendChild(parent);
 
     const received: CustomEvent[] = [];
-    parent.addEventListener('bridge-toast', (e) => received.push(e as CustomEvent));
+    parent.addEventListener('bridge-toast', (e) =>
+      received.push(e as CustomEvent)
+    );
 
     bridgeToast(child, 'bubbling');
 

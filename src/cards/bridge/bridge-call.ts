@@ -17,9 +17,8 @@
  * says "Aucun message visible — log console". So a rejection logs and stays
  * silent; only a resolved call produces a toast.
  */
-
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { bridgeToast } from './bridge-toast.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {bridgeToast} from './bridge-toast.js';
 
 export interface BridgeCallOptions {
   /** Ran once the call settles, with its outcome — for per-entity loading state. */

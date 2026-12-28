@@ -11,7 +11,9 @@ export function blankComments(src: string): string {
   const out = src.split('');
   // Stack of contexts: 'code' (top level or inside ${...}) and 'tpl'.
   // For `code` frames opened by `${`, braceDepth counts nested braces.
-  const stack: Array<{ kind: 'code' | 'tpl'; depth: number }> = [{ kind: 'code', depth: 0 }];
+  const stack: Array<{kind: 'code' | 'tpl'; depth: number}> = [
+    {kind: 'code', depth: 0},
+  ];
   let i = 0;
   const blank = (from: number, to: number) => {
     for (let k = from; k < to; k++) if (out[k] !== '\n') out[k] = ' ';
@@ -27,7 +29,7 @@ export function blankComments(src: string): string {
         stack.pop();
         i++;
       } else if (c === '$' && n === '{') {
-        stack.push({ kind: 'code', depth: 0 });
+        stack.push({kind: 'code', depth: 0});
         i += 2;
       } else {
         i++;
@@ -46,10 +48,11 @@ export function blankComments(src: string): string {
       i = j;
     } else if (c === "'" || c === '"') {
       let j = i + 1;
-      while (j < src.length && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+      while (j < src.length && src[j] !== c && src[j] !== '\n')
+        j += src[j] === '\\' ? 2 : 1;
       i = j + 1;
     } else if (c === '`') {
-      stack.push({ kind: 'tpl', depth: 0 });
+      stack.push({kind: 'tpl', depth: 0});
       i++;
     } else if (c === '{') {
       top.depth++;

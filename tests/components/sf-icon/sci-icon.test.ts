@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 
 import '../../../src/components/sf-icon/sci-icon.js';
-import type { SciIcon } from '../../../src/components/sf-icon/sci-icon.js';
+
+import type {SciIcon} from '../../../src/components/sf-icon/sci-icon.js';
 
 describe('sci-icon', () => {
   afterEach(() => {
@@ -26,7 +27,7 @@ describe('sci-icon', () => {
     const el = document.createElement('sci-icon') as SciIcon;
     el.icon = 'sci:stove';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     const svgElement = el.querySelector('svg');
@@ -39,7 +40,7 @@ describe('sci-icon', () => {
     const el = document.createElement('sci-icon') as SciIcon;
     el.icon = 'sf:stove';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     const svgElement = el.querySelector('svg');
@@ -52,7 +53,7 @@ describe('sci-icon', () => {
     const el = document.createElement('sci-icon') as SciIcon;
     el.icon = 'sci:clear-day';
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     const svgElement = el.querySelector('svg');
@@ -63,16 +64,25 @@ describe('sci-icon', () => {
 
   it('renders native ha-icon for mdi: prefix when ha-icon is registered', async () => {
     if (!customElements.get('ha-icon')) {
-      customElements.define('ha-icon', class extends HTMLElement {
-        static get observedAttributes() { return ['icon']; }
-        icon = '';
-        attributeChangedCallback(name: string, _oldVal: string, newVal: string) {
-          if (name === 'icon') {
-            this.icon = newVal;
-            this.innerHTML = `<span>${newVal}</span>`;
+      customElements.define(
+        'ha-icon',
+        class extends HTMLElement {
+          static get observedAttributes() {
+            return ['icon'];
+          }
+          icon = '';
+          attributeChangedCallback(
+            name: string,
+            _oldVal: string,
+            newVal: string
+          ) {
+            if (name === 'icon') {
+              this.icon = newVal;
+              this.innerHTML = `<span>${newVal}</span>`;
+            }
           }
         }
-      });
+      );
     }
 
     const el = document.createElement('sci-icon') as SciIcon;
@@ -93,7 +103,7 @@ describe('sci-icon', () => {
       const el = document.createElement('sci-icon') as SciIcon;
       el.icon = 'unknown:something';
       document.body.appendChild(el);
-      await new Promise(r => setTimeout(r, 10));
+      await new Promise((r) => setTimeout(r, 10));
       await el.updateComplete;
       const path = el.querySelector('path');
       expect(path?.getAttribute('d')).to.include('M11.5,2C6.81,2');
@@ -106,7 +116,7 @@ describe('sci-icon', () => {
     const el = document.createElement('sci-icon') as SciIcon;
     el.setAttribute('icon', 'sci:stove');
     document.body.appendChild(el);
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
     await el.updateComplete;
 
     expect(el.icon).to.equal('sci:stove');

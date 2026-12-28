@@ -4,7 +4,10 @@
  */
 
 /** Home Assistant's two states that carry no reading. */
-const NO_READING_STATES: ReadonlySet<string> = new Set(['unavailable', 'unknown']);
+const NO_READING_STATES: ReadonlySet<string> = new Set([
+  'unavailable',
+  'unknown',
+]);
 
 /** True when the entity says nothing usable: absent, `unavailable` or `unknown`. */
 export function isUnusable(state: string | undefined): boolean {

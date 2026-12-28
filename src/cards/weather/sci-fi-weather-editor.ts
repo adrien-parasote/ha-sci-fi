@@ -9,27 +9,31 @@
  *
  * Spec 10 § sci-fi-weather-editor
  */
+import {msg} from '@lit/localize';
+import {type TemplateResult, html} from 'lit';
+import {customElement, state} from 'lit/decorators.js';
 
-import type { HomeAssistantExt } from '../../types/ha.js';
-import { html, type TemplateResult } from 'lit';
-import { msg } from '@lit/localize';
-import { customElement, state } from 'lit/decorators.js';
-import { SciFiBaseEditor } from '../../utils/base-editor.js';
-import { withKey } from '../../utils/with-key.js';
-import { sciFiEditorCommonStyles } from '../../styles/editor-common.js';
-import type { SciFiWeatherConfig } from './config.js';
-import type { InputUpdateDetail } from '../../components/editor-inputs/sf-editor-input.js';
-import type { EditorHassEntity } from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
+import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
+import type {HomeAssistantExt} from '../../types/ha.js';
+import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import {withKey} from '../../utils/with-key.js';
+import type {SciFiWeatherConfig} from './config.js';
 
 import '../../components/editor-inputs/sf-editor-input.js';
 import '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import '../../components/editor-inputs/sf-editor-slider.js';
 import '../../components/editor-inputs/sf-editor-dropdown.js';
-import { weatherLabels, weatherSectionIcons } from './labels.js';
-import { DOMAIN } from '../../types/domains.js';
+
+import {DOMAIN} from '../../types/domains.js';
+import {weatherLabels, weatherSectionIcons} from './labels.js';
 
 /** The label of each series the dropdown offers, in the language of the moment. */
-function chartKindLabels(): Record<'temperature' | 'precipitation' | 'wind', string> {
+function chartKindLabels(): Record<
+  'temperature' | 'precipitation' | 'wind',
+  string
+> {
   return {
     temperature: msg('Temperature'),
     precipitation: msg('Precipitation'),
@@ -40,11 +44,17 @@ function chartKindLabels(): Record<'temperature' | 'precipitation' | 'wind', str
 /** A dashboard written by hand carries the spelling weather.md documents, `wind_speed`. */
 function chartKindLabel(kind: string | undefined): string {
   const key = kind === 'wind_speed' ? 'wind' : kind;
-  return Object.entries(chartKindLabels()).find(([known]) => known === key)?.[1] ?? '';
+  return (
+    Object.entries(chartKindLabels()).find(([known]) => known === key)?.[1] ??
+    ''
+  );
 }
 
 function chartKindOf(label: string): string {
-  return Object.entries(chartKindLabels()).find(([, text]) => text === label)?.[0] ?? label;
+  return (
+    Object.entries(chartKindLabels()).find(([, text]) => text === label)?.[0] ??
+    label
+  );
 }
 
 @customElement('sci-fi-weather-editor')
@@ -64,25 +74,31 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._weatherEntities.length > 0) return;
     this._weatherEntities = Object.values(hass.states)
-      .filter(e => e.entity_id.startsWith(`${DOMAIN.WEATHER}.`))
-      .map(e => ({
+      .filter((e) => e.entity_id.startsWith(`${DOMAIN.WEATHER}.`))
+      .map((e) => ({
         entity_id: e.entity_id,
         attributes: {
           friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'] as string | undefined,
+          icon: e.attributes['icon'],
         },
       }));
   }
 
   private _update(e: CustomEvent<InputUpdateDetail>): void {
     const newConfig = this._getNewConfig<SciFiWeatherConfig>();
-    const { id, kind, value } = e.detail;
+    const {id, kind, value} = e.detail;
 
     if (kind === 'alert') {
-      this._dispatchChange({ ...newConfig, alert: withKey(newConfig.alert, id, value) } as SciFiWeatherConfig);
+      this._dispatchChange({
+        ...newConfig,
+        alert: withKey(newConfig.alert, id, value),
+      } as SciFiWeatherConfig);
       return;
     }
-    const [key, stored] = kind === 'chart' ? ['chart_first_kind_to_render', chartKindOf(value)] : [id, value];
+    const [key, stored] =
+      kind === 'chart'
+        ? ['chart_first_kind_to_render', chartKindOf(value)]
+        : [id, value];
     this._dispatchChange(withKey(newConfig, key, stored));
   }
 

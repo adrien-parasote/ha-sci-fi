@@ -5,34 +5,44 @@
  * `ha-icon` is deliberately never defined in this file: an mdi: name is handed
  * to it whether the page registered it or not (TC-ICC-U-06).
  */
-import { expect, describe, it, vi, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { html } from 'lit';
+import {html} from 'lit';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/components/sf-icon/sf-iconset.js';
 import '../../../src/components/sf-icon/sf-icon.js';
 import '../../../src/components/sf-icon/sci-icon.js';
 import '../../../src/components/editor-inputs/sf-editor-dropdown-icon.js';
-import { SfIcon } from '../../../src/components/sf-icon/sf-icon.js';
-import { SciIcon } from '../../../src/components/sf-icon/sci-icon.js';
-import { STATIC_ICON_NAMES } from '../../../src/components/sf-icon/icon-names.js';
-import WEATHER_ICONS from '../../../src/components/sf-icon/data/sf-weather-icons.js';
 
-const src = (p: string): string => readFileSync(join(process.cwd(), 'src/components', p), 'utf8');
+import WEATHER_ICONS from '../../../src/components/sf-icon/data/sf-weather-icons.js';
+import {STATIC_ICON_NAMES} from '../../../src/components/sf-icon/icon-names.js';
+import {SciIcon} from '../../../src/components/sf-icon/sci-icon.js';
+import {SfIcon} from '../../../src/components/sf-icon/sf-icon.js';
+
+const src = (p: string): string =>
+  readFileSync(join(process.cwd(), 'src/components', p), 'utf8');
 const WEATHER_KEYS = Object.keys(WEATHER_ICONS);
 const FALLBACK_D = 'M11.5,2C6.81,2';
 
-type IconsetFn = (n: string) => Promise<{ path: string; viewBox: string } | string>;
+type IconsetFn = (
+  n: string
+) => Promise<{path: string; viewBox: string} | string>;
 type Picker = {
-  getIcon: (n: string) => Promise<{ path: string; viewBox: string }>;
-  getIconList: () => Promise<{ name: string }[]>;
+  getIcon: (n: string) => Promise<{path: string; viewBox: string}>;
+  getIconList: () => Promise<{name: string}[]>;
 };
 const iconset = (): IconsetFn => (window as any).customIconsets.sci;
 const picker = (): Picker => (window as any).customIcons.sci;
 
-async function mount<T extends HTMLElement>(tag: string, icon: string): Promise<T> {
-  const el = document.createElement(tag) as T & { icon: string; updateComplete: Promise<unknown> };
+async function mount<T extends HTMLElement>(
+  tag: string,
+  icon: string
+): Promise<T> {
+  const el = document.createElement(tag) as T & {
+    icon: string;
+    updateComplete: Promise<unknown>;
+  };
   el.icon = icon;
   document.body.appendChild(el);
   await el.updateComplete;
@@ -52,7 +62,7 @@ describe('TC-ICC-U-01 FR-1 own-key lookups, static icons only', () => {
     for (const name of names) {
       const a = await iconset()(name);
       expect(typeof a).toBe('object');
-      const { path, viewBox } = a as { path: string; viewBox: string };
+      const {path, viewBox} = a as {path: string; viewBox: string};
       expect(typeof path).toBe('string');
       expect(path.length).toBeGreaterThan(0);
       expect(viewBox).toBe('0 0 24 24');
@@ -63,17 +73,29 @@ describe('TC-ICC-U-01 FR-1 own-key lookups, static icons only', () => {
     }
   });
 
-  it.each(['clear-night-day', '__unknown__', 'constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+  it.each([
+    'clear-night-day',
+    '__unknown__',
+    'constructor',
+    'toString',
+    '__proto__',
+    'hasOwnProperty',
+  ])(
     'TC-ICC-U-01: %s is an unknown name (iconsets logs once, picker is silent)',
     async (name) => {
       const err = vi.spyOn(console, 'error').mockImplementation(() => {});
       expect(await iconset()(name)).toBe('');
       expect(err).toHaveBeenCalledTimes(1);
-      expect(err).toHaveBeenCalledWith(`[sf-iconset] Icon "sci:${name}" not available`);
+      expect(err).toHaveBeenCalledWith(
+        `[sf-iconset] Icon "sci:${name}" not available`
+      );
       err.mockClear();
-      expect(await picker().getIcon(name)).toEqual({ path: '', viewBox: '0 0 24 24' });
+      expect(await picker().getIcon(name)).toEqual({
+        path: '',
+        viewBox: '0 0 24 24',
+      });
       expect(err).not.toHaveBeenCalled();
-    },
+    }
   );
 
   it('TC-ICC-U-01: a forged name logs ONE sanitised line cut at 64 characters', async () => {
@@ -82,7 +104,9 @@ describe('TC-ICC-U-01 FR-1 own-key lookups, static icons only', () => {
     expect(err).toHaveBeenCalledTimes(1);
     const line = err.mock.calls[0]![0] as string;
     expect(line).not.toMatch(/[\r\n]/);
-    expect(line).toBe(`[sf-iconset] Icon "sci:a?[sf-iconset] forged${'z'.repeat(43)}" not available`);
+    expect(line).toBe(
+      `[sf-iconset] Icon "sci:a?[sf-iconset] forged${'z'.repeat(43)}" not available`
+    );
   });
 
   it('TC-ICC-U-01: sf-iconset.ts and sf-icon.ts hold no double cast through unknown', () => {
@@ -108,7 +132,11 @@ describe('TC-ICC-U-02 FR-2 picker list', () => {
 describe('TC-ICC-U-03 FR-3 SciIcon shape', () => {
   it('TC-ICC-U-03: SciIcon is a thin subclass of SfIcon', () => {
     expect(SciIcon.prototype instanceof SfIcon).toBe(true);
-    expect(Object.getOwnPropertyNames(SciIcon.prototype).sort()).toEqual(['constructor', 'iconClass', 'logPrefix']);
+    expect(Object.getOwnPropertyNames(SciIcon.prototype).sort()).toEqual([
+      'constructor',
+      'iconClass',
+      'logPrefix',
+    ]);
     expect(src('sf-icon/sci-icon.ts').split('\n').length).toBeLessThan(40);
     expect(customElements.get('sci-icon')).toBe(SciIcon);
   });
@@ -127,25 +155,36 @@ describe('TC-ICC-U-05 FR-3 class and warnings', () => {
   it.each([
     ['sf-icon', '[sf-icon]'],
     ['sci-icon', '[sci-icon]'],
-  ])('TC-ICC-U-05: %s warns with its own prefix on an unknown namespace', async (tag, prefix) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await mount(tag, 'foo:bar');
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect((warn.mock.calls[0]![0] as string).startsWith(prefix)).toBe(true);
-  });
+  ])(
+    'TC-ICC-U-05: %s warns with its own prefix on an unknown namespace',
+    async (tag, prefix) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await mount(tag, 'foo:bar');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect((warn.mock.calls[0]![0] as string).startsWith(prefix)).toBe(true);
+    }
+  );
 });
 
 describe('TC-ICC-U-06 FR-6 an mdi: name goes to ha-icon', () => {
-  it.each(['sf-icon', 'sci-icon'])('TC-ICC-U-06: %s hands it over from the first draw, without a registered ha-icon', async (tag) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(customElements.get('ha-icon')).toBeUndefined();
-    const el = document.createElement(tag) as SfIcon;
-    el.icon = 'mdi:home';
-    document.body.appendChild(el);
-    await el.updateComplete;
-    expect([...el.children].map((child) => [child.localName, (child as SfIcon).icon])).toEqual([['ha-icon', 'mdi:home']]);
-    expect(warn).not.toHaveBeenCalled();
-  });
+  it.each(['sf-icon', 'sci-icon'])(
+    'TC-ICC-U-06: %s hands it over from the first draw, without a registered ha-icon',
+    async (tag) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      expect(customElements.get('ha-icon')).toBeUndefined();
+      const el = document.createElement(tag) as SfIcon;
+      el.icon = 'mdi:home';
+      document.body.appendChild(el);
+      await el.updateComplete;
+      expect(
+        [...el.children].map((child) => [
+          child.localName,
+          (child as SfIcon).icon,
+        ])
+      ).toEqual([['ha-icon', 'mdi:home']]);
+      expect(warn).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe('TC-ICC-U-09 FR-1.1 foreign window.customIcons objects are never rendered', () => {
@@ -153,7 +192,7 @@ describe('TC-ICC-U-09 FR-1.1 foreign window.customIcons objects are never render
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const sci = (window as any).customIcons.sci;
     sci.evil = html`<svg><use href="#evil"></use></svg>`;
-    sci.evil2 = { values: [] };
+    sci.evil2 = {values: []};
     for (const name of ['evil', 'evil2', 'constructor']) {
       const el = await mount<SfIcon>('sf-icon', `sci:${name}`);
       expect(el.querySelector('use')).toBeNull();
@@ -201,7 +240,7 @@ describe('IT-ICC-I-02 picker path as HA drives it', () => {
   it('IT-ICC-I-02: 28 listed entries resolve; the dropdown sci: options equal STATIC_ICON_NAMES', async () => {
     const list = await picker().getIconList();
     expect(list).toHaveLength(28);
-    for (const { name } of list) {
+    for (const {name} of list) {
       const r = await picker().getIcon(name);
       expect(typeof r.path).toBe('string');
       expect(r.path.length).toBeGreaterThan(0);
@@ -210,6 +249,8 @@ describe('IT-ICC-I-02 picker path as HA drives it', () => {
     document.body.appendChild(dd);
     await dd.updateComplete;
     const sci = (dd.items as string[]).filter((i) => i.startsWith('sci:'));
-    expect([...sci].sort()).toEqual(STATIC_ICON_NAMES.map((n) => `sci:${n}`).sort());
+    expect([...sci].sort()).toEqual(
+      STATIC_ICON_NAMES.map((n) => `sci:${n}`).sort()
+    );
   });
 });

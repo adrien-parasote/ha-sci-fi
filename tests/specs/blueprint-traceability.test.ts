@@ -31,12 +31,11 @@
  * witness here is now derived from the tree by a SECOND, independent probe, so
  * the two have to agree.
  */
-
-import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe, expect, it} from 'vitest';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
@@ -56,8 +55,10 @@ function lsFiles(dir: string): string[] {
     .sort();
 }
 
-const specFiles = (): string[] => lsFiles('docs/specs').filter((f) => f.endsWith('.md'));
-const testFiles = (): string[] => lsFiles('tests').filter((f) => f.endsWith('.ts'));
+const specFiles = (): string[] =>
+  lsFiles('docs/specs').filter((f) => f.endsWith('.md'));
+const testFiles = (): string[] =>
+  lsFiles('tests').filter((f) => f.endsWith('.ts'));
 
 /** A line that opens a requirement row, bold id and `↗` marker included. */
 const F_ROW = /^\|\s*\*{0,2}(F[A-Z0-9-]*\d+)\s*(↗)?\s*\*{0,2}\s*\|/;
@@ -87,7 +88,12 @@ function rows(section: string): string[][] {
   return section
     .split('\n')
     .filter((l) => F_ROW.test(l))
-    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+    .map((l) =>
+      l
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim())
+    );
 }
 
 /** Requirement-row lines anywhere in a file — the independent second probe. */
@@ -100,7 +106,7 @@ function fRowLines(text: string): string[] {
  * `<test file> :: <id>[, <id>]*` or a bare `<test file>` when the covering
  * case carries no id. An absence is declared with `⬜` and its reason.
  */
-function coverGroups(cell: string): { path: string; ids: string[] }[] {
+function coverGroups(cell: string): {path: string; ids: string[]}[] {
   return cell
     .split(' · ')
     .map((g) => g.trim())
@@ -109,7 +115,9 @@ function coverGroups(cell: string): { path: string; ids: string[] }[] {
       const [left, right] = g.split(' :: ');
       return {
         path: left!.split(' ')[0]!.trim(),
-        ids: [...(right ?? '').matchAll(/\b(?:TC|IT)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/g)].map((m) => m[0]),
+        ids: [
+          ...(right ?? '').matchAll(/\b(?:TC|IT)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/g),
+        ].map((m) => m[0]),
       };
     });
 }
@@ -119,7 +127,9 @@ function caseIndex(): Map<string, Set<string>> {
   const index = new Map<string, Set<string>>();
   for (const f of testFiles()) {
     for (const m of read(f).matchAll(/\bit\(\s*['"`]([^'"`]+)['"`]/g)) {
-      for (const idm of m[1]!.matchAll(/\b(?:TC|IT)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/g)) {
+      for (const idm of m[1]!.matchAll(
+        /\b(?:TC|IT)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b/g
+      )) {
         const key = idm[0];
         if (!index.has(key)) index.set(key, new Set());
         index.get(key)!.add(f);
@@ -148,15 +158,21 @@ describe('Blueprint Coverage — la colonne Covers (O1)', () => {
       const text = read(f);
       const partout = fRowLines(text).length;
       total += partout;
-      const dansTable = blueprint(text) === null ? 0 : rows(blueprint(text)!).length;
-      if (partout !== dansTable) orphelines.push(`${f}: ${partout} lignes F, ${dansTable} dans la table`);
+      const dansTable =
+        blueprint(text) === null ? 0 : rows(blueprint(text)!).length;
+      if (partout !== dansTable)
+        orphelines.push(
+          `${f}: ${partout} lignes F, ${dansTable} dans la table`
+        );
     }
     expect(total).toBeGreaterThan(0);
     expect(orphelines).toEqual([]);
   });
 
   it('O1: toute table Blueprint porte Covers en dernière colonne', () => {
-    expect(WITH_TABLE.length).toBe(SPECS.filter((f) => fRowLines(read(f)).length > 0).length);
+    expect(WITH_TABLE.length).toBe(
+      SPECS.filter((f) => fRowLines(read(f)).length > 0).length
+    );
     const sans = WITH_TABLE.filter((f) => {
       const head = blueprint(read(f))!
         .split('\n')
@@ -197,7 +213,9 @@ describe('Blueprint Coverage — la colonne Covers (O1)', () => {
           for (const id of g.ids) {
             idsVerifies += 1;
             if (!index.get(id)?.has(g.path)) {
-              fautifs.push(`${f} ${cells[0]}: ${id} n'est porté par aucun it() de ${g.path}`);
+              fautifs.push(
+                `${f} ${cells[0]}: ${id} n'est porté par aucun it() de ${g.path}`
+              );
             }
           }
         }
@@ -224,17 +242,22 @@ describe('Blueprint Coverage — la colonne Covers (O1)', () => {
         if (cell.includes('⬜')) {
           marquees += 1;
           // La raison est ce qui suit la marque : une phrase, pas « ⬜ aucun ».
-          const raison = cell.slice(cell.indexOf('⬜') + 1).replace(/^[\s—:]+/, '');
-          if (raison.length < 20) muettes.push(`${f} ${cells[0]}: raison absente — ${cell}`);
+          const raison = cell
+            .slice(cell.indexOf('⬜') + 1)
+            .replace(/^[\s—:]+/, '');
+          if (raison.length < 20)
+            muettes.push(`${f} ${cells[0]}: raison absente — ${cell}`);
         } else if (groupes === 0 && !/\]\(\.{1,2}\//.test(cell)) {
-          muettes.push(`${f} ${cells[0]}: ni test, ni renvoi, ni marque ⬜ — ${cell}`);
+          muettes.push(
+            `${f} ${cells[0]}: ni test, ni renvoi, ni marque ⬜ — ${cell}`
+          );
         } else {
           couvertes += 1;
         }
       }
     }
     expect(marquees + couvertes).toBe(
-      SPECS.reduce((n, f) => n + fRowLines(read(f)).length, 0), // témoin dérivé
+      SPECS.reduce((n, f) => n + fRowLines(read(f)).length, 0) // témoin dérivé
     );
     expect(muettes).toEqual([]);
   });
@@ -278,7 +301,9 @@ describe('Blueprint Coverage — qui porte une table (O2, O3, O4)', () => {
   it('O4: MASTER.md énonce les trois règles et nomme cette garde', () => {
     const master = read('docs/MASTER.md');
     // Chaque phrase normative est citée ici : la supprimer fait rougir ce cas.
-    expect(master).toContain("Ce qu'une table Blueprint Coverage porte, et qui en porte une");
+    expect(master).toContain(
+      "Ce qu'une table Blueprint Coverage porte, et qui en porte une"
+    );
     expect(master).toContain('Chaque ligne F porte une colonne `Covers`');
     expect(master).toContain('le fichier de test qui la');
     expect(master).toContain('la marque `⬜` suivie de la raison');
@@ -322,7 +347,8 @@ describe('Blueprint Coverage — les pointeurs de section (O5)', () => {
         const cut = whole.indexOf(' — ');
         const head = cut === -1 ? whole : whole.slice(0, cut).trim();
         const tail = cut === -1 ? '' : whole.slice(cut + 3);
-        if (!hs.has(head) || tail.includes('§')) casses.push(`${f} ${cells[0]} -> § ${whole}`);
+        if (!hs.has(head) || tail.includes('§'))
+          casses.push(`${f} ${cells[0]} -> § ${whole}`);
       }
     }
     expect(checked).toBeGreaterThan(0); // témoin
@@ -336,7 +362,9 @@ describe('Blueprint Coverage — les ✅ non gagnés (O6)', () => {
     section.split('\n').find((l) => l.startsWith(`| ${id} `)) ?? '';
 
   it('O6: F-INFRA-03 ne promet pas de serveur de dev dédié tant qu’il n’existe pas', () => {
-    expect(readdirSync(ROOT).filter((e) => e.startsWith('vite.config'))).toEqual([]);
+    expect(
+      readdirSync(ROOT).filter((e) => e.startsWith('vite.config'))
+    ).toEqual([]);
     const row = rowOf(s01(), 'F-INFRA-03');
     expect(row).not.toBe('');
     expect(row).toContain('⬜ not delivered');
@@ -354,7 +382,10 @@ describe('Blueprint Coverage — les ✅ non gagnés (O6)', () => {
     const components = lsFiles('src/components').join('\n');
     expect(components).toContain('sf-toggle-switch'); // témoin positif
     expect(components).not.toContain('sf-tabs');
-    const row = rowOf(blueprint(read('docs/specs/04_components.md'))!, 'F-COMP-03');
+    const row = rowOf(
+      blueprint(read('docs/specs/04_components.md'))!,
+      'F-COMP-03'
+    );
     expect(row).not.toBe('');
     expect(row).toContain('sf-toggle-switch');
     expect(row).toContain('⬜');
@@ -364,11 +395,15 @@ describe('Blueprint Coverage — les ✅ non gagnés (O6)', () => {
   it('O6: aucune spec ne recommande un outil que le dépôt n’emploie pas', () => {
     // Trouvé par le balayage post-fusion : l'anti-patron 3 de la spec 01
     // prescrivait Vite, que F-INFRA-03 venait de déclarer absent.
-    expect(readdirSync(ROOT).filter((e) => e.startsWith('vite.config'))).toEqual([]);
+    expect(
+      readdirSync(ROOT).filter((e) => e.startsWith('vite.config'))
+    ).toEqual([]);
     const fautifs = SPECS.filter((f) => /Use Vite|utiliser Vite/.test(read(f)));
     expect(fautifs).toEqual([]);
     // Témoin positif : la recommandation réelle est bien écrite quelque part.
-    expect(read('docs/specs/01_infrastructure.md')).toContain('rollup -c --watch');
+    expect(read('docs/specs/01_infrastructure.md')).toContain(
+      'rollup -c --watch'
+    );
   });
 
   it('O4: 09_workbench_editor_i18n.md n’annonce plus les ids F1 à F6', () => {
@@ -383,14 +418,16 @@ describe('Blueprint Coverage — les ✅ non gagnés (O6)', () => {
     // rgba(39, 40, 43, 0.3) pour le poêle. Mesuré : elle pine
     // `background: var(--sf-bg)`, et cette valeur-là n'est nulle part dans
     // l'entrée sci-fi-stove. La ligne de spec était donc fausse aussi.
-    const baseline = JSON.parse(read('tests/styles/card-css-baseline.json')) as Record<
-      string,
-      Record<string, Record<string, string>>
-    >;
+    const baseline = JSON.parse(
+      read('tests/styles/card-css-baseline.json')
+    ) as Record<string, Record<string, Record<string, string>>>;
     const haCard = baseline['sci-fi-stove']?.['ha-card'];
     expect(haCard, 'sci-fi-stove ha-card absent de la base CSS').toBeDefined();
     expect(haCard!['background']).toBe('var(--sf-bg)');
-    const row = rowOf(blueprint(read('docs/specs/cards/stove.md'))!, 'F-STOVE-D04');
+    const row = rowOf(
+      blueprint(read('docs/specs/cards/stove.md'))!,
+      'F-STOVE-D04'
+    );
     // La ligne peut NOMMER l'ancienne valeur, mais pour dire qu'elle ne
     // s'applique pas — ce qui est interdit, c'est de l'annoncer comme le fond.
     expect(row).toContain('background `var(--sf-bg)`');

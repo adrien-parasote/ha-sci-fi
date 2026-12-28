@@ -8,8 +8,7 @@
  *
  * Ported 1:1 from main:src/components/landspeeder/data/top.js.
  */
-
-import { html, type TemplateResult } from 'lit';
+import {type TemplateResult, html} from 'lit';
 
 // No `<?xml …?>` prologue: inside an html`` template the HTML parser turns a
 // processing instruction into a bogus comment node, re-created on every render.

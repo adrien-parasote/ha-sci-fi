@@ -1,4 +1,4 @@
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const waterStyles = css`
   /* ── Host / Card shell ───────────────────────────────── */
@@ -440,4 +440,3 @@ export const waterStyles = css`
     50% { transform: translateY(5px); opacity: 1; }
   }
 `;
-

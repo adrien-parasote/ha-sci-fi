@@ -15,8 +15,14 @@ export function setupConsoleProxy() {
 
   const _warn = console.warn.bind(console);
   const _error = console.error.bind(console);
-  console.warn = (...a) => { _warn(...a); log(a.join(' '), 'warn'); };
-  console.error = (...a) => { _error(...a); log(a.join(' '), 'error'); };
+  console.warn = (...a) => {
+    _warn(...a);
+    log(a.join(' '), 'warn');
+  };
+  console.error = (...a) => {
+    _error(...a);
+    log(a.join(' '), 'error');
+  };
 }
 
 /**
@@ -28,7 +34,11 @@ export function log(msg, type = 'info') {
   if (!consoleEl) return;
   const line = document.createElement('div');
   line.className = `console-line ${type}`;
-  const ts = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const ts = new Date().toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
   line.textContent = `[${ts}] ${msg}`;
   consoleEl.appendChild(line);
   filterConsoleLines();
@@ -44,7 +54,7 @@ window._wbLog = log;
  */
 export function setConsoleFilter(filterType) {
   activeConsoleFilter = filterType;
-  document.querySelectorAll('.console-filter-btn').forEach(btn => {
+  document.querySelectorAll('.console-filter-btn').forEach((btn) => {
     if (btn.getAttribute('data-filter') === filterType) {
       btn.classList.add('active');
     } else {
@@ -58,15 +68,20 @@ export function setConsoleFilter(filterType) {
  * Apply the current filter + keyword search to all console lines.
  */
 export function filterConsoleLines() {
-  const searchVal = (document.getElementById('console-search')?.value || '').toLowerCase();
+  const searchVal = (
+    document.getElementById('console-search')?.value || ''
+  ).toLowerCase();
   const lines = document.querySelectorAll('.console-line');
 
-  lines.forEach(line => {
+  lines.forEach((line) => {
     let matchesFilter = false;
     if (activeConsoleFilter === 'all') {
       matchesFilter = true;
     } else if (activeConsoleFilter === 'info') {
-      matchesFilter = line.classList.contains('info') || line.classList.contains('ok') || line.classList.contains('live');
+      matchesFilter =
+        line.classList.contains('info') ||
+        line.classList.contains('ok') ||
+        line.classList.contains('live');
     } else if (activeConsoleFilter === 'warn') {
       matchesFilter = line.classList.contains('warn');
     } else if (activeConsoleFilter === 'error') {
@@ -96,8 +111,8 @@ export function clearConsole() {
 export async function copyFilteredConsole() {
   const lines = document.querySelectorAll('.console-line');
   const textToCopy = Array.from(lines)
-    .filter(line => line.style.display !== 'none')
-    .map(line => line.textContent)
+    .filter((line) => line.style.display !== 'none')
+    .map((line) => line.textContent)
     .join('\n');
 
   if (!textToCopy) {

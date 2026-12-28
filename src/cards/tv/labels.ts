@@ -9,8 +9,7 @@
  * Returned from a function, not a const: msg() must re-resolve on every
  * lookup so labels follow a locale change.
  */
-
-import { msg, str } from '@lit/localize';
+import {msg, str} from '@lit/localize';
 
 export function tvLabels(): Record<string, string> {
   return {
@@ -33,6 +32,6 @@ export function tvButtonLabel(actionId: string): string {
 
 export function tvSectionIcons(): Record<string, string> {
   return {
-    'section-title-tv':                  'mdi:television',
+    'section-title-tv': 'mdi:television',
   };
 }

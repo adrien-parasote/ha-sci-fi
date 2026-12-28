@@ -15,7 +15,7 @@
  *   --icon-size-small            = 20px
  *   --icon-size-normal           = 25px (was 28px — corrected to match main)
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 export const plugStyles = css`
   :host {

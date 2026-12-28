@@ -2,7 +2,7 @@
  * CSS blocks shared by several editor inputs — one definition, composed
  * into each component's `static styles` (a later block overrides it).
  */
-import { css } from 'lit';
+import {css} from 'lit';
 
 /** Chips layout shared by <sf-editor-chips> and <sf-editor-multi-entity>. */
 export const editorChipsStyles = css`

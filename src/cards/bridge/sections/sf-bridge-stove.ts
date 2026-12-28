@@ -3,15 +3,18 @@
  * Layout: status row (icon + chip) | graphs row (circle-progress + stack-bar)
  * Both graphs have fixed wrapper dimensions so they don't overflow the card.
  */
-import { html, LitElement, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sciFiCommonStyles } from '../../../styles/common.js';
-import { bridgeStyles } from '../styles.js';
-import type { BridgeStoveConfig } from '../config.js';
-import { readSlotOrWarn, warnOnce } from '../bridge-warn.js';
-import { isUnusable } from '../../../utils/entity-state.js';
-import { normalizePelletPct } from '../../../utils/pellet.js';
+import {localized, msg} from '@lit/localize';
+import {LitElement, type TemplateResult, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {sciFiCommonStyles} from '../../../styles/common.js';
+import type {HomeAssistantExt} from '../../../types/ha.js';
+import {isUnusable} from '../../../utils/entity-state.js';
+import {normalizePelletPct} from '../../../utils/pellet.js';
+import {readSlotOrWarn, warnOnce} from '../bridge-warn.js';
+import type {BridgeStoveConfig} from '../config.js';
+import {bridgeStyles} from '../styles.js';
+
 import '../../../components/sf-icon/sf-icon.js';
 import '../../../components/sf-circle-progress-bar.js';
 import '../../../components/sf-stack-bar.js';
@@ -44,29 +47,35 @@ const STOVE_OFF_STATES = new Set([
 export class SfBridgeStove extends LitElement {
   static override styles = [sciFiCommonStyles, bridgeStyles];
 
-  @property({ attribute: false }) config!: BridgeStoveConfig;
-  @property({ attribute: false }) hass: any;
+  @property({attribute: false}) config!: BridgeStoveConfig;
+  @property({attribute: false}) hass!: HomeAssistantExt;
 
   override render(): TemplateResult {
     if (!this.hass || !this.config) return html``;
     const sectionIcon = this.config.icon || 'sci:stove';
 
     // Pellet quantity — normalized to 0–100 for circle-progress-bar
-    const rawQty = readSlotOrWarn(this.hass.states, this.config.pellet_quantity);
-    const pelletPct = rawQty === undefined ? undefined : normalizePelletPct(rawQty);
+    const rawQty = readSlotOrWarn(
+      this.hass.states,
+      this.config.pellet_quantity
+    );
+    const pelletPct =
+      rawQty === undefined ? undefined : normalizePelletPct(rawQty);
     const threshold = this.config.low_threshold ?? 0.3; // ratio 0–1
 
     // Pellet stock — val + max from entity attributes
     const stockState = this.hass.states[this.config.pellet_stock];
     const stockRaw = readSlotOrWarn(this.hass.states, this.config.pellet_stock);
-    const pelletStock = stockRaw === undefined ? undefined : Math.floor(stockRaw);
+    const pelletStock =
+      stockRaw === undefined ? undefined : Math.floor(stockRaw);
     const stockMax: number =
       (stockState?.attributes?.maximum as number | undefined) ??
       (stockState?.attributes?.max as number | undefined) ??
       100; // same fallback as the stove card (user decision 2026-11-05, bead ha-sci-fi-1wp2)
 
     // Stove on/off — membership, not equality (see STOVE_OFF_STATES)
-    const rawStatus: string | undefined = this.hass.states[this.config.status]?.state;
+    const rawStatus: string | undefined =
+      this.hass.states[this.config.status]?.state;
     if (rawStatus === undefined) warnOnce('not-found', this.config.status);
     const statusUnusable = isUnusable(rawStatus);
     const isOn = !statusUnusable && !STOVE_OFF_STATES.has(rawStatus as string);
@@ -91,11 +100,14 @@ export class SfBridgeStove extends LitElement {
 
         <!-- Graphs row — each graph wrapped in fixed-size container -->
         <div class="stove-graphs-row">
-          ${pelletPct === undefined ? html`
+          ${
+            pelletPct === undefined
+              ? html`
             <div class="stove-graph-wrap stove-circle-wrap">
               <span class="stove-pellet-placeholder">--\u00a0%</span>
             </div>
-          ` : html`
+          `
+              : html`
             <div class="stove-graph-wrap stove-circle-wrap">
               <sf-circle-progress-bar
                 text="${msg('Fuel quantity')}"
@@ -104,13 +116,17 @@ export class SfBridgeStove extends LitElement {
                 style="background:transparent;"
               ></sf-circle-progress-bar>
             </div>
-          `}
+          `
+          }
 
-          ${pelletStock === undefined ? html`
+          ${
+            pelletStock === undefined
+              ? html`
             <div class="stove-graph-wrap stove-stack-wrap">
               <span class="stove-stock-placeholder">--</span>
             </div>
-          ` : html`
+          `
+              : html`
             <div class="stove-graph-wrap stove-stack-wrap">
               <sf-stack-bar
                 text="${msg('Stock')}"
@@ -120,7 +136,8 @@ export class SfBridgeStove extends LitElement {
                 style="background:transparent;"
               ></sf-stack-bar>
             </div>
-          `}
+          `
+          }
         </div>
       </div>
     `;

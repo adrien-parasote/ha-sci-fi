@@ -36,7 +36,7 @@ export function resetBridgeWarnings(): void {
  * present one that does not hold a measurement.
  */
 export function readSlotOrWarn(
-  states: Record<string, { state?: string } | undefined>,
+  states: Record<string, {state?: string} | undefined>,
   entityId: string
 ): number | undefined {
   const stateObj = states[entityId];

@@ -4,8 +4,15 @@
  * States: off | heat | cool
  * Used by: sci-fi-stove card (left column visual)
  */
-import { LitElement, css, html, svg, type TemplateResult, type SVGTemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import {
+  LitElement,
+  type SVGTemplateResult,
+  type TemplateResult,
+  css,
+  html,
+  svg,
+} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
 
 const SVG_W = 124;
 const SVG_H = 480;
@@ -27,7 +34,7 @@ export class SciFiStoveImage extends LitElement {
     `,
   ];
 
-  @property({ type: String }) state = 'off';
+  @property({type: String}) state = 'off';
 
   protected override render(): TemplateResult {
     return html`
@@ -41,8 +48,10 @@ export class SciFiStoveImage extends LitElement {
   }
 
   private _getContent(): SVGTemplateResult {
-    if (this.state === 'heat' || this.state === 'heating') return this._getActive();
-    if (this.state === 'cool' || this.state === 'cooling') return this._getCool();
+    if (this.state === 'heat' || this.state === 'heating')
+      return this._getActive();
+    if (this.state === 'cool' || this.state === 'cooling')
+      return this._getCool();
     return this._getInactive();
   }
 

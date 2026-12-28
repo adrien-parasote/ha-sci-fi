@@ -1,7 +1,8 @@
-import { localized } from '@lit/localize';
-import { css, html, type TemplateResult, type CSSResultGroup } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { SciFiButton, joinLabel } from './sf-button.js';
+import {localized} from '@lit/localize';
+import {type CSSResultGroup, type TemplateResult, css, html} from 'lit';
+import {customElement, property} from 'lit/decorators.js';
+
+import {SciFiButton, joinLabel} from './sf-button.js';
 
 @localized()
 @customElement('sf-button-card')
@@ -73,13 +74,13 @@ export class SciFiCardButton extends SciFiButton {
     ] as CSSResultGroup;
   }
 
-  @property({ type: String })
+  @property({type: String})
   override title = '';
 
-  @property({ type: String })
+  @property({type: String})
   text = '';
 
-  @property({ type: Boolean, attribute: 'no-title' })
+  @property({type: Boolean, attribute: 'no-title'})
   noTitle = false;
 
   override displayBtn(): TemplateResult {

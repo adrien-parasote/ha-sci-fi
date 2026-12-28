@@ -1,26 +1,28 @@
 // @vitest-environment happy-dom
-import { expect, describe, it, vi } from 'vitest';
-import { html } from 'lit';
 import * as fs from 'fs';
+import {html} from 'lit';
+import {customElement} from 'lit/decorators.js';
 import * as path from 'path';
+import {describe, expect, it, vi} from 'vitest';
 
-import { bridgeLabels } from '../../src/cards/bridge/labels.js';
-import { climatesLabels } from '../../src/cards/climates/labels.js';
-import { hexaTilesLabels } from '../../src/cards/hexa-tiles/labels.js';
-import { lightsLabels } from '../../src/cards/lights/labels.js';
-import { plugsLabels } from '../../src/cards/plugs/labels.js';
-import { stoveLabels } from '../../src/cards/stove/labels.js';
-import { tvLabels } from '../../src/cards/tv/labels.js';
-import { vacuumLabels } from '../../src/cards/vacuum/labels.js';
-import { vehiclesLabels } from '../../src/cards/vehicles/labels.js';
-import { waterLabels } from '../../src/cards/water/labels.js';
-import { weatherLabels } from '../../src/cards/weather/labels.js';
-
-import { customElement } from 'lit/decorators.js';
-import { SciFiBaseEditor, sharedEditorLabels } from '../../src/utils/base-editor.js';
-import type { HomeAssistantExt } from '../../src/types/ha.js';
-import type { SciFiBaseConfig } from '../../src/types/config.js';
-import { makeMockHass } from '../fixtures/mock-hass.js';
+import {bridgeLabels} from '../../src/cards/bridge/labels.js';
+import {climatesLabels} from '../../src/cards/climates/labels.js';
+import {hexaTilesLabels} from '../../src/cards/hexa-tiles/labels.js';
+import {lightsLabels} from '../../src/cards/lights/labels.js';
+import {plugsLabels} from '../../src/cards/plugs/labels.js';
+import {stoveLabels} from '../../src/cards/stove/labels.js';
+import {tvLabels} from '../../src/cards/tv/labels.js';
+import {vacuumLabels} from '../../src/cards/vacuum/labels.js';
+import {vehiclesLabels} from '../../src/cards/vehicles/labels.js';
+import {waterLabels} from '../../src/cards/water/labels.js';
+import {weatherLabels} from '../../src/cards/weather/labels.js';
+import type {SciFiBaseConfig} from '../../src/types/config.js';
+import type {HomeAssistantExt} from '../../src/types/ha.js';
+import {
+  SciFiBaseEditor,
+  sharedEditorLabels,
+} from '../../src/utils/base-editor.js';
+import {makeMockHass} from '../fixtures/mock-hass.js';
 
 @customElement('mock-editor-v2')
 class MockEditor extends SciFiBaseEditor {
@@ -48,6 +50,15 @@ class MockCardEditor extends SciFiBaseEditor {
   }
   protected override renderEditor() {
     return html`<div>Mock Card Editor</div>`;
+  }
+}
+
+/** Draws the row of each person it is given, as the editors that list persons do. */
+@customElement('mock-editor-persons')
+class MockPersonsEditor extends SciFiBaseEditor {
+  persons: Parameters<SciFiBaseEditor['renderPerson']>[0][] = [];
+  protected override renderEditor() {
+    return html`${this.persons.map((person) => this.renderPerson(person))}`;
   }
 }
 
@@ -87,8 +98,8 @@ describe('base-editor', () => {
   it('initializes default config properties', () => {
     const el = makeEl();
     expect((el as any).config).to.be.undefined;
-    el.setConfig({ type: 'custom:mock' });
-    expect((el as any).config).to.deep.equal({ type: 'custom:mock' });
+    el.setConfig({type: 'custom:mock'});
+    expect((el as any).config).to.deep.equal({type: 'custom:mock'});
   });
 
   it('render() returns no-config div when config is not set', () => {
@@ -99,9 +110,36 @@ describe('base-editor', () => {
 
   it('render() delegates to renderEditor() when config is set', () => {
     const el = makeEl();
-    el.setConfig({ type: 'custom:mock' });
+    el.setConfig({type: 'custom:mock'});
     const result = el.render();
     expect(result).toBeDefined();
+  });
+
+  // ── Person row ────────────────────────────────────────────────────────────
+
+  it('renderPerson() shows the picture with the name as its text, else the capital initial', async () => {
+    const el = document.createElement(
+      'mock-editor-persons'
+    ) as MockPersonsEditor;
+    el.persons = [
+      {friendlyName: 'Adrien', entityPicture: '/api/image/adrien.jpg'},
+      {friendlyName: 'zoé', entityPicture: null},
+    ];
+    el.setConfig({type: 'custom:mock'});
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const [pictured, plain] = el.shadowRoot!.querySelectorAll('.avatar');
+    const picture = pictured!.querySelector('img')!;
+    expect(picture.getAttribute('src')).toBe('/api/image/adrien.jpg');
+    expect(picture.getAttribute('alt')).toBe('Adrien');
+    expect(plain!.querySelector('img')).toBeNull();
+    expect(plain!.textContent!.trim()).toBe('Z');
+    expect(
+      [...el.shadowRoot!.querySelectorAll('.person-name')].map(
+        (name) => name.textContent
+      )
+    ).toEqual(['Adrien', 'zoé']);
   });
 
   // ── hass setter ───────────────────────────────────────────────────────────
@@ -115,14 +153,18 @@ describe('base-editor', () => {
 
   it('hass setter accepts undefined without throwing', () => {
     const el = makeEl();
-    expect(() => { el.hass = undefined; }).not.toThrow();
+    expect(() => {
+      el.hass = undefined;
+    }).not.toThrow();
     expect(el.hass).toBeUndefined();
   });
 
   it('IT-303: hass setter triggers setLocale asynchronously when language differs', async () => {
     const el = makeEl();
     const mockHass = makeMockHass() as unknown as HomeAssistantExt;
-    expect(() => { el.hass = mockHass; }).not.toThrow();
+    expect(() => {
+      el.hass = mockHass;
+    }).not.toThrow();
     await new Promise((r) => setTimeout(r, 0));
     expect(el.hass).toBe(mockHass);
   });
@@ -130,8 +172,10 @@ describe('base-editor', () => {
   it('hass setter with unsupported locale completes without crash', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const el = makeEl();
-    const mockHass = { locale: { language: 'de' } } as unknown as HomeAssistantExt;
-    expect(() => { el.hass = mockHass; }).not.toThrow();
+    const mockHass = {locale: {language: 'de'}} as unknown as HomeAssistantExt;
+    expect(() => {
+      el.hass = mockHass;
+    }).not.toThrow();
     await new Promise((r) => setTimeout(r, 20));
     consoleSpy.mockRestore();
   });
@@ -140,11 +184,13 @@ describe('base-editor', () => {
 
   it('TC-305, TC-1004: _dispatchChange dispatches config-changed and syncs local config', () => {
     const el = makeEl();
-    el.setConfig({ type: 'custom:mock' });
+    el.setConfig({type: 'custom:mock'});
     const received: CustomEvent[] = [];
-    el.addEventListener('config-changed', (e) => received.push(e as CustomEvent));
+    el.addEventListener('config-changed', (e) =>
+      received.push(e as CustomEvent)
+    );
 
-    const newConfig = { type: 'custom:mock', title: 'Updated' };
+    const newConfig = {type: 'custom:mock', title: 'Updated'};
     (el as any)._dispatchChange(newConfig);
 
     expect(received).toHaveLength(1);
@@ -154,10 +200,12 @@ describe('base-editor', () => {
 
   it('_dispatchChange event bubbles', () => {
     const el = makeEl();
-    el.setConfig({ type: 'custom:mock' });
+    el.setConfig({type: 'custom:mock'});
     let fired = false;
-    document.body.addEventListener('config-changed', () => { fired = true; });
-    (el as any)._dispatchChange({ type: 'custom:mock' });
+    document.body.addEventListener('config-changed', () => {
+      fired = true;
+    });
+    (el as any)._dispatchChange({type: 'custom:mock'});
     expect(fired).toBe(true);
   });
 
@@ -165,16 +213,19 @@ describe('base-editor', () => {
 
   it('TC-1003: _getNewConfig returns a deep clone of config', () => {
     const el = makeEl();
-    el.setConfig({ type: 'custom:mock', title: 'Original' } as unknown as SciFiBaseConfig);
+    el.setConfig({
+      type: 'custom:mock',
+      title: 'Original',
+    } as unknown as SciFiBaseConfig);
 
     const cloned = (el as any)._getNewConfig();
     expect(cloned).not.toBe(el.config);
-    expect(cloned).toEqual({ type: 'custom:mock', title: 'Original' });
+    expect(cloned).toEqual({type: 'custom:mock', title: 'Original'});
   });
 
   it('TC-1015: _getNewConfig modifications do not affect original config', () => {
     const el = makeEl();
-    el.setConfig({ type: 'custom:mock' });
+    el.setConfig({type: 'custom:mock'});
 
     const cloned = (el as any)._getNewConfig();
     cloned.extra = 'injected';
@@ -209,8 +260,13 @@ describe('base-editor', () => {
     // Iterates the real dictionary rather than restating it, so a new key is
     // covered the moment it is added.
     const el = makeEl();
-    const empty = Object.keys(sharedEditorLabels()).filter((key) => el.getLabel(key) === '');
-    expect(empty, `shared keys resolving to an empty label: ${JSON.stringify(empty)}`).toEqual([]);
+    const empty = Object.keys(sharedEditorLabels()).filter(
+      (key) => el.getLabel(key) === ''
+    );
+    expect(
+      empty,
+      `shared keys resolving to an empty label: ${JSON.stringify(empty)}`
+    ).toEqual([]);
   });
 
   // Same failure mode as TC-1017, over the 10 card-owned dictionaries — which
@@ -221,25 +277,35 @@ describe('base-editor', () => {
     // card is wired in, so the per-card assertions can never go quietly stale.
     expect(Object.keys(cardLabelModules).sort()).toEqual(cardDirsWithLabels());
     for (const [card, dict] of Object.entries(cardLabelModules)) {
-      expect(Object.keys(dict()).length, `${card} dictionary is empty`).toBeGreaterThan(0);
+      expect(
+        Object.keys(dict()).length,
+        `${card} dictionary is empty`
+      ).toBeGreaterThan(0);
     }
   });
 
   for (const [card, dict] of Object.entries(cardLabelModules)) {
     it(`TC-1018: ${card} — every key resolves to a non-empty label`, () => {
-      const el = document.createElement('mock-editor-card-labels') as MockCardEditor;
+      const el = document.createElement(
+        'mock-editor-card-labels'
+      ) as MockCardEditor;
       document.body.appendChild(el);
       const dictionary = dict();
       el.dictionary = dictionary;
-      const empty = Object.keys(dictionary).filter((key) => el.getLabel(key) === '');
-      expect(empty, `${card} keys resolving to an empty label: ${JSON.stringify(empty)}`).toEqual([]);
+      const empty = Object.keys(dictionary).filter(
+        (key) => el.getLabel(key) === ''
+      );
+      expect(
+        empty,
+        `${card} keys resolving to an empty label: ${JSON.stringify(empty)}`
+      ).toEqual([]);
     });
   }
 
   it('TC-308: getLabel returns translated French string when locale is fr', async () => {
     const el = makeEl();
     const mockHass = {
-      locale: { language: 'fr' },
+      locale: {language: 'fr'},
     } as unknown as HomeAssistantExt;
     el.hass = mockHass;
     await new Promise((resolve) => setTimeout(resolve, 50));

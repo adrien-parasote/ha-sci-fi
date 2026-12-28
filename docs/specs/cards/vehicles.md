@@ -479,7 +479,7 @@ private _stopAc(v: SciFiVehicleEntry): void {
 
 ```ts
 @property({ type: Object }) vehicle: SciFiVehicleEntry | null = null;
-@property({ type: Object }) hass: any = null;
+@property({ type: Object }) hass: Pick<HomeAssistantExt, 'states'> = null as unknown as HomeAssistantExt;
 ```
 
 ### render() — structure

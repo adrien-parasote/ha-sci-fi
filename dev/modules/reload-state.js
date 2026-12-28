@@ -31,7 +31,9 @@ export function takeReloadState(storage) {
     if (!(err instanceof SyntaxError)) throw err;
     return null;
   }
-  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value
+    : null;
 }
 
 /**
@@ -58,15 +60,21 @@ export function reloadWorkbench(loc, storage, path, state) {
  * @returns {{ card: string, scenario: string | undefined, config: object | null }}
  */
 export function restoreSelection(state, cards, fallback) {
-  const restored = typeof state?.card === 'string' && Object.hasOwn(cards, state.card);
-  if (!restored) return { card: fallback, scenario: undefined, config: null };
+  const restored =
+    typeof state?.card === 'string' && Object.hasOwn(cards, state.card);
+  if (!restored) return {card: fallback, scenario: undefined, config: null};
   const card = /** @type {string} */ (state.card);
   const scenarios = cards[card].scenarios ?? {};
-  const scenario = typeof state.scenario === 'string' && Object.hasOwn(scenarios, state.scenario)
-    ? state.scenario
-    : undefined;
-  const config = state.config !== null && typeof state.config === 'object' && !Array.isArray(state.config)
-    ? state.config
-    : null;
-  return { card, scenario, config };
+  const scenario =
+    typeof state.scenario === 'string' &&
+    Object.hasOwn(scenarios, state.scenario)
+      ? state.scenario
+      : undefined;
+  const config =
+    state.config !== null &&
+    typeof state.config === 'object' &&
+    !Array.isArray(state.config)
+      ? state.config
+      : null;
+  return {card, scenario, config};
 }

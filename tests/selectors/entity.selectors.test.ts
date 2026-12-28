@@ -1,21 +1,46 @@
-import { describe, it, expect } from 'vitest';
-import { makeMockHass, makeMockEntityEntry, makeMockEntity } from '../fixtures/mock-hass.js';
-import { getLightEntities, countActiveLights, hasActiveLights } from '../../src/selectors/light.js';
-import { getClimateEntities, getClimateEntitiesExcluding, isClimateOn } from '../../src/selectors/climate.js';
+import {describe, expect, it} from 'vitest';
+
+import {
+  getClimateEntities,
+  getClimateEntitiesExcluding,
+  isClimateOn,
+} from '../../src/selectors/climate.js';
+import {
+  countActiveLights,
+  getLightEntities,
+  hasActiveLights,
+} from '../../src/selectors/light.js';
+import {
+  makeMockEntity,
+  makeMockEntityEntry,
+  makeMockHass,
+} from '../fixtures/mock-hass.js';
 
 describe('entity selectors', () => {
   // TC-206: countActiveLights correct count
   it('TC-206: countActiveLights() returns count of on lights', () => {
     const hass = makeMockHass({
       entities: {
-        'light.a': makeMockEntityEntry({ entity_id: 'light.a', area_id: 'living_room', domain: 'light' }),
-        'light.b': makeMockEntityEntry({ entity_id: 'light.b', area_id: 'living_room', domain: 'light' }),
-        'light.c': makeMockEntityEntry({ entity_id: 'light.c', area_id: 'living_room', domain: 'light' }),
+        'light.a': makeMockEntityEntry({
+          entity_id: 'light.a',
+          area_id: 'living_room',
+          domain: 'light',
+        }),
+        'light.b': makeMockEntityEntry({
+          entity_id: 'light.b',
+          area_id: 'living_room',
+          domain: 'light',
+        }),
+        'light.c': makeMockEntityEntry({
+          entity_id: 'light.c',
+          area_id: 'living_room',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.a': makeMockEntity({ entity_id: 'light.a', state: 'on' }),
-        'light.b': makeMockEntity({ entity_id: 'light.b', state: 'on' }),
-        'light.c': makeMockEntity({ entity_id: 'light.c', state: 'off' }),
+        'light.a': makeMockEntity({entity_id: 'light.a', state: 'on'}),
+        'light.b': makeMockEntity({entity_id: 'light.b', state: 'on'}),
+        'light.c': makeMockEntity({entity_id: 'light.c', state: 'off'}),
       },
     });
     expect(countActiveLights(hass, 'living_room')).toBe(2);
@@ -24,7 +49,7 @@ describe('entity selectors', () => {
   it('getLightEntities() returns only light domain entities', () => {
     const hass = makeMockHass();
     const lights = getLightEntities(hass, 'living_room');
-    expect(lights.every(e => e.entity_id.startsWith('light.'))).toBe(true);
+    expect(lights.every((e) => e.entity_id.startsWith('light.'))).toBe(true);
   });
 
   it('hasActiveLights() returns true if any light is on', () => {
@@ -35,10 +60,14 @@ describe('entity selectors', () => {
   it('hasActiveLights() returns false when all lights are off', () => {
     const hass = makeMockHass({
       entities: {
-        'light.a': makeMockEntityEntry({ entity_id: 'light.a', area_id: 'living_room', domain: 'light' }),
+        'light.a': makeMockEntityEntry({
+          entity_id: 'light.a',
+          area_id: 'living_room',
+          domain: 'light',
+        }),
       },
       states: {
-        'light.a': makeMockEntity({ entity_id: 'light.a', state: 'off' }),
+        'light.a': makeMockEntity({entity_id: 'light.a', state: 'off'}),
       },
     });
     expect(hasActiveLights(hass, 'living_room')).toBe(false);
@@ -55,8 +84,16 @@ describe('entity selectors', () => {
   it('getClimateEntitiesExcluding() filters out excluded ids', () => {
     const hass = makeMockHass({
       entities: {
-        'climate.a': makeMockEntityEntry({ entity_id: 'climate.a', area_id: 'living_room', domain: 'climate' }),
-        'climate.b': makeMockEntityEntry({ entity_id: 'climate.b', area_id: 'kitchen', domain: 'climate' }),
+        'climate.a': makeMockEntityEntry({
+          entity_id: 'climate.a',
+          area_id: 'living_room',
+          domain: 'climate',
+        }),
+        'climate.b': makeMockEntityEntry({
+          entity_id: 'climate.b',
+          area_id: 'kitchen',
+          domain: 'climate',
+        }),
       },
       states: {},
     });
@@ -72,8 +109,19 @@ describe('entity selectors', () => {
 
   it('isClimateOn() returns false when state is off', () => {
     const hass = makeMockHass({
-      states: { 'climate.salon': makeMockEntity({ entity_id: 'climate.salon', state: 'off' }) },
-      entities: { 'climate.salon': makeMockEntityEntry({ entity_id: 'climate.salon', area_id: 'living_room', domain: 'climate' }) },
+      states: {
+        'climate.salon': makeMockEntity({
+          entity_id: 'climate.salon',
+          state: 'off',
+        }),
+      },
+      entities: {
+        'climate.salon': makeMockEntityEntry({
+          entity_id: 'climate.salon',
+          area_id: 'living_room',
+          domain: 'climate',
+        }),
+      },
     });
     expect(isClimateOn(hass, 'climate.salon')).toBe(false);
   });
@@ -91,7 +139,7 @@ describe('entity selectors', () => {
         domain: i % 5 === 0 ? 'light' : 'switch',
       });
     }
-    const hass = makeMockHass({ entities, states: {} });
+    const hass = makeMockHass({entities, states: {}});
     const start = performance.now();
     getLightEntities(hass, 'living_room');
     const elapsed = performance.now() - start;

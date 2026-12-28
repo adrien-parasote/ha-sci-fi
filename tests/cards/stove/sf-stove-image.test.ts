@@ -3,7 +3,7 @@
  * Tests for sf-stove-image — port from sf-stove.js (main branch)
  * RED phase: written before implementation.
  */
-import { expect, describe, it, afterEach } from 'vitest';
+import {afterEach, describe, expect, it} from 'vitest';
 
 afterEach(() => {
   document.body.replaceChildren();

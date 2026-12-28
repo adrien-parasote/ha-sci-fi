@@ -9,43 +9,55 @@
  * exists, the workflow still calls it, the dev build still emits sourcemaps. These tests
  * read the real config files and fail the moment a step is dropped.
  */
-import { expect, describe, it } from 'vitest';
 import * as fs from 'fs';
+import {spawnSync} from 'node:child_process';
 import * as path from 'path';
-import { spawnSync } from 'node:child_process';
-import { blankComments } from './helpers/blank-comments.js';
-import { listSourceFiles } from './i18n/french-literals.js';
+import {describe, expect, it} from 'vitest';
+
+import {blankComments} from './helpers/blank-comments.js';
+import {listSourceFiles} from './i18n/french-literals.js';
 
 const root = path.resolve(__dirname, '..');
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 /** The names a source declares under a Lit decorator, which registers them as strings. */
 const decoratedNames = (source: string): string[] =>
-  [...source.matchAll(
-    /@(?:state|property|query\w*)\((?:[^()]|\([^()]*\))*\)\s+(?:(?:private|protected|public|override|readonly|accessor)\s+)*(\w+)/g
-  )].map((m) => m[1]!);
+  [
+    ...source.matchAll(
+      /@(?:state|property|query\w*)\((?:[^()]|\([^()]*\))*\)\s+(?:(?:private|protected|public|override|readonly|accessor)\s+)*(\w+)/g
+    ),
+  ].map((m) => m[1]!);
 const filesUnder = (dir: string, extension: string): string[] =>
-  fs.readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
+  fs
+    .readdirSync(path.join(root, dir), {recursive: true, encoding: 'utf8'})
     .filter((file) => file.endsWith(extension))
     .map((file) => path.join(dir, file));
 /** The test file a stored snapshot file belongs to. */
 const testFileOf = (snap: string): string =>
   path.join(root, path.dirname(snap), '..', path.basename(snap, '.snap'));
-const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+const pkg = JSON.parse(read('package.json')) as {
+  scripts: Record<string, string>;
+};
 const WORKFLOWS = filesUnder('.github/workflows', '.yml');
 /** Every value a workflow gives to a key, comments left out. */
 const workflowValues = (workflow: string, key: string): string[] =>
-  [...workflow.matchAll(new RegExp(`^[ -]*${key}: *['"]?([^\\s'"#]+)`, 'gm'))].map((m) => m[1]!);
+  [
+    ...workflow.matchAll(new RegExp(`^[ -]*${key}: *['"]?([^\\s'"#]+)`, 'gm')),
+  ].map((m) => m[1]!);
 /** Whether a Node major is in a range made of `^x.y.z` and `>=x.y.z` parts. */
 const acceptsMajor = (range: string, major: number): boolean =>
   range.split('||').some((part) => {
     const [, operator, from] = /^(\^|>=)(\d+)/.exec(part.trim()) ?? [];
-    return operator === '^' ? major === Number(from) : operator === '>=' && major >= Number(from);
+    return operator === '^'
+      ? major === Number(from)
+      : operator === '>=' && major >= Number(from);
   });
 const isPinned = (action: string): boolean => /@[0-9a-f]{40}$/.test(action);
 
 describe('build pipeline', () => {
   it('TC-101: a production build script is declared and targets the rollup config', () => {
-    expect(pkg.scripts.build).toBe('rollup -c --environment NODE_ENV:production');
+    expect(pkg.scripts.build).toBe(
+      'rollup -c --environment NODE_ENV:production'
+    );
     const rollup = read('rollup.config.mjs');
     expect(rollup).toContain('sci-fi.min.js');
   });
@@ -53,17 +65,28 @@ describe('build pipeline', () => {
   it('TC-102: the dev build emits sourcemaps and the production build does not', () => {
     const rollup = read('rollup.config.mjs');
     // `const dev = process.env.NODE_ENV !== 'production'` then `sourcemap: dev`
-    expect(rollup).toMatch(/const\s+dev\s*=\s*process\.env\.NODE_ENV\s*!==\s*'production'/);
+    expect(rollup).toMatch(
+      /const\s+dev\s*=\s*process\.env\.NODE_ENV\s*!==\s*'production'/
+    );
     expect(rollup).toMatch(/sourcemap:\s*dev/);
-    expect(pkg.scripts['build:dev']).toBe('rollup -c --environment NODE_ENV:development');
+    expect(pkg.scripts['build:dev']).toBe(
+      'rollup -c --environment NODE_ENV:development'
+    );
   });
 
   it('TC-103: a strict typecheck script is declared', () => {
     expect(pkg.scripts.typecheck).toBe('tsc --noEmit');
     // tsconfig.json carries // comments (JSONC) — match the text, not a JSON.parse.
     const tsconfig = read('tsconfig.json');
-    for (const flag of ['strict', 'noImplicitAny', 'strictNullChecks', 'strictFunctionTypes']) {
-      expect(tsconfig, `${flag} must stay on`).toMatch(new RegExp(`"${flag}"\\s*:\\s*true`));
+    for (const flag of [
+      'strict',
+      'noImplicitAny',
+      'strictNullChecks',
+      'strictFunctionTypes',
+    ]) {
+      expect(tsconfig, `${flag} must stay on`).toMatch(
+        new RegExp(`"${flag}"\\s*:\\s*true`)
+      );
     }
   });
 
@@ -74,16 +97,19 @@ describe('build pipeline', () => {
   });
 
   it('reads the decorated names of a source, whatever their options and modifiers', () => {
-    const source = "@state()\n  private __open = false;\n  @property({ type: Array, hasChanged: () => true })\n  override items = [];";
+    const source =
+      '@state()\n  private __open = false;\n  @property({ type: Array, hasChanged: () => true })\n  override items = [];';
     expect(decoratedNames(source)).toEqual(['__open', 'items']);
   });
 
   it('gives no decorated property a name that the production build shortens', () => {
     // The build renames each `__name`, but not the string the decorator registers: such a
     // property would change without the component being drawn again, in production only.
-    expect(read('rollup.config.mjs')).toContain('properties: { regex: /^__/ }');
+    expect(read('rollup.config.mjs')).toContain('properties: {regex: /^__/}');
     const names = listSourceFiles(`${root}/`).flatMap((file) =>
-      decoratedNames(blankComments(read(file))).map((name) => `${file}: ${name}`)
+      decoratedNames(blankComments(read(file))).map(
+        (name) => `${file}: ${name}`
+      )
     );
     expect(names.length).toBeGreaterThan(100);
     expect(names.filter((n) => n.includes(': __'))).toEqual([]);
@@ -93,39 +119,63 @@ describe('build pipeline', () => {
 describe('continuous integration', () => {
   it('IT-101: the CI workflow runs typecheck, lint, tests and build', () => {
     const ci = read('.github/workflows/ci.yml');
-    for (const step of ['npm ci', 'npm run typecheck', 'npm run lint', 'npm test', 'npm run build']) {
+    for (const step of [
+      'npm ci',
+      'npm run typecheck',
+      'npm run lint',
+      'npm test',
+      'npm run build',
+    ]) {
       expect(ci, `ci.yml must still run "${step}"`).toContain(step);
     }
   });
 
   it('tells whether a Node major is in the range a package accepts', () => {
     const range = '^22.12.0 || ^24.0.0 || >=26.0.0';
-    expect([20, 22, 23, 24, 25, 26, 27].filter((major) => acceptsMajor(range, major))).toEqual([22, 24, 26, 27]);
+    expect(
+      [20, 22, 23, 24, 25, 26, 27].filter((major) => acceptsMajor(range, major))
+    ).toEqual([22, 24, 26, 27]);
   });
 
   // Under an older Node, the tests fail on what it lacks, and Vitest cannot even print why.
   it('runs every workflow that tests on a Node that Vitest accepts', () => {
-    const lock = JSON.parse(read('package-lock.json')) as { packages: Record<string, { engines: { node: string } }> };
+    const lock = JSON.parse(read('package-lock.json')) as {
+      packages: Record<string, {engines: {node: string}}>;
+    };
     const range = lock.packages['node_modules/vitest']!.engines.node;
     const versions = WORKFLOWS.flatMap((file) =>
-      workflowValues(read(file), 'node-version').map((version) => ({ file, version })));
+      workflowValues(read(file), 'node-version').map((version) => ({
+        file,
+        version,
+      }))
+    );
     expect(versions).toHaveLength(2);
-    expect(versions.filter(({ version }) => !acceptsMajor(range, Number(version)))).toEqual([]);
+    expect(
+      versions.filter(({version}) => !acceptsMajor(range, Number(version)))
+    ).toEqual([]);
   });
 
   it('pins every action to a commit, which nobody can move', () => {
-    expect(['actions/checkout@v4', 'hacs/action@main'].filter(isPinned)).toEqual([]);
-    const actions = WORKFLOWS.flatMap((file) => workflowValues(read(file), 'uses'));
+    expect(
+      ['actions/checkout@v4', 'hacs/action@main'].filter(isPinned)
+    ).toEqual([]);
+    const actions = WORKFLOWS.flatMap((file) =>
+      workflowValues(read(file), 'uses')
+    );
     expect(actions.length).toBeGreaterThan(5);
     expect(actions.filter((action) => !isPinned(action))).toEqual([]);
   });
 
   it('gives the CI workflow no more than the right to read the code', () => {
-    expect(read('.github/workflows/ci.yml')).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(read('.github/workflows/ci.yml')).toMatch(
+      /^permissions:\n {2}contents: read\n\n/m
+    );
   });
 
   it('has Dependabot follow the packages and the actions', () => {
-    expect(workflowValues(read('.github/dependabot.yml'), 'package-ecosystem')).toEqual(['npm', 'github-actions']);
+    expect(
+      workflowValues(read('.github/dependabot.yml'), 'package-ecosystem')
+    ).toEqual(['npm', 'github-actions']);
   });
 
   it('fails a local run on a stored snapshot entry that no test asserts, as CI does', () => {
@@ -136,11 +186,15 @@ describe('continuous integration', () => {
   it('asserts each stored snapshot entry in a local run', () => {
     const testFiles = filesUnder('tests', '.snap').map(testFileOf);
     expect(testFiles).not.toHaveLength(0);
-    const run = spawnSync('npx', ['--no', '--', 'vitest', 'run', '--testTimeout=60000', ...testFiles], {
-      cwd: root,
-      encoding: 'utf8',
-      env: { ...process.env, CI: '' },
-    });
+    const run = spawnSync(
+      'npx',
+      ['--no', '--', 'vitest', 'run', '--testTimeout=60000', ...testFiles],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: {...process.env, CI: ''},
+      }
+    );
     expect(run.status, run.stdout + run.stderr).toBe(0);
   }, 60_000);
 
@@ -148,13 +202,21 @@ describe('continuous integration', () => {
   it('keeps no stored snapshot file whose test file is gone', () => {
     const stored = filesUnder('tests', '.snap');
     expect(stored).not.toHaveLength(0);
-    expect(stored.filter((snap) => !fs.existsSync(testFileOf(snap)))).toEqual([]);
+    expect(stored.filter((snap) => !fs.existsSync(testFileOf(snap)))).toEqual(
+      []
+    );
   });
 
   it('names in the specs only snapshot files that are stored', () => {
     const named = filesUnder('docs/specs', '.md').flatMap((spec) =>
-      [...read(spec).matchAll(/tests\/[\w./-]+\.snap\b/g)].map(([snap]) => ({ spec, snap })));
+      [...read(spec).matchAll(/tests\/[\w./-]+\.snap\b/g)].map(([snap]) => ({
+        spec,
+        snap,
+      }))
+    );
     expect(named).not.toHaveLength(0);
-    expect(named.filter(({ snap }) => !fs.existsSync(path.join(root, snap)))).toEqual([]);
+    expect(
+      named.filter(({snap}) => !fs.existsSync(path.join(root, snap)))
+    ).toEqual([]);
   });
 });

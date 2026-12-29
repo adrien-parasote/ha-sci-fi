@@ -14,7 +14,10 @@ import {msg, str} from '@lit/localize';
 import {type TemplateResult, html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {DOMAIN} from '../../types/domains.js';
@@ -51,25 +54,16 @@ export class SciFiPlugsEditor extends SciFiBaseEditor {
 
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._switchEntities.length > 0) return;
-    const states = Object.values(hass.states);
-    this._switchEntities = states
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.SWITCH}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'] ?? 'mdi:power-plug',
-        },
-      }));
-    this._sensorEntities = states
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.SENSOR}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'] ?? 'mdi:flash',
-        },
-      }));
+    this._switchEntities = editorEntitiesOf(
+      hass.states,
+      DOMAIN.SWITCH,
+      'mdi:power-plug'
+    );
+    this._sensorEntities = editorEntitiesOf(
+      hass.states,
+      DOMAIN.SENSOR,
+      'mdi:flash'
+    );
   }
 
   private _addDevice(): void {

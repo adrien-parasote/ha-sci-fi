@@ -12,7 +12,10 @@ import {type TemplateResult, html, nothing} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {live} from 'lit/directives/live.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {DOMAIN} from '../../types/domains.js';
@@ -61,15 +64,7 @@ export class SciFiClimatesEditor extends SciFiBaseEditor {
 
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._climateEntities.length > 0) return;
-    this._climateEntities = Object.values(hass.states)
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'],
-        },
-      }));
+    this._climateEntities = editorEntitiesOf(hass.states, DOMAIN.CLIMATE);
   }
 
   private _toggleHeader(e: CustomEvent<{checked: boolean}>): void {

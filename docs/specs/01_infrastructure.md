@@ -11,7 +11,7 @@
 | Feature ID | Description | Covered here | Covers |
 |---|---|---|---|
 | F-INFRA-01 | TypeScript 5.x strict setup | ✅ `tsconfig.json` | tests/infrastructure.test.ts :: TC-103 |
-| F-INFRA-02 | Rollup 4 build pipeline | ✅ `rollup.config.mjs` | tests/infrastructure.test.ts :: TC-101, TC-102 |
+| F-INFRA-02 | Rollup 5 build pipeline | ✅ `rollup.config.mjs` | tests/infrastructure.test.ts :: TC-101, TC-102 |
 | F-INFRA-03 | Automated dev server | ⬜ not delivered — pas de serveur de dev dédié : `npm run dev` est `rollup -c --watch` et sert `dev/workbench.html` (aucun `vite.config*` dans le dépôt) | ⬜ aucun cas de test — le cas d'intégration qui le couvrait a été retiré le 2026-08-12 (bead `ha-sci-fi-9xf`, note sous § Test Case Specifications) ; son id n'est pas réécrit ici, P14 le lirait comme une promesse à tenir |
 | F-INFRA-04 | Test runner automatisé | ✅ `vitest` + `happy-dom` | ⬜ aucun cas de test — le runner est le moyen des TC, pas leur objet |
 | F-INFRA-05 | ESLint TypeScript strict | ✅ `eslint.config.mjs` — configuration **plate** (ESLint 9) ; mesuré le 2026-11-01 : aucun `.eslintrc*` dans le dépôt, la ligne en nommait un | tests/infrastructure.test.ts :: TC-104 |
@@ -29,7 +29,7 @@
 ├── eslint.config.mjs               [NEW] ESLint flat config (ESLint 9)
 ├── vitest.config.ts                [NEW] Vitest runner config
 ├── tests/setup.ts                  [NEW] Vitest global setup (mocks, silence warnings)
-├── rollup.config.mjs               [MODIFY] Rollup 4 build config
+├── rollup.config.mjs               [MODIFY] Rollup 5 build config
 ├── package.json                    [MODIFY] dependency upgrades
 ├── hacs.json                       [MODIFY] HACS card integration metadata
 ├── .github/workflows/ci.yml        [NEW] GitHub Actions CI pipeline
@@ -48,7 +48,7 @@
 | ID | Assumption | Risk | Validation |
 |---|---|---|---|
 | 1 | TypeScript 5.x is compatible with our dependencies | Low | → Run `npm info typescript` and `npm run typecheck` |
-| 2 | Rollup 4 builds standalone IIFE bundles | Medium | → Run `npm run build` and inspect `dist/sci-fi.min.js` |
+| 2 | Rollup 5 builds standalone IIFE bundles | Medium | → Run `npm run build` and inspect `dist/sci-fi.min.js` |
 | 3 | `vitest` with `happy-dom` correctly simulates Home Assistant DOM | High | → Run `npm test` to verify DOM interacts correctly |
 
 ---

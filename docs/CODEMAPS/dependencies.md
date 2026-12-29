@@ -7,7 +7,7 @@
 - **`@lit/task` (^1.0.2)**: Controller for async data fetching and state management within Lit components.
 
 ## Home Assistant Integration
-- **`home-assistant-js-websocket` (^9.6.0)**: Official client for HA WebSocket API. Used primarily in the Dev Workbench for live data subscription and service calls. In production, the `hass` object is injected directly into custom cards by the Lovelace dashboard.
+- **`home-assistant-js-websocket` (^9.11.0)**: Official client for HA WebSocket API. Used primarily in the Dev Workbench for live data subscription and service calls. In production, the `hass` object is injected directly into custom cards by the Lovelace dashboard.
 
 ## Features
 - **`@lit/localize` (^0.12.2)**: Runtime localization. Extracts templates to XLIFF and builds TS dictionaries.

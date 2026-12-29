@@ -11,6 +11,8 @@ HA custom cards require a single-file IIFE bundle. Vite natively generates ES mo
 
 Rollup 4.
 
+> **2026-12-29:** the project builds with Rollup 5. The decision stands (Rollup, not Vite) and the production bundle is byte for byte the same as with Rollup 4.
+
 ## Rationale
 
 Rollup is the community standard (boilerplate-card, Mushroom, Bubble Card). The 2→4 migration is documented and simple. Vite + IIFE requires non-standard configuration.

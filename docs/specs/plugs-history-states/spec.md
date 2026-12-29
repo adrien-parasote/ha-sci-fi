@@ -181,7 +181,7 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 | B-2 | Replay of a record loaded while not selected | On every selection of a `'loaded'` key, `updated()` draws from the stored record on a fresh canvas (FR-12; agent's call) |
 | B-3 | Selected plug without power sensor | chart destroyed, `.chart-container` hidden, no history element rendered (agent's call: no stale chart, FR-11 intent) |
 | B-4 | Containers per state | `.chart-container` is always in the DOM (FR-2 gate) and `display: none` unless `'loaded'`; `.history-loading`, `.history-error`, `.msg-container` text are mutually exclusive by status (agent's call) |
-| B-5 | `setConfig` with kept keys | kept `'loaded'` record of the selected key is redrawn in the next `updated()`; kept `'loading'` record keeps its timer and token; a dropped key's timer is cleared (agent's call) |
+| B-5 | `setConfig` with kept keys | kept `'loaded'` record of the selected key is redrawn in the next `updated()`; kept `'loading'` record keeps its timer and token; a dropped key's timer is not cleared: it runs to its 2 s end, and a late answer is discarded (TC-PHS-U-27) |
 | B-6 | Token vs card generation; reconnect | an answer is current only if token matches AND card generation unchanged; `connectedCallback` deletes every `'loading'` record so FR-2 restarts it (agent's call: otherwise stuck spinner) |
 | B-7 | "Most recent 5000" | last 5000 elements after FR-8 filtering, in the API's chronological order; labels built as today; no downsampling (agent's call) |
 | B-8 | Point without valid timestamp | dropped (agent's call) |

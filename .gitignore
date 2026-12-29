@@ -8,8 +8,8 @@ temp
 .tdd_lock
 .specconformance
 coverage/
-# Written by the development build only
-dist/*.map
+# Written by the build: HACS takes the bundle from the release
+dist/
 
 # Local secrets — never commit
 .env

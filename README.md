@@ -38,7 +38,7 @@ npm run build        # produce dist/sci-fi.min.js
 npm run test:coverage  # coverage report (thresholds: 80% lines, 75% branches)
 ```
 
-Workbench (dev preview):
+Workbench (dev preview), once `npm run build` has produced the bundle it loads:
 
 ```bash
 npx serve dev -p 8888   # serves dev/workbench.html

@@ -136,6 +136,9 @@ const ABSENTS_ASSUMES = new Map<string, string>([
   ],
 ]);
 
+/** Ce que `npm run build` écrit : un clone neuf ne l'a pas encore. */
+const ECRIT_PAR_LE_BUILD = 'dist/sci-fi.min.js';
+
 // ── La règle générale : une spec ne nomme pas un fichier fantôme ────────────
 
 describe('le socle ne nomme aucun fichier que le dépôt ne porte pas', () => {
@@ -181,6 +184,7 @@ describe('le socle ne nomme aucun fichier que le dépôt ne porte pas', () => {
         for (const m of trouves) {
           const brut = m[1]!;
           total += 1;
+          if (brut === ECRIT_PAR_LE_BUILD) continue;
           if (
             ABSENTS_ASSUMES.has(brut) &&
             DIT_L_ABSENCE.test(ligne) &&

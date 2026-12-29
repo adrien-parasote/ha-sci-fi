@@ -12,6 +12,7 @@ import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
 import {fireHassAction} from '../../utils/action.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
+import {isUnusable} from '../../utils/entity-state.js';
 import type {SciFiTVConfig} from './config.js';
 import {tvStyles} from './style.js';
 import {
@@ -163,10 +164,10 @@ export class SciFiTVCard extends SciFiBaseCard {
     `;
   }
 
-  /** A TV that is off, unavailable or gone takes no volume. */
+  /** A TV that is off, unavailable, unknown or gone takes no volume. */
   private _takesVolume(): boolean {
     const state = this.hass.states[this.config.entity]?.state;
-    return state !== undefined && state !== 'off' && state !== 'unavailable';
+    return !isUnusable(state) && state !== 'off';
   }
 
   private _setVolume(volume: number): void {

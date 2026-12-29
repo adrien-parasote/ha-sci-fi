@@ -1096,7 +1096,7 @@ describe('sci-fi-tv', () => {
       expect(callService).toHaveBeenCalledTimes(1);
       expect(await shown(el)).toBe('50%');
 
-      for (const state of ['off', 'unavailable']) {
+      for (const state of ['off', 'unavailable', 'unknown']) {
         el.hass = hassFor(callService, state);
         const before = await shown(el);
         fire(svg, 'pointermove', ...polar(0), BOX, 1);
@@ -1165,7 +1165,7 @@ describe('sci-fi-tv', () => {
       );
       document.body.replaceChildren();
 
-      for (const state of ['off', 'unavailable']) {
+      for (const state of ['off', 'unavailable', 'unknown']) {
         const dead = await mountDial({}, state);
         fire(dead.svg, 'pointerdown', ...sixty);
         expect(dead.callService, state).not.toHaveBeenCalled();
@@ -1299,7 +1299,7 @@ describe('sci-fi-tv', () => {
       expect(sent()).toEqual([0.5]);
     });
 
-    it.each(['off', 'unavailable'])(
+    it.each(['off', 'unavailable', 'unknown'])(
       'sends nothing at the release once the TV is %s',
       async (state) => {
         const {el, pointer, sent, callService} = await dial();

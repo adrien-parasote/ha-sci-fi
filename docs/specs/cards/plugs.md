@@ -626,7 +626,7 @@ from the selected key's record.
 - `renderPowerSection(status, onRetry)` renders the states of the section ([plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-4, FR-6, FR-8).
 - `PowerChart.show(container, attempt)` draws the bars in the canvas of `.chart-container`, created once and used again; an attempt already drawn is left alone. `PowerChart.destroy()` releases the chart.
 - The bars appear one after the other, 10 ms apart; not when the system asks for reduced motion.
-- The vertical axis is hidden and starts at 0 or below. The horizontal axis shows a label at each third of the bars.
+- The vertical axis is hidden and starts at 0 or below. The horizontal axis shows a label at each third of the bars, and at every bar when they are fewer than seven.
 - The tooltip gives `msg('Power')`, the label of the bar and its value. No title, no legend.
 
 ### Toast

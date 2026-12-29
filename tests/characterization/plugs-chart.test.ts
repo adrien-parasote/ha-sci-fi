@@ -180,6 +180,22 @@ describe('the look of the power chart', () => {
     ]);
   });
 
+  it.each([1, 2, 3, 4])(
+    'O4: writes a label under each of %i bars',
+    async (count) => {
+      await card();
+      const {callback} = (chart().options.scales as Scales).x.ticks;
+      const axis = {
+        max: count - 1,
+        getLabelForValue: (value: number) => `at ${value}`,
+      };
+      const bars = Array.from({length: count}, (_, i) => i);
+      expect(bars.map((i) => callback.call(axis, i, i))).toEqual(
+        bars.map((i) => `at ${i}`)
+      );
+    }
+  );
+
   it('says the reading under the pointer, in the language of the person', async () => {
     await card();
     const {title, label} = (chart().options.plugins as {tooltip: Tooltip})

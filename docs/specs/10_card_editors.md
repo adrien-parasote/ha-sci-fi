@@ -341,6 +341,9 @@ This is the single unified event for all inputs, text fields, sliders, multi-ent
 | `kind` | `string` | `kind` | `''` | Kind forwarded in event detail |
 | `disabled` | `boolean` | `disabled` | `false` | Disables input |
 | `type` | `string` | `type` | `'text'` | HTML input type (`text`, `number`) |
+| `placeholder` | `string` | `placeholder` | `''` | Text in grey while the field is empty: the value the card then takes |
+
+A number still being typed is left as it is on screen: a text the browser cannot read yet (`-`, `0.` typed forward) sends nothing, and a text that reads as the value held (`0.` after a deletion, `-0`, `1.0`) is not written over.
 
 **Render:**
 ```html
@@ -633,6 +636,7 @@ Consommé par `sci-fi-tv-editor` (F-EDITOR-22).
 **State:** `_fallbackError: string` — message affiché quand l'action saisie n'est pas résoluble.
 
 **Event:** `input-update`, `{ id: elementId, kind, value }` — le contrat partagé du § Shared Event Contract.
+Sans `ha-selector`, les champs de repli émettent leur propre `input-update` : le composant l'arrête et n'envoie que l'action.
 
 ---
 

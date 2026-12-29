@@ -18,6 +18,7 @@ import {
   NUMBER_DOMAINS,
   NUMBER_WHEELS,
   type NumberEntity,
+  type NumberTrio,
   type NumberWheelSpec,
   isNumberDisabled,
   isNumeric,
@@ -113,18 +114,21 @@ function renderMode(view: StoveCommandsView): TemplateResult {
 
 // ── Temperature ─────────────────────────────────────────────────────────────
 
+/** The range of a stove that gives none, or one too wide for a wheel. */
+const TEMPERATURE_FALLBACK: NumberTrio = {min: 15, max: 30, step: 1};
+
 function renderTargetTemperature(view: StoveCommandsView): TemplateResult {
   const {stoveState, call} = view;
   const target =
     stoveState.attributes.temperature ??
     stoveState.attributes.current_temperature ??
     20;
-  const min = stoveState.attributes.min_temp ?? 15;
-  const max = stoveState.attributes.max_temp ?? 30;
-  const items = Array.from({length: max - min + 1}, (_, i) => ({
-    id: String(min + i),
-    text: `${min + i}°C`,
-  }));
+  const {min_temp: min, max_temp: max} = stoveState.attributes;
+  const grid = numberGrid({min, max}, TEMPERATURE_FALLBACK);
+  const items = Array.from({length: grid.n}, (_, k) => {
+    const degrees = String(numberValue(grid, k));
+    return {id: degrees, text: `${degrees}°C`};
+  });
   const onChange = (e: CustomEvent<{id: string}>) => {
     const temperature = parseFloat(e.detail.id);
     if (isNaN(temperature)) return;

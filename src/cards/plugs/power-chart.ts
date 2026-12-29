@@ -98,7 +98,9 @@ function drawBars(
           ticks: {
             align: 'start',
             callback: function (val, index) {
-              return index % Math.floor(this.max / 3) === 0
+              // `max` is the index of the last bar: below 3, a third of it is no step.
+              const step = Math.max(1, Math.floor(this.max / 3));
+              return index % step === 0
                 ? this.getLabelForValue(val as number)
                 : null;
             },

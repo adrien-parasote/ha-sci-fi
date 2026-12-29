@@ -15,10 +15,12 @@ import {
   nothing,
 } from 'lit';
 import {customElement, property} from 'lit/decorators.js';
+import {live} from 'lit/directives/live.js';
 
 import '../sf-icon/sf-icon.js';
 
 import {reducedMotionStyles} from '../../styles/reduced-motion.js';
+import {readNumber} from '../../utils/entity-state.js';
 
 /** Payload dispatched by all editor input components: a text, or what an input of its own kind edits. */
 export interface InputUpdateDetail<Value = string> {
@@ -142,8 +144,25 @@ export class SfEditorInput extends LitElement {
 
   protected _onInput(e: Event): void {
     const input = e.target as HTMLInputElement;
+    // « 0. », on the way to « 0.25 », reads as an empty value: sent, it would wipe what is being typed.
+    if (input.validity.badInput) return;
     this.value = input.value;
     this._dispatch(input.value);
+  }
+
+  /**
+   * What the box shows. A number being typed keeps its text as long as it reads as the value held:
+   * writing « 0 » over « 0. », « -0 » or « 0.0 » would lose the point, the minus or the zero.
+   */
+  private _shownText(): string {
+    const input = this.shadowRoot?.querySelector<HTMLInputElement>(
+      'input[type="number"]'
+    );
+    if (!input) return this.value;
+    const isKept =
+      input.validity.badInput ||
+      readNumber(input.value) === readNumber(this.value);
+    return isKept ? input.value : this.value;
   }
 
   protected _dispatch(value: string, type?: 'add' | 'remove'): void {
@@ -183,15 +202,16 @@ export class SfEditorInput extends LitElement {
   }
 
   override render(): TemplateResult {
-    const hasValue = this.value !== '' && this.value !== undefined;
+    // The label leaves the line of the text as soon as there is one, typed or in grey.
+    const hasText = !!this.value || !!this.placeholder;
     return html`
-      <div class="container ${this.icon ? 'has-icon' : ''} ${hasValue ? 'has-value' : ''}">
+      <div class="container ${this.icon ? 'has-icon' : ''} ${hasText ? 'has-value' : ''}">
         ${this.renderIcon()}
         <div class="input-group">
           <input
             .type="${this.type}"
-            .value="${this.value}"
-            placeholder=" "
+            .value="${live(this._shownText())}"
+            placeholder="${this.placeholder || ' '}"
             ?disabled="${this.disabled}"
             @input="${this._onInput}"
           />

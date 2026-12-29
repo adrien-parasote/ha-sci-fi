@@ -15,6 +15,7 @@ import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-i
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {DOMAIN} from '../../types/domains.js';
 import {SciFiBaseEditor} from '../../utils/base-editor.js';
+import {readNumber} from '../../utils/entity-state.js';
 import {withKey} from '../../utils/with-key.js';
 import {
   STOVE_PELLET_QUANTITY_THRESHOLD_DEFAULT,
@@ -82,7 +83,7 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
       return;
     }
     this._dispatchChange(
-      withKey(newConfig, id, kind === 'technical' ? parseFloat(value) : value)
+      withKey(newConfig, id, kind === 'technical' ? readNumber(value) : value)
     );
   }
 

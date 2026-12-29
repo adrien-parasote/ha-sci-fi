@@ -69,6 +69,16 @@ export class SfEditorAction extends LitElement {
     this._dispatch(e.detail.value);
   }
 
+  /** The text of one field is not the action: only the action leaves this component. */
+  private _onFallbackInput(
+    field: string
+  ): (e: CustomEvent<InputUpdateDetail>) => void {
+    return (e) => {
+      e.stopPropagation();
+      this._updateFallbackField(field, e.detail.value);
+    };
+  }
+
   private _updateFallbackField(field: string, val: string): void {
     const newVal: {-readonly [K in keyof ActionConfig]?: ActionConfig[K]} = {
       ...(this.value || {}),
@@ -128,7 +138,7 @@ export class SfEditorAction extends LitElement {
                 <sf-editor-input
                   label=${msg('Action type (e.g. call-service, navigate, none)')}
                   .value=${this.value?.action || ''}
-                  @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('action', e.detail.value)}
+                  @input-update=${this._onFallbackInput('action')}
                 ></sf-editor-input>
                 
                 ${
@@ -137,12 +147,12 @@ export class SfEditorAction extends LitElement {
                   <sf-editor-input
                     label=${msg('Service (e.g. media_player.play_media)')}
                     .value=${this.value?.service || ''}
-                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('service', e.detail.value)}
+                    @input-update=${this._onFallbackInput('service')}
                   ></sf-editor-input>
                   <sf-editor-input
                     label=${msg('Entity ID (data.entity_id)')}
                     .value=${this.value?.data?.entity_id || ''}
-                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('data.entity_id', e.detail.value)}
+                    @input-update=${this._onFallbackInput('data.entity_id')}
                   ></sf-editor-input>
                 `
                     : nothing
@@ -154,7 +164,7 @@ export class SfEditorAction extends LitElement {
                   <sf-editor-input
                     label=${msg('Navigation path')}
                     .value=${this.value?.navigation_path || ''}
-                    @input-update=${(e: CustomEvent<InputUpdateDetail>) => this._updateFallbackField('navigation_path', e.detail.value)}
+                    @input-update=${this._onFallbackInput('navigation_path')}
                   ></sf-editor-input>
                 `
                     : nothing

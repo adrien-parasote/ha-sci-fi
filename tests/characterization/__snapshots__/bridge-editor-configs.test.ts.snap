@@ -425,13 +425,13 @@ Automations / Type <- "new" => config.automations.items.1.type: "new"
 Automations / Type <- "" => config.automations.items.1.type: ""
 Automations / Min <- "7.5" => config.automations.items.1: {type: "slider", min: 7.5}
 Automations / Min <- "0" => config.automations.items.1: {type: "slider", min: 0}
-Automations / Min <- "" => config.automations.items.1: {type: "slider", min: NaN}
+Automations / Min <- "" => config.automations.items.1: {type: "slider", min: undefined}
 Automations / Max <- "7.5" => config.automations.items.1: {type: "slider", max: 7.5}
 Automations / Max <- "0" => config.automations.items.1: {type: "slider", max: 0}
-Automations / Max <- "" => config.automations.items.1: {type: "slider", max: NaN}
+Automations / Max <- "" => config.automations.items.1: {type: "slider", max: undefined}
 Automations / Step <- "7.5" => config.automations.items.1: {type: "slider", step: 7.5}
 Automations / Step <- "0" => config.automations.items.1: {type: "slider", step: 0}
-Automations / Step <- "" => config.automations.items.1: {type: "slider", step: NaN}
+Automations / Step <- "" => config.automations.items.1: {type: "slider", step: undefined}
 Automations / Unit <- "new" => config.automations.items.1: {type: "slider", unit: "new"}
 Automations / Unit <- "" => config.automations.items.1: {type: "slider", unit: undefined}
 Appliances / Section icon <- "new" => config.appliances: {cycles: [{}, {entity: "sensor.a"}], consumables: [{}], icon: "new"}
@@ -472,7 +472,7 @@ Stove / Stove status sensor <- "light.new" => config.stove: {status: "light.new"
 Stove / Stove status sensor <- "" => config.stove: {status: ""}
 Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove: {low_threshold: 7.5}
 Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove: {low_threshold: 0}
-Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: NaN}
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: undefined}
 Vehicle / Section icon <- "new" => config.vehicle: {icon: "new"}
 Vehicle / Section icon <- "" => the same config
 Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle: {power_sensor: "sensor.new"}
@@ -610,9 +610,9 @@ exports[`the bridge editor, to the key > page and configs written: entries witho
           <sf-editor-dropdown-icon .label="Icon (opt.)" .value="">
         <sf-editor-dropdown required disabled-filter .label="Type" .value="slider" .items=toggle slider>
         <div class="field-row">
-          <sf-editor-input type="number" .label="Min" .value="0">
-          <sf-editor-input type="number" .label="Max" .value="100">
-          <sf-editor-input type="number" .label="Step" .value="1">
+          <sf-editor-input type="number" .label="Min" .value="">
+          <sf-editor-input type="number" .label="Max" .value="">
+          <sf-editor-input type="number" .label="Step" .value="">
           <sf-editor-input .label="Unit" .value="">
         <button class="btn-delete">
           "✕"
@@ -672,7 +672,7 @@ exports[`the bridge editor, to the key > page and configs written: entries witho
       <sf-editor-dropdown-entity required .label="Pellet quantity sensor" .value="" .items=sensor.two sensor.one>
       <sf-editor-dropdown-entity required .label="Bag stock counter" .value="" .items=counter.two counter.one>
       <sf-editor-dropdown-entity required .label="Stove status sensor" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
-      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="0.3">
+      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="">
       <div class="btn-row">
         <button class="btn-action">
           "✕"
@@ -777,13 +777,13 @@ Automations / Type <- "new" => config.automations.items.0.type: "new"
 Automations / Type <- "" => config.automations.items.0.type: ""
 Automations / Min <- "7.5" => config.automations.items.0.min: 7.5
 Automations / Min <- "0" => config.automations.items.0.min: 0
-Automations / Min <- "" => config.automations.items.0.min: NaN
+Automations / Min <- "" => config.automations.items.0.min: undefined
 Automations / Max <- "7.5" => config.automations.items.0.max: 7.5
 Automations / Max <- "0" => config.automations.items.0.max: 0
-Automations / Max <- "" => config.automations.items.0.max: NaN
+Automations / Max <- "" => config.automations.items.0.max: undefined
 Automations / Step <- "7.5" => config.automations.items.0.step: 7.5
 Automations / Step <- "0" => config.automations.items.0.step: 0
-Automations / Step <- "" => config.automations.items.0.step: NaN
+Automations / Step <- "" => config.automations.items.0.step: undefined
 Automations / Unit <- "new" => config.automations.items.0.unit: "new"
 Automations / Unit <- "" => config.automations.items.0.unit: undefined
 Automations / Entity id <- "sensor.new" => config.automations.items.1.entity: "sensor.new"
@@ -840,7 +840,7 @@ Stove / Stove status sensor <- "light.new" => config.stove.status: "light.new"
 Stove / Stove status sensor <- "" => config.stove.status: ""
 Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove.low_threshold: 7.5
 Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove.low_threshold: 0
-Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove.low_threshold: NaN
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove.low_threshold: undefined
 Vehicle / Section icon <- "new" => config.vehicle.icon: "new"
 Vehicle / Section icon <- "" => config.vehicle: {power_sensor: "sensor.power", name: "Speeder", extra: 1}
 Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle.power_sensor: "sensor.new"
@@ -1212,7 +1212,7 @@ Stove / Stove status sensor <- "light.new" => config.stove: {status: "light.new"
 Stove / Stove status sensor <- "" => config.stove: {status: ""}
 Stove / Pellet low threshold (0.0–1.0) <- "7.5" => config.stove: {low_threshold: 7.5}
 Stove / Pellet low threshold (0.0–1.0) <- "0" => config.stove: {low_threshold: 0}
-Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: NaN}
+Stove / Pellet low threshold (0.0–1.0) <- "" => config.stove: {low_threshold: undefined}
 Vehicle / Section icon <- "new" => config.vehicle: {icon: "new"}
 Vehicle / Section icon <- "" => the same config
 Vehicle / Power sensor (W) <- "sensor.new" => config.vehicle: {power_sensor: "sensor.new"}
@@ -1321,7 +1321,7 @@ exports[`the bridge editor, to the key > page and configs written: sections with
       <sf-editor-dropdown-entity required .label="Pellet quantity sensor" .value="" .items=sensor.two sensor.one>
       <sf-editor-dropdown-entity required .label="Bag stock counter" .value="" .items=counter.two counter.one>
       <sf-editor-dropdown-entity required .label="Stove status sensor" .value="" .items=binary_sensor.two binary_sensor.one sensor.two sensor.one>
-      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="0.3">
+      <sf-editor-input type="number" .label="Pellet low threshold (0.0–1.0)" .value="">
       <div class="btn-row">
         <button class="btn-action">
           "✕"

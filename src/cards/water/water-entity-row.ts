@@ -34,6 +34,16 @@ const TOGGLE_DOMAINS: readonly string[] = [
   DOMAIN.INPUT_BOOLEAN,
 ];
 
+/** Shown by their value, without a control: none of these domains has a service to turn it on or off. */
+const VALUE_DOMAINS: readonly string[] = [
+  DOMAIN.SENSOR,
+  DOMAIN.BINARY_SENSOR,
+  DOMAIN.NUMBER,
+  DOMAIN.INPUT_NUMBER,
+  DOMAIN.COUNTER,
+];
+const SELECT_DOMAINS: readonly string[] = [DOMAIN.SELECT, DOMAIN.INPUT_SELECT];
+
 function domainOf(entityId: string): string {
   return entityId.split('.')[0] as string;
 }
@@ -71,17 +81,18 @@ export function renderEntityRow(view: EntityRowView): TemplateResult {
   const {hass, entityId, defaultIcon} = view;
   const stateObj = hass.states[entityId];
   const domain = domainOf(entityId);
-  const isSensor = domain === DOMAIN.SENSOR || domain === DOMAIN.NUMBER;
-  const isSelect = domain === DOMAIN.SELECT;
+  const isValue = VALUE_DOMAINS.includes(domain);
+  const isSelect = SELECT_DOMAINS.includes(domain);
   const isOn = isEntityActive(entityId, stateObj?.state);
 
   let control: TemplateResult;
-  if (isSensor) control = renderValue(stateObj);
+  if (domain === DOMAIN.BINARY_SENSOR) control = renderBinary(stateObj);
+  else if (isValue) control = renderValue(stateObj);
   else if (isSelect) control = renderSelect(view, stateObj);
   else control = renderToggle(view, isOn);
 
   return html`
-      <div class="entity-row ${isOn || isSensor || isSelect ? '' : 'row-off'}">
+      <div class="entity-row ${isOn || isValue || isSelect ? '' : 'row-off'}">
         <div class="entity-info">
           ${
             stateObj
@@ -99,6 +110,19 @@ export function renderEntityRow(view: EntityRowView): TemplateResult {
         </div>
       </div>
     `;
+}
+
+/** ACTIVE or OFF; a sensor that says neither shows its state, never OFF. */
+function renderBinary(stateObj: HassEntity | undefined): TemplateResult {
+  const state = stateObj?.state;
+  if (state !== 'on' && state !== 'off') return renderValue(stateObj);
+  return renderOnOff(state === 'on');
+}
+
+function renderOnOff(isOn: boolean): TemplateResult {
+  return html`
+            <span class="entity-state ${isOn ? 'state-active' : ''}">${stateLabel(isOn)}</span>
+          `;
 }
 
 function renderValue(stateObj: HassEntity | undefined): TemplateResult {
@@ -143,7 +167,7 @@ function renderToggle(
   isOn: boolean
 ): TemplateResult {
   return html`
-            <span class="entity-state ${isOn ? 'state-active' : ''}">${stateLabel(isOn)}</span>
+            ${renderOnOff(isOn)}
             <sf-toggle-switch
               .checked="${isOn}"
               @sf-toggle-change="${() => onRequest(toggleRequest(entityId, isOn))}"

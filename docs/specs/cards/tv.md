@@ -171,7 +171,7 @@ custom_actions:
   const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100; // [0.00, 1.00]
   ```
 
-* **Throttle**: `volume_set` service calls throttled to max **once per 80ms** during active drag to prevent flooding the TV WiFi integration. The volume shown when the pointer is released (or cancelled) is always the last one sent: if the throttle kept it back, it leaves at the release, unless the TV went `off`, `unavailable` or away meanwhile.
+* **Throttle**: `volume_set` service calls throttled to max **once per 80ms** during active drag to prevent flooding the TV WiFi integration. The volume shown when the pointer is released (or cancelled) is always the last one sent: if the throttle kept it back, it leaves at the release, unless the TV went `off`, `unavailable`, `unknown` or away meanwhile.
 
 ### 2. Tactical D-Pad
 * **Layout**: Standard D-pad cross grid (Up, Left, Confirm, Right, Down) + supplementary buttons row (Back, Home, Menu).

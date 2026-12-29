@@ -8,6 +8,7 @@ import {live} from 'lit/directives/live.js';
 import type {InputUpdateDetail} from '../../../components/editor-inputs/sf-editor-input.js';
 import type {Domain} from '../../../types/domains.js';
 import type {HassEntity} from '../../../types/ha.js';
+import {readNumber} from '../../../utils/entity-state.js';
 import {withKey} from '../../../utils/with-key.js';
 import type {SciFiBridgeConfig} from '../config.js';
 import {
@@ -159,17 +160,20 @@ export function textField(
   `;
 }
 
+/** Emptied, it hands `undefined`, and shows in grey the number the card then takes. */
 export function numberField(field: {
   readonly label: string;
-  readonly value: number;
-  change(value: number): void;
+  readonly value: number | undefined;
+  readonly fallback: number;
+  change(value: number | undefined): void;
 }): TemplateResult {
   return html`
     <sf-editor-input
       type="number"
       .label="${field.label}"
-      .value="${String(field.value)}"
-      @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.change(parseFloat(e.detail.value))}"
+      .value="${String(field.value ?? '')}"
+      .placeholder="${String(field.fallback)}"
+      @input-update="${(e: CustomEvent<InputUpdateDetail>) => field.change(readNumber(e.detail.value))}"
     ></sf-editor-input>
   `;
 }

@@ -187,6 +187,22 @@ describe('a gesture on the bar of the stove card', () => {
     ]);
   });
 
+  it.each([
+    ['fifty temperatures', {min_temp: 1, max_temp: 50}, 1, 50],
+    ['the usual ones past fifty', {min_temp: 1, max_temp: 51}, 15, 30],
+    ['the usual ones on a huge maximum', {min_temp: 5, max_temp: 1e10}, 15, 30],
+    ['the usual ones on inverted bounds', {min_temp: 30, max_temp: 5}, 15, 30],
+  ])('O3: offers %s', async (_, attributes, first, last) => {
+    const el = await bar({}, stoveWith(attributes));
+    const {items} = all(el, 'sf-wheel')[0] as unknown as {items: Raw[]};
+    expect(items).toEqual(
+      Array.from({length: last - first + 1}, (_, i) => ({
+        id: String(first + i),
+        text: `${first + i}°C`,
+      }))
+    );
+  });
+
   it('asks nothing for a temperature that is not a number', async () => {
     const el = await bar();
     await temperature(el, 'warm');

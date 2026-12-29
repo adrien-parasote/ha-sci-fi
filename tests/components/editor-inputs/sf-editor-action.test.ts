@@ -2,12 +2,10 @@
 import {afterEach, describe, expect, it} from 'vitest';
 
 import '../../../src/components/editor-inputs/sf-editor-action.js';
+import '../../../src/components/editor-inputs/sf-editor-input.js';
 
 import {SfEditorAction} from '../../../src/components/editor-inputs/sf-editor-action.js';
-
-if (!customElements.get('sf-editor-input')) {
-  customElements.define('sf-editor-input', class extends HTMLElement {});
-}
+import {typeInto} from '../../helpers/controls.js';
 
 async function createElement(
   props: Partial<{label: string; value: any; elementId: string}> = {}
@@ -29,6 +27,42 @@ describe('SfEditorAction', () => {
     const label = el.shadowRoot!.querySelector('.label');
     expect(label?.textContent?.trim()).toBe('My Label');
   });
+
+  it.each([
+    ['action', {action: 'none'}, 0, {action: 'typed'}],
+    [
+      'service',
+      {action: 'call-service'},
+      1,
+      {action: 'call-service', service: 'typed'},
+    ],
+    [
+      'entity',
+      {action: 'call-service'},
+      2,
+      {action: 'call-service', data: {entity_id: 'typed'}},
+    ],
+    [
+      'path',
+      {action: 'navigate'},
+      1,
+      {action: 'navigate', navigation_path: 'typed'},
+    ],
+  ])(
+    'O5: sends the action alone when the %s is typed',
+    async (_, value, rank, sent) => {
+      const el = await createElement({elementId: 'power', value});
+      const details: unknown[] = [];
+      el.addEventListener('input-update', (e) =>
+        details.push((e as CustomEvent).detail)
+      );
+      typeInto(
+        el.shadowRoot!.querySelectorAll('sf-editor-input')[rank]!,
+        'typed'
+      );
+      expect(details).toEqual([{id: 'power', kind: 'action', value: sent}]);
+    }
+  );
 
   it('renders the fallback-ui when ha-selector is not registered', async () => {
     const el = await createElement({label: 'Action'});

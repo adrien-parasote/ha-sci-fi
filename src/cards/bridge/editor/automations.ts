@@ -104,17 +104,20 @@ function renderRange(
     <div class="field-row">
       ${numberField({
         label: ctx.getLabel('input-min'),
-        value: item.min ?? 0,
+        value: item.min,
+        fallback: 0,
         change: (min) => update({min}),
       })}
       ${numberField({
         label: ctx.getLabel('input-max'),
-        value: item.max ?? 100,
+        value: item.max,
+        fallback: 100,
         change: (max) => update({max}),
       })}
       ${numberField({
         label: ctx.getLabel('input-step'),
-        value: item.step ?? 1,
+        value: item.step,
+        fallback: 1,
         change: (step) => update({step}),
       })}
       ${textField({

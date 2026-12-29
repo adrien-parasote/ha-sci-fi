@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import * as fs from 'fs';
 import * as path from 'path';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/stove/sci-fi-stove-editor.js';
 
@@ -100,6 +100,32 @@ describe('sci-fi-stove-editor', () => {
 
     expect(received).toHaveLength(1);
     expect(received[0]!.detail.config.pellet_quantity_threshold).toBe(0.3);
+  });
+
+  it('O6: gives up a technical number whose text is not one', async () => {
+    const el = await createElement();
+    el.setConfig(makeConfig({pellet_quantity_threshold: 0.3}));
+    await el.updateComplete;
+    const sent = vi.fn();
+    el.addEventListener('config-changed', sent);
+
+    el.shadowRoot!.querySelector(
+      'sf-editor-slider[element-id="pellet_quantity_threshold"]'
+    )!.dispatchEvent(
+      new CustomEvent('input-update', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          id: 'pellet_quantity_threshold',
+          kind: 'technical',
+          value: '',
+        },
+      })
+    );
+
+    expect(sent.mock.calls[0]![0].detail.config).not.toHaveProperty(
+      'pellet_quantity_threshold'
+    );
   });
 
   it('dispatches config-changed on a field of the else branch (kind the editor really emits)', async () => {

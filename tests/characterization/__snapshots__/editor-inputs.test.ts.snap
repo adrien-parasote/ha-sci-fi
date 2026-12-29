@@ -22,11 +22,6 @@ exports[`the action input > shows the fields of a page and writes each 1`] = `
           "navigation_path": "/a",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -36,11 +31,6 @@ exports[`the action input > shows the fields of a page and writes each 1`] = `
           "action": "none",
           "navigation_path": "/a",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -52,11 +42,6 @@ exports[`the action input > shows the fields of a page and writes each 1`] = `
           "navigation_path": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -66,11 +51,6 @@ exports[`the action input > shows the fields of a page and writes each 1`] = `
           "action": "navigate",
           "navigation_path": "",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
   ],
@@ -98,11 +78,6 @@ exports[`the action input > shows the fields of a page with no path and writes e
           "action": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -111,11 +86,6 @@ exports[`the action input > shows the fields of a page with no path and writes e
         "value": {
           "action": "none",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -127,11 +97,6 @@ exports[`the action input > shows the fields of a page with no path and writes e
           "navigation_path": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -141,11 +106,6 @@ exports[`the action input > shows the fields of a page with no path and writes e
           "action": "navigate",
           "navigation_path": "",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
   ],
@@ -182,11 +142,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           "service": "light.turn_on",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -200,11 +155,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           },
           "service": "light.turn_on",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -220,11 +170,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           "service": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -238,11 +183,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           },
           "service": "",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -258,11 +198,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           "service": "light.turn_on",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -276,11 +211,6 @@ exports[`the action input > shows the fields of a service and writes each 1`] = 
           },
           "service": "light.turn_on",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
   ],
@@ -312,11 +242,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
           "action": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -325,11 +250,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
         "value": {
           "action": "none",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -341,11 +261,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
           "service": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -355,11 +270,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
           "action": "call-service",
           "service": "",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
     [
@@ -373,11 +283,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
           },
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -389,11 +294,6 @@ exports[`the action input > shows the fields of a service with no detail and wri
             "entity_id": "",
           },
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
   ],
@@ -417,11 +317,6 @@ exports[`the action input > shows the fields of nothing and writes each 1`] = `
           "action": "new",
         },
       },
-      {
-        "id": "",
-        "kind": "",
-        "value": "new",
-      },
     ],
     [
       {
@@ -430,11 +325,6 @@ exports[`the action input > shows the fields of nothing and writes each 1`] = `
         "value": {
           "action": "none",
         },
-      },
-      {
-        "id": "",
-        "kind": "",
-        "value": "",
       },
     ],
   ],

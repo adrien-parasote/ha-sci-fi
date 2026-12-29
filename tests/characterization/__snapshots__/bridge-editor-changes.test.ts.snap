@@ -50,9 +50,9 @@ sf-editor-dropdown-entity required "Entity id" value="input_number.a" items=21:{
 sf-editor-input "Name" value="Bare"
 sf-editor-dropdown-icon "Icon (opt.)" value="" items=141:"sci:stove"
 sf-editor-dropdown required disabled-filter "Type" value="slider" items=2:"toggle"
-sf-editor-input type=number "Min" value="0"
-sf-editor-input type=number "Max" value="100"
-sf-editor-input type=number "Step" value="1"
+sf-editor-input type=number "Min" value=""
+sf-editor-input type=number "Max" value=""
+sf-editor-input type=number "Step" value=""
 sf-editor-input "Unit" value=""
 button class=btn-delete "✕ Remove" value=""
 sf-editor-dropdown-entity required "Entity id" value="input_number.b" items=21:{"entity_id":"switch.clou_eco_mode","state":"off","attributes":{"friendly_name":"Mode éco"}}
@@ -86,7 +86,7 @@ sf-editor-dropdown-icon required "Section icon" value="sci:stove" items=141:"sci
 sf-editor-dropdown-entity required "Pellet quantity sensor" value="sensor.q" items=46:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
 sf-editor-dropdown-entity required "Bag stock counter" value="counter.s" items=1:{"entity_id":"counter.pellet_stock","state":"18","attributes":{"friendly_name":"Stock sacs","minimum":0,"maximum":20}}
 sf-editor-dropdown-entity required "Stove status sensor" value="sensor.st" items=58:{"entity_id":"sensor.44_weather_alert","state":"Vert","attributes":{"friendly_name":"Alerte météo 44"}}
-sf-editor-input type=number "Pellet low threshold (0.0–1.0)" value="0.3"
+sf-editor-input type=number "Pellet low threshold (0.0–1.0)" value=""
 button class=btn-action "✕ Disable" value=""
 sf-editor-accordion icon=sci:landspeeder title=Vehicle
 button class=btn-add "▶ Enable section" value=""
@@ -103,11 +103,11 @@ field 3 <- "": the same config
 field 4 <- "7": automations.items.0.type: "slider" → "7"
 field 4 <- "": automations.items.0.type: "slider" → ""
 field 5 <- "7": automations.items.0.min: undefined → 7
-field 5 <- "": automations.items.0.min: undefined → null
+field 5 <- "": the same config
 field 6 <- "7": automations.items.0.max: undefined → 7
-field 6 <- "": automations.items.0.max: undefined → null
+field 6 <- "": the same config
 field 7 <- "7": automations.items.0.step: undefined → 7
-field 7 <- "": automations.items.0.step: undefined → null
+field 7 <- "": the same config
 field 8 <- "7": automations.items.0.unit: undefined → "7"
 field 8 <- "": the same config
 field 9 <- "7": automations.items.1.entity: "input_number.b" → "7"
@@ -119,11 +119,11 @@ field 11 <- "": the same config
 field 12 <- "7": automations.items.1.type: "slider" → "7"
 field 12 <- "": automations.items.1.type: "slider" → ""
 field 13 <- "7": automations.items.1.min: 5 → 7
-field 13 <- "": automations.items.1.min: 5 → null
+field 13 <- "": automations.items.1.min: 5 → undefined
 field 14 <- "7": automations.items.1.max: 50 → 7
-field 14 <- "": automations.items.1.max: 50 → null
+field 14 <- "": automations.items.1.max: 50 → undefined
 field 15 <- "7": automations.items.1.step: 3 → 7
-field 15 <- "": automations.items.1.step: 3 → null
+field 15 <- "": automations.items.1.step: 3 → undefined
 field 16 <- "7": automations.items.1.unit: "min" → "7"
 field 16 <- "": automations.items.1.unit: "min" → undefined
 field 17 <- "7": appliances.icon: undefined → "7"
@@ -153,7 +153,7 @@ field 28 <- "": stove.pellet_stock: "counter.s" → ""
 field 29 <- "7": stove.status: "sensor.st" → "7"
 field 29 <- "": stove.status: "sensor.st" → ""
 field 30 <- "7": stove.low_threshold: undefined → 7
-field 30 <- "": stove.low_threshold: undefined → null
+field 30 <- "": the same config
 press 0: nothing sent
 press 1: persons: undefined → [], other fields
 press 2: nothing sent
@@ -371,7 +371,7 @@ field 44 <- "": stove.pellet_stock: "counter.pellet_stock" → ""
 field 45 <- "7": stove.status: "sensor.clou_detailed_stove_status" → "7"
 field 45 <- "": stove.status: "sensor.clou_detailed_stove_status" → ""
 field 46 <- "7": stove.low_threshold: 0.3 → 7
-field 46 <- "": stove.low_threshold: 0.3 → null
+field 46 <- "": stove.low_threshold: 0.3 → undefined
 field 47 <- "7": vehicle.icon: undefined → "7"
 field 47 <- "": the same config
 field 48 <- "7": vehicle.power_sensor: "sensor.mureva_evlink_power" → "7"

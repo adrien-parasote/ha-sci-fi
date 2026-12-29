@@ -1,6 +1,6 @@
 {
   "base": "35f1020",
-  "total": 116,
+  "total": 121,
   "files": {
     "src/cards/bridge/editor/access.ts": {
       "COVER": 1,
@@ -131,9 +131,12 @@
     },
     "src/cards/water/water-entity-row.ts": {
       "AUTOMATION": 1,
+      "BINARY_SENSOR": 2,
+      "COUNTER": 1,
       "HOMEASSISTANT": 1,
       "INPUT_BOOLEAN": 1,
-      "INPUT_SELECT": 2,
+      "INPUT_NUMBER": 1,
+      "INPUT_SELECT": 3,
       "NUMBER": 1,
       "SELECT": 2,
       "SENSOR": 1,

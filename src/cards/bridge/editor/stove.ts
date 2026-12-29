@@ -57,7 +57,8 @@ function renderStoveFields(
     })}
     ${numberField({
       label: ctx.getLabel('input-pellet-low-threshold'),
-      value: stove.low_threshold ?? 0.3,
+      value: stove.low_threshold,
+      fallback: 0.3,
       change: (low_threshold) => update({low_threshold}),
     })}
   `;

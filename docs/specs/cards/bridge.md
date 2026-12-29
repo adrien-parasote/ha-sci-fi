@@ -1151,7 +1151,7 @@ L'éditeur est organisé en accordéons, un par section de la carte :
 | Entité | `<sf-editor-dropdown-entity>` |
 | Texte (name) | `<sf-editor-input>` |
 | Icône (icon) | `<sf-editor-dropdown-icon>` — searchable, MDI + sci-fi icons |
-| Nombre (threshold, min, max, step) | `<sf-editor-input type="number">` |
+| Nombre (threshold, min, max, step) | `<sf-editor-input type="number">` — vidé, la clé quitte la config et le champ montre en gris la valeur par défaut |
 | Sélection (type, ok_when) | `<sf-editor-dropdown>` |
 | Section entière optionnelle | `<sf-editor-accordion>` avec bouton « Activer/Désactiver » |
 | Action (tap_action, hold_action) | `<sf-editor-action>` avec fallback UI si `ha-selector` absent |

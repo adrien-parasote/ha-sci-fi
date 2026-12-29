@@ -9,6 +9,7 @@ import type {
   HassEntityAttributes,
   HomeAssistantExt,
 } from '../../types/ha.js';
+import {isUnusable} from '../../utils/entity-state.js';
 import type {SciFiTVConfig} from './config.js';
 
 /** What the television plays, as far as Home Assistant says. */
@@ -33,8 +34,7 @@ export function readTvView(
   config: SciFiTVConfig,
   tvState: HassEntity
 ): TvViewModel {
-  const isUnavailable =
-    tvState.state === 'unavailable' || tvState.state === 'unknown';
+  const isUnavailable = isUnusable(tvState.state);
   const isOff = tvState.state === 'off';
 
   // Volume comes from volume_entity when configured, otherwise the main entity.

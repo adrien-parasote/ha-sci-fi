@@ -306,19 +306,13 @@ describe('two fingers on the dial', () => {
 });
 
 describe('a television that takes no volume', () => {
-  const STATES = ['off', 'unavailable'];
+  const STATES = ['off', 'unavailable', 'unknown'];
 
-  it.each(STATES)('ignores a press when it is %s', async (state) => {
+  it.each(STATES)('O1: ignores a press when it is %s', async (state) => {
     const {finger} = await dial({[TV]: {state}});
     expect(await finger.play('pointerdown', HALF)).toBe(false);
     await finger.play('pointerup', HALF);
     expect([...calls, ...finger.held]).toEqual([]);
-  });
-
-  it('takes one when it is unknown, though its buttons are disabled', async () => {
-    const {el, finger} = await dial({[TV]: {state: 'unknown'}});
-    await finger.play('pointerdown', HALF);
-    expect([shown(el), ...volumes()]).toEqual(['---', 0.5]);
   });
 
   it.each(STATES)('drops the gesture when it turns %s', async (state) => {

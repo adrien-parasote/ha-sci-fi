@@ -286,6 +286,21 @@ describe('the list when Home Assistant hands over another state', () => {
   );
 
   it.each(named)(
+    '%s: a list of one entity counts as read',
+    async (_name, picker) => {
+      const {domain} = picker;
+      const each = (name: string): House =>
+        DOMAINS.flatMap((known) => only(known, name));
+      const editor = await open(picker, each('one'));
+      editor.hass = hassOf(each('late'));
+      await settle();
+      expect(ids(editor, picker)).toEqual([
+        `${domain}.${follows(picker) ? 'late' : 'one'}`,
+      ]);
+    }
+  );
+
+  it.each(named)(
     '%s: read again after an empty house',
     async (_name, picker) => {
       const {domain} = picker;

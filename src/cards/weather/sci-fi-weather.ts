@@ -419,13 +419,6 @@ export class SciFiWeatherCard extends SciFiBaseCard {
     return labels[key] ?? key;
   }
 
-  private _isDay(): boolean {
-    if (!this.hass) return true;
-    const sun = this.hass.states[ENTITY_ID.SUN];
-    if (!sun) return true;
-    return sun.state !== 'below_horizon';
-  }
-
   private _getWeatherIcon(
     condition: string,
     day: boolean

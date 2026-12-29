@@ -633,8 +633,6 @@ Consommé par `sci-fi-tv-editor` (F-EDITOR-22).
 | `value` | `object` | — (`type: Object`) | — |
 | `elementId` | `string` | `element-id` | `''` |
 
-**State:** `_fallbackError: string` — message affiché quand l'action saisie n'est pas résoluble.
-
 **Event:** `input-update`, `{ id: elementId, kind, value }` — le contrat partagé du § Shared Event Contract.
 Sans `ha-selector`, les champs de repli émettent leur propre `input-update` : le composant l'arrête et n'envoie que l'action.
 

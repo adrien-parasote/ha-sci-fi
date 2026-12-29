@@ -91,14 +91,6 @@ export const waterStyles = css`
     overflow-y: auto;
   }
 
-  .device-group {
-    background: rgba(13, 17, 23, 0.4);
-    border: 1px solid var(--sf-border);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
-
   .entity-row {
     display: flex;
     align-items: center;

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/components/sf-icon/sf-icon.js';
 
@@ -95,7 +95,7 @@ describe('sf-icon', () => {
           icon = '';
           attributeChangedCallback(
             name: string,
-            oldVal: string,
+            _oldVal: string,
             newVal: string
           ) {
             if (name === 'icon') {

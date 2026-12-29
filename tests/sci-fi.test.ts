@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import * as fs from 'fs';
 import * as path from 'path';
-import {beforeEach, describe, expect, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {CARD_REGISTRATIONS} from '../src/sci-fi.js';
 

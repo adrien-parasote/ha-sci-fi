@@ -453,7 +453,7 @@ function resolveImport(
   return known.has(target) ? target : UNRESOLVED;
 }
 
-/** Build `includesCommonStyles(file)` for a set of sources (FR-5). */
+/** Build, for a set of sources, the function that says whether a file includes the common styles (FR-5). */
 export function makeIncludesCommonStyles(
   sources: Source[]
 ): (file: string) => boolean | null {
@@ -473,7 +473,7 @@ export function makeIncludesCommonStyles(
     const info = classes.get(path)?.find((c) => c.name === name);
     if (!info)
       throw new Error(
-        `includesCommonStyles: class ${name} not found in ${path}`
+        `makeIncludesCommonStyles: class ${name} not found in ${path}`
       );
     const member = stylesMember(info.body);
     if (member !== null) {
@@ -489,7 +489,7 @@ export function makeIncludesCommonStyles(
     if (target === null) return false; // LitElement and other packages
     if (target === UNRESOLVED) {
       throw new Error(
-        `includesCommonStyles: ${path} extends ${info.ext} imported from ${spec}, which resolves to no file of src/`
+        `makeIncludesCommonStyles: ${path} extends ${info.ext} imported from ${spec}, which resolves to no file of src/`
       );
     }
     return classIncludes(target, info.ext, seen);
@@ -512,7 +512,9 @@ export function makeIncludesCommonStyles(
 
   const resolve = (file: string, seen: Set<string>): boolean | null => {
     if (!classes.has(file))
-      throw new Error(`includesCommonStyles: ${file} is not a source of src/`);
+      throw new Error(
+        `makeIncludesCommonStyles: ${file} is not a source of src/`
+      );
     const own = styled(file);
     if (own.length > 0)
       return own.every((c) => classIncludes(file, c.name, new Set()));
@@ -529,13 +531,6 @@ export function makeIncludesCommonStyles(
   };
 
   return (file: string): boolean | null => resolve(file, new Set());
-}
-
-export function includesCommonStyles(
-  file: string,
-  sources: Source[]
-): boolean | null {
-  return makeIncludesCommonStyles(sources)(file);
 }
 
 /* ───────────── drift guard (FR-4) ───────────── */

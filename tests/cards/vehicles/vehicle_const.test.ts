@@ -11,7 +11,6 @@ describe('vehicle_const', () => {
 
   it('should export correct generic sensor states', () => {
     expect(consts.VEHICLE_SENSOR_ON_STATE).toBe('on');
-    expect(consts.VEHICLE_SENSOR_UNAVAILABLE_STATE).toBe('unavailable');
   });
 
   it('should export correct charge states', () => {

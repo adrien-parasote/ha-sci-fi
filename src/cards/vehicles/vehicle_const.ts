@@ -11,7 +11,6 @@ export const HASS_RENAULT_SERVICE_ACTION_STOP_AC = 'ac_cancel';
 
 // ── Generic sensor states ─────────────────────────────────────────────────────
 export const VEHICLE_SENSOR_ON_STATE = 'on';
-export const VEHICLE_SENSOR_UNAVAILABLE_STATE = 'unavailable';
 
 // ── Charge states ─────────────────────────────────────────────────────────────
 export const VEHICLE_CHARGE_STATES_NOT_IN_CHARGE = 'not_in_charge';

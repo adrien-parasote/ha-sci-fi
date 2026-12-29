@@ -26,6 +26,11 @@ const decoratedNames = (source: string): string[] =>
       /@(?:state|property|query\w*)\((?:[^()]|\([^()]*\))*\)\s+(?:(?:private|protected|public|override|readonly|accessor)\s+)*(\w+)/g
     ),
   ].map((m) => m[1]!);
+/** The files of a folder that git tracks. */
+const trackedUnder = (dir: string): string[] =>
+  spawnSync('git', ['ls-files', dir], {cwd: root, encoding: 'utf8'})
+    .stdout.split('\n')
+    .filter(Boolean);
 const filesUnder = (dir: string, extension: string): string[] =>
   fs
     .readdirSync(path.join(root, dir), {recursive: true, encoding: 'utf8'})
@@ -126,6 +131,36 @@ describe('build pipeline', () => {
     );
     expect(names.length).toBeGreaterThan(100);
     expect(names.filter((n) => n.includes(': __'))).toEqual([]);
+  });
+});
+
+describe('what the repository holds', () => {
+  // Without the bundle, the main branch cannot be installed: HACS must offer the releases alone.
+  it('hands the bundle to HACS with each release, and keeps it out of git', () => {
+    expect(trackedUnder('src')).toContain('src/sci-fi.ts');
+    expect(trackedUnder('dist')).toEqual([]);
+    expect(read('.gitignore')).toMatch(/^dist\/$/m);
+    expect(JSON.parse(read('hacs.json'))).toMatchObject({
+      filename: 'sci-fi.min.js',
+      hide_default_branch: true,
+    });
+    expect(read('.github/workflows/release.yml')).toMatch(
+      /gh release create .*\n\s+dist\/sci-fi\.min\.js /
+    );
+  });
+
+  it('keeps the documents that describe the project, not the papers of finished work', () => {
+    const kept = trackedUnder('docs').map((file) => file.split('/')[1]);
+    expect([...new Set(kept)].sort()).toEqual([
+      'CODEMAPS',
+      'MASTER.md',
+      'adr',
+      'cards',
+      'guidelines.md',
+      'research',
+      'specs',
+      'strategic',
+    ]);
   });
 });
 

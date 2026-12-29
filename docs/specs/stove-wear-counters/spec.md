@@ -28,7 +28,7 @@ Décisions utilisateur du 2026-11-05 (session attended, contraignantes) :
 - D5 (revue adversariale, F-04) un compteur **configuré** dont l'entité est absente, `unavailable` / `unknown`, hors domaine `sensor.` ou d'id mal formé garde sa ligne, de valeur « — » (jamais omise) ; le bouton et la vue sont rendus dès qu'au moins un compteur est configuré ; aucune config de compteur → ni bouton ni vue (rendu d'avant le lot).
 - D6 (revue adversariale, F-14) aucune aide de domaine dans l'éditeur : texte libre, comme les lots précédents (AR-2).
 
-Règles reprises du précédent `stove-diagnostics` ([spec](../stove-diagnostics/spec.md), revue `docs/adversarial-review/stove-diagnostics.md`) : champs sous `sensors` (capteurs lus, jamais pilotés) ; champ non-chaîne ou blanc = absent (`configuredId`) ; lecture par propriété propre et garde de domaine (`readDiagnostic`) ; texte plafonné par `capText` (200) ; texte jamais HTML ; icône `aria-hidden`.
+Règles reprises du précédent `stove-diagnostics` ([spec](../stove-diagnostics/spec.md)) : champs sous `sensors` (capteurs lus, jamais pilotés) ; champ non-chaîne ou blanc = absent (`configuredId`) ; lecture par propriété propre et garde de domaine (`readDiagnostic`) ; texte plafonné par `capText` (200) ; texte jamais HTML ; icône `aria-hidden`.
 
 ## Requirements
 

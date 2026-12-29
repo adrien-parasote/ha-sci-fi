@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Regression tests of fix lot `water` (docs/fixes/water/lot.json): one per observation.
+// Regression tests of fix lot `water`: one per observation.
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it, vi} from 'vitest';

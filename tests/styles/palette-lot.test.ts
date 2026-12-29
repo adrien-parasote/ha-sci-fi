@@ -1,5 +1,5 @@
 /**
- * Regression tests of the fix lot `palette` (docs/fixes/palette/lot.json): each
+ * Regression tests of the fix lot `palette`: each
  * card settles its undeclared `--sf-*` names and its drifting fallbacks, with no
  * allow-list entry left to excuse them.
  */

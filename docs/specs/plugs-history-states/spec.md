@@ -6,7 +6,6 @@ sources:
   - src/cards/plugs/power-chart.ts
   - tests/cards/plugs/sci-fi-plugs.test.ts
   - docs/specs/cards/plugs.md
-  - docs/reviews/p1-runtime-defects/code-review.md
 ---
 
 # Plugs power-history states — Implementation Spec
@@ -207,4 +206,4 @@ All cases live in one new file: `tests/cards/plugs/plugs-history-states.test.ts`
 
 ## References
 
-[sci-fi-plugs.ts](../../../src/cards/plugs/sci-fi-plugs.ts), [power-history.ts](../../../src/cards/plugs/power-history.ts), [plugs.md](../cards/plugs.md), [round reports](../../reviews/p1-runtime-defects/code-review.md), bead ha-sci-fi-8ap.
+[sci-fi-plugs.ts](../../../src/cards/plugs/sci-fi-plugs.ts), [power-history.ts](../../../src/cards/plugs/power-history.ts), [plugs.md](../cards/plugs.md), bead ha-sci-fi-8ap.

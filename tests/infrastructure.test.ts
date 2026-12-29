@@ -36,14 +36,27 @@ const testFileOf = (snap: string): string =>
   path.join(root, path.dirname(snap), '..', path.basename(snap, '.snap'));
 const pkg = JSON.parse(read('package.json')) as {
   scripts: Record<string, string>;
+  overrides: Record<string, unknown>;
 };
+const lockedPackages = (
+  JSON.parse(read('package-lock.json')) as {
+    packages: Record<
+      string,
+      {
+        version: string;
+        engines: {node: string};
+        peerDependencies: {rollup: string};
+      }
+    >;
+  }
+).packages;
 const WORKFLOWS = filesUnder('.github/workflows', '.yml');
 /** Every value a workflow gives to a key, comments left out. */
 const workflowValues = (workflow: string, key: string): string[] =>
   [
     ...workflow.matchAll(new RegExp(`^[ -]*${key}: *['"]?([^\\s'"#]+)`, 'gm')),
   ].map((m) => m[1]!);
-/** Whether a Node major is in a range made of `^x.y.z` and `>=x.y.z` parts. */
+/** Whether a major version is in a range made of `^x.y.z` and `>=x.y.z` parts. */
 const acceptsMajor = (range: string, major: number): boolean =>
   range.split('||').some((part) => {
     const [, operator, from] = /^(\^|>=)(\d+)/.exec(part.trim()) ?? [];
@@ -116,6 +129,30 @@ describe('build pipeline', () => {
   });
 });
 
+describe('locked dependencies', () => {
+  // From 8.4, Vite refuses the decorated fields of the sources a test runs from an older commit.
+  // Any update of Vitest moves Vite along unless package.json holds it.
+  it('holds Vite at the version the lock file installs', () => {
+    expect(pkg.overrides.vite).toBe('8.3.8');
+    expect(lockedPackages['node_modules/vite']!.version).toBe('8.3.8');
+  });
+
+  it('builds with Rollup 5, which every Rollup plugin accepts', () => {
+    const major = parseInt(lockedPackages['node_modules/rollup']!.version, 10);
+    expect(major).toBe(5);
+    const plugins = Object.keys(lockedPackages).filter((name) =>
+      name.startsWith('node_modules/@rollup/plugin-')
+    );
+    expect(plugins).toHaveLength(4);
+    expect(
+      plugins.filter(
+        (name) =>
+          !acceptsMajor(lockedPackages[name]!.peerDependencies.rollup, major)
+      )
+    ).toEqual([]);
+  });
+});
+
 describe('continuous integration', () => {
   it('IT-101: the CI workflow runs typecheck, lint, tests and build', () => {
     const ci = read('.github/workflows/ci.yml');
@@ -139,10 +176,7 @@ describe('continuous integration', () => {
 
   // Under an older Node, the tests fail on what it lacks, and Vitest cannot even print why.
   it('runs every workflow that tests on a Node that Vitest accepts', () => {
-    const lock = JSON.parse(read('package-lock.json')) as {
-      packages: Record<string, {engines: {node: string}}>;
-    };
-    const range = lock.packages['node_modules/vitest']!.engines.node;
+    const range = lockedPackages['node_modules/vitest']!.engines.node;
     const versions = WORKFLOWS.flatMap((file) =>
       workflowValues(read(file), 'node-version').map((version) => ({
         file,

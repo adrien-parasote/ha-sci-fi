@@ -32,7 +32,7 @@
 | `src/cards/bridge/sci-fi-bridge-editor.ts` | Bridge editor — sf-editor-* components (icon picker, accordion, entity dropdown); its sections, fields and config edits are in `src/cards/bridge/editor/` |
 | `src/cards/weather/sci-fi-weather.ts` | Weather card — Chart.js bundled, `@query` canvas ref |
 | `vitest.config.ts` | Vitest runner — happy-dom, global Canvas/ResizeObserver mocks |
-| `rollup.config.mjs` | Rollup 4 — `@rollup/plugin-terser@^1.0.0`, Chart.js bundled |
+| `rollup.config.mjs` | Rollup 5 — `@rollup/plugin-terser@^1.1.0`, Chart.js bundled |
 | `tests/setup.ts` | Global test setup — silences Lit dev warnings, mocks Canvas API |
 
 ## Card Anatomy (standard pattern)

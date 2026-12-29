@@ -39,8 +39,9 @@
 
 | File | What it holds |
 |---|---|
-| `src/cards/tv/sci-fi-tv.ts` | The card: configuration, assembly, header, status bar, keys, volume dial, sources, and every service it calls |
+| `src/cards/tv/sci-fi-tv.ts` | The card: configuration, assembly, header, status bar, keys, volume dial, and every service it calls |
 | `src/cards/tv/tv-readings.ts` | What the card reads in Home Assistant (state, volume, what is playing) and the status texts |
+| `src/cards/tv/tv-sources.ts` | The usable sources, their names, the active one, and the panel that offers them |
 
 ---
 

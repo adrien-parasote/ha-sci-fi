@@ -2,11 +2,10 @@
  * <sci-fi-tv> — v1.1
  * Futuristic TV remote control with orbital volume dial and bridge D-pad.
  */
-import {msg, str} from '@lit/localize';
-import {type TemplateResult, html, nothing, svg} from 'lit';
+import {msg} from '@lit/localize';
+import {type TemplateResult, html, svg} from 'lit';
 import {customElement, query, state} from 'lit/decorators.js';
 
-import {preventHeldEnter} from '../../components/buttons/sf-button.js';
 import {bareButtonStyles} from '../../styles/bare-button.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import {DOMAIN} from '../../types/domains.js';
@@ -17,19 +16,16 @@ import type {SciFiTVConfig} from './config.js';
 import {tvStyles} from './style.js';
 import {
   type TvViewModel,
-  asText,
   dialTitle,
   playingStatus,
   powerButtonTitle,
   readTvView,
   transmissionStatus,
 } from './tv-readings.js';
+import {type TvSource, renderSourcesPanel} from './tv-sources.js';
 
 const TAG = 'sci-fi-tv';
 
-// Honeycomb pointy-top hexagon points
-const HEXA_BG = '22,1 43,13 43,38 22,50 1,38 1,13';
-const HEXA_BORDER = '22,2 42,14 42,37 22,49 2,37 2,14';
 /** Radial bounds of the volume ring in SVG units: the inner dashed grid circle, and just past the outer one. */
 const DIAL_MIN_RADIUS = 55;
 const DIAL_MAX_RADIUS = 100;
@@ -44,21 +40,6 @@ const D_PAD_KEYS = {
   home: 'Home',
   menu: 'Menu',
 } as const;
-
-type TvSource = NonNullable<SciFiTVConfig['sources']>[number];
-
-/** The usable entries of a hand-written `sources`: a name, or an action object. */
-function usableSources(sources: unknown): TvSource[] {
-  if (!Array.isArray(sources)) return [];
-  return sources
-    .filter((src: unknown) =>
-      typeof src === 'object' ? src !== null : asText(src) !== undefined
-    )
-    .map(
-      (src: unknown) =>
-        (typeof src === 'object' ? src : String(src)) as TvSource
-    );
-}
 
 /** Volume-arc geometry for the orbital dial. */
 interface DialGeometry {
@@ -148,7 +129,7 @@ export class SciFiTVCard extends SciFiBaseCard {
             ${this._renderDial(vm)}
             ${this._renderControls(vm)}
           </div>
-          ${this._renderSourcesPanel(vm)}
+          ${renderSourcesPanel(this.config.sources, vm, (source) => this._selectSource(source))}
           ${
             vm.isUnavailable
               ? html`<div class="offline-banner">${msg('TACTICAL BRIDGE DISCONNECTED')}</div>`
@@ -301,56 +282,6 @@ export class SciFiTVCard extends SciFiBaseCard {
           <button class="row-btn" data-key="home" ?disabled="${!vm.isOn}" @click="${() => this._handleDpadClick('home')}">${msg('Home')}</button>
           <button class="row-btn" data-key="menu" ?disabled="${!vm.isOn}" @click="${() => this._handleDpadClick('menu')}">${msg('Menu')}</button>
         </div>
-      </div>
-    `;
-  }
-
-  // ── Honeycomb quick-select panel ───────────────────────────────────────────
-
-  private _renderSourcesPanel(vm: TvViewModel): TemplateResult | string {
-    const sources = usableSources(this.config.sources);
-    if (sources.length === 0) return '';
-
-    const activeLabels = [vm.appName, vm.sourceLabel, vm.appId, vm.mediaTitle]
-      .filter((v) => v !== undefined)
-      .map((v) => v.toLowerCase());
-    const nameOf = (src: TvSource) =>
-      asText(typeof src === 'string' ? src : src.name);
-
-    const activeSourceIndex = sources.findIndex((src) => {
-      const mediaId =
-        typeof src === 'object' &&
-        (src.data?.media_content_id || src.service_data?.media_content_id);
-      const names = [nameOf(src), asText(mediaId || undefined)].map((v) =>
-        v?.toLowerCase()
-      );
-      return activeLabels.some((val) => names.includes(val));
-    });
-
-    return html`
-      <div class="sources-panel">
-        ${sources.map((src, index) => {
-          const srcName = nameOf(src) ?? msg(str`Source ${index + 1}`);
-          return html`
-            <button
-              type="button"
-              class="source-hexa bare"
-              data-active="${index === activeSourceIndex}"
-              data-disabled="${!vm.isOn}"
-              ?disabled=${!vm.isOn}
-              aria-current=${index === activeSourceIndex ? 'true' : nothing}
-              title="${msg('Select Source')}: ${srcName}"
-              @click="${() => this._selectSource(src)}"
-              @keydown=${preventHeldEnter}
-            >
-              <svg viewBox="0 0 44 51">
-                <polygon class="hexa-bg" points="${HEXA_BG}"/>
-                <polygon class="hexa-border" points="${HEXA_BORDER}"/>
-              </svg>
-              <span class="hexa-content">${srcName}</span>
-            </button>
-          `;
-        })}
       </div>
     `;
   }

@@ -35,6 +35,17 @@
 
 ---
 
+## Source Files
+
+| File | What it holds |
+|---|---|
+| `src/cards/tv/sci-fi-tv.ts` | The card: configuration, assembly, header, status bar, keys, mute button, and every service it calls |
+| `src/cards/tv/tv-readings.ts` | What the card reads in Home Assistant (state, volume, what is playing) and the status texts |
+| `src/cards/tv/volume-dial.ts` | The volume dial: its geometry, its drawing, and `VolumeDial`, the Lit controller that follows the finger and says when a volume leaves |
+| `src/cards/tv/tv-sources.ts` | The usable sources, their names, the active one, and the panel that offers them |
+
+---
+
 ## Design System & Visual Tokens
 
 To ensure perfect HUD cyber-deck aesthetics without visual drift:
@@ -127,19 +138,19 @@ custom_actions:
 ### 1. The Orbital Volume Dial (SVG)
 * Centered at coordinate `(100, 100)` inside a viewbox `0 0 200 200`.
 * Radius `r = 75` (Circumference `C ≈ 471.24`).
-* Dashed Arc starts at `-135°` (top-left) and ends at `135°` (bottom-left) to leave an opening at the bottom for labels. Active arc matches the `volume_level` (0.0 to 1.0).
+* Dashed Arc starts at `-135°` (bottom-left) and ends at `135°` (bottom-right) to leave an opening at the bottom for labels. Active arc matches the `volume_level` (0.0 to 1.0).
 
 * **Zero-volume rendering (TV `on`, `volume_level = 0.0`)**: Render a minimum visible arc of `3°` at the `-135°` start position (never zero-length). Arc color: `--sf-glow-cyan` at `40%` opacity. Display `"0%"` in the dial center label. This is visually distinct from the `off`/`unavailable` state (which uses red/grey).
 
 * **Pointer Capture (PointerEvents) — full formula:**
   1. On `pointerdown` on the SVG track: call `svgElement.setPointerCapture(event.pointerId)`. This routes all subsequent pointer events to the SVG regardless of cursor position (essential for mobile touch drag on HA dashboard).
   2. Bind `pointermove` and `pointerup`/`pointercancel` on the **SVG element itself** (not `window`) — `setPointerCapture` guarantees delivery even when the finger/cursor leaves the element.
-  3. Release capture in `pointerup`/`pointercancel` via `svgElement.releasePointerCapture(event.pointerId)` and clean up listeners.
-  4. Also remove listeners in `disconnectedCallback()` as a safety net.
+  3. Release capture in `pointerup`/`pointercancel` via `svgElement.releasePointerCapture(event.pointerId)`.
+  4. A card taken off the page ends the drag (`VolumeDial.hostDisconnected()`): no volume leaves.
 
 * **Coordinate conversion (DOM → SVG viewBox):**
   ```typescript
-  // src/cards/tv/sci-fi-tv.ts — _handleDrag()
+  // src/cards/tv/volume-dial.ts — VolumeDial._handleDrag()
   const bbox = svgElement.getBoundingClientRect();
   const svgX = ((event.clientX - bbox.left) / bbox.width) * 200;
   const svgY = ((event.clientY - bbox.top) / bbox.height) * 200;
@@ -150,11 +161,11 @@ custom_actions:
 
 * **Angle normalization + clamp (full formula):**
   ```typescript
-  // src/cards/tv/sci-fi-tv.ts — _handleDrag(), continued
+  // src/cards/tv/volume-dial.ts — volumeAt()
   const thetaDeg = Math.atan2(svgY - cy, svgX - cx) * (180 / Math.PI);
-  // Shift origin: -135° (top-left start) → 0; +135° (bottom-left end) → 270
-  const shiftedDeg = ((thetaDeg + 135 + 360) % 360);
-  // Dead-zone clamp: pointer in bottom gap [270°, 360°) → snap to nearest edge
+  // Shift origin: thetaDeg 135° (bottom-left, start of the arc) → 0; 45° (bottom-right, its end) → 270
+  const shiftedDeg = (thetaDeg - 135 + 360) % 360;
+  // Dead-zone clamp: pointer in bottom gap (270°, 360°) → snap to nearest edge
   const clampedDeg = shiftedDeg > 270 ? (shiftedDeg > 315 ? 0 : 270) : shiftedDeg;
   // Volume level rounded to 2 decimal places
   const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100; // [0.00, 1.00]
@@ -305,28 +316,28 @@ Follows the standard `e.detail.id` / `e.detail.value` mapping directly onto the 
 | **TC-TV-U-721** | Unit | Card shows the offline banner when the TV entity is missing | Configured entity absent from `hass.states` | `.offline-banner` exists in shadowRoot |
 | **TC-TV-U-722** | Unit | Power button turns the TV off when it is on | TV state `on`; click `.header-power` | `callService` called with `media_player`, `turn_off`, `{ entity_id }` |
 | **TC-TV-U-723** | Unit | Power button turns the TV on when it is off | TV state `off`; click `.header-power` | `callService` called with `media_player`, `turn_on`, `{ entity_id }` |
-| **TC-TV-U-724** | Unit | Playing status is a non-empty string when the TV is unavailable | `_getPlayingStatus(true, false, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-725** | Unit | Transmission status is a non-empty string when the TV is unavailable | `_getTransmissionStatus(true, false)` | Returns a truthy string |
-| **TC-TV-U-726** | Unit | Power button title is a non-empty string when the TV is on | `_getPowerButtonTitle(true)` | Returns a truthy string |
+| **TC-TV-U-724** | Unit | Playing status when the TV is unavailable | TV state `unavailable` | `DISCONNECTED` |
+| **TC-TV-U-725** | Unit | Transmission status when the TV is unavailable | TV state `unavailable` | `OFFLINE` |
+| **TC-TV-U-726** | Unit | Power button title when the TV is on | `powerButtonTitle(true)` | `Turn Off` |
 | **TC-TV-U-727** | Unit | Source hexagon click does nothing when the TV is off | TV state `off`, sources `['Netflix']`; click `.source-hexa` | `callService` not called |
 | **TC-TV-U-728** | Unit | Selecting a string source calls `media_player.select_source` | TV on, sources `['HDMI 1']`; click `.source-hexa` | `callService` called with `media_player`, `select_source`, `{ entity_id, source: 'HDMI 1' }` |
 | **TC-TV-U-729** | Unit | Selecting a string source targets `volume_entity` when configured | `volume_entity: media_player.sony_vol`, sources `['Netflix']`; click `.source-hexa` | `select_source` called with `entity_id: 'media_player.sony_vol'` and `source: 'Netflix'` |
 | **TC-TV-U-730** | Unit | Selecting an object source with `call-service` calls that service | Source `{ action: 'call-service', service: 'media_player.play_media', data }` | `callService` called with `media_player`, `play_media`, and the source `data` |
 | **TC-TV-U-731** | Unit | Selecting an object source with `perform-action` calls that service | Source `{ action: 'perform-action', perform_action: 'script.start_netflix', service_data: { room: 'living' } }` | `callService` called with `script`, `start_netflix`, `{ room: 'living' }` |
 | **TC-TV-U-732** | Unit | Selecting an object source with `navigate` fires `hass-action` | Source `{ action: 'navigate', navigation_path: '/lovelace/0' }` | `hass-action` event dispatched once |
-| **TC-TV-U-733** | Unit | `disconnectedCallback` resets drag state | `_isDragging` true, `_activePointerId` 42; element disconnected | `_isDragging` is false and `_activePointerId` is null |
-| **TC-TV-U-734** | Unit | Pointer down is ignored when the TV is off | TV state `off`; `_onPointerDown` | `_isDragging` stays false |
-| **TC-TV-U-735** | Unit | Pointer move with a foreign pointer id is ignored | Dragging with pointer 1; `pointermove` from pointer 99 | `_localVolume` unchanged |
-| **TC-TV-U-736** | Unit | Pointer up with the active pointer id resets drag state | Dragging with pointer 5, `_localVolume` 0.7; `pointerup` from pointer 5 | `_isDragging` false, `_activePointerId` null, `_localVolume` null |
+| **TC-TV-U-733** | Unit | A card taken off the page ends the drag | Dragging; card removed, then put back; pointer moves and leaves | Volume of Home Assistant shown; no further call |
+| **TC-TV-U-734** | Unit | Pointer down is ignored when the TV is off | TV state `off`; `pointerdown` on the dial | Pointer not captured; no call |
+| **TC-TV-U-735** | Unit | Pointer move with a foreign pointer id is ignored | Dragging with pointer 1 at 50%; `pointermove` from pointer 99 | Dial still shows `50%` |
+| **TC-TV-U-736** | Unit | Pointer up with the active pointer id ends the drag | Dragging with pointer 5; `pointerup`, then `pointermove` from pointer 5 | Volume of Home Assistant shown, and kept |
 | **TC-TV-U-737** | Unit | `getRelevantEntities` includes `volume_entity` when set | Config with `entity` and `volume_entity` | Result includes both entity ids |
 | **TC-TV-U-738** | Unit | Volume display is read from `volume_entity` when present | Main entity volume 0.1, `volume_entity` volume 0.75 | `.dial-value` text is `75%` |
 | **TC-TV-U-739** | Unit | Editor action update to `none` removes the custom action | Config has `custom_actions.home`; `input-update` with `{ action: 'none' }` | One `config-changed` event whose config has `custom_actions` undefined |
-| **TC-TV-U-740** | Unit | Playing status is a non-empty string when the TV is off | `_getPlayingStatus(false, true, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-741** | Unit | Playing status is a non-empty string when no metadata exists | `_getPlayingStatus(false, false, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-742** | Unit | Playing status falls back to the source label | `_getPlayingStatus(false, false, …)` with no media title or app name, source `'HDMI 2'` | Returns `'HDMI 2'` |
-| **TC-TV-U-743** | Unit | Transmission status is a non-empty string when the TV is on | `_getTransmissionStatus(false, false)` | Returns a truthy string |
-| **TC-TV-U-744** | Unit | Transmission status is a non-empty string when the TV is off | `_getTransmissionStatus(false, true)` | Returns a truthy string |
-| **TC-TV-U-745** | Unit | Power button title is a non-empty string when the TV is off | `_getPowerButtonTitle(false)` | Returns a truthy string |
+| **TC-TV-U-740** | Unit | Playing status when the TV is off | TV state `off` | `STANDBY` |
+| **TC-TV-U-741** | Unit | Playing status when nothing is known of what plays | TV state `on`, no metadata | `IDLE` |
+| **TC-TV-U-742** | Unit | Playing status falls back to the source label | TV state `on`, `source: 'HDMI 2'`, no title nor application | `HDMI 2` |
+| **TC-TV-U-743** | Unit | Transmission status when the TV is on | TV state `on` | `ACTIVE` |
+| **TC-TV-U-744** | Unit | Transmission status when the TV is off | TV state `off` | `STANDBY` |
+| **TC-TV-U-745** | Unit | Power button title when the TV is off | `powerButtonTitle(false)` | `Turn On` |
 | **IT-TV-I-701** ⬜ | Integration | Custom elements register correctly in HA registry (non jouable sous vitest : exige le bundle construit) | Load built bundle | Elements `sci-fi-tv` and `sci-fi-tv-editor` exist |
 | **IT-TV-I-702** ⬜ | Integration | Workbench — Netflix active mock state renders dial at 35% (non jouable sous vitest : exige le workbench) | Workbench mock state `netflix_active` | Volume dial arc covers 35% of full arc; source label "Netflix" highlighted |
 | **IT-TV-I-703** | Integration | Dragging orbital dial calls correct service volume | Pointer dragging to 60% position | Calls `media_player.volume_set` with `volume_level: 0.6` |

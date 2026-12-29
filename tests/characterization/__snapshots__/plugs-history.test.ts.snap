@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the answer to the request > is told in French to a person who reads French 1`] = `
+[
+  [
+    "Chargement de l'historique…",
+  ],
+  [
+    "Aucune donnée de puissance à afficher",
+  ],
+  [
+    "Historique de puissance indisponible",
+  ],
+  "Réessayer",
+]
+`;

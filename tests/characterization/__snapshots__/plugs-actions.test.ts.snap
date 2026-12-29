@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a gesture on the plugs card > is told in French to a person who reads French 1`] = `
+[
+  "success terminé",
+  "success terminé",
+  "success terminé",
+]
+`;

@@ -6,14 +6,24 @@
  */
 import {msg} from '@lit/localize';
 import {readFileSync} from 'node:fs';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {
+  type MockInstance,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import '../../../src/cards/plugs/sci-fi-plugs.js';
 
+import {PowerChart} from '../../../src/cards/plugs/power-chart.js';
 import {SciFiPlugsCard} from '../../../src/cards/plugs/sci-fi-plugs.js';
 import {plugStyles} from '../../../src/cards/plugs/styles.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 import {clickButton} from '../../helpers/controls.js';
+import {plugsSource} from '../../helpers/plugs-sources.js';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -125,12 +135,12 @@ async function clickRetry(card: SciFiPlugsCard): Promise<void> {
 // ── Suite ────────────────────────────────────────────────────────────────────
 
 describe('sci-fi-plugs — power history states', () => {
-  let drawSpy: ReturnType<typeof vi.spyOn>;
+  let drawSpy: MockInstance<PowerChart['show']>;
   let toastSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
-    drawSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_drawChart');
+    drawSpy = vi.spyOn(PowerChart.prototype, 'show');
     toastSpy = vi.spyOn(SciFiPlugsCard.prototype as any, '_showToast');
   });
 
@@ -241,7 +251,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callsFor(callApi, 'sensor.tv_power')).to.equal(1);
     expect(callsFor(callApi, 'sensor.lamp_power')).to.equal(1);
     const lastDraw = drawSpy.mock.calls[drawSpy.mock.calls.length - 1]!;
-    expect((lastDraw[0] as any[])[0].data).to.deep.equal([7, 7]);
+    expect(lastDraw[1].datasets[0]!.data).to.deep.equal([7, 7]);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
     expect(q(card, '.header .title')!.textContent).to.include('Lamp Plug');
   });
@@ -277,7 +287,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callsFor(callApi, 'sensor.lamp_power')).to.equal(1);
     expect(q(card, '.header .title')!.textContent).to.include('Lamp Plug');
     for (const call of drawSpy.mock.calls) {
-      expect((call[0] as any[])[0].data).to.deep.equal([7, 7]);
+      expect(call[1].datasets[0]!.data).to.deep.equal([7, 7]);
     }
   });
 
@@ -288,7 +298,7 @@ describe('sci-fi-plugs — power history states', () => {
     await select(card, 0);
     expect(callsFor(callApi, 'sensor.tv_power')).to.equal(1);
     expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
-    const src = readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8');
+    const src = plugsSource();
     for (const name of ['fetchedAt', '_chart_generation', '_chartLoaded']) {
       expect(src, name).not.to.include(name);
     }
@@ -307,15 +317,19 @@ describe('sci-fi-plugs — power history states', () => {
     expect(q(card, '.history-error')).to.exist;
   });
 
-  it('TC-PHS-U-12 — _withTimeout resolves in budget, rejects with timeout after it', async () => {
-    const card = await mount([NO_POWER], vi.fn());
-    await expect(
-      (card as any)._withTimeout(Promise.resolve(1), 2000)
-    ).resolves.to.equal(1);
-    const late = (card as any)._withTimeout(never(), 2000);
-    const settled = late.catch((e: unknown) => e);
+  it('TC-PHS-U-12 — a request settles in budget, or ends with timeout after it', async () => {
+    const callApi = vi
+      .fn()
+      .mockResolvedValueOnce([points(1)])
+      .mockReturnValue(never());
+    const card = await mount([TV, LAMP], callApi);
+    expect(attempt(card, 'sensor.tv_power').status).to.equal('loaded');
+    await select(card, 1);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(await settled).toMatchObject({reason: 'timeout'});
+    expect(attempt(card, 'sensor.lamp_power')).toMatchObject({
+      status: 'error',
+      reason: 'timeout',
+    });
   });
 
   it('TC-PHS-U-13 — fr.xlf carries the three new targets', () => {
@@ -499,33 +513,28 @@ describe('sci-fi-plugs — power history states', () => {
     expect(src).not.to.include('fetchedAt');
   });
 
-  it('TC-PHS-U-26 — _withTimeout is (promise, ms); timers live in a Set cleared on disconnect', async () => {
-    const card = await mount([TV], vi.fn(never));
-    expect((card as any)._withTimeout.length).to.equal(2);
-    const timers = (card as any)._historyTimers;
-    expect(timers).toBeInstanceOf(Set);
-    expect(timers.size).to.equal(1);
+  it('TC-PHS-U-26 — one timer per pending request, none once disconnected', async () => {
+    const card = await mount([TV, LAMP], vi.fn(never));
+    expect(vi.getTimerCount()).to.equal(1);
+    await select(card, 1);
+    expect(vi.getTimerCount()).to.equal(2);
     card.remove();
-    expect(timers.size).to.equal(0);
+    expect(vi.getTimerCount()).to.equal(0);
   });
 
   it("TC-PHS-U-27 — a config edit leaves a dropped plug's budget running to its end", async () => {
-    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     const callApi = vi.fn((_m: string, path: string) =>
       path.includes('sensor.tv_power') ? never() : Promise.resolve([points(2)])
     );
     const card = await mount([TV, LAMP], callApi);
-    const timers = (card as any)._historyTimers as Set<unknown>;
-    expect(timers.size).to.equal(1);
-    const [tvTimer] = [...timers];
-    clearSpy.mockClear();
+    expect(vi.getTimerCount()).to.equal(1);
     (card as any).setConfig(CONFIG([LAMP]));
     await flush(card);
-    expect(clearSpy.mock.calls.map((c) => c[0])).not.to.include(tvTimer);
-    expect(timers.has(tvTimer)).to.be.true;
+    expect(attempt(card, 'sensor.lamp_power').status).to.equal('loaded');
+    expect(vi.getTimerCount(), 'the budget of the TV').to.equal(1);
     await vi.advanceTimersByTimeAsync(2000);
     await flush(card);
-    expect(timers.has(tvTimer)).to.be.false;
+    expect(vi.getTimerCount()).to.equal(0);
     expect((card as any)._historyAttempts.has('sensor.tv_power')).to.be.false;
   });
 
@@ -535,7 +544,7 @@ describe('sci-fi-plugs — power history states', () => {
     expect(callApi).toHaveBeenCalledTimes(1);
     expect(callApi.mock.calls[0]).toHaveLength(2);
     expect(callApi.mock.calls[0]?.[0]).to.equal('GET');
-    const src = readFileSync('src/cards/plugs/sci-fi-plugs.ts', 'utf8');
+    const src = plugsSource();
     expect(src).not.toMatch(/as any\)\.callApi/);
   });
 

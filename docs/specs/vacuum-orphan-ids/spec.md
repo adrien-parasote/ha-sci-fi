@@ -68,7 +68,7 @@ Bead `ha-sci-fi-78y.2`, child of `78y`; the repo-wide guard is `78y.8`. Two vacu
 | TC-VOI-U-03 | The nine ids 1528..1536 are each a row head in vacuum.md exactly once, and 1527 is not a row head | FR-2 | Each found once, 1527 absent |
 | TC-VOI-U-04 | No vacuum test title carries an unprefixed `TC-15xx`, `TC-VE`, `TC-1016` or `TC-506` id | FR-3 | No match |
 | TC-VOI-U-05 | No vacuum test uses `it.skip`, `it.todo` or `it.only` | FR-3 | No match |
-| TC-VOI-U-06 | `src/` cites no unprefixed `TC-15xx` id, and `sci-fi-plugs.ts` cites no vacuum id | FR-4 | No id of either form in the file |
+| TC-VOI-U-06 | `src/` cites no unprefixed `TC-15xx` id, and the modules of `src/cards/plugs/` cite no vacuum id | FR-4 | No id of either form in the files |
 | TC-VOI-U-07 | Every id cited in a title starts with `TC-VACUUM-U-` or `IT-VACUUM-I-` | FR-1 | No other prefix found |
 | TC-VOI-U-08 | The declared set read from vacuum.md is non-empty and contains `TC-VACUUM-U-1501` | FR-1 | Guard fails on an empty set |
 | TC-VOI-U-09 | The extraction reads `test(` and `it.each(` titles, and flags a title that is not a string literal | FR-1 | A fixture with each form yields its id or a flag |

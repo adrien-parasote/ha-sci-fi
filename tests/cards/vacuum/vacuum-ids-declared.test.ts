@@ -2,6 +2,8 @@ import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 
+import {plugsSource} from '../../helpers/plugs-sources.js';
+
 const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 const TEST_FILES = [
@@ -9,7 +11,6 @@ const TEST_FILES = [
   'tests/cards/vacuum/sci-fi-vacuum-editor.test.ts',
 ];
 const SPEC = 'docs/specs/cards/vacuum.md';
-const PLUGS = 'src/cards/plugs/sci-fi-plugs.ts';
 
 const TITLE_RE =
   /\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g;
@@ -60,8 +61,8 @@ describe('vacuum ids declared', () => {
       expect(src).not.toMatch(/\b(?:it|describe)\.(?:skip|todo|only)\b/);
   });
 
-  it('TC-VOI-U-06: src cites no unprefixed TC-15xx and sci-fi-plugs.ts cites no vacuum id', () => {
-    expect(read(PLUGS)).not.toMatch(/TC-VACUUM-U-\d+/);
+  it('TC-VOI-U-06: src cites no unprefixed TC-15xx and the plugs card cites no vacuum id', () => {
+    expect(plugsSource()).not.toMatch(/TC-VACUUM-U-\d+/);
     for (const f of walk('src').filter((p) => /\.(ts|js)$/.test(p))) {
       expect(read(f).match(/(?<![A-Z-])TC-15\d\d/g) ?? [], f).toEqual([]);
     }

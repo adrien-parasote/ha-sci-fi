@@ -11,10 +11,10 @@
 
 | Feature ID | Description | Spec file | Covers |
 |---|---|---|---|
-| F-PLG-D01 | Header: area icon + plug name + model/manufacturer subtitle | ✅ This spec § _renderHeader(device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1305, TC-PLUGS-U-1306 |
-| F-PLG-D02 | Plug image zone: animated EU socket SVG (CSS-only) + status icon overlay + toggle on click | ✅ This spec § _renderImage(isOn, icon, device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1307, TC-PLUGS-U-1308 |
-| F-PLG-D03 | Sensor list: vertical list of icon + name + value (with LockSensor and SelectSensor variants) | ✅ This spec § _renderSensors(visibleSensors) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1314 |
-| F-PLG-D04 | Power chart: Chart.js bar histogram of the last 24 hours of power history. The window start is a full ISO timestamp exactly 24 h back, never a bare `YYYY-MM-DD` — that reads as midnight yesterday and makes the window 24 to 48 h wide depending on the time of day. | ✅ This spec § Power chart — _loadPowerChart() | tests/cards/plugs/sci-fi-plugs.test.ts (« asks history for a rolling 24-hour window, not midnight yesterday », sans id) |
+| F-PLG-D01 | Header: area icon + plug name + model/manufacturer subtitle | ✅ This spec § renderPlugHeader(hass, device) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1305, TC-PLUGS-U-1306 |
+| F-PLG-D02 | Plug image zone: animated EU socket SVG (CSS-only) + status icon overlay + toggle on click | ✅ This spec § renderPlugImage(hass, device, onToggle) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1307, TC-PLUGS-U-1308 |
+| F-PLG-D03 | Sensor list: vertical list of icon + name + value (with LockSensor and SelectSensor variants) | ✅ This spec § renderPlugSensors(hass, device, actions) | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1314 |
+| F-PLG-D04 | Power chart: Chart.js bar histogram of the last 24 hours of power history. The window start is a full ISO timestamp exactly 24 h back, never a bare `YYYY-MM-DD` — that reads as midnight yesterday and makes the window 24 to 48 h wide depending on the time of day. | ✅ This spec § Power chart — PowerHistory | tests/cards/plugs/sci-fi-plugs.test.ts (« asks history for a rolling 24-hour window, not midnight yesterday », sans id) |
 | F-PLG-D05 | Footer navigation: prev/next arrows + plug selector icons | ✅ This spec § _renderFooter() | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1309, TC-PLUGS-U-1310, TC-PLUGS-U-1311, TC-PLUGS-U-1312, TC-PLUGS-U-1313 |
 | F-PLG-D06 | Extract CSS into `styles.ts` (stove/vehicle pattern) | ✅ This spec § styles.ts | tests/cards/plugs/sci-fi-plugs.test.ts :: IT-PLUGS-I-1303 |
 | F-PLG-D07 | Toggle plug on/off via `switch.turn_on` / `switch.turn_off` service | ✅ This spec § Toggle action | tests/cards/plugs/sci-fi-plugs.test.ts :: TC-PLUGS-U-1308 |
@@ -55,7 +55,11 @@
 | Path / Identifier | Format | Schema location | Consumers |
 |---|---|---|---|
 | `src/cards/plugs/styles.ts` | Lit CSS export | This spec § styles.ts | `plugs/sci-fi-plugs.ts` (import `plugStyles`) |
-| `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts`, `plugs/plug-header.ts`, `plugs/power-history.ts` |
+| `src/cards/plugs/plug-header.ts` | TS functions | This spec § renderPlugHeader, § renderPlugImage | `plugs/sci-fi-plugs.ts`, `plugs/plug-sensors.ts` |
+| `src/cards/plugs/plug-sensors.ts` | TS functions | This spec § renderPlugSensors | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/power-history.ts` | TS class and functions | [plugs-history-states/spec.md](../plugs-history-states/spec.md) § Declared types | `plugs/sci-fi-plugs.ts`, `plugs/power-chart.ts` |
+| `src/cards/plugs/power-chart.ts` | TS class and function | This spec § PowerChart | `plugs/sci-fi-plugs.ts` |
 | Updated `sci-fi-plugs` card | Web Component | This spec § Full render | Lovelace via `getConfigElement()` (Spec 05) |
 
  ### Consumes
@@ -87,9 +91,9 @@
 | Concept | Status in this spec | Mentioned in |
 |---|---|---|
 | `_selected_plug_id` reactive state | Index into `config.devices[]`; prev/next arrows cycle it | This spec § Footer |
-| `_chart` instance | `Chart` instance stored for update vs init | This spec § Content — chart |
+| `Chart` instance | At most one, held by `PowerChart`: drawn for a loaded attempt, destroyed before the next | This spec § PowerChart |
 | `_historyAttempts` | Map of power entity id → history attempt record | [plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-1 |
-| Sensor type dispatch | `entityId.split('.')[0]` prefix → `'lock'` \| `'select'` \| default | This spec § Content — sensors |
+| Sensor type dispatch | `entityId.split('.')[0]` prefix → `'switch'` \| `'select'` \| default | This spec § Content — sensors |
 
 ---
 
@@ -97,7 +101,11 @@
 
 ```
 src/cards/plugs/
-├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: header + image + sensors + chart + footer
+├── src/cards/plugs/sci-fi-plugs.ts             [MODIFY] — full reconstruction: footer, lifecycle, service calls, assembly
+├── src/cards/plugs/plug-header.ts              [NEW]    — header, plug image, name, icon and offline rule of a plug
+├── src/cards/plugs/plug-sensors.ts             [NEW]    — sensor list: value, choice, lock
+├── src/cards/plugs/power-history.ts            [NEW]    — power history: request, 2 s budget, reading, one attempt per sensor
+├── src/cards/plugs/power-chart.ts              [NEW]    — power chart: its states (loading, error with Retry, empty) and the bars of Chart.js
 ├── src/cards/plugs/styles.ts                   [NEW]    — extracted plug CSS (ported from main:src/cards/plugs/style.js)
 └── src/cards/plugs/plug_const.ts               [NEW]    — switch service constants (ported from main:src/helpers/entities/plug/plug_const.js)
 
@@ -109,7 +117,7 @@ xliff/
 ```
 
 > [!NOTE]
-> No new component files needed (unlike vehicles' `sf-landspeeder`). The plug image zone is rendered inline in 'sci-fi-plugs.ts' using CSS-only (no SVG import). The `Device` helper is replaced by direct `hass.devices[device_id]` access.
+> No new component files needed (unlike vehicles' `sf-landspeeder`). The plug image zone is rendered by `src/cards/plugs/plug-header.ts` using CSS-only (no SVG import). The `Device` helper is replaced by direct `hass.devices[device_id]` access.
 
 ---
 
@@ -367,30 +375,37 @@ export const plugStyles = css`
 ### Imports
 
 ```ts
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
-import Chart from 'chart.js/auto';
 
 import { SciFiBaseCard } from '../../utils/base-card.js';
 import { sciFiCommonStyles } from '../../styles/common.js';
 import { plugStyles } from './styles.js';
-import type { SciFiPlugsConfig, SciFiPlugDevice, SciFiPlugSensorEntry } from './config.js';
+import type { SciFiPlugsConfig, SciFiPlugDevice } from './config.js';
 import {
-  PLUG_STATE_ON,
+  isPlugOn,
+  isPlugUnavailable,
+  plugIcon,
+  plugName,
+  renderPlugHeader,
+  renderPlugImage,
+} from './plug-header.js';
+import { renderPlugSensors } from './plug-sensors.js';
+import {
   HASS_PLUG_SERVICE,
   HASS_PLUG_SERVICE_ACTION_TURN_ON,
   HASS_PLUG_SERVICE_ACTION_TURN_OFF,
-  CHART_BG_COLOR,
-  CHART_BORDER_COLOR,
 } from './plug_const.js';
+import { PowerChart, renderPowerSection } from './power-chart.js';
+import {
+  type HistoryAttempts,
+  PowerHistory,
+  powerEntityId,
+} from './power-history.js';
 
-import '../../components/sf-icon/sf-icon.js';
 import '../../components/buttons/sf-button.js';
-import '../../components/buttons/sf-button-card.js';
-import '../../components/buttons/sf-button-card-select.js';
 import '../../components/sf-toast.js';
-import type { ButtonSelectItem } from '../../components/buttons/sf-button-card-select.js';
 ```
 
 ### static override styles
@@ -405,20 +420,20 @@ static override styles = [sciFiCommonStyles, plugStyles];
 declare config: SciFiPlugsConfig;
 
 @state() private _selected_plug_id: number = 0;
-@state() private _historyAttempts: Map<string, HistoryAttempt> = new Map();
-private _chart: Chart | null = null;
+@state() private _historyAttempts: HistoryAttempts = new Map(); // published by PowerHistory
+private readonly _powerChart = new PowerChart();
 ```
 
 > The history attempt record, keyed by power entity id, is specified in [plugs-history-states/spec.md](../plugs-history-states/spec.md) (FR-1..FR-12).
 
-> `_chart` is NOT `@state()` — chart updates are driven imperatively after hass update, not by Lit re-render. `_selected_plug_id` IS `@state()` to trigger re-render on navigation.
+> `_powerChart` is NOT `@state()` — the chart is driven imperatively from `updated()`, not by Lit re-render. `_selected_plug_id` IS `@state()` to trigger re-render on navigation.
 
 ### renderCard() — layout structure
 
 ```html
 <ha-card>
   <div class="container">
-    ${this._renderHeader(device)}
+    ${renderPlugHeader(this.hass, device)}
     ${this._renderContent(device)}
     ${this._renderFooter()}
   </div>
@@ -430,7 +445,9 @@ Guard: if `!this.config.devices?.length` → return `html\`<ha-card></ha-card>\`
 
 Current device: `const device = this.config.devices[this._selected_plug_id]`.
 
-### _renderHeader(device)
+### renderPlugHeader(hass, device)
+
+**File:** `src/cards/plugs/plug-header.ts`, which also gives the plug's name (`plugName`), its icon (`plugIcon`), `isPlugOn` and `isPlugUnavailable` (§ Adversarial Fixes 1).
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -440,31 +457,12 @@ Current device: `const device = this.config.devices[this._selected_plug_id]`.
 ```
 
 ```ts
-private _renderHeader(device: SciFiPlugDevice): TemplateResult {
-  const switchState = this.hass.states[device.entity_id];
-  const isOn = switchState?.state === PLUG_STATE_ON;
-  const name = device.name ?? switchState?.attributes.friendly_name ?? device.entity_id;
-
-  // Device registry lookup (area icon + model/manufacturer)
-  const haDevice = this.hass.devices?.[device.device_id];
-  const areaId = haDevice?.area_id;
-  const area = areaId ? this.hass.areas?.[areaId] : null;
-  const areaIcon = area?.icon ?? 'mdi:power-socket-fr';
-  const manufacturer = haDevice?.manufacturer ?? '';
-  const model = haDevice?.model ?? '';
-  const subTitle = [model, manufacturer].filter(Boolean).join(` ${msg('by')} `);
-
-  return html`
-    <div class="header">
-      <sf-icon icon="${areaIcon}" class="${isOn ? 'on' : ''}"></sf-icon>
-      <div class="info">
-        <div class="title ${isOn ? 'on' : ''}">${name}</div>
-        ${subTitle ? html`<div class="sub-title">${subTitle}</div>` : nothing}
-      </div>
-    </div>
-  `;
-}
+renderPlugHeader(hass: HomeAssistantExt, device: SciFiPlugDevice): TemplateResult
 ```
+
+- The area's icon, else `mdi:power-socket-fr`; `on` on the icon and the title of a plug that is on.
+- The title is the configured name, else the `friendly_name`, else the entity id.
+- Under it `OFFLINE` for a plug out of reach, else model and manufacturer joined by `msg('by')`, else nothing.
 
 ### _renderContent(device)
 
@@ -473,59 +471,44 @@ private _renderHeader(device: SciFiPlugDevice): TemplateResult {
 ├── .info
 │   ├── .image   (icon-container + 2× cirle-container)
 │   └── .sensors
-├── .msg-container  (empty or "No power data to display")
-└── .chart-container
+└── .chart-section
+    ├── .history-loading, or .history-error with its Retry button
+    ├── .msg-container  (empty or "No power data to display")
+    └── .chart-container
 ```
 
 ```ts
 private _renderContent(device: SciFiPlugDevice): TemplateResult {
-  const switchState = this.hass.states[device.entity_id];
-  const isOn = switchState?.state === PLUG_STATE_ON;
-  const icon = isOn
-    ? (device.active_icon ?? 'mdi:power-socket-fr')
-    : (device.inactive_icon ?? 'sci:power-socket-fr-off');
-
-  // Chart loading is moved to the updated() lifecycle method to ensure DOM is painted.
-  const sensorEntries = Object.entries(device.sensors ?? {});
-  const visibleSensors = sensorEntries.filter(([, e]) => e.show !== false && !e.power);
-
+  const key = powerEntityId(device);
+  const status = key ? this._historyAttempts.get(key)?.status : undefined;
   return html`
     <div class="content">
       <div class="info">
-        ${this._renderImage(isOn, icon, device)}
-        ${this._renderSensors(visibleSensors)}
+        ${renderPlugImage(this.hass, device, () => this._toggle(device))}
+        ${renderPlugSensors(this.hass, device, {
+          onSelect: (id, option) => this._onSelectChange(id, option),
+          onLockToggle: (id) => this._onLockToggle(id),
+        })}
       </div>
-      <div class="msg-container"></div>
-      <div class="chart-container"></div>
+      ${renderPowerSection(status, this._retryHistory)}
     </div>
   `;
 }
-
-protected override updated(changedProperties: Map<string | number | symbol, unknown>): void {
-  super.updated(changedProperties);
-  
-  // Re-load chart when plug changes or card initializes.
-  // Note: we don't trigger chart load on every hass update to avoid spamming the history API,
-  // we only load when switching plugs.
-  if (changedProperties.has('_selected_plug_id') || (!this._chart && changedProperties.has('hass'))) {
-    const device = this.config.devices?.[this._selected_plug_id];
-    if (!device) return;
-    const powerEntry = Object.entries(device.sensors ?? {}).find(([, e]) => e.power === true);
-    if (powerEntry) {
-      void this._loadPowerChart(device, powerEntry[0]);
-    }
-  }
-}
-
 ```
 
-### _renderImage(isOn, icon, device)
+The history is asked for in `updated()`, once the DOM is painted: when, and when not, is in [plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-2 and FR-3.
+
+### renderPlugImage(hass, device, onToggle)
+
+**File:** `src/cards/plugs/plug-header.ts`. A click calls `onToggle`; the card switches the plug (§ Toggle action).
 
 ```ts
-private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): TemplateResult {
+export function renderPlugImage(hass: HomeAssistantExt, device: SciFiPlugDevice, onToggle: () => void): TemplateResult {
+  const isOn = isPlugOn(hass, device);
+  const cableClass = isOn ? '' : 'off';
   return html`
-    <div class="image" @click="${() => this._toggle(device)}">
-      <div class="cirle-container ${isOn ? '' : 'off'}">
+    <div class="image ${isPlugUnavailable(hass, device) ? 'unavailable' : ''}" @click="${onToggle}">
+      <div class="cirle-container ${cableClass}">
         <div class="circle"></div>
       </div>
       <div class="icon-container">
@@ -534,9 +517,9 @@ private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): Temp
           <div class="circle"></div>
           <div class="circle"></div>
         </div>
-        <sf-icon icon="${icon}" class="${isOn ? 'on' : 'off'}"></sf-icon>
+        <sf-icon icon="${plugIcon(hass, device)}" class="${isOn ? 'on' : 'off'}"></sf-icon>
       </div>
-      <div class="cirle-container ${isOn ? 'on' : 'off'}">
+      <div class="cirle-container ${cableClass}">
         <div class="circle"></div>
       </div>
     </div>
@@ -544,45 +527,17 @@ private _renderImage(isOn: boolean, icon: string, device: SciFiPlugDevice): Temp
 }
 ```
 
-### _renderSensors(visibleSensors)
+### renderPlugSensors(hass, device, actions)
+
+**File:** `src/cards/plugs/plug-sensors.ts`. It lists the sensors that are neither hidden (`show: false`) nor the power sensor. `actions.onSelect(entityId, option)` and `actions.onLockToggle(entityId)` hand the gesture back to the card, which calls the service; the controls of a plug out of reach are disabled and call nothing.
 
 Sensor type dispatch based on entityId domain prefix:
 
 | Domain prefix | Render |
 |---|---|
-| `lock` | `<sf-button-card>` toggling the lock (icon + name + value) |
+| `switch` | `<sf-button-card>` toggling the lock (icon + name + value), `button-click` → `switch.turn_on` / `switch.turn_off` |
 | `select` | `<sf-button-card-select>` dropdown (label + value + options), `button-select` → `select.select_option` |
 | default | `<sf-icon>` + `.name` + `.value` (state + unit) |
-
-> [!NOTE]
-> The block below shows the dispatch frame and the **default** branch only. The `lock` and `select` branches render the components of the table above; their template lives in `src/cards/plugs/sci-fi-plugs.ts`.
-
-```ts
-private _renderSensors(visibleSensors: [string, SciFiPlugSensorEntry][]): TemplateResult {
-  if (!visibleSensors.length) return html``;
-  return html`
-    <div class="sensors">
-      ${visibleSensors
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([entityId, entry]) => {
-          const sensorState = this.hass.states[entityId];
-          if (!sensorState) return nothing;
-          const val = sensorState.state;
-          const unit = sensorState.attributes['unit_of_measurement'];
-          const label = entry.name ?? sensorState.attributes.friendly_name ?? entityId;
-          const icon = entry.icon ?? 'mdi:information-outline';
-          return html`
-            <div class="sensor">
-              <sf-icon icon="${icon}"></sf-icon>
-              <div class="name">${label}</div>
-              <div class="value">${val}${unit ? ` ${unit}` : ''}</div>
-            </div>
-          `;
-        })}
-    </div>
-  `;
-}
-```
 
 ### _renderFooter()
 
@@ -603,12 +558,10 @@ private _renderFooter(): TemplateResult {
       </div>
       <div class="number">
         ${this.config.devices?.map((d, i) => {
-          const isOn = this.hass.states[d.entity_id]?.state === PLUG_STATE_ON;
-          const icon = isOn ? (d.active_icon ?? 'mdi:power-socket-fr') : (d.inactive_icon ?? 'sci:power-socket-fr-off');
           return html`
             <sf-button
-              icon="${icon}"
-              label="${this._deviceName(d)}"
+              icon="${plugIcon(this.hass, d)}"
+              label="${plugName(this.hass, d)}"
               ?current="${i === this._selected_plug_id}"
               class="${i === this._selected_plug_id ? 'active' : ''}"
               @button-click="${() => { this._selected_plug_id = i; }}"
@@ -623,20 +576,13 @@ private _renderFooter(): TemplateResult {
   `;
 }
 
-private _clearChart(): void {
-  this._chart?.destroy();
-  this._chart = null;
-}
-
 private _prev = (): void => {
   const len = this.config.devices?.length ?? 0;
-  this._clearChart();
   this._selected_plug_id = this._selected_plug_id === 0 ? len - 1 : this._selected_plug_id - 1;
 };
 
 private _next = (): void => {
   const len = this.config.devices?.length ?? 0;
-  this._clearChart();
   this._selected_plug_id = this._selected_plug_id === len - 1 ? 0 : this._selected_plug_id + 1;
 };
 ```
@@ -645,105 +591,43 @@ private _next = (): void => {
 
 ```ts
 private _toggle(device: SciFiPlugDevice): void {
-  if (!device.entity_id || !this.hass.states[device.entity_id]) return;
-  const isOn = this.hass.states[device.entity_id]?.state === PLUG_STATE_ON;
+  if (!device.entity_id || isPlugUnavailable(this.hass, device)) return;
   void this._callService(
     HASS_PLUG_SERVICE,
-    isOn ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
+    isPlugOn(this.hass, device) ? HASS_PLUG_SERVICE_ACTION_TURN_OFF : HASS_PLUG_SERVICE_ACTION_TURN_ON,
     { entity_id: device.entity_id },
     msg('done')
   );
 }
 ```
 
-### Power chart — _loadPowerChart()
+### Power chart — PowerHistory
+
+**File:** `src/cards/plugs/power-history.ts`
 
 Loading, error, empty and loaded states, the 2 s budget, the retry, the per-plug
 attempt record and its ownership invariant are specified in
 [plugs-history-states/spec.md](../plugs-history-states/spec.md) (FR-1..FR-19).
 `updated()` starts the request for a never-attempted key; the section renders
-from the selected key's record; `_drawChart(datasets, labels)` keeps its signature.
+from the selected key's record.
 
-### _parseHistory / _buildChartDatasets / _buildChartLabels
+### readPowerHistory(answer)
 
-```ts
-private _parseHistory(data: unknown[]): Record<string, number> {
-  const res: Record<string, number> = {};
-  (data as Array<{ last_changed: string; state: string }>).forEach((el, idx) => {
-    if (idx === 0) return;
-    const d = new Date(el.last_changed);
-    d.setMinutes(Math.round(d.getMinutes()));
-    d.setSeconds(0); d.setMilliseconds(0);
-    const value = isNaN(parseFloat(el.state)) ? 0 : parseFloat(parseFloat(el.state).toFixed(2));
-    const key = d.toISOString();
-    if (!(key in res) || value > res[key]) res[key] = value;
-  });
-  return res;
-}
+**File:** `src/cards/plugs/power-history.ts`
 
-private _buildChartDatasets(data: number[]): PowerDataset[] {
-  return [{ data, fill: true, backgroundColor: CHART_BG_COLOR, borderColor: CHART_BORDER_COLOR, tension: 0.1, borderWidth: 2, borderRadius: 5 }];
-}
+- An answer that is not a list of lists is an error; one without a readable point is empty. A point is readable when its state is a finite number and its date is valid.
+- The latest 5000 readable points are kept, one bar per minute: the highest value of that minute, rounded to two decimals.
+- The label of a bar is its date and its time; at midnight, its date alone.
 
-private _buildChartLabels(keys: string[]): string[] {
-  return keys.map(k => {
-    const d = new Date(k);
-    if (d.getHours() === 0 && d.getMinutes() === 0) return d.toLocaleDateString();
-    return d.toLocaleDateString() + '-' + d.toLocaleTimeString([], { timeStyle: 'short' });
-  });
-}
+### PowerChart
 
-private _getYesterday(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return d.toISOString().split('T')[0]!;
-}
-```
+**File:** `src/cards/plugs/power-chart.ts`
 
-### _drawChart
-
-```ts
-private _drawChart(datasets: PowerDataset[], labels: string[]): void {
-  const container = this.shadowRoot?.querySelector('.chart-container');
-  if (!container) return;
-  // Guard: reuse existing canvas rather than stacking new ones on each hass update
-  let canvas = container.querySelector('canvas');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    container.appendChild(canvas);
-  }
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  this._chart = new Chart(ctx, {
-    type: 'bar',
-    data: { labels, datasets },
-    options: {
-      animation: {
-        delay: (context) => {
-          if (context.type === 'data' && context.mode === 'default') {
-            return context.dataIndex * 10 + context.datasetIndex * 10;
-          }
-          return 0;
-        },
-      },
-      scales: {
-        y: { display: false, suggestedMin: 0 },
-        x: {
-          ticks: {
-            align: 'start',
-            callback: function (val, index) {
-              return index % Math.floor(this.max / 3) === 0 ? this.getLabelForValue(val as number) : null;
-            },
-            color: 'rgb(102, 156, 210)',
-            font: { size: 10 },
-          },
-        },
-      },
-      plugins: { title: { display: false }, legend: { display: false } },
-    },
-  });
-}
-```
+- `renderPowerSection(status, onRetry)` renders the states of the section ([plugs-history-states/spec.md](../plugs-history-states/spec.md) FR-4, FR-6, FR-8).
+- `PowerChart.show(container, attempt)` draws the bars in the canvas of `.chart-container`, created once and used again; an attempt already drawn is left alone. `PowerChart.destroy()` releases the chart.
+- The bars appear one after the other, 10 ms apart; not when the system asks for reduced motion.
+- The vertical axis is hidden and starts at 0 or below. The horizontal axis shows a label at each third of the bars.
+- The tooltip gives `msg('Power')`, the label of the bar and its value. No title, no legend.
 
 ### Toast
 
@@ -789,7 +673,7 @@ private _drawChart(datasets: PowerDataset[], labels: string[]): void {
 | 4 | **Power sensor in `.plug-power` div** | Large font power display above sensors | Power sensor integrated into `.sensors` list (with `entry.power === true`) |
 | 5 | **`header_message` config field** | Showing `this.config.header_message` in header | Header shows device name + area icon from device registry — `header_message` is ignored |
 | 6 | **Chart.js outside `.chart-container`** | Appending canvas to shadowRoot directly | Canvas always appended inside `.chart-container` div |
-| 7 | **Caching `_chart` across plug changes** | Reusing same Chart instance when switching plug | `this._chart.destroy()` then `this._chart = null` on plug switch. The `<canvas>` is deliberately REUSED, not emptied: `destroy()` releases Chart.js's hold on it, and clearing `.chart-container.innerHTML` would drop the element only to recreate an identical one on the next draw. Emptying it is what this row used to prescribe; `_drawChart` reuses the canvas instead, and that is correct. |
+| 7 | **Caching the chart across plug changes** | Reusing same Chart instance when switching plug | `PowerChart` destroys its `Chart` and forgets it on plug switch. The `<canvas>` is deliberately REUSED, not emptied: `destroy()` releases Chart.js's hold on it, and clearing `.chart-container.innerHTML` would drop the element only to recreate an identical one on the next draw. Emptying it is what this row used to prescribe; `PowerChart.show` reuses the canvas instead, and that is correct. |
 | 8 | **Missing null guards on hass.states** | `this.hass.states[entityId].state` (no optional chain) | Always `this.hass.states[entityId]?.state` |
 | 9 | **Removing `sf-toast`** | No user feedback on toggle/chart errors | `<sf-toast>` must be present in `renderCard()` template |
 | 10 | **Sensor sorted by insertion order** | Random order depending on config YAML | Sensors sorted by `entityId.localeCompare()` (matches main) |
@@ -817,7 +701,7 @@ private _drawChart(datasets: PowerDataset[], labels: string[]): void {
 | TC-PLUGS-U-1315 | Regression | All 2 static tests pass | `getConfigElement`, `getStubConfig` | No failures |
 | IT-PLUGS-I-1301 | Integration | Card registers in `customElements` | load card | `customElements.get('sci-fi-plugs')` returns class |
 | IT-PLUGS-I-1302 | Integration | Card full render: header + content + footer | mount with full config | `.header`, `.content`, `.footer` all present |
-| IT-PLUGS-I-1303 | Integration | `plugs/styles.ts` imported — no inline `css\`` in 'sci-fi-plugs.ts' | grep | 'grep -c "css\'" sci-fi-plugs.ts` returns 0 |
+| IT-PLUGS-I-1303 | Integration | `plugs/styles.ts` imported — no inline `css\`` in the other modules of `src/cards/plugs/` | source scan, comments blanked | 0 occurrence |
 
 ---
 

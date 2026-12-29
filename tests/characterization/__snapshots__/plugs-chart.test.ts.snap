@@ -1,0 +1,59 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the look of the power chart > is handed over whole 1`] = `
+{
+  "datasets": [
+    {
+      "backgroundColor": "rgba(105, 211, 251, 0.5)",
+      "borderColor": "rgb(102, 156, 210)",
+      "borderRadius": 5,
+      "borderWidth": 2,
+      "data": [
+        1,
+        2,
+      ],
+      "fill": true,
+      "tension": 0.1,
+    },
+  ],
+  "options": {
+    "animation": {
+      "delay": [Function],
+    },
+    "plugins": {
+      "legend": {
+        "display": false,
+      },
+      "title": {
+        "display": false,
+      },
+      "tooltip": {
+        "callbacks": {
+          "label": [Function],
+          "title": [Function],
+        },
+        "enabled": true,
+      },
+    },
+    "scales": {
+      "x": {
+        "ticks": {
+          "align": "start",
+          "callback": [Function],
+          "color": "rgb(102, 156, 210)",
+          "font": {
+            "size": 10,
+          },
+        },
+      },
+      "y": {
+        "display": false,
+        "suggestedMin": 0,
+      },
+    },
+  },
+  "type": "bar",
+}
+`;
+
+exports[`the look of the power chart > says the reading under the pointer, in the language of the person 1`] = `"Puissance (midi)"`;

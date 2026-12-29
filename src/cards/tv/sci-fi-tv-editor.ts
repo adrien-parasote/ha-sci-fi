@@ -5,7 +5,10 @@ import {msg} from '@lit/localize';
 import {type TemplateResult, html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import type {ActionConfig} from '../../types/config.js';
@@ -62,27 +65,13 @@ export class SciFiTVEditor extends SciFiBaseEditor {
 
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._mediaPlayers.length > 0) return;
-    const states = Object.values(hass.states);
+    this._mediaPlayers = editorEntitiesOf(
+      hass.states,
+      DOMAIN.MEDIA_PLAYER,
+      'mdi:television'
+    );
 
-    this._mediaPlayers = states
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.MEDIA_PLAYER}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes?.['friendly_name'],
-          icon: e.attributes?.['icon'] ?? 'mdi:television',
-        },
-      }));
-
-    this._remotes = states
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.REMOTE}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes?.['friendly_name'],
-          icon: e.attributes?.['icon'] ?? 'mdi:remote',
-        },
-      }));
+    this._remotes = editorEntitiesOf(hass.states, DOMAIN.REMOTE, 'mdi:remote');
   }
 
   private _handleDropdownUpdate(e: CustomEvent<InputUpdateDetail>): void {

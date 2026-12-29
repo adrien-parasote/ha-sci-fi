@@ -11,6 +11,7 @@ import {repeat} from 'lit/directives/repeat.js';
 import {floorNavStyles, renderNavHexa} from '../../components/nav-hexa.js';
 import {weatherIcon} from '../../components/sf-icon/weather-icon.js';
 import {
+  findFloor,
   getAreaById,
   getAreasByFloor,
   getFloors,
@@ -174,17 +175,11 @@ export class SciFiLightsCard extends SciFiBaseCard {
     floors: readonly HassFloor[],
     lightAreas: (floorId: string) => readonly HassArea[]
   ): string | null {
-    const target = this.config?.first_floor_to_render?.toLowerCase();
-    const matched = target
-      ? floors.find(
-          (f) =>
-            f.floor_id.toLowerCase() === target ||
-            (f.name && f.name.toLowerCase() === target)
-        )
-      : undefined;
+    const target = this.config?.first_floor_to_render;
+    const configured = target ? findFloor(floors, target) : undefined;
 
     return (
-      matched?.floor_id ??
+      configured?.floor_id ??
       floors.find((f) => lightAreas(f.floor_id).length > 0)?.floor_id ??
       floors[0]?.floor_id ??
       null

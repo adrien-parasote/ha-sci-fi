@@ -13,7 +13,11 @@ import {msg, str} from '@lit/localize';
 import {type TemplateResult, css, html, nothing} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+  toEditorEntity,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import type {HomeAssistantExt} from '../../types/ha.js';
@@ -138,26 +142,12 @@ export class SciFiHexaTilesEditor extends SciFiBaseEditor {
     // Entities by domain — computed once (heavy, rarely changes at runtime).
     if (Object.keys(this._entitiesByDomain).length > 0) return;
 
-    this._weatherEntities = allEntities
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.WEATHER}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'],
-        },
-      }));
+    this._weatherEntities = editorEntitiesOf(hass.states, DOMAIN.WEATHER);
 
     // Every domain of the house: the card counts the states of whichever one a tile names.
     const byDomain: Record<string, EditorHassEntity[]> = {};
     for (const e of allEntities) {
-      (byDomain[e.entity_id.split('.')[0]!] ??= []).push({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'],
-        },
-      });
+      (byDomain[e.entity_id.split('.')[0]!] ??= []).push(toEditorEntity(e));
     }
     this._entitiesByDomain = byDomain;
   }

@@ -410,6 +410,10 @@ A number still being typed is left as it is on screen: a text the browser cannot
 
 **Filter override:** filters by `entity_id.toUpperCase().includes(query)`
 
+**Items:** le module exporte aussi ce qui les construit. `editorEntitiesOf(states, domain, defaultIcon?)` rend
+les entités d'un domaine, dans l'ordre de `hass.states` ; `toEditorEntity(state, defaultIcon?)` met en forme un
+seul état. Sans `defaultIcon`, une entité sans icône reste sans icône.
+
 ---
 
 ### `sf-editor-dropdown-icon` (`<sf-editor-dropdown-icon>`)

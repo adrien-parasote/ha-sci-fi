@@ -13,7 +13,10 @@ import {msg} from '@lit/localize';
 import {type TemplateResult, html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import type {HomeAssistantExt} from '../../types/ha.js';
@@ -73,15 +76,7 @@ export class SciFiWeatherEditor extends SciFiBaseEditor {
 
   protected override onHass(hass: HomeAssistantExt): void {
     if (this._weatherEntities.length > 0) return;
-    this._weatherEntities = Object.values(hass.states)
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.WEATHER}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'],
-        },
-      }));
+    this._weatherEntities = editorEntitiesOf(hass.states, DOMAIN.WEATHER);
   }
 
   private _update(e: CustomEvent<InputUpdateDetail>): void {

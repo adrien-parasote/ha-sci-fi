@@ -10,7 +10,10 @@
 import {type TemplateResult, html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 
-import type {EditorHassEntity} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
+import {
+  type EditorHassEntity,
+  editorEntitiesOf,
+} from '../../components/editor-inputs/sf-editor-dropdown-entity.js';
 import type {InputUpdateDetail} from '../../components/editor-inputs/sf-editor-input.js';
 import {sciFiEditorCommonStyles} from '../../styles/editor-common.js';
 import {DOMAIN} from '../../types/domains.js';
@@ -139,15 +142,11 @@ export class SciFiStoveEditor extends SciFiBaseEditor {
 
   /** The `climate.*` entities of hass, read at each render (spec 10 § sci-fi-stove-editor). */
   private _climateEntities(): EditorHassEntity[] {
-    return Object.values(this.hass?.states ?? {})
-      .filter((e) => e.entity_id.startsWith(`${DOMAIN.CLIMATE}.`))
-      .map((e) => ({
-        entity_id: e.entity_id,
-        attributes: {
-          friendly_name: e.attributes['friendly_name'],
-          icon: e.attributes['icon'] ?? 'mdi:fireplace',
-        },
-      }));
+    return editorEntitiesOf(
+      this.hass?.states ?? {},
+      DOMAIN.CLIMATE,
+      'mdi:fireplace'
+    );
   }
 
   private _renderInput(

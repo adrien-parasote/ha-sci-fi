@@ -60,6 +60,21 @@ export function getFloorById(
   return hass.floors?.[floorId];
 }
 
+/**
+ * Returns the first of these floors whose id or name is the one a configuration gives,
+ * whatever the case. Without an id or a name, a floor that has no name matches.
+ */
+export function findFloor(
+  floors: readonly HassFloor[],
+  idOrName: string | undefined
+): HassFloor | undefined {
+  const target = idOrName?.toLowerCase();
+  return floors.find(
+    (f) =>
+      f.floor_id.toLowerCase() === target || f.name?.toLowerCase() === target
+  );
+}
+
 // ─── Areas ────────────────────────────────────────────────────────────────────
 
 /**

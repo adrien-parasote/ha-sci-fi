@@ -78,6 +78,7 @@ cellule qui ne l'égale pas — voir § Pourquoi cette colonne est mesurée.
 |---|---|---|
 | `getFloors(hass)` | climates, lights, water | `readonly HassFloor[]` du registre d'étages, trié |
 | `getFloorById(hass, floorId)` | climates | Un étage, `HassFloor \| undefined` |
+| `findFloor(floors, idOrName)` | lights, water | L'étage qu'une configuration nomme, par identifiant ou par nom, sans tenir compte de la casse, `HassFloor \| undefined` ; le repli reste à la carte |
 | `getAreasByFloor(hass, floorId)` | climates, lights, water | `readonly HassArea[]` d'un étage |
 | `getEntitiesByArea(hass, areaId)` | ⬜ aucun appelant | `readonly HassEntityEntry[]` d'un espace |
 | `getEntitiesByDomain(hass, domain)` | ⬜ aucun appelant | `readonly HassEntityEntry[]` d'un domaine, tous espaces confondus ; la base de `getClimateEntities` |

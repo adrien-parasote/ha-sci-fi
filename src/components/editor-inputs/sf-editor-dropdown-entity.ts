@@ -9,6 +9,8 @@
 import {type TemplateResult, css, html} from 'lit';
 import {customElement} from 'lit/decorators.js';
 
+import type {Domain} from '../../types/domains.js';
+import type {HassEntity, HomeAssistantExt} from '../../types/ha.js';
 import {SfEditorDropdown} from './sf-editor-dropdown.js';
 
 import '../sf-icon/sf-icon.js';
@@ -20,6 +22,31 @@ export interface EditorHassEntity {
     friendly_name?: string;
     icon?: string;
   };
+}
+
+/** A state as the pickers read it. An entity without an icon gets the default one, if any. */
+export function toEditorEntity(
+  state: HassEntity,
+  defaultIcon?: string
+): EditorHassEntity {
+  return {
+    entity_id: state.entity_id,
+    attributes: {
+      friendly_name: state.attributes?.friendly_name,
+      icon: state.attributes?.icon ?? defaultIcon,
+    },
+  };
+}
+
+/** The entities of a domain for a picker, in the order of the states. */
+export function editorEntitiesOf(
+  states: HomeAssistantExt['states'],
+  domain: Domain,
+  defaultIcon?: string
+): EditorHassEntity[] {
+  return Object.values(states)
+    .filter((state) => state.entity_id.startsWith(`${domain}.`))
+    .map((state) => toEditorEntity(state, defaultIcon));
 }
 
 @customElement('sf-editor-dropdown-entity')

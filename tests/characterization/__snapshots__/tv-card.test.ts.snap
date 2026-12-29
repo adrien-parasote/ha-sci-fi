@@ -1,0 +1,819 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the volume the dial shows > draws a volume of "0.4" 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "212.05750411731103",
+    "1",
+  ],
+  "mark": [
+    "65.950712519534",
+    "33.174510685872406",
+  ],
+  "says": "40%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of "loud" 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "NaN",
+    "1",
+  ],
+  "mark": [
+    "NaN",
+    "NaN",
+  ],
+  "says": "NaN%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of -0.1 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "349.54145262003436",
+    "0.4",
+  ],
+  "mark": [
+    "44.29042242561147",
+    "150.21397182541116",
+  ],
+  "says": "-10%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 0 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "349.54145262003436",
+    "0.4",
+  ],
+  "mark": [
+    "44.29042242561147",
+    "150.21397182541116",
+  ],
+  "says": "0%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 0.004 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "352.0154568347363",
+    "1",
+  ],
+  "mark": [
+    "45.976823133406974",
+    "152.02399793596035",
+  ],
+  "says": "0%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 0.01 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "349.89488179356323",
+    "1",
+  ],
+  "mark": [
+    "44.527667876604255",
+    "150.475938513233",
+  ],
+  "says": "1%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 0.5 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "176.71458676442586",
+    "1",
+  ],
+  "mark": [
+    "100",
+    "25",
+  ],
+  "says": "50%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 0.355 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "227.96181692610935",
+    "1",
+  ],
+  "mark": [
+    "52.64854034129667",
+    "41.83781926208241",
+  ],
+  "says": "36%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 1 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "0",
+    "1",
+  ],
+  "mark": [
+    "153.03300858899107",
+    "153.03300858899107",
+  ],
+  "says": "100%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of 1.2 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "-70.68583470577033",
+    "1",
+  ],
+  "mark": [
+    "88.26741512198268",
+    "174.0766255446353",
+  ],
+  "says": "120%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of null 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "349.54145262003436",
+    "0.4",
+  ],
+  "mark": [
+    "44.29042242561147",
+    "150.21397182541116",
+  ],
+  "says": "0%",
+}
+`;
+
+exports[`the volume the dial shows > draws a volume of undefined 1`] = `
+{
+  "arc": [
+    "353.4291735288517",
+    "349.54145262003436",
+    "0.4",
+  ],
+  "mark": [
+    "44.29042242561147",
+    "150.21397182541116",
+  ],
+  "says": "0%",
+}
+`;
+
+exports[`the whole tv card > draws a television alone 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Turn Off"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Planet Orbit Exit
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-active"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" ACTIVE
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" IDLE
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active" stroke-dasharray="353.4291735288517" stroke-dashoffset="349.54145262003436" opacity="0.4"
+          circle r="5" class="dial-satellite" cx="44.29042242561147" cy="150.21397182541116"
+        div class="dial-label-container"
+          span class="dial-value" 0%
+          span class="dial-title" SYSTEM ONLINE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute"
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up"
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left"
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm"
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right"
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down"
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" Back
+          button class="row-btn" data-key="home" Home
+          button class="row-btn" data-key="menu" Menu
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws a television off 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power is-off" title="Turn On"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Living room
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-standby"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" STANDBY
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" STANDBY
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="229.72896279375362" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" OFF
+          span class="dial-title" STANDBY
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Back
+          button class="row-btn" data-key="home" disabled Home
+          button class="row-btn" data-key="menu" disabled Menu
+    div class="sources-panel"
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" HDMI 1
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Films"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Films
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Kitchen"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Kitchen
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws a television standby 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Turn Off"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Living room
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-active"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" ACTIVE
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" News
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active" stroke-dasharray="353.4291735288517" stroke-dashoffset="229.72896279375362" opacity="1"
+          circle r="5" class="dial-satellite" cx="51.29139637523623" cy="42.969552579997675"
+        div class="dial-label-container"
+          span class="dial-value" 35%
+          span class="dial-title" News
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute"
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up"
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left"
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm"
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right"
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down"
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" Back
+          button class="row-btn" data-key="home" Home
+          button class="row-btn" data-key="menu" Menu
+    div class="sources-panel"
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: HDMI 1"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" HDMI 1
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Films"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Films
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Kitchen"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Kitchen
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws a television unavailable 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Turn On" disabled
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Living room
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-offline"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" OFFLINE
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" DISCONNECTED
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="229.72896279375362" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" ---
+          span class="dial-title" SYSTEM OFFLINE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Back
+          button class="row-btn" data-key="home" disabled Home
+          button class="row-btn" data-key="menu" disabled Menu
+    div class="sources-panel"
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" HDMI 1
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Films"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Films
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Kitchen"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Kitchen
+    div class="offline-banner" TACTICAL BRIDGE DISCONNECTED
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws a television unknown 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Turn On" disabled
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Living room
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-offline"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" OFFLINE
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" DISCONNECTED
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="229.72896279375362" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" ---
+          span class="dial-title" SYSTEM OFFLINE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Back
+          button class="row-btn" data-key="home" disabled Home
+          button class="row-btn" data-key="menu" disabled Menu
+    div class="sources-panel"
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: HDMI 1"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" HDMI 1
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Films"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Films
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="true" disabled title="Select Source: Kitchen"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Kitchen
+    div class="offline-banner" TACTICAL BRIDGE DISCONNECTED
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws a television with every option 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Turn Off"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Living room
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-active"
+        span class="segment-title" TRANSMISSION:
+        span class="segment-value" ACTIVE
+      div class="status-segment segment-right"
+        span class="segment-title" PLAYING:
+        span class="segment-value highlight" HDMI 1
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active" stroke-dasharray="353.4291735288517" stroke-dashoffset="229.72896279375362" opacity="1"
+          circle r="5" class="dial-satellite" cx="51.29139637523623" cy="42.969552579997675"
+        div class="dial-label-container"
+          span class="dial-value" 35%
+          span class="dial-title" HDMI 1
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute"
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up"
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left"
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm"
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right"
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down"
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" Back
+          button class="row-btn" data-key="home" Home
+          button class="row-btn" data-key="menu" Menu
+    div class="sources-panel"
+      button type="button" class="source-hexa bare" data-active="true" data-disabled="false" aria-current="true" title="Select Source: HDMI 1"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" HDMI 1
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Films"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Films
+      button type="button" class="source-hexa bare" data-active="false" data-disabled="false" title="Select Source: Kitchen"
+        svg viewBox="0 0 44 51"
+          polygon class="hexa-bg" points="22,1 43,13 43,38 22,50 1,38 1,13"
+          polygon class="hexa-border" points="22,2 42,14 42,37 22,49 2,37 2,14"
+        span class="hexa-content" Kitchen
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws it off in French 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power is-off" title="Allumer"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Sortie d’orbite
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-standby"
+        span class="segment-title" TRANSMISSION :
+        span class="segment-value" VEILLE
+      div class="status-segment segment-right"
+        span class="segment-title" LECTURE :
+        span class="segment-value highlight" VEILLE
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="353.4291735288517" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" DÉSACTIVÉ
+          span class="dial-title" VEILLE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Retour
+          button class="row-btn" data-key="home" disabled Accueil
+          button class="row-btn" data-key="menu" disabled Menu
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws it standby in French 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Éteindre"
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Sortie d’orbite
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-active"
+        span class="segment-title" TRANSMISSION :
+        span class="segment-value" ACTIF
+      div class="status-segment segment-right"
+        span class="segment-title" LECTURE :
+        span class="segment-value highlight" INACTIF
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active" stroke-dasharray="353.4291735288517" stroke-dashoffset="349.54145262003436" opacity="0.4"
+          circle r="5" class="dial-satellite" cx="44.29042242561147" cy="150.21397182541116"
+        div class="dial-label-container"
+          span class="dial-value" 0%
+          span class="dial-title" SYSTÈME EN LIGNE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute"
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up"
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left"
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm"
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right"
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down"
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" Retour
+          button class="row-btn" data-key="home" Accueil
+          button class="row-btn" data-key="menu" Menu
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws it unavailable in French 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Allumer" disabled
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Sortie d’orbite
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-offline"
+        span class="segment-title" TRANSMISSION :
+        span class="segment-value" HORS LIGNE
+      div class="status-segment segment-right"
+        span class="segment-title" LECTURE :
+        span class="segment-value highlight" DÉCONNECTÉ
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="353.4291735288517" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" ---
+          span class="dial-title" SYSTÈME HORS LIGNE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Retour
+          button class="row-btn" data-key="home" disabled Accueil
+          button class="row-btn" data-key="menu" disabled Menu
+    div class="offline-banner" PASSERELLE TACTIQUE DÉCONNECTÉE
+  sf-toast"
+`;
+
+exports[`the whole tv card > draws it unknown in French 1`] = `
+"ha-card
+  div class="container"
+    div class="header"
+      div class="info"
+        button class="header-power" title="Allumer" disabled
+          svg viewBox="0 0 24 24"
+            path d="M12 2v10M6.34 5.34a9 9 0 1 0 11.32 0" stroke="round" stroke-linecap="round"
+        span class="header-text" Sortie d’orbite
+    div class="telemetry-status-bar"
+      div class="status-segment segment-left"
+        span class="segment-indicator is-offline"
+        span class="segment-title" TRANSMISSION :
+        span class="segment-value" HORS LIGNE
+      div class="status-segment segment-right"
+        span class="segment-title" LECTURE :
+        span class="segment-value highlight" DÉCONNECTÉ
+    div class="bridge-layout"
+      div class="dial-section"
+        svg class="dial-svg" viewBox="0 0 200 200"
+          circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"
+          circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"
+          g class="planet-group"
+            ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back"
+            circle cx="100" cy="100" r="18" class="planet-body"
+            path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front"
+            g transform="rotate(-25 100 100)"
+              circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite is-off"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track"
+          path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-active is-off" stroke-dasharray="353.4291735288517" stroke-dashoffset="353.4291735288517" opacity="0.2"
+        div class="dial-label-container"
+          span class="dial-value is-off" ---
+          span class="dial-title" SYSTÈME HORS LIGNE
+        div class="mute-row"
+          button class="mute-btn" data-key="volume_mute" disabled
+            sf-icon icon="mdi:volume-off"
+      div class="control-section"
+        div class="dpad-container"
+          button class="dpad-btn btn-up" data-key="up" disabled
+            sf-icon icon="mdi:chevron-up"
+          button class="dpad-btn btn-left" data-key="left" disabled
+            sf-icon icon="mdi:chevron-left"
+          button class="dpad-btn btn-confirm" data-key="confirm" disabled
+            sf-icon icon="mdi:circle-outline"
+          button class="dpad-btn btn-right" data-key="right" disabled
+            sf-icon icon="mdi:chevron-right"
+          button class="dpad-btn btn-down" data-key="down" disabled
+            sf-icon icon="mdi:chevron-down"
+        div class="remote-row"
+          button class="row-btn" data-key="back" disabled Retour
+          button class="row-btn" data-key="home" disabled Accueil
+          button class="row-btn" data-key="menu" disabled Menu
+    div class="offline-banner" PASSERELLE TACTIQUE DÉCONNECTÉE
+  sf-toast"
+`;

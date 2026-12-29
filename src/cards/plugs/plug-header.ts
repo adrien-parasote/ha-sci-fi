@@ -31,10 +31,8 @@ export function isPlugOn(
 }
 
 /**
- * plugs.md § Adversarial Fixes 1: an `unavailable` or `unknown` plug must be
- * visibly offline and non-interactive. Rendering it as a plain OFF plug with
- * live buttons told the user the socket was reachable and switched off.
- * A missing state object is the same situation from the card's point of view.
+ * plugs.md § Adversarial Fixes 1: an `unavailable` or `unknown` plug is shown
+ * offline and cannot be operated; one without a state object is the same case.
  */
 export function isPlugUnavailable(
   hass: HomeAssistantExt,
@@ -92,8 +90,7 @@ export function renderPlugImage(
 ): TemplateResult {
   const isOn = isPlugOn(hass, device);
   // Both containers carry the state class: only `.cirle-container.off` stops
-  // the animation (styles.ts), so leaving the left one bare animated the cable
-  // of a plug that was switched off. A plug out of reach is not on either.
+  // the animation (styles.ts). A plug out of reach is not on either.
   const cableClass = isOn ? '' : 'off';
   return html`
     <div

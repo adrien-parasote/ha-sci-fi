@@ -55,7 +55,7 @@
 | Path / Identifier | Format | Schema location | Consumers |
 |---|---|---|---|
 | `src/cards/plugs/styles.ts` | Lit CSS export | This spec § styles.ts | `plugs/sci-fi-plugs.ts` (import `plugStyles`) |
-| `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts` |
+| `src/cards/plugs/plug_const.ts` | TS constants | This spec § Constants | `plugs/sci-fi-plugs.ts`, `plugs/plug-header.ts`, `plugs/power-history.ts` |
 | `src/cards/plugs/plug-header.ts` | TS functions | This spec § renderPlugHeader, § renderPlugImage | `plugs/sci-fi-plugs.ts`, `plugs/plug-sensors.ts` |
 | `src/cards/plugs/plug-sensors.ts` | TS functions | This spec § renderPlugSensors | `plugs/sci-fi-plugs.ts` |
 | `src/cards/plugs/power-history.ts` | TS class and functions | [plugs-history-states/spec.md](../plugs-history-states/spec.md) § Declared types | `plugs/sci-fi-plugs.ts`, `plugs/power-chart.ts` |

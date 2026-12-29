@@ -128,10 +128,8 @@ function minuteLabel(iso: string): string {
 // ── Asking ────────────────────────────────────────────────────────────────────
 
 /**
- * F-PLG-D04 asks for the last 24 hours. A bare `YYYY-MM-DD` means midnight
- * yesterday, so the window was 24 hours wide at midnight and 48 just before
- * it — never the 24 rolling hours the chart claims to show. A full ISO
- * timestamp pins the start exactly 24 hours back.
+ * F-PLG-D04 asks for the last 24 hours, rolling: the start is a full ISO
+ * timestamp, because a bare `YYYY-MM-DD` means midnight of that day.
  */
 function historyPath(key: string): string {
   const start = new Date(Date.now() - HISTORY_WINDOW_MS).toISOString();

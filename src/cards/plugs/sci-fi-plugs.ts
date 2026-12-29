@@ -94,10 +94,8 @@ export class SciFiPlugsCard extends SciFiBaseCard {
   // ── Lifecycle ───────────────────────────────────────────────────────────────
 
   /**
-   * An edit that shortens `devices` leaves the selected index out of bounds,
-   * and the header then dereferences undefined — the whole card becomes the
-   * error card. The vacuum card specifies this clamp (its willUpdate reset case); the plugs spec
-   * declared the case impossible instead.
+   * An edit that shortens `devices` can leave the selected index out of bounds,
+   * where there is no plug to render: the first one is selected instead.
    */
   override willUpdate(
     changedProperties: Map<string | number | symbol, unknown>

@@ -136,8 +136,3 @@ export function setOrientation(orient) {
 export function getViewMode() {
   return viewMode;
 }
-
-/** @returns {string} Current device size */
-export function getDeviceSize() {
-  return deviceSize;
-}

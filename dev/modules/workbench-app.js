@@ -21,7 +21,6 @@ import {
 import {
   connectToHA,
   disconnectHA,
-  getCurrentLanguage,
   getHaAuth,
   getHaConnection,
   getLiveHass,
@@ -43,10 +42,8 @@ import {
   closeConnectModal,
   openConnectModal,
   setHaStatus,
-  setLiveMode,
 } from './ui-helpers.js';
 import {
-  getViewMode,
   initViewModes,
   setDeviceSize,
   setOrientation,

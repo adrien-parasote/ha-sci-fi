@@ -35,6 +35,15 @@
 
 ---
 
+## Source Files
+
+| File | What it holds |
+|---|---|
+| `src/cards/tv/sci-fi-tv.ts` | The card: configuration, assembly, header, status bar, keys, volume dial, sources, and every service it calls |
+| `src/cards/tv/tv-readings.ts` | What the card reads in Home Assistant (state, volume, what is playing) and the status texts |
+
+---
+
 ## Design System & Visual Tokens
 
 To ensure perfect HUD cyber-deck aesthetics without visual drift:
@@ -305,9 +314,9 @@ Follows the standard `e.detail.id` / `e.detail.value` mapping directly onto the 
 | **TC-TV-U-721** | Unit | Card shows the offline banner when the TV entity is missing | Configured entity absent from `hass.states` | `.offline-banner` exists in shadowRoot |
 | **TC-TV-U-722** | Unit | Power button turns the TV off when it is on | TV state `on`; click `.header-power` | `callService` called with `media_player`, `turn_off`, `{ entity_id }` |
 | **TC-TV-U-723** | Unit | Power button turns the TV on when it is off | TV state `off`; click `.header-power` | `callService` called with `media_player`, `turn_on`, `{ entity_id }` |
-| **TC-TV-U-724** | Unit | Playing status is a non-empty string when the TV is unavailable | `_getPlayingStatus(true, false, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-725** | Unit | Transmission status is a non-empty string when the TV is unavailable | `_getTransmissionStatus(true, false)` | Returns a truthy string |
-| **TC-TV-U-726** | Unit | Power button title is a non-empty string when the TV is on | `_getPowerButtonTitle(true)` | Returns a truthy string |
+| **TC-TV-U-724** | Unit | Playing status when the TV is unavailable | TV state `unavailable` | `DISCONNECTED` |
+| **TC-TV-U-725** | Unit | Transmission status when the TV is unavailable | TV state `unavailable` | `OFFLINE` |
+| **TC-TV-U-726** | Unit | Power button title when the TV is on | `powerButtonTitle(true)` | `Turn Off` |
 | **TC-TV-U-727** | Unit | Source hexagon click does nothing when the TV is off | TV state `off`, sources `['Netflix']`; click `.source-hexa` | `callService` not called |
 | **TC-TV-U-728** | Unit | Selecting a string source calls `media_player.select_source` | TV on, sources `['HDMI 1']`; click `.source-hexa` | `callService` called with `media_player`, `select_source`, `{ entity_id, source: 'HDMI 1' }` |
 | **TC-TV-U-729** | Unit | Selecting a string source targets `volume_entity` when configured | `volume_entity: media_player.sony_vol`, sources `['Netflix']`; click `.source-hexa` | `select_source` called with `entity_id: 'media_player.sony_vol'` and `source: 'Netflix'` |
@@ -321,12 +330,12 @@ Follows the standard `e.detail.id` / `e.detail.value` mapping directly onto the 
 | **TC-TV-U-737** | Unit | `getRelevantEntities` includes `volume_entity` when set | Config with `entity` and `volume_entity` | Result includes both entity ids |
 | **TC-TV-U-738** | Unit | Volume display is read from `volume_entity` when present | Main entity volume 0.1, `volume_entity` volume 0.75 | `.dial-value` text is `75%` |
 | **TC-TV-U-739** | Unit | Editor action update to `none` removes the custom action | Config has `custom_actions.home`; `input-update` with `{ action: 'none' }` | One `config-changed` event whose config has `custom_actions` undefined |
-| **TC-TV-U-740** | Unit | Playing status is a non-empty string when the TV is off | `_getPlayingStatus(false, true, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-741** | Unit | Playing status is a non-empty string when no metadata exists | `_getPlayingStatus(false, false, …)` with no metadata | Returns a truthy string |
-| **TC-TV-U-742** | Unit | Playing status falls back to the source label | `_getPlayingStatus(false, false, …)` with no media title or app name, source `'HDMI 2'` | Returns `'HDMI 2'` |
-| **TC-TV-U-743** | Unit | Transmission status is a non-empty string when the TV is on | `_getTransmissionStatus(false, false)` | Returns a truthy string |
-| **TC-TV-U-744** | Unit | Transmission status is a non-empty string when the TV is off | `_getTransmissionStatus(false, true)` | Returns a truthy string |
-| **TC-TV-U-745** | Unit | Power button title is a non-empty string when the TV is off | `_getPowerButtonTitle(false)` | Returns a truthy string |
+| **TC-TV-U-740** | Unit | Playing status when the TV is off | TV state `off` | `STANDBY` |
+| **TC-TV-U-741** | Unit | Playing status when nothing is known of what plays | TV state `on`, no metadata | `IDLE` |
+| **TC-TV-U-742** | Unit | Playing status falls back to the source label | TV state `on`, `source: 'HDMI 2'`, no title nor application | `HDMI 2` |
+| **TC-TV-U-743** | Unit | Transmission status when the TV is on | TV state `on` | `ACTIVE` |
+| **TC-TV-U-744** | Unit | Transmission status when the TV is off | TV state `off` | `STANDBY` |
+| **TC-TV-U-745** | Unit | Power button title when the TV is off | `powerButtonTitle(false)` | `Turn On` |
 | **IT-TV-I-701** ⬜ | Integration | Custom elements register correctly in HA registry (non jouable sous vitest : exige le bundle construit) | Load built bundle | Elements `sci-fi-tv` and `sci-fi-tv-editor` exist |
 | **IT-TV-I-702** ⬜ | Integration | Workbench — Netflix active mock state renders dial at 35% (non jouable sous vitest : exige le workbench) | Workbench mock state `netflix_active` | Volume dial arc covers 35% of full arc; source label "Netflix" highlighted |
 | **IT-TV-I-703** | Integration | Dragging orbital dial calls correct service volume | Pointer dragging to 60% position | Calls `media_player.volume_set` with `volume_level: 0.6` |

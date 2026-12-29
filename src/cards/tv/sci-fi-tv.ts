@@ -11,11 +11,19 @@ import {bareButtonStyles} from '../../styles/bare-button.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
-import type {HassEntity} from '../../types/ha.js';
 import {fireHassAction} from '../../utils/action.js';
 import {SciFiBaseCard} from '../../utils/base-card.js';
 import type {SciFiTVConfig} from './config.js';
 import {tvStyles} from './style.js';
+import {
+  type TvViewModel,
+  asText,
+  dialTitle,
+  playingStatus,
+  powerButtonTitle,
+  readTvView,
+  transmissionStatus,
+} from './tv-readings.js';
 
 const TAG = 'sci-fi-tv';
 
@@ -39,13 +47,6 @@ const D_PAD_KEYS = {
 
 type TvSource = NonNullable<SciFiTVConfig['sources']>[number];
 
-/** An attribute as text: an integration may give a number, which has no text method. */
-function asText(value: unknown): string | undefined {
-  return value === undefined || value === null || value === ''
-    ? undefined
-    : String(value);
-}
-
 /** The usable entries of a hand-written `sources`: a name, or an action object. */
 function usableSources(sources: unknown): TvSource[] {
   if (!Array.isArray(sources)) return [];
@@ -65,21 +66,6 @@ interface DialGeometry {
   readonly dashOffset: number;
   readonly satelliteX: number;
   readonly satelliteY: number;
-}
-
-/** Everything the render needs, derived from hass once per render. */
-interface TvViewModel {
-  readonly isUnavailable: boolean;
-  readonly isOff: boolean;
-  readonly isOn: boolean;
-  readonly displayVolume: number;
-  readonly volumePercent: number;
-  readonly sourceLabel: string | undefined;
-  readonly mediaTitle: string | undefined;
-  readonly appName: string | undefined;
-  readonly appId: string | undefined;
-  readonly subtext: string;
-  readonly dial: DialGeometry;
 }
 
 /**
@@ -129,7 +115,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       this.config.entity,
       this.config.volume_entity,
       this.config.remote_entity,
-      // _readViewModel reads app_entity for the source/app metadata; leaving it
+      // readTvView reads app_entity for the source/app metadata; leaving it
       // out here means shouldUpdate suppresses the repaint when it changes.
       this.config.app_entity,
     ].filter((e): e is string => e !== undefined && e !== null && e !== '');
@@ -152,7 +138,7 @@ export class SciFiTVCard extends SciFiBaseCard {
       `;
     }
 
-    const vm = this._readViewModel(tvState);
+    const vm = readTvView(this.hass, this.config, tvState);
     return html`
       <ha-card>
         <div class="container">
@@ -174,78 +160,6 @@ export class SciFiTVCard extends SciFiBaseCard {
     `;
   }
 
-  // ── View model ─────────────────────────────────────────────────────────────
-
-  /**
-   * Everything the render derives from hass, computed once. Keeping this out of
-   * renderCard() is what keeps the render a composition rather than a 261-line
-   * function (ADR-017 step 6).
-   */
-  private _readViewModel(tvState: HassEntity): TvViewModel {
-    const entityId = this.config.entity;
-    const stateStr = tvState.state;
-    const isUnavailable = stateStr === 'unavailable' || stateStr === 'unknown';
-    const isOff = stateStr === 'off';
-    const isOn = !isOff && !isUnavailable;
-
-    // Volume comes from volume_entity when configured, otherwise the main entity.
-    const volState = this.hass.states[this.config.volume_entity || entityId];
-    const currentVolume =
-      volState?.attributes?.volume_level !== undefined
-        ? Number(volState.attributes.volume_level)
-        : 0.0;
-    const displayVolume =
-      this._isDragging && this._localVolume !== null
-        ? this._localVolume
-        : currentVolume;
-
-    const appState = this.hass.states[this.config.app_entity || entityId];
-
-    // Metadata from the app entity first…
-    let sourceLabel = asText(appState?.attributes?.source);
-    let mediaTitle = asText(appState?.attributes?.media_title);
-    let appName = asText(appState?.attributes?.app_name);
-    let appId = asText(appState?.attributes?.app_id);
-
-    // …and if it provides nothing (e.g. idle cast), fall back to volume/main entity.
-    if (!sourceLabel && !mediaTitle && !appName && !appId) {
-      sourceLabel =
-        asText(volState?.attributes?.source) ??
-        asText(tvState.attributes.source);
-      mediaTitle =
-        asText(volState?.attributes?.media_title) ??
-        asText(tvState.attributes.media_title);
-      appName =
-        asText(volState?.attributes?.app_name) ??
-        asText(tvState.attributes.app_name);
-      appId =
-        asText(volState?.attributes?.app_id) ??
-        asText(tvState.attributes.app_id);
-    }
-
-    let subtext = msg('SYSTEM ONLINE');
-    if (isUnavailable) subtext = msg('SYSTEM OFFLINE');
-    else if (isOff) subtext = msg('STANDBY');
-    else if (mediaTitle) subtext = mediaTitle;
-    else if (appName) subtext = appName;
-    else if (sourceLabel) subtext = sourceLabel;
-    else if (appId) subtext = appId;
-
-    return {
-      isUnavailable,
-      isOff,
-      isOn,
-      displayVolume,
-      volumePercent: Math.round(displayVolume * 100),
-      sourceLabel,
-      mediaTitle,
-      appName,
-      appId,
-      subtext,
-      dial: computeDialGeometry(displayVolume, isOn),
-    };
-  }
-
   // ── Header ─────────────────────────────────────────────────────────────────
 
   private _renderHeader(vm: TvViewModel): TemplateResult {
@@ -254,7 +168,7 @@ export class SciFiTVCard extends SciFiBaseCard {
         <div class="info">
           <button
             class="header-power ${vm.isOff ? 'is-off' : ''}"
-            title="${this._getPowerButtonTitle(vm.isOn)}"
+            title="${powerButtonTitle(vm.isOn)}"
             ?disabled="${vm.isUnavailable}"
             @click="${() => this._togglePower(vm.isOn)}"
           >
@@ -279,11 +193,11 @@ export class SciFiTVCard extends SciFiBaseCard {
         <div class="status-segment segment-left">
           <span class="segment-indicator ${indicator}"></span>
           <span class="segment-title">${msg('TRANSMISSION:')}</span>
-          <span class="segment-value">${this._getTransmissionStatus(vm.isUnavailable, vm.isOff)}</span>
+          <span class="segment-value">${transmissionStatus(vm)}</span>
         </div>
         <div class="status-segment segment-right">
           <span class="segment-title">${msg('PLAYING:')}</span>
-          <span class="segment-value highlight">${this._getPlayingStatus(vm.isUnavailable, vm.isOff, vm.mediaTitle, vm.appName, vm.sourceLabel, vm.appId)}</span>
+          <span class="segment-value highlight">${playingStatus(vm)}</span>
         </div>
       </div>
     `;
@@ -293,6 +207,11 @@ export class SciFiTVCard extends SciFiBaseCard {
 
   private _renderDial(vm: TvViewModel): TemplateResult {
     const dimmed = vm.isOff || vm.isUnavailable;
+    const volume =
+      this._isDragging && this._localVolume !== null
+        ? this._localVolume
+        : vm.volume;
+    const dial = computeDialGeometry(volume, vm.isOn);
     return html`
       <div class="dial-section">
         <svg
@@ -324,15 +243,15 @@ export class SciFiTVCard extends SciFiBaseCard {
           <path
             d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03"
             class="dial-active ${dimmed ? 'is-off' : ''}"
-            stroke-dasharray="${vm.dial.strokeLength}"
-            stroke-dashoffset="${vm.dial.dashOffset}"
-            opacity="${dimmed ? 0.2 : vm.displayVolume <= 0.0 ? 0.4 : 1.0}"
+            stroke-dasharray="${dial.strokeLength}"
+            stroke-dashoffset="${dial.dashOffset}"
+            opacity="${dimmed ? 0.2 : volume <= 0.0 ? 0.4 : 1.0}"
           />
 
           <!-- Orbit satellite marker -->
           ${
             vm.isOn
-              ? svg`<circle cx="${vm.dial.satelliteX}" cy="${vm.dial.satelliteY}" r="5" class="dial-satellite" />`
+              ? svg`<circle cx="${dial.satelliteX}" cy="${dial.satelliteY}" r="5" class="dial-satellite" />`
               : ''
           }
         </svg>
@@ -340,9 +259,9 @@ export class SciFiTVCard extends SciFiBaseCard {
         <!-- Core volume state reading -->
         <div class="dial-label-container">
           <span class="dial-value ${dimmed ? 'is-off' : ''}">
-            ${vm.isUnavailable ? '---' : vm.isOff ? msg('OFF') : `${vm.volumePercent}%`}
+            ${vm.isUnavailable ? '---' : vm.isOff ? msg('OFF') : `${Math.round(volume * 100)}%`}
           </span>
-          <span class="dial-title">${vm.subtext}</span>
+          <span class="dial-title">${dialTitle(vm)}</span>
         </div>
 
         <!-- Mute button row -->
@@ -629,37 +548,6 @@ export class SciFiTVCard extends SciFiBaseCard {
     void this._callService(DOMAIN.MEDIA_PLAYER, isOn ? 'turn_off' : 'turn_on', {
       entity_id: this.config.entity,
     });
-  }
-
-  private _getPowerButtonTitle(isOn: boolean): string {
-    return [msg('Turn On'), msg('Turn Off')][isOn ? 1 : 0] as string;
-  }
-
-  private _getTransmissionStatus(
-    isUnavailable: boolean,
-    isOff: boolean
-  ): string {
-    if (isUnavailable) {
-      return msg('OFFLINE');
-    }
-    return [msg('ACTIVE'), msg('STANDBY')][isOff ? 1 : 0] as string;
-  }
-
-  private _getPlayingStatus(
-    isUnavailable: boolean,
-    isOff: boolean,
-    mediaTitle: string | undefined,
-    appName: string | undefined,
-    sourceLabel: string | undefined,
-    appId: string | undefined
-  ): string {
-    if (isUnavailable) {
-      return msg('DISCONNECTED');
-    }
-    if (isOff) {
-      return msg('STANDBY');
-    }
-    return mediaTitle || appName || sourceLabel || appId || msg('IDLE');
   }
 
   // ── Element registration hooks ────────────────────────────────────────────

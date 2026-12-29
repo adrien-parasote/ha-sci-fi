@@ -6,6 +6,13 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import '../../../src/cards/tv/sci-fi-tv.js';
 
 import {SciFiTVCard} from '../../../src/cards/tv/sci-fi-tv.js';
+import {
+  playingStatus,
+  powerButtonTitle,
+  readTvView,
+  transmissionStatus,
+} from '../../../src/cards/tv/tv-readings.js';
+import {setLocale} from '../../../src/locales/localization.js';
 import {makeMockEntity, makeMockHass} from '../../fixtures/mock-hass.js';
 
 if (!customElements.get('sf-toast')) {
@@ -495,136 +502,58 @@ describe('sci-fi-tv', () => {
     });
   });
 
-  // ── TC-TV-U-724: _getPlayingStatus covers all branches ─────────────────────────
+  describe('what the card says of the television', () => {
+    beforeEach(() => setLocale('en'));
+    afterEach(() => setLocale('fr'));
 
-  it('TC-TV-U-724: _getPlayingStatus returns a truthy string when unavailable', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    const TV_ID = 'media_player.bravia_4k_vh22';
+    const viewOf = (
+      state: string,
+      attributes: Record<string, unknown> = {}
+    ) => {
+      const tv = makeMockEntity({entity_id: TV_ID, state, attributes});
+      return readTvView(
+        makeMockHass({states: {[TV_ID]: tv}}),
+        {type: 'custom:sci-fi-tv', entity: TV_ID},
+        tv
+      );
+    };
+
+    it('TC-TV-U-724: the playing status says DISCONNECTED when unavailable', () => {
+      expect(playingStatus(viewOf('unavailable'))).toBe('DISCONNECTED');
     });
-    const result = (el as any)._getPlayingStatus(
-      true,
-      false,
-      undefined,
-      undefined,
-      undefined,
-      undefined
-    );
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-740: _getPlayingStatus returns a standby string when off', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-740: the playing status says STANDBY when off', () => {
+      expect(playingStatus(viewOf('off'))).toBe('STANDBY');
     });
-    const result = (el as any)._getPlayingStatus(
-      false,
-      true,
-      undefined,
-      undefined,
-      undefined,
-      undefined
-    );
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-741: _getPlayingStatus returns idle string when no metadata', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-741: the playing status says IDLE when nothing is known', () => {
+      expect(playingStatus(viewOf('on'))).toBe('IDLE');
     });
-    const result = (el as any)._getPlayingStatus(
-      false,
-      false,
-      undefined,
-      undefined,
-      undefined,
-      undefined
-    );
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-742: _getPlayingStatus returns sourceLabel when mediaTitle and appName are absent', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-742: the playing status is the source without a title nor an application', () => {
+      expect(playingStatus(viewOf('on', {source: 'HDMI 2'}))).toBe('HDMI 2');
     });
-    const result = (el as any)._getPlayingStatus(
-      false,
-      false,
-      undefined,
-      undefined,
-      'HDMI 2',
-      undefined
-    );
-    expect(result).to.equal('HDMI 2');
-  });
 
-  // ── TC-TV-U-725: _getTransmissionStatus branches ───────────────────────────────
-
-  it('TC-TV-U-725: _getTransmissionStatus returns a truthy string when unavailable', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-725: the transmission status says OFFLINE when unavailable', () => {
+      expect(transmissionStatus(viewOf('unavailable'))).toBe('OFFLINE');
     });
-    const result = (el as any)._getTransmissionStatus(true, false);
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-743: _getTransmissionStatus returns a truthy string when on', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-743: the transmission status says ACTIVE when on', () => {
+      expect(transmissionStatus(viewOf('on'))).toBe('ACTIVE');
     });
-    const result = (el as any)._getTransmissionStatus(false, false);
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-744: _getTransmissionStatus returns a truthy string when off', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-744: the transmission status says STANDBY when off', () => {
+      expect(transmissionStatus(viewOf('off'))).toBe('STANDBY');
     });
-    const result = (el as any)._getTransmissionStatus(false, true);
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  // ── TC-TV-U-726: _getPowerButtonTitle ──────────────────────────────────────────
-
-  it('TC-TV-U-726: _getPowerButtonTitle returns a truthy string when on', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-726: the power button offers to turn off when on', () => {
+      expect(powerButtonTitle(true)).toBe('Turn Off');
     });
-    const result = (el as any)._getPowerButtonTitle(true);
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
-  });
 
-  it('TC-TV-U-745: _getPowerButtonTitle returns a truthy string when off', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
+    it('TC-TV-U-745: the power button offers to turn on when off', () => {
+      expect(powerButtonTitle(false)).toBe('Turn On');
     });
-    const result = (el as any)._getPowerButtonTitle(false);
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('string');
   });
 
   // ── TC-TV-U-727: source hexa click disabled when TV off ────────────────────────

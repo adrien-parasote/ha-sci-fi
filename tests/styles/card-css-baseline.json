@@ -3919,12 +3919,6 @@
     "@keyframes planet-satellite-orbit-anim :: 100%": {
       "transform": "translate(32px, 0px)",
       "visibility": "visible"
-    },
-    ".editor-card": {
-      "display": "flex",
-      "flex-direction": "column",
-      "gap": "12px",
-      "padding": "12px"
     }
   },
   "sci-fi-vacuum": {
@@ -4876,13 +4870,6 @@
       "background-color": "black",
       "gap": "15px",
       "overflow-y": "auto"
-    },
-    ".device-group": {
-      "background": "rgba(13, 17, 23, 0.4)",
-      "border": "1px solid var(--sf-border)",
-      "border-radius": "8px",
-      "padding": "12px",
-      "margin-bottom": "12px"
     },
     ".entity-row": {
       "display": "flex",

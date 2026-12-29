@@ -29,24 +29,6 @@ export class SfEditorAction extends LitElement {
     }
 
     /* Fallback UI for workbench */
-    textarea {
-      width: 100%;
-      height: 100px;
-      background: var(--editor-field-bg, rgba(0, 0, 0, 0.3));
-      border: 1px solid var(--editor-field-border, rgba(255, 255, 255, 0.1));
-      color: var(--editor-text, #e0e8ff);
-      font-family: monospace;
-      padding: 8px;
-      box-sizing: border-box;
-      border-radius: 4px;
-    }
-    
-    .error {
-      color: var(--editor-error, #ff4444);
-      font-size: 0.75rem;
-      margin-top: 4px;
-    }
-
     .fallback-ui {
       display: flex;
       flex-direction: column;

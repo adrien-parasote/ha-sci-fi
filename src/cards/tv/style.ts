@@ -624,12 +624,4 @@ export const tvStyles = css`
       visibility: visible;
     }
   }
-
-  /* ── Visual Editor Styles ───────────────────────────── */
-  .editor-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-  }
 `;

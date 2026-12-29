@@ -311,15 +311,18 @@ export function foldComponent(
   );
   // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), the
   // dropdown's menu in the top layer with its clear row, and the content of a closed accordion taken out of the Tab order.
-  const added = (rule: string) =>
+  // Deleted since: two rules of the action input that applied to nothing it draws.
+  const setAside = (rule: string) =>
     rule.startsWith('@media (prefers-reduced-motion') ||
     [
+      'textarea',
+      '.error',
       '.clear-item',
       '.dropdown-menu:popover-open',
       '.tab input:not(:checked) ~ .content',
     ].includes(rule);
   return Object.fromEntries(
-    Object.entries(folded).filter(([rule]) => !added(rule))
+    Object.entries(folded).filter(([rule]) => !setAside(rule))
   );
 }
 

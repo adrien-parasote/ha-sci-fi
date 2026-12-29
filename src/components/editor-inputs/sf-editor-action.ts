@@ -7,7 +7,7 @@ import {
   html,
   nothing,
 } from 'lit';
-import {customElement, property, state} from 'lit/decorators.js';
+import {customElement, property} from 'lit/decorators.js';
 
 import {editorPanelStyles} from '../../styles/editor-inputs-shared.js';
 import type {ActionConfig} from '../../types/config.js';
@@ -20,8 +20,6 @@ export class SfEditorAction extends LitElement {
   @property({type: String}) label = '';
   @property({type: Object}) value?: ActionConfig;
   @property({attribute: 'element-id', type: String}) elementId = '';
-
-  @state() private _fallbackError = '';
 
   static override styles: CSSResultGroup = [
     editorPanelStyles,

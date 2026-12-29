@@ -154,7 +154,6 @@ export const VEHICLE_PLUG_UNAVAILABLE = 'unavailable';
 
 // Generic sensor states
 export const VEHICLE_SENSOR_ON_STATE = 'on';
-export const VEHICLE_SENSOR_UNAVAILABLE_STATE = 'unavailable';
 ```
 
 **Charge state icon map** (used in `cards/vehicles/sf-landspeeder.ts` → `_getChargeStateIcon()`):

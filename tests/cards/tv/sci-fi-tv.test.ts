@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // TC-BTG-U-16 (guard, no new test): after this lot only the two tv rows that need the built bundle or the workbench keep their no-test marker in
 // docs/specs/cards/tv.md; the guards tests/specs/ids-cas-uniques.test.ts and blueprint-traceability.test.ts enforce it.
+import {readFileSync} from 'node:fs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/tv/sci-fi-tv.js';
@@ -785,103 +786,6 @@ describe('sci-fi-tv', () => {
     expect(actionSpy).toHaveBeenCalledOnce();
   });
 
-  // ── TC-TV-U-733: disconnectedCallback resets drag state ────────────────────────
-
-  it('TC-TV-U-733: disconnectedCallback resets drag state', () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
-    });
-    // Simulate drag state
-    (el as any)._isDragging = true;
-    (el as any)._activePointerId = 42;
-    el.disconnectedCallback();
-    expect((el as any)._isDragging).to.be.false;
-    expect((el as any)._activePointerId).to.be.null;
-  });
-
-  // ── TC-TV-U-734: _onPointerDown does nothing when TV is off ────────────────────
-
-  it('TC-TV-U-734: _onPointerDown does nothing when TV state is off', async () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
-    });
-    el.hass = makeMockHass({
-      states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({
-          entity_id: 'media_player.bravia_4k_vh22',
-          state: 'off',
-        }),
-      },
-    });
-    document.body.appendChild(el);
-    await el.updateComplete;
-
-    (el as any)._onPointerDown(new PointerEvent('pointerdown', {pointerId: 1}));
-    expect((el as any)._isDragging).to.be.false;
-  });
-
-  // ── TC-TV-U-735: _onPointerMove ignores wrong pointerId ────────────────────────
-
-  it('TC-TV-U-735: _onPointerMove does nothing when pointerId does not match', async () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
-    });
-    el.hass = makeMockHass({
-      states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({
-          entity_id: 'media_player.bravia_4k_vh22',
-          state: 'on',
-        }),
-      },
-    });
-    document.body.appendChild(el);
-    await el.updateComplete;
-
-    (el as any)._isDragging = true;
-    (el as any)._activePointerId = 1;
-    const initialVolume = (el as any)._localVolume;
-    (el as any)._onPointerMove(
-      new PointerEvent('pointermove', {pointerId: 99})
-    );
-    // No change expected
-    expect((el as any)._localVolume).to.equal(initialVolume);
-  });
-
-  // ── TC-TV-U-736: _onPointerUp resets dragging state ────────────────────────────
-
-  it('TC-TV-U-736: _onPointerUp resets drag state when pointerId matches', async () => {
-    const el = document.createElement('sci-fi-tv') as SciFiTVCard;
-    (el as any).setConfig({
-      type: 'custom:sci-fi-tv',
-      entity: 'media_player.bravia_4k_vh22',
-    });
-    el.hass = makeMockHass({
-      states: {
-        'media_player.bravia_4k_vh22': makeMockEntity({
-          entity_id: 'media_player.bravia_4k_vh22',
-          state: 'on',
-        }),
-      },
-    });
-    document.body.appendChild(el);
-    await el.updateComplete;
-
-    (el as any)._isDragging = true;
-    (el as any)._activePointerId = 5;
-    (el as any)._localVolume = 0.7;
-    (el as any)._onPointerUp(new PointerEvent('pointerup', {pointerId: 5}));
-
-    expect((el as any)._isDragging).to.be.false;
-    expect((el as any)._activePointerId).to.be.null;
-    expect((el as any)._localVolume).to.be.null;
-  });
-
   // ── TC-TV-U-737: getRelevantEntities with volume_entity ────────────────────────
 
   it('TC-TV-U-737: getRelevantEntities includes volume_entity when set', () => {
@@ -971,6 +875,11 @@ describe('sci-fi-tv', () => {
         is_volume_muted: true,
       }
     );
+  });
+
+  it('sci-fi-tv.ts stays under its line ceiling', () => {
+    const lines = readFileSync('src/cards/tv/sci-fi-tv.ts', 'utf8');
+    expect(lines.split('\n').length - 1).toBeLessThan(400);
   });
 
   // ── Dial drag: real pointer events on .dial-svg (TC-BTG-U-01.., IT-BTG-I-01/02) ──
@@ -1069,6 +978,50 @@ describe('sci-fi-tv', () => {
       return (callService.mock.calls[0] as any[])[2].volume_level as number;
     };
 
+    const shown = async (el: SciFiTVCard) => {
+      await el.updateComplete;
+      return el.shadowRoot!.querySelector('.dial-value')!.textContent!.trim();
+    };
+
+    it('TC-TV-U-733: a card taken off the page ends the drag without a call', async () => {
+      const {el, svg, callService} = await mountDial();
+      fire(svg, 'pointerdown', ...polar(-90));
+      fire(svg, 'pointermove', ...polar(0));
+      expect(await shown(el)).toBe('83%');
+      el.remove();
+      document.body.appendChild(el);
+      expect(await shown(el)).toBe('20%');
+      fire(svg, 'pointermove', ...polar(180));
+      fire(svg, 'pointerup', ...polar(180));
+      expect(await shown(el)).toBe('20%');
+      expect(callService).toHaveBeenCalledTimes(1);
+    });
+
+    it('TC-TV-U-734: a press is ignored when the TV is off', async () => {
+      const {svg, callService} = await mountDial({}, 'off');
+      const capture = vi.spyOn(svg, 'setPointerCapture');
+      fire(svg, 'pointerdown', ...polar(-90));
+      expect(capture).not.toHaveBeenCalled();
+      expect(callService).not.toHaveBeenCalled();
+    });
+
+    it('TC-TV-U-735: a move of another pointer is ignored', async () => {
+      const {el, svg} = await mountDial();
+      fire(svg, 'pointerdown', ...polar(-90), BOX, 1);
+      fire(svg, 'pointermove', ...polar(0), BOX, 99);
+      expect(await shown(el)).toBe('50%');
+    });
+
+    it('TC-TV-U-736: the release ends the drag', async () => {
+      const {el, svg} = await mountDial();
+      fire(svg, 'pointerdown', ...polar(-90), BOX, 5);
+      expect(await shown(el)).toBe('50%');
+      fire(svg, 'pointerup', ...polar(-90), BOX, 5);
+      expect(await shown(el)).toBe('20%');
+      fire(svg, 'pointermove', ...polar(0), BOX, 5);
+      expect(await shown(el)).toBe('20%');
+    });
+
     // Mutant: `+135` instead of `-135` (today's code), `> 315` -> `> 290`, remove the clamp
     it('TC-BTG-U-01: pointer angle maps to the rendered dial and clamps in the gap, never NaN (TC-TV-U-706)', async () => {
       const cases: Array<[string, [number, number], number]> = [
@@ -1104,7 +1057,7 @@ describe('sci-fi-tv', () => {
       expect(await volumeAt(100, 20, offset)).to.equal(0.5);
     });
 
-    // Mutant: remove the zero-size guard of _handleDrag
+    // Mutant: remove the zero-size guard of VolumeDial._handleDrag
     it('TC-BTG-U-20: a collapsed dial box (zero width or height) makes no call and shows no NaN', async () => {
       const {el, svg, callService, setBox} = await mountDial();
       for (const b of [
@@ -1128,30 +1081,22 @@ describe('sci-fi-tv', () => {
       expect(callService).toHaveBeenCalledTimes(1);
     });
 
-    // Mutant: drop the move-time liveness guard of _onPointerMove
+    // Mutant: drop the move-time liveness guard of VolumeDial.onPointerMove
     it('TC-BTG-U-21: a pointermove after the TV went off, unavailable or vanished makes no volume call', async () => {
       const {el, svg, callService} = await mountDial();
       fire(svg, 'pointerdown', ...polar(-90), BOX, 1);
       expect(callService).toHaveBeenCalledTimes(1);
-      await el.updateComplete;
-      const localBefore = (el as any)._localVolume;
-      expect(localBefore).to.equal(0.5);
+      expect(await shown(el)).toBe('50%');
 
       for (const state of ['off', 'unavailable']) {
         el.hass = hassFor(callService, state);
-        await el.updateComplete;
-        // The hass update keeps the drag flag and _localVolume (FR-13).
-        expect((el as any)._isDragging, state).to.be.true;
-        expect((el as any)._localVolume, state).to.equal(localBefore);
-        const shown = el.shadowRoot!.querySelector('.dial-value')!.textContent;
+        const before = await shown(el);
         fire(svg, 'pointermove', ...polar(0), BOX, 1);
-        await el.updateComplete;
+        expect(await shown(el), state).toBe(before);
         expect(callService, state).toHaveBeenCalledTimes(1);
-        expect((el as any)._localVolume, state).to.equal(localBefore);
-        expect(
-          el.shadowRoot!.querySelector('.dial-value')!.textContent,
-          state
-        ).to.equal(shown);
+        // The drag goes on once the TV is back, at the volume it had (FR-13).
+        el.hass = hassFor(callService);
+        expect(await shown(el), state).toBe('50%');
       }
 
       // Entity removed: only asserted if .dial-svg is still rendered; with the

@@ -3,8 +3,8 @@
  * Futuristic TV remote control with orbital volume dial and bridge D-pad.
  */
 import {msg} from '@lit/localize';
-import {type TemplateResult, html, svg} from 'lit';
-import {customElement, query, state} from 'lit/decorators.js';
+import {type TemplateResult, html} from 'lit';
+import {customElement} from 'lit/decorators.js';
 
 import {bareButtonStyles} from '../../styles/bare-button.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
@@ -16,19 +16,15 @@ import type {SciFiTVConfig} from './config.js';
 import {tvStyles} from './style.js';
 import {
   type TvViewModel,
-  dialTitle,
   playingStatus,
   powerButtonTitle,
   readTvView,
   transmissionStatus,
 } from './tv-readings.js';
 import {type TvSource, renderSourcesPanel} from './tv-sources.js';
+import {VolumeDial, renderVolumeDial} from './volume-dial.js';
 
 const TAG = 'sci-fi-tv';
-
-/** Radial bounds of the volume ring in SVG units: the inner dashed grid circle, and just past the outer one. */
-const DIAL_MIN_RADIUS = 55;
-const DIAL_MAX_RADIUS = 100;
 
 const D_PAD_KEYS = {
   up: 'Up',
@@ -41,48 +37,14 @@ const D_PAD_KEYS = {
   menu: 'Menu',
 } as const;
 
-/** Volume-arc geometry for the orbital dial. */
-interface DialGeometry {
-  readonly strokeLength: number;
-  readonly dashOffset: number;
-  readonly satelliteX: number;
-  readonly satelliteY: number;
-}
-
-/**
- * 270-degree sweep on a r=75 circle. Circumference = 2 * PI * 75 = 471.24,
- * so the full stroke is 270/360 * 471.24 = 353.43 and the offset runs from
- * 353.43 (0%) down to 0 (100%). A muted-but-on dial keeps a 3-degree arc
- * (3/270 = 0.011) so it never collapses to zero length.
- */
-function computeDialGeometry(
-  displayVolume: number,
-  isOn: boolean
-): DialGeometry {
-  const strokeLength = (270 / 360) * (2 * Math.PI * 75);
-  const normalizedVol = displayVolume <= 0.0 && isOn ? 0.011 : displayVolume;
-  const angleRad = ((225 - normalizedVol * 270) * Math.PI) / 180;
-  return {
-    strokeLength,
-    dashOffset: strokeLength - normalizedVol * strokeLength,
-    satelliteX: 100 + 75 * Math.cos(angleRad),
-    satelliteY: 100 - 75 * Math.sin(angleRad),
-  };
-}
-
 @customElement(TAG)
 export class SciFiTVCard extends SciFiBaseCard {
   static override styles = [sciFiCommonStyles, bareButtonStyles, tvStyles];
 
-  @query('.dial-svg') private _dialSvg!: SVGSVGElement | null;
-
-  @state() private _isDragging = false;
-  @state() private _activePointerId: number | null = null;
-  @state() private _localVolume: number | null = null;
-
-  private _lastVolumeCall = 0;
-  /** The last volume the current drag sent. */
-  private _sentVolume: number | null = null;
+  private readonly _volumeDial = new VolumeDial(this, {
+    takesVolume: () => this._takesVolume(),
+    sendVolume: (volume) => this._setVolume(volume),
+  });
 
   declare config: SciFiTVConfig;
 
@@ -187,63 +149,9 @@ export class SciFiTVCard extends SciFiBaseCard {
   // ── Orbital volume dial ────────────────────────────────────────────────────
 
   private _renderDial(vm: TvViewModel): TemplateResult {
-    const dimmed = vm.isOff || vm.isUnavailable;
-    const volume =
-      this._isDragging && this._localVolume !== null
-        ? this._localVolume
-        : vm.volume;
-    const dial = computeDialGeometry(volume, vm.isOn);
     return html`
       <div class="dial-section">
-        <svg
-          class="dial-svg"
-          viewBox="0 0 200 200"
-          @pointerdown="${(e: PointerEvent) => this._onPointerDown(e)}"
-          @pointermove="${(e: PointerEvent) => this._onPointerMove(e)}"
-          @pointerup="${(e: PointerEvent) => this._onPointerUp(e)}"
-          @pointercancel="${(e: PointerEvent) => this._onPointerUp(e)}"
-        >
-          <!-- Radar grid markings -->
-          <circle cx="100" cy="100" r="95" class="dial-grid" stroke-dasharray="2, 6"/>
-          <circle cx="100" cy="100" r="55" class="dial-grid" stroke-dasharray="1, 4"/>
-
-          <!-- Central sci-fi planet with ring -->
-          <g class="planet-group">
-            <ellipse cx="100" cy="100" rx="32" ry="6" transform="rotate(-25 100 100)" class="planet-ring-back" />
-            <circle cx="100" cy="100" r="18" class="planet-body" />
-            <path d="M 68 100 A 32 6 0 0 0 132 100" transform="rotate(-25 100 100)" class="planet-ring-front" />
-            <g transform="rotate(-25 100 100)">
-              <circle cx="100" cy="100" r="2.5" class="planet-orbit-satellite ${dimmed ? 'is-off' : ''}" />
-            </g>
-          </g>
-
-          <!-- Background dial track (opening at bottom-center: starts -135deg, sweeps 270deg) -->
-          <path d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03" class="dial-track" />
-
-          <!-- Active dial sweep -->
-          <path
-            d="M 46.97 153.03 A 75 75 0 1 1 153.03 153.03"
-            class="dial-active ${dimmed ? 'is-off' : ''}"
-            stroke-dasharray="${dial.strokeLength}"
-            stroke-dashoffset="${dial.dashOffset}"
-            opacity="${dimmed ? 0.2 : volume <= 0.0 ? 0.4 : 1.0}"
-          />
-
-          <!-- Orbit satellite marker -->
-          ${
-            vm.isOn
-              ? svg`<circle cx="${dial.satelliteX}" cy="${dial.satelliteY}" r="5" class="dial-satellite" />`
-              : ''
-          }
-        </svg>
-
-        <!-- Core volume state reading -->
-        <div class="dial-label-container">
-          <span class="dial-value ${dimmed ? 'is-off' : ''}">
-            ${vm.isUnavailable ? '---' : vm.isOff ? msg('OFF') : `${Math.round(volume * 100)}%`}
-          </span>
-          <span class="dial-title">${dialTitle(vm)}</span>
-        </div>
+        ${renderVolumeDial(vm, this._volumeDial)}
 
         <!-- Mute button row -->
         <div class="mute-row">
@@ -253,6 +161,19 @@ export class SciFiTVCard extends SciFiBaseCard {
         </div>
       </div>
     `;
+  }
+
+  /** A TV that is off, unavailable or gone takes no volume. */
+  private _takesVolume(): boolean {
+    const state = this.hass.states[this.config.entity]?.state;
+    return state !== undefined && state !== 'off' && state !== 'unavailable';
+  }
+
+  private _setVolume(volume: number): void {
+    void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
+      entity_id: this.config.volume_entity || this.config.entity,
+      volume_level: volume,
+    });
   }
 
   // ── D-pad + supplementary buttons ──────────────────────────────────────────
@@ -284,105 +205,6 @@ export class SciFiTVCard extends SciFiBaseCard {
         </div>
       </div>
     `;
-  }
-
-  // ── Drag & Trigonometry Math ───────────────────────────────────────────────
-
-  /** A TV that is off, unavailable or gone takes no volume. */
-  private _takesVolume(): boolean {
-    const state = this.hass.states[this.config.entity]?.state;
-    return state !== undefined && state !== 'off' && state !== 'unavailable';
-  }
-
-  private _onPointerDown(e: PointerEvent): void {
-    if (!this._takesVolume()) return;
-
-    if (this._dialSvg) {
-      e.preventDefault();
-      this._dialSvg.setPointerCapture(e.pointerId);
-      this._isDragging = true;
-      this._activePointerId = e.pointerId;
-      this._localVolume = null;
-      this._sentVolume = null;
-      this._handleDrag(e);
-    }
-  }
-
-  private _onPointerMove(e: PointerEvent): void {
-    if (this._isDragging && this._activePointerId === e.pointerId) {
-      if (!this._takesVolume()) return;
-      e.preventDefault();
-      this._handleDrag(e);
-    }
-  }
-
-  private _onPointerUp(e: PointerEvent): void {
-    if (this._isDragging && this._activePointerId === e.pointerId) {
-      e.preventDefault();
-      if (this._dialSvg) {
-        this._dialSvg.releasePointerCapture(e.pointerId);
-      }
-      this._sendReleasedVolume();
-      this._isDragging = false;
-      this._activePointerId = null;
-      this._localVolume = null;
-    }
-  }
-
-  override disconnectedCallback(): void {
-    this._isDragging = false;
-    this._activePointerId = null;
-    super.disconnectedCallback();
-  }
-
-  private _handleDrag(e: PointerEvent): void {
-    if (!this._dialSvg) return;
-
-    // Coordinate conversion (DOM -> SVG viewbox)
-    const bbox = this._dialSvg.getBoundingClientRect();
-    if (bbox.width === 0 || bbox.height === 0) return;
-    const svgX = ((e.clientX - bbox.left) / bbox.width) * 200;
-    const svgY = ((e.clientY - bbox.top) / bbox.height) * 200;
-
-    const cx = 100;
-    const cy = 100;
-
-    // Radial guard (spec tv §1, bead ha-sci-fi-9zpl): only the ring drives the volume —
-    // the readout inside the inner grid circle and the corners outside the dial are ignored.
-    const radius = Math.hypot(svgX - cx, svgY - cy);
-    if (radius < DIAL_MIN_RADIUS || radius > DIAL_MAX_RADIUS) return;
-
-    // Angle math & clamp
-    const thetaDeg = Math.atan2(svgY - cy, svgX - cx) * (180 / Math.PI);
-
-    // Shift origin so +135deg (bottom-left, the arc start in SVG coordinates, y down) corresponds to 0deg
-    const shiftedDeg = (thetaDeg - 135 + 360) % 360;
-
-    // Dead-zone clamp: if pointer lands in bottom 90-degree gap, snap to nearest end
-    const clampedDeg =
-      shiftedDeg > 270 ? (shiftedDeg > 315 ? 0 : 270) : shiftedDeg;
-
-    const volumeLevel = Math.round((clampedDeg / 270) * 100) / 100;
-
-    this._localVolume = volumeLevel;
-    // One call per 80 ms at most while dragging: what is skipped last is sent at the release.
-    if (Date.now() - this._lastVolumeCall >= 80) this._setVolume(volumeLevel);
-  }
-
-  /** The volume the dial shows at the end of a drag, when the throttle kept it back. */
-  private _sendReleasedVolume(): void {
-    const volume = this._localVolume;
-    if (volume !== null && volume !== this._sentVolume && this._takesVolume())
-      this._setVolume(volume);
-  }
-
-  private _setVolume(volume: number): void {
-    this._lastVolumeCall = Date.now();
-    this._sentVolume = volume;
-    void this._callService(DOMAIN.MEDIA_PLAYER, 'volume_set', {
-      entity_id: this.config.volume_entity || this.config.entity,
-      volume_level: volume,
-    });
   }
 
   // ── Remote Action Executors ───────────────────────────────────────────────

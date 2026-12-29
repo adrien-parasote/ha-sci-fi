@@ -13,7 +13,7 @@ vi.mock('chart.js', () => {
       data: any;
       options: any;
       static register() {}
-      constructor(ctx: any, config: any) {
+      constructor(_ctx: any, config: any) {
         if ((globalThis as any).__mockChartShouldThrow) {
           throw new Error('Mock Init Failure');
         }
@@ -314,7 +314,7 @@ describe('sci-fi-weather', () => {
       const originalImage = globalThis.Image;
       class MockImage {
         onload: any = null;
-        set src(val: string) {
+        set src(_val: string) {
           if (this.onload) this.onload();
         }
       }

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import * as fs from 'fs';
 import * as path from 'path';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import '../../../src/cards/climates/sci-fi-climates.js';
 

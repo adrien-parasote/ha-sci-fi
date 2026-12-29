@@ -243,7 +243,7 @@ The Accepted text above is left as written; this section corrects it.
 `sf-button-card`. Only `sf-dropdown` has no inclusion in its chain. The rule was
 applied to the syntax of the import, not to the inheritance chain, and no test
 encoded the negative case. The guard now follows the chain
-(`includesCommonStyles`, `tests/styles/token-scan.ts`, spec
+(`makeIncludesCommonStyles`, `tests/styles/token-scan.ts`, spec
 `docs/specs/sf-token-declarations/spec.md`).
 
 **Fallbacks changed, rendering unchanged** (each element includes the common

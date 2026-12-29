@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import {beforeEach, describe, expect, it} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import '../../../src/components/sf-toggle-switch/sf-toggle-switch.js';
 

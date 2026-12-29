@@ -1,3 +1,15 @@
+// Git sets these for its hooks, and they win over the folder a command runs in: a test that runs
+// git in a folder of its own would write in the repository of whoever started the suite.
+for (const name of [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+]) {
+  delete process.env[name];
+}
+
 // happy-dom ships no Storage implementation, and the dev/ workbench modules read
 // localStorage at import time (view mode, edit tab, language). Minimal in-memory
 // shim, installed only when the environment provides none.

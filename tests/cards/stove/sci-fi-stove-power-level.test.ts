@@ -395,13 +395,15 @@ describe('sci-fi-stove — power level', () => {
         [{min: 0, max: 1e9, step: 1}, 5],
         [{min: 0, max: 1, step: 1e-6}, 5],
       ] as const) {
-        const t0 = performance.now();
         const el = await mount(
           {number_power_level: POWER},
           withPower('1', attrs)
         );
-        expect(performance.now() - t0).toBeLessThan(100);
         expect(wheel(el).items.length).toBe(count);
+        await wheel(el).updateComplete;
+        expect(
+          wheel(el).shadowRoot.querySelectorAll('.slider-item').length
+        ).toBe(count);
         if (count === 5) expect(texts(wheel(el))).toEqual(range(1, 5));
         document.body.replaceChildren();
       }

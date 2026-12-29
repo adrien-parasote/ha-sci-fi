@@ -2,7 +2,7 @@
  * water-selection.ts — which entities the water card shows, on which floors, and
  * which floor is open. Spec: docs/specs/cards/water.md § Features 1 and 2.
  */
-import {getAreasByFloor, getFloors} from '../../selectors/house.js';
+import {findFloor, getAreasByFloor, getFloors} from '../../selectors/house.js';
 import type {
   HassDeviceEntry,
   HassEntityEntry,
@@ -70,10 +70,5 @@ export function resolveFloorId(
 ): string | null {
   if (floors.length === 0 || floors.some((f) => f.floor_id === activeFloorId))
     return activeFloorId;
-  const target = configuredFloor?.toLowerCase();
-  const configured = floors.find(
-    (f) =>
-      f.floor_id.toLowerCase() === target || f.name?.toLowerCase() === target
-  );
-  return (configured ?? floors[0])?.floor_id ?? null;
+  return (findFloor(floors, configuredFloor) ?? floors[0])?.floor_id ?? null;
 }

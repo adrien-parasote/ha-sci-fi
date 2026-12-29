@@ -126,23 +126,33 @@ describe('entity selectors', () => {
     expect(isClimateOn(hass, 'climate.salon')).toBe(false);
   });
 
-  // IT-202: performance — 500 entities
-  // Threshold set to 10ms (not 5ms) to avoid flakiness on shared GitHub Actions runners.
-  // A regression to O(n²) would still be caught: 500² iterations would take >> 10ms.
-  it('IT-202: getLightEntities() completes under 10ms for 500 entities', () => {
-    const entities: Record<string, ReturnType<typeof makeMockEntityEntry>> = {};
-    for (let i = 0; i < 500; i++) {
-      const id = `light.entity_${i}`;
-      entities[id] = makeMockEntityEntry({
-        entity_id: id,
-        area_id: 'living_room',
-        domain: i % 5 === 0 ? 'light' : 'switch',
-      });
-    }
-    const hass = makeMockHass({entities, states: {}});
-    const start = performance.now();
-    getLightEntities(hass, 'living_room');
-    const elapsed = performance.now() - start;
-    expect(elapsed).toBeLessThan(10);
+  // Reads are counted, not timed: a duration depends on what else the machine is doing.
+  it('IT-202: getLightEntities() reads the registry entries in linear proportion', () => {
+    const readsFor = (count: number): number => {
+      let reads = 0;
+      const entities = Object.fromEntries(
+        Array.from({length: count}, (_, i) => {
+          const domain = i % 5 === 0 ? 'light' : 'switch';
+          const entry = makeMockEntityEntry({
+            entity_id: `${domain}.entity_${i}`,
+            area_id: 'living_room',
+            domain,
+          });
+          const counted = new Proxy(entry, {
+            get: (target, key, receiver) => {
+              reads++;
+              return Reflect.get(target, key, receiver) as unknown;
+            },
+          });
+          return [entry.entity_id, counted];
+        })
+      );
+      const hass = makeMockHass({entities, states: {}});
+      expect(getLightEntities(hass, 'living_room')).toHaveLength(count / 5);
+      return reads;
+    };
+    const reads = readsFor(500);
+    expect(reads).toBeGreaterThanOrEqual(500);
+    expect(readsFor(1000)).toBeLessThanOrEqual(2 * reads);
   });
 });

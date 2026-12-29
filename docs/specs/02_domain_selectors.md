@@ -184,7 +184,7 @@ règle `no-explicit-any` est une erreur dans `src/` : cf. le budget de la
 | TC-207 | Unit | A card rejects an invalid config | `setConfig()` with a config that has no `type` | Throws `Error` naming the missing field |
 | TC-208 | Unit | `getAreasByFloor()` returns an empty list for an unknown floor | `mockHass`, floor id `nonexistent_floor` | Returns `[]` — tests/selectors/house.test.ts |
 | IT-201 | Integration | Selectors are pure — no mutation | Call `getFloors()` twice | Returns equal data, and `hass.floors` is unchanged (same contents, same key order). Reference identity is NOT required: `getFloors` sorts, so it must allocate a fresh array rather than sort the registry in place — requiring identical references would mandate a cache no other requirement asks for, and would risk serving stale floors |
-| IT-202 | Integration | Performance: 500 entities | `mockHass` with 500 states | `getLightEntities()` completes under 5ms |
+| IT-202 | Integration | Performance: 500 entities | `mockHass` with 500 then 1000 registry entries | `getLightEntities()` reads the entries a number of times that grows no faster than their count |
 | IT-203 | Integration | End-to-end selector pipeline | Chain `getFloors` -> `getAreasByFloor` -> `getEntitiesByArea` | Correct entities resolved across hierarchy |
 
 ### `HassEntityEntry.domain` — optionnel, dérivé en pratique

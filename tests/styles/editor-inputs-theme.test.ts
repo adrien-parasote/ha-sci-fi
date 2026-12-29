@@ -311,12 +311,9 @@ export function foldComponent(
   );
   // Added after the port the baseline describes: reduced motion (held by tests/styles/reduced-motion.test.ts), the
   // dropdown's menu in the top layer with its clear row, and the content of a closed accordion taken out of the Tab order.
-  // Deleted since: two rules of the action input that applied to nothing it draws.
   const setAside = (rule: string) =>
     rule.startsWith('@media (prefers-reduced-motion') ||
     [
-      'textarea',
-      '.error',
       '.clear-item',
       '.dropdown-menu:popover-open',
       '.tab input:not(:checked) ~ .content',
@@ -685,10 +682,13 @@ describe('editor-inputs-theme — integration', () => {
         )) as Record<string, {styles?: unknown}>;
         const base = mod[(cls as {name: string}).name]!;
         expect(base, name).toBeDefined();
-        expect(
-          diffFolded(inEditor[name]!, foldComponent(base, 'locals')),
-          name
-        ).toEqual([]);
+        const folded = foldComponent(base, 'locals');
+        if (name === 'sf-editor-action') {
+          // Deleted since the base commit: they applied to nothing the action input draws.
+          delete folded['textarea'];
+          delete folded['.error'];
+        }
+        expect(diffFolded(inEditor[name]!, folded), name).toEqual([]);
         if (name === 'sf-editor-accordion') {
           expect(
             diffFolded(standalone.accordion, foldComponent(base, 'fallback'))

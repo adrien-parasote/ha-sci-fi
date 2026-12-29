@@ -116,6 +116,18 @@ describe('the volume of a point of the dial', () => {
       expect(calls).toEqual([]);
     }
   );
+
+  it.each([
+    [{width: 0}, [0, 25]],
+    [{height: 0}, [100, 0]],
+  ] as const)(
+    'is none on the edge a dial with no room collapsed to: %j at %j',
+    async (box, edge) => {
+      const {el} = await dial();
+      await new Dial(el, box).play('pointerdown', edge);
+      expect(calls).toEqual([]);
+    }
+  );
 });
 
 describe('a finger that slides on the dial', () => {

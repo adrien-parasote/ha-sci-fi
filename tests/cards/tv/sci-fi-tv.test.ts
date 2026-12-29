@@ -1069,6 +1069,14 @@ describe('sci-fi-tv', () => {
         fire(svg, 'pointerdown', 100, 20, BOX, 1);
         fire(svg, 'pointermove', 100, 20, BOX, 1);
         fire(svg, 'pointerup', 100, 20, BOX, 1);
+        // On the collapsed edge itself the division is 0/0, not a number over 0.
+        for (const [x, y] of [
+          [0, 25],
+          [100, 0],
+        ] as const) {
+          fire(svg, 'pointerdown', x, y, BOX, 1);
+          fire(svg, 'pointerup', x, y, BOX, 1);
+        }
         await el.updateComplete;
         expect(callService).not.toHaveBeenCalled();
         expect(

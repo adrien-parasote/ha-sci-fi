@@ -119,8 +119,8 @@ export async function click(el: Card, selector: string): Promise<void> {
   await now();
 }
 
-/** Where the dial is on the page: neither at its corner nor square, so that no axis stands for the other. */
-const BOX = {left: 10, top: 30, width: 400, height: 100};
+/** Where the dial is on the page: square, as the card draws it, and away from the corner by a distance of its own on each axis. */
+const BOX = {left: 10, top: 30, width: 400, height: 400};
 export type At = readonly [x: number, y: number];
 
 /** The point of the dial at an angle, clockwise from its right, and at a distance of its center. */

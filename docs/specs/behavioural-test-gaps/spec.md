@@ -8,6 +8,7 @@ sources:
   - docs/specs/cards/lights.md
   - tests/specs/ids-cas-uniques.test.ts
   - src/cards/tv/volume-dial.ts
+  - src/cards/tv/sci-fi-tv.ts
 ---
 
 # Behavioural test gaps — Implementation Spec
@@ -114,7 +115,7 @@ Tests live in each card's existing test file unless a column says otherwise, and
 | TC-BTG-U-17 | E. weather `O1`: mutant `normalizeChartKind` identity | FR-7, FR-8 | the `O1` suite goes red | identity; no `hasOwnProperty` |
 | TC-BTG-U-18 | E. plugs `O5`: mutants (no state class on the cable, no `willUpdate` bound, a history window that starts on a bare date, unavailable still clickable) | FR-7, FR-8 | `O5` goes red for each | the four |
 | TC-BTG-U-19 | D. climates `TC-CLIMATES-U-005`: unmapped mode falls to `off` | FR-7, FR-8 | the two radiator cases go red | fallback → placeholder icon |
-| TC-BTG-U-20 | A. `getBoundingClientRect` stubbed with width 0, then height 0, then both 0; `pointerdown` then `pointermove` on `.dial-svg` | FR-12 | zero `callService` in every case; no `NaN` shown in `.dial-value` | remove the guard (NaN/Infinity reaches the service) |
+| TC-BTG-U-20 | A. `getBoundingClientRect` stubbed with width 0, then height 0, then both 0; `pointerdown` then `pointermove` on `.dial-svg`, at a point off the collapsed edge and at one on it (0/0) | FR-12 | zero `callService` in every case; no `NaN` shown in `.dial-value` | remove the guard (NaN/Infinity reaches the service); `\|\|` → `&&` between the two sizes |
 | TC-BTG-U-21 | A. `pointerdown` live (TV `on`, one call), then the `hass` is replaced with the TV `off`, then `unavailable`, then the entity removed; one `pointermove` after each | FR-13 | no further `callService` after the state change; the `pointerdown` call stays the only one; `.dial-value` unchanged by the move | drop the move-time guard |
 | TC-BTG-U-22 | A. radial guard (FR-14, bead `ha-sci-fi-9zpl`): `pointerdown` on `.dial-svg` at the readout points `(100,152)`, `(110,152)`, `(90,152)` and at `(100,100)`, `(0,0)` in SVG units, TV `on` | FR-14 | no `volume_set` call for any of them; a point on the ring (radius 80) still calls it | remove the radial guard (the readout taps resolve to 1 / 1 / 0 again) |
 | TC-BTG-U-23 | A. tv `style.test.ts` | FR-6 | as `TC-BTG-U-14`, selectors from the rendered tv card | empty export; renamed class |
@@ -167,7 +168,7 @@ TC-BTG-U-16..19 are audits and guards (exempt from the one-title rule, FR-10): t
 | `FR-6` | code — the nine `styles.test.ts` | `npm test` |
 | `FR-10` | code — `tests/specs/ids-cas-uniques.test.ts` | `npm test`, derives the `⬜` set from the card specs |
 | `FR-12` | code — `src/cards/tv/volume-dial.ts` (`_handleDrag`) | Lovelace dashboards through the TV dial |
-| `FR-13` | code — `src/cards/tv/volume-dial.ts` (`onPointerMove`) | Lovelace dashboards through the TV dial |
+| `FR-13` | code — `src/cards/tv/volume-dial.ts` (`onPointerMove`), `src/cards/tv/sci-fi-tv.ts` (`_takesVolume`) | Lovelace dashboards through the TV dial |
 | `FR-14` | code — `tests/cards/tv/sci-fi-tv.test.ts` (`TC-BTG-U-22`) | `npm test` |
 | `FR-15` | code — `tests/helpers/blank-comments.ts` | the three inline-css greps in `npm test` |
 | `FR-16` | code — `tests/cards/tv/sci-fi-tv.test.ts`, `tests/cards/vacuum/sci-fi-vacuum.test.ts` | `npm test` |

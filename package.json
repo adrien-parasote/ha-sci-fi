@@ -21,7 +21,7 @@
   "keywords": [],
   "dependencies": {
     "@lit/localize": "^0.12.2",
-    "chart.js": "^4.5.1",
+    "chart.js": "^4.6.4",
     "home-assistant-js-websocket": "^9.11.0",
     "lit": "^3.3.3"
   },

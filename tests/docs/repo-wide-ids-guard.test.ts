@@ -289,7 +289,7 @@ const corpusGaps = (
 };
 const walkTests = (dir: string): string[] =>
   readdirSync(join(ROOT, dir)).flatMap((n) => {
-    if (n === 'node_modules' || n.startsWith('.')) return []; // dot-dirs are transient (tests/.eit-base-<pid>)
+    if (n === 'node_modules' || n.startsWith('.')) return [];
     const p = `${dir}/${n}`;
     const st = lstatSync(join(ROOT, p));
     if (st.isSymbolicLink()) return [];
@@ -610,7 +610,7 @@ describe('repo-wide ids guard', () => {
     expect(
       belowWitness(multi, 'f.test.ts', {...DEFAULT_OPTIONS, followCalls: false})
     ).toBe(true);
-  }, 30000); // walks and parses the whole tests/ tree: slow under coverage
+  });
 
   it('TC-RWG-U-04: every id of every title and fragment is a row head', () => {
     const {entries, decl, per} = tree();

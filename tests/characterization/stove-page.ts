@@ -1,8 +1,6 @@
 /** A stove with everything Home Assistant can tell about it, its card on the page, and what the card shows of it. */
-import {vi} from 'vitest';
-
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
-import {type Card, all, text} from './workbench-page.js';
+import {type Card, all, now, text} from './workbench-page.js';
 
 export type Raw = Record<string, unknown>;
 /** A state to put in place of the usual one; `null` takes the entity away. */
@@ -130,11 +128,6 @@ export const stoveWith = (attributes: Raw, state = 'heat'): Changes => ({
     attributes: {...(USUAL[STOVE]!.attributes as Raw), ...attributes},
   },
 });
-
-/** Runs what is due now: no clock moves. */
-export const now = async (): Promise<void> => {
-  for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(0);
-};
 
 export async function open(
   config: Raw = FULL,

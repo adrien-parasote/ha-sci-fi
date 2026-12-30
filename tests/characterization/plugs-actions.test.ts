@@ -13,14 +13,13 @@ import {
   TV,
   choose,
   home,
-  now,
   one,
   open,
   press,
   setUpCanvas,
   toasts,
 } from './plugs-page.js';
-import {type Card, all, setUpPage} from './workbench-page.js';
+import {type Card, all, now, setUpPage} from './workbench-page.js';
 
 vi.mock('chart.js/auto', async () => ({
   default: (await import('./plugs-page.js')).DrawnChart,

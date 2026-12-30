@@ -208,7 +208,7 @@ describe('le socle ne nomme aucun fichier que le dépôt ne porte pas', () => {
       'l’extraction n’a trouvé aucun chemin : la regex est cassée'
     ).toBeGreaterThan(30);
     expect(fantomes).toEqual([]);
-  }, 30000); // reads every cited path of specs 01-03: slow under coverage
+  });
 
   it('aucune exemption ne couvre un fichier qui existe', () => {
     const perimees = [...ABSENTS_ASSUMES.keys()].filter(
@@ -225,7 +225,7 @@ function trouveParNom(nom: string): boolean {
   const vus: string[] = [];
   const marche = (dir: string) => {
     for (const e of fs.readdirSync(dir, {withFileTypes: true})) {
-      if (e.name === 'node_modules' || e.name.startsWith('.')) continue; // dot-dirs: transient, gitignored (tests/.eit-base-*)
+      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
       const full = path.join(dir, e.name);
       if (e.isDirectory()) marche(full);
       else vus.push(e.name);

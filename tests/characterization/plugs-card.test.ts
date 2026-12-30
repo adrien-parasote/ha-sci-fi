@@ -14,14 +14,13 @@ import {
   choose,
   give,
   home,
-  now,
   one,
   open,
   reconfigure,
   setUpCanvas,
   shown,
 } from './plugs-page.js';
-import {type Card, all, setUpPage, text} from './workbench-page.js';
+import {type Card, all, now, setUpPage, text} from './workbench-page.js';
 
 vi.mock('chart.js/auto', async () => ({
   default: (await import('./plugs-page.js')).DrawnChart,

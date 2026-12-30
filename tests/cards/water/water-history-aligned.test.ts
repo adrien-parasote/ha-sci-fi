@@ -574,8 +574,6 @@ describe('water_history.md aligned on water.md and the code', () => {
     ).toBeGreaterThan(0);
   });
 
-  // --testTimeout: socle-contract carries the default 5 s and reads the whole docs tree, which a full
-  // parallel suite stretches past it (measured 9 s); the nested run must not inherit that flake.
   it('IT-WSA-I-01: the spec guards of tests/specs and spec-numbering stay green', () => {
     const env = {...process.env};
     for (const k of Object.keys(env)) if (k.startsWith('VITEST')) delete env[k];
@@ -586,7 +584,6 @@ describe('water_history.md aligned on water.md and the code', () => {
         '--',
         'vitest',
         'run',
-        '--testTimeout=60000',
         'tests/specs',
         'tests/docs/spec-numbering.test.ts',
       ],

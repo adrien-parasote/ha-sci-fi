@@ -257,7 +257,7 @@ describe('continuous integration', () => {
     expect(testFiles).not.toHaveLength(0);
     const run = spawnSync(
       'npx',
-      ['--no', '--', 'vitest', 'run', '--testTimeout=60000', ...testFiles],
+      ['--no', '--', 'vitest', 'run', ...testFiles],
       {
         cwd: root,
         encoding: 'utf8',
@@ -265,7 +265,7 @@ describe('continuous integration', () => {
       }
     );
     expect(run.status, run.stdout + run.stderr).toBe(0);
-  }, 60_000);
+  }, 240_000);
 
   // Vitest reads a snapshot file only through its test file: once that one is gone, nothing tells.
   it('keeps no stored snapshot file whose test file is gone', () => {

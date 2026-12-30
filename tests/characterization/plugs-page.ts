@@ -6,7 +6,7 @@ import {
   makeMockEntity,
   makeMockHass,
 } from '../fixtures/mock-hass.js';
-import {type Card, all, text} from './workbench-page.js';
+import {type Card, all, now, text} from './workbench-page.js';
 
 export type Raw = Record<string, unknown>;
 /** A state to put in place of the usual one; `null` takes the entity away. */
@@ -96,11 +96,6 @@ export function home(changes: Changes = {}, options: Home = {}): Raw {
     ...options.parts,
   };
 }
-
-/** Runs what is due now: no clock moves. */
-export const now = async (): Promise<void> => {
-  for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(0);
-};
 
 export const configure = (el: Card, ...devices: Raw[]): void =>
   el.setConfig({type: 'custom:sci-fi-plugs', devices});

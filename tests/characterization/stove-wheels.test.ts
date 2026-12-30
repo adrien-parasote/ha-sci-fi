@@ -13,12 +13,11 @@ import {
   configure,
   give,
   home,
-  now,
   open,
   stoveWith,
   toasts,
 } from './stove-page.js';
-import {type Card, all, setUpPage, text} from './workbench-page.js';
+import {type Card, all, now, setUpPage, text} from './workbench-page.js';
 
 type Service = (domain: string, name: string, data: Raw) => Promise<unknown>;
 let service: ReturnType<typeof vi.fn<Service>>;

@@ -5,7 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import '../../src/sci-fi.js';
 
 import {setLocale} from '../../src/locales/localization.js';
-import {type Changes, type Raw, give, now} from './plugs-page.js';
+import {type Changes, type Raw, give} from './plugs-page.js';
 import {
   CAST,
   FULL,
@@ -21,7 +21,7 @@ import {
   tearDownCalls,
   tv,
 } from './tv-page.js';
-import {type Card, all, setUpPage, text} from './workbench-page.js';
+import {type Card, all, now, setUpPage, text} from './workbench-page.js';
 
 const cardText = (el: Card): string =>
   text(el.shadowRoot!.querySelector('ha-card'));

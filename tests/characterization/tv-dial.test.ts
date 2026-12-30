@@ -4,7 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import '../../src/sci-fi.js';
 
-import {type Changes, give, now, toasts} from './plugs-page.js';
+import {type Changes, give, toasts} from './plugs-page.js';
 import {
   type At,
   Dial,
@@ -21,7 +21,7 @@ import {
   volumes,
   wait,
 } from './tv-page.js';
-import {type Card, setUpPage} from './workbench-page.js';
+import {type Card, now, setUpPage} from './workbench-page.js';
 
 const HALF = at(-90);
 const LOUD = at(0);

@@ -10,6 +10,28 @@ import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const testSources = (): string[] =>
+  readdirSync(join(ROOT, 'tests'), {recursive: true, encoding: 'utf8'}).filter(
+    (file) => file.endsWith('.ts')
+  );
+const sourceOf = (file: string): string =>
+  readFileSync(join(ROOT, 'tests', file), 'utf8');
+/** The calls that make a folder anywhere but in the temporary folder of the system, or in one made there. */
+const foldersElsewhere = (source: string): string[] => {
+  const temporary = new Set([
+    'tmpdir',
+    ...[
+      ...source.matchAll(
+        /const (\w+) = (?:realpathSync\(\s*)?mkdtempSync\(\s*join\(tmpdir\(/g
+      ),
+    ].map((made) => made[1]!),
+  ]);
+  return [
+    ...source.matchAll(/\bmkd(?:ir|temp)(?:Sync)?\(\s*(?:join\(\s*)?(\w*)/g),
+  ]
+    .filter((call) => !temporary.has(call[1]!))
+    .map((call) => call[0]);
+};
 /** A stopwatch: a clock made for it, or the date stored as it is to be compared later. */
 const STOPWATCH = /performance\.now\(|process\.hrtime|=\s*Date\.now\(\)\s*;/;
 
@@ -32,7 +54,6 @@ describe('test environment', () => {
           '--',
           'vitest',
           'run',
-          '--testTimeout=60000',
           'tests/i18n/no-hardcoded-literals.test.ts',
           '-t',
           'TC-I18N-U-16',
@@ -61,19 +82,12 @@ describe('test environment', () => {
     } finally {
       rmSync(caller, {recursive: true, force: true});
     }
-  }, 60_000);
+  });
 
   it('O2: no test times the code with a stopwatch', () => {
-    const files = readdirSync(join(ROOT, 'tests'), {
-      recursive: true,
-      encoding: 'utf8',
-    }).filter((file) => file.endsWith('.ts'));
+    const files = testSources();
     expect(files.length).toBeGreaterThan(100);
-    expect(
-      files.filter((file) =>
-        STOPWATCH.test(readFileSync(join(ROOT, 'tests', file), 'utf8'))
-      )
-    ).toEqual([]);
+    expect(files.filter((file) => STOPWATCH.test(sourceOf(file)))).toEqual([]);
     // positive controls, in pieces for this file not to match itself: the pattern sees each stopwatch
     for (const [clock, read] of [
       ['performance', '.now()'],
@@ -82,5 +96,25 @@ describe('test environment', () => {
     ] as const) {
       expect(STOPWATCH.test(clock + read), clock).toBe(true);
     }
+  });
+
+  // Other tests read the repository meanwhile: a folder that comes and goes under them makes them fail.
+  it('a test that makes folders makes them out of the repository', () => {
+    expect(
+      testSources().flatMap((file) =>
+        foldersElsewhere(sourceOf(file)).map((call) => `${file}: ${call}`)
+      )
+    ).toEqual([]);
+    // positive controls, in pieces for this file not to match itself
+    const made = 'const dir = mkdtemp' + "Sync(join(tmpdir(), 'a-'));\n";
+    expect(
+      foldersElsewhere(`${made}mkdir${"Sync(join(dir, 'src'));"}`)
+    ).toEqual([]);
+    for (const call of ["Sync(join(ROOT, 'tests'", 'Sync(ROOT', '(`tests/a`'])
+      expect(foldersElsewhere(`${made}mkdir${call});`), call).toHaveLength(1);
+  });
+
+  it('a test has a minute, for a loaded machine to finish it', ({task}) => {
+    expect(task.timeout).toBeGreaterThanOrEqual(60_000);
   });
 });

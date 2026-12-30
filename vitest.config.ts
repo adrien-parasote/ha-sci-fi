@@ -1,4 +1,6 @@
 import {createRequire} from 'module';
+import {realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {defineConfig} from 'vitest/config';
 
 const require = createRequire(import.meta.url);
@@ -9,7 +11,12 @@ export default defineConfig({
     __DEV__: true, // test environment = dev mode (enables HMR guard)
     __VERSION__: JSON.stringify(version),
   },
+  // A test may load sources it unpacked in a temporary folder.
+  server: {fs: {allow: ['.', realpathSync(tmpdir())]}},
   test: {
+    // It only stops a test that hangs. Tests side by side, or another program on the machine, make
+    // one take ten times longer than alone.
+    testTimeout: 60_000,
     globals: true,
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.ts'],

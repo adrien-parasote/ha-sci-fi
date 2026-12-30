@@ -21,7 +21,6 @@ import {
   home,
   later,
   never,
-  now,
   one,
   open,
   points,
@@ -30,7 +29,7 @@ import {
   setUpCanvas,
   toasts,
 } from './plugs-page.js';
-import {type Card, all, setUpPage} from './workbench-page.js';
+import {type Card, all, now, setUpPage} from './workbench-page.js';
 
 vi.mock('chart.js/auto', async () => ({
   default: (await import('./plugs-page.js')).DrawnChart,

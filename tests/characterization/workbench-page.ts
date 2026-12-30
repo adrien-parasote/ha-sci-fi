@@ -86,9 +86,21 @@ export function changedLines(before: string, after: string): string[] {
   ];
 }
 
-export const settle = async (): Promise<void> => {
-  for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(30);
-};
+/** Changes with each test: a test cut by its time limit goes on running, on the page of the next one. */
+let currentPage = {};
+
+/** Moves the clock by five steps. A test that is over stops here, before it touches the next one or its snapshots. */
+async function steps(ms: number): Promise<void> {
+  const page = currentPage;
+  for (let i = 0; i < 5; i++) {
+    await vi.advanceTimersByTimeAsync(ms);
+    if (page !== currentPage) throw new Error('This test is over');
+  }
+}
+/** Lets the page catch up. */
+export const settle = (): Promise<void> => steps(30);
+/** Runs what is due now: no clock moves. */
+export const now = (): Promise<void> => steps(0);
 
 /** The card on the page, in a scenario; `parts` take the place of those of its `hass`. */
 export async function mount(
@@ -106,6 +118,7 @@ export async function mount(
 
 /** `ha-icon` registered, a fixed clock, no chance, in English. */
 export async function setUpPage(): Promise<void> {
+  currentPage = {};
   if (!customElements.get('ha-icon')) {
     customElements.define(
       'ha-icon',

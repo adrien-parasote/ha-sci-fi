@@ -10,13 +10,16 @@
  */
 import {execFileSync} from 'node:child_process';
 import {
-  mkdirSync,
+  copyFileSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   symlinkSync,
 } from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
@@ -656,10 +659,9 @@ describe('editor-inputs-theme — integration', () => {
     expect(baseCommit).toMatch(/^[0-9a-f]{40}$/);
     expect(git('rev-parse', '--is-shallow-repository')).toBe('false');
     git('merge-base', '--is-ancestor', baseCommit, 'HEAD'); // throws when not an ancestor
-    // under tests/ so the tsconfig include (decorators) applies; gitignored
-    const dir = join(ROOT, 'tests', `.eit-base-${process.pid}`);
-    rmSync(dir, {recursive: true, force: true});
-    mkdirSync(dir, {recursive: true});
+    const dir = realpathSync(
+      mkdtempSync(join(tmpdir(), 'editor-inputs-base-'))
+    );
     const define = customElements.define.bind(customElements);
     customElements.define = (
       n: string,
@@ -672,6 +674,9 @@ describe('editor-inputs-theme — integration', () => {
       const tar = join(dir, 'src.tar');
       git('archive', '--format=tar', '-o', tar, baseCommit, 'src');
       execFileSync('tar', ['-xf', tar, '-C', dir]);
+      // What the sources need of the project: its packages, and its compiler options for the decorators.
+      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+      copyFileSync(join(ROOT, 'tsconfig.json'), join(dir, 'tsconfig.json'));
       // No sheet compared here comes from the icons, and their old sources import a package the project no longer has.
       const icons = join('src', 'components', 'sf-icon');
       rmSync(join(dir, icons), {recursive: true});
@@ -699,5 +704,5 @@ describe('editor-inputs-theme — integration', () => {
       customElements.define = define;
       rmSync(dir, {recursive: true, force: true});
     }
-  }, 60_000);
+  });
 });

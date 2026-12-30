@@ -2,8 +2,8 @@
 import {vi} from 'vitest';
 
 import {makeMockEntity, makeMockHass} from '../fixtures/mock-hass.js';
-import {type Changes, type Raw, now, one, shown} from './plugs-page.js';
-import {type Card, text} from './workbench-page.js';
+import {type Changes, type Raw, one, shown} from './plugs-page.js';
+import {type Card, now, text} from './workbench-page.js';
 
 export const TV = 'media_player.tv';
 export const SOUND = 'media_player.sound';

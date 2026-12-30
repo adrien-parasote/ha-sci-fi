@@ -15,11 +15,10 @@ import {
   give,
   home,
   lines,
-  now,
   open,
   stoveWith,
 } from './stove-page.js';
-import {type Card, all, drawn, setUpPage, text} from './workbench-page.js';
+import {type Card, all, drawn, now, setUpPage, text} from './workbench-page.js';
 
 const MEASURES = '.temperatures > *';
 const N_A = 'temperature off | mdi:thermometer mdi:help |';

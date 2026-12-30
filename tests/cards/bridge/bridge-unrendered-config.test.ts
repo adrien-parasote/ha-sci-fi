@@ -777,7 +777,6 @@ describe('bridge styles', () => {
       expect(css).to.contain(live);
     expect(css).to.not.contain('.siren-row');
     const walk = (dir: string): string[] =>
-      // dot-dirs are transient (tests/.eit-base-<pid> is created and removed by another worker)
       fs
         .readdirSync(path.join(ROOT, dir), {withFileTypes: true})
         .filter((d) => !d.name.startsWith('.'))

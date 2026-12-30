@@ -166,7 +166,7 @@ To ensure robust and correct code generation across the 11 cards, the following 
 
 ### 4. Case-Insensitive Weather Alerts (weather & hexa-tiles cards)
 * **Constraint**: Weather alert states in Home Assistant (e.g., French "Vert", "Jaune", "Orange", "Rouge") might have case drift.
-* **Rule**: Perform case-insensitive, trimmed exact string matching when evaluating alert states against green/yellow/orange/red configurations.
+* **Rule**: Perform case-insensitive, trimmed exact string matching when evaluating alert states against green/yellow/orange/red configurations. A level left out of the configuration reads `Vert`, `Jaune`, `Orange` or `Rouge`. Both cards read the entity through `readWeatherAlert()` (`src/selectors/weather-alert.ts`); only the presentation is their own.
 
 ### 5. Empty States Handling (lights & climates cards)
 * **Constraint**: Selectors might return no entities for a specific area or floor.

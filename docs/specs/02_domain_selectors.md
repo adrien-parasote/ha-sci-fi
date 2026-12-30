@@ -33,7 +33,8 @@ src/
 ├── selectors/
 │   ├── house.ts                    [NEW] Immutable area/floor selectors
 │   ├── climate.ts                  [NEW] Climate state selector functions
-│   └── light.ts                    [NEW] Light domain selector functions
+│   ├── light.ts                    [NEW] Light domain selector functions
+│   └── weather-alert.ts            What a weather alert entity says
 └── tests/fixtures/mock-hass.ts     [NEW] Mock HomeAssistant environment
 ```
 
@@ -93,6 +94,7 @@ cellule qui ne l'égale pas — voir § Pourquoi cette colonne est mesurée.
 | `hasActiveLights(hass, areaId)` | lights | Vrai si l'espace a au moins une lumière `'on'` |
 | `getClimateEntitiesExcluding(hass, excluded)` | climates | Tous les `climate.*` hors une liste d'`entity_id` |
 | `isClimateOn(hass, entityId)` | climates | Vrai si l'entité existe et que son état n'est ni `'off'`, ni `'unavailable'`, ni `'unknown'` — cf. § `isClimateOn` |
+| `readWeatherAlert(entity, states)` | hexa-tiles, weather | L'alerte météo en cours : son niveau et ses phénomènes au-dessus du vert, ou l'état faute de phénomène ; `undefined` quand il n'y a rien à montrer ([spec 05](./05_cards.md) § 4) |
 
 ### Pourquoi cette colonne est mesurée
 

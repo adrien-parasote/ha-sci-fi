@@ -32,6 +32,7 @@ import {
   isWeatherIcon,
   weatherIcon,
 } from '../../components/sf-icon/weather-icon.js';
+import {readWeatherAlert} from '../../selectors/weather-alert.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import {DOMAIN} from '../../types/domains.js';
 import {ENTITY_ID} from '../../types/entity-ids.js';
@@ -506,31 +507,20 @@ export class SciFiWeatherCard extends SciFiBaseCard {
   }
 
   private _renderAlerts() {
-    if (!this.hass || !this.config.alert?.entity_id) return html``;
     const alertCfg = this.config.alert;
-    const alertEntity = this.hass.states[alertCfg.entity_id];
-    if (!alertEntity || alertEntity.state === alertCfg.state_green)
-      return html``;
-
-    const alertLevels: Record<string, string> = {
-      [alertCfg.state_yellow ?? '']: 'yellow',
-      [alertCfg.state_orange ?? '']: 'orange',
-      [alertCfg.state_red ?? '']: 'red',
-    };
-
-    const activeAlerts = Object.keys(alertEntity.attributes)
-      .filter((key) => alertLevels[alertEntity.attributes[key] as string])
-      .map((key) => {
-        const levelClass = alertLevels[alertEntity.attributes[key] as string];
-        return html`
-          <div class="alert ${levelClass}">
-            <sf-icon icon="mdi:alert"></sf-icon>
-            <div>${key}</div>
-          </div>
-        `;
-      });
-
-    return activeAlerts.length > 0 ? html`${activeAlerts}` : html``;
+    if (!this.hass || !alertCfg?.entity_id) return nothing;
+    const alert = readWeatherAlert(
+      this.hass.states[alertCfg.entity_id],
+      alertCfg
+    );
+    return (alert?.items ?? []).map(
+      ({label, level}) => html`
+        <div class="alert ${level}">
+          <sf-icon icon="mdi:alert"></sf-icon>
+          <div>${label}</div>
+        </div>
+      `
+    );
   }
 
   private _renderTodaySummary(weatherEntity: HassEntity) {

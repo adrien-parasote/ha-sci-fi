@@ -9,6 +9,10 @@ import {customElement, state} from 'lit/decorators.js';
 import {ref} from 'lit/directives/ref.js';
 
 import {preventHeldEnter} from '../../components/buttons/sf-button.js';
+import {
+  type WeatherAlert,
+  readWeatherAlert,
+} from '../../selectors/weather-alert.js';
 import {bareButtonStyles} from '../../styles/bare-button.js';
 import {sciFiCommonStyles} from '../../styles/common.js';
 import type {HassEntity} from '../../types/ha.js';
@@ -396,57 +400,26 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     `;
   }
 
-  private _getAlertLevel(
+  private _readAlert(
     weather: NonNullable<SciFiHexaTilesConfig['weather']>
-  ): string {
-    const alertState = weather.weather_alert_entity
-      ? this.hass.states[weather.weather_alert_entity]?.state
-      : null;
-    if (!alertState) return 'green';
-
-    const lowerState = alertState.toLowerCase().trim();
-    const green = (weather.state_green || 'vert').toLowerCase().trim();
-    const yellow = (weather.state_yellow || 'jaune').toLowerCase().trim();
-    const orange = (weather.state_orange || 'orange').toLowerCase().trim();
-    const red = (weather.state_red || 'rouge').toLowerCase().trim();
-
-    if (lowerState === green) return 'green';
-    if (lowerState === yellow) return 'yellow';
-    if (lowerState === orange) return 'orange';
-    if (lowerState === red) return 'red';
-    return 'green';
+  ): WeatherAlert | undefined {
+    return weather.weather_alert_entity
+      ? readWeatherAlert(
+          this.hass.states[weather.weather_alert_entity],
+          weather
+        )
+      : undefined;
   }
 
   private _renderWeatherAlert(
     weather: NonNullable<SciFiHexaTilesConfig['weather']>
   ): TemplateResult {
-    const alertEntity = weather.weather_alert_entity
-      ? this.hass.states[weather.weather_alert_entity]
-      : null;
-    if (!alertEntity) return html``;
-
-    const level = this._getAlertLevel(weather);
-    if (level === 'green') return html``; // Hidden on green state per Spec 07
-
-    // Same logic as sci-fi-weather: attribute keys are phenomenon names (e.g. "canicule"),
-    // attribute values are the alert level color (e.g. "Jaune"). Display matching keys.
-    const nonGreenValues = new Set([
-      (weather.state_yellow || 'jaune').toLowerCase().trim(),
-      (weather.state_orange || 'orange').toLowerCase().trim(),
-      (weather.state_red || 'rouge').toLowerCase().trim(),
-    ]);
-    const activeLabels = Object.keys(alertEntity.attributes)
-      .filter((key) =>
-        nonGreenValues.has(
-          String(alertEntity.attributes[key]).toLowerCase().trim()
-        )
-      )
-      .join(', ');
-
-    const label = activeLabels || alertEntity.state;
+    const alert = this._readAlert(weather);
+    if (!alert) return html``;
+    const label = alert.items.map((item) => item.label).join(', ');
 
     return html`
-      <div class="weather-alert" data-level="${level}">
+      <div class="weather-alert" data-level="${alert.level}">
         ${msg(str`⚠️ Weather alert: ${label}`)}
       </div>
     `;
@@ -493,9 +466,7 @@ export class SciFiHexaTilesCard extends SciFiBaseCard {
     const isActive = condition !== 'clear-night';
 
     // Compute alert level to color the tile border accordingly
-    const alertLevel = weather.weather_alert_entity
-      ? this._getAlertLevel(weather)
-      : 'green';
+    const alertLevel = this._readAlert(weather)?.level ?? 'green';
 
     const content = html`
       <svg class="hexa-svg" viewBox="0 0 132 164">

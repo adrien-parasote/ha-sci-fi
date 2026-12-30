@@ -79,3 +79,6 @@ alert:
 | `state_yellow` | String | | State value that maps to yellow (low alert) |
 | `state_orange` | String | | State value that maps to orange (medium alert) |
 | `state_red` | String | | State value that maps to red (high alert) |
+
+> [!NOTE]
+> Case and outer spaces do not matter. Left out, the four states read `Vert`, `Jaune`, `Orange` and `Rouge`.

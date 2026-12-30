@@ -550,16 +550,18 @@ d'erreur du service.
 | Contrôle | Composant | Source des items | Service appelé |
 |---|---|---|---|
 | Mode | `sf-button-card-select`, `position="above"` — la barre est en bas de la carte, qui couperait une liste ouverte sous le bouton | `attributes.hvac_modes`, icône par `HVAC_ICONS[m]`, repli `mdi:information-off-outline` | `climate.set_hvac_mode` |
-| Température | `sf-wheel` | `min_temp` (défaut 15) à `max_temp` (défaut 30), pas de 1, libellés `${t}°C` ; 15 à 30 si `min_temp` dépasse `max_temp` ou s'il y a plus de 50 valeurs, le plafond des molettes de puissance et de ventilation | `climate.set_temperature` |
+| Température | `sf-wheel` | `min_temp` (défaut 15) à `max_temp` (défaut 30), pas de 1, libellés dans l'unité de Home Assistant (`hass.config.unit_system.temperature`, défaut `°C`) ; 15 à 30 si `min_temp` dépasse `max_temp` ou s'il y a plus de 200 valeurs. Ce plafond lui est propre : 45 à 95 °F fait déjà 51 valeurs, une de plus que n'en admettent les molettes de puissance et de ventilation | `climate.set_temperature` |
 | Mode éco | trois branches — voir § Mode éco | `switch.*_eco_mode`, sinon `attributes.preset_modes`, sinon rien | `switch.toggle`, sinon `climate.set_preset_mode` |
 | Puissance (optionnel) | `sf-wheel.power-level` — voir § Niveau de puissance | `min`/`max`/`step` de `number_power_level`, repli 1/5/1 | `number.set_value` |
 | Ventilation (optionnel) | `sf-wheel.fan-speed` — voir § Vitesse de ventilation | `min`/`max`/`step` de `number_fan_speed`, repli 0/5/1 | `number.set_value` |
 
 Deux points de contrat qui ont chacun coûté un défaut :
 
-- **La molette se lie par propriété, arrondie.** `.selectedId="${String(Math.round(target))}"` :
-  une liaison d'attribut passe une chaîne, et une température flottante (20.5)
-  ne correspond alors à aucun item entier — la molette s'affiche vide
+- **La molette se lie par propriété, sur la valeur de sa grille la plus proche**
+  de la température cible, bornée (`nearestIndex`, partagé avec les molettes de
+  puissance et de ventilation). Une température entre deux valeurs (20.5), ou un
+  minimum fractionnaire (44.6 °F), ne correspondrait sinon à aucun item : la
+  molette s'afficherait vide et ses flèches partiraient du minimum
   (correction C10).
 - **L'entité cible est lue sur l'attribut, avec repli sur la config.**
   `stoveState.attributes.entity_id ?? config.entity`, pour les

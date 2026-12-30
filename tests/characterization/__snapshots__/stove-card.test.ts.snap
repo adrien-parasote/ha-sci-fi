@@ -164,22 +164,22 @@ exports[`the whole stove card > draws a stove whose sensors are all lost 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "18°C"
+                    "18°F"
                 <div class="slider-item hide">
                   <div>
-                    "19°C"
+                    "19°F"
                 <div class="slider-item hide">
                   <div>
-                    "20°C"
+                    "20°F"
                 <div class="slider-item show">
                   <div>
-                    "21°C"
+                    "21°F"
                 <div class="slider-item hide">
                   <div>
-                    "22°C"
+                    "22°F"
                 <div class="slider-item hide">
                   <div>
-                    "23°C"
+                    "23°F"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -330,22 +330,22 @@ exports[`the whole stove card > draws a stove whose sensors read nothing 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "18°C"
+                    "18°F"
                 <div class="slider-item hide">
                   <div>
-                    "19°C"
+                    "19°F"
                 <div class="slider-item hide">
                   <div>
-                    "20°C"
+                    "20°F"
                 <div class="slider-item show">
                   <div>
-                    "21°C"
+                    "21°F"
                 <div class="slider-item hide">
                   <div>
-                    "22°C"
+                    "22°F"
                 <div class="slider-item hide">
                   <div>
-                    "23°C"
+                    "23°F"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -586,22 +586,22 @@ exports[`the whole stove card > draws a stove with all its sensors 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "18°C"
+                    "18°F"
                 <div class="slider-item hide">
                   <div>
-                    "19°C"
+                    "19°F"
                 <div class="slider-item hide">
                   <div>
-                    "20°C"
+                    "20°F"
                 <div class="slider-item show">
                   <div>
-                    "21°C"
+                    "21°F"
                 <div class="slider-item hide">
                   <div>
-                    "22°C"
+                    "22°F"
                 <div class="slider-item hide">
                   <div>
-                    "23°C"
+                    "23°F"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -794,22 +794,22 @@ exports[`the whole stove card > draws a stove without a sensor 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "18°C"
+                    "18°F"
                 <div class="slider-item hide">
                   <div>
-                    "19°C"
+                    "19°F"
                 <div class="slider-item hide">
                   <div>
-                    "20°C"
+                    "20°F"
                 <div class="slider-item show">
                   <div>
-                    "21°C"
+                    "21°F"
                 <div class="slider-item hide">
                   <div>
-                    "22°C"
+                    "22°F"
                 <div class="slider-item hide">
                   <div>
-                    "23°C"
+                    "23°F"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Temperature: Decrease">
                 <button type="button" class="btn bare" aria-label="Temperature: Decrease" title="Temperature: Decrease">
                   <sf-icon aria-hidden="true">
@@ -1011,22 +1011,22 @@ exports[`the whole stove card > draws it in French 1`] = `
               <div class="slider">
                 <div class="slider-item hide">
                   <div>
-                    "18°C"
+                    "18°F"
                 <div class="slider-item hide">
                   <div>
-                    "19°C"
+                    "19°F"
                 <div class="slider-item hide">
                   <div>
-                    "20°C"
+                    "20°F"
                 <div class="slider-item show">
                   <div>
-                    "21°C"
+                    "21°F"
                 <div class="slider-item hide">
                   <div>
-                    "22°C"
+                    "22°F"
                 <div class="slider-item hide">
                   <div>
-                    "23°C"
+                    "23°F"
               <sf-button class="down" icon="mdi:menu-down-outline" label="Température : Diminuer">
                 <button type="button" class="btn bare" aria-label="Température : Diminuer" title="Température : Diminuer">
                   <sf-icon aria-hidden="true">

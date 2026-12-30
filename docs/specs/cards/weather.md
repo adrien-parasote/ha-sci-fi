@@ -72,7 +72,7 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
 
 ### UI Layout
 - **Header**: Contains the main animated weather icon and a clock (hour + date) aligned to the right.
-- **Alerts**: Shows active weather alerts based on the config thresholds (`state_yellow`, `state_orange`, `state_red`).
+- **Alerts**: one badge per phenomenon above green, each at its own level, read by `readWeatherAlert()` as in [hexa-tiles](hexa-tiles.md#weather-alert-banner): case and outer spaces are ignored, and the levels default to `Vert`, `Jaune`, `Orange`, `Rouge`. Nothing shows when the state of the entity is green or stands for no level. When no phenomenon matches, a single badge shows the state itself.
 - **Today Summary**: Renders 5 key metrics (`cloud`, `precipitation`, `rainy`, `frozen`, `snowy`) using `<sci-fi-weather-icon>`.
 - **Missing figures**: a sensor that is absent, `unavailable` or `unknown`, and a temperature the entity or the forecast does not carry, read `—`: never `0`, never `undefined`.
 - **Chart**: 
@@ -120,7 +120,7 @@ The `sci-fi-weather` component has lost its original, complex UI during the migr
  ### Tracked Concepts
 | Concept | Shared with | Description |
 |---|---|---|
-| Weather alert level detection | hexa-tiles.md | Same `state_green/yellow/orange/red` config pattern — must stay in sync |
+| Weather alert level detection | hexa-tiles.md | Same `state_green/yellow/orange/red` config pattern, read by the same `readWeatherAlert()` (`src/selectors/weather-alert.ts`) |
 | `weather_alert_entity` attribute keys as phenomenon names | hexa-tiles.md | Both cards read phenomenon names from alert entity attribute keys |
 
 

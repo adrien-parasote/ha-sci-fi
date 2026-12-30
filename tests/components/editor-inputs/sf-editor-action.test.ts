@@ -64,6 +64,29 @@ describe('SfEditorAction', () => {
     }
   );
 
+  it('O2: typing the entity leaves the received action as it was, frozen or not', async () => {
+    const value = Object.freeze({
+      action: 'call-service',
+      data: Object.freeze({entity_id: 'light.old', brightness: 80}),
+    });
+    const el = await createElement({value});
+    const sent: unknown[] = [];
+    el.addEventListener('input-update', (e) =>
+      sent.push((e as CustomEvent).detail.value)
+    );
+    typeInto(
+      el.shadowRoot!.querySelectorAll('sf-editor-input')[2]!,
+      'light.new'
+    );
+    expect(sent).toEqual([
+      {
+        action: 'call-service',
+        data: {entity_id: 'light.new', brightness: 80},
+      },
+    ]);
+    expect(value.data).toEqual({entity_id: 'light.old', brightness: 80});
+  });
+
   it('renders the fallback-ui when ha-selector is not registered', async () => {
     const el = await createElement({label: 'Action'});
     const fallback = el.shadowRoot!.querySelector('.fallback-ui');

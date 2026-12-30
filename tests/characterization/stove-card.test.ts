@@ -297,9 +297,12 @@ describe('the measures of the stove', () => {
   it.each([{config: undefined}, {config: {}}, {config: {unit_system: {}}}])(
     'fall back to °C and Pa: %j',
     async (parts) => {
-      const rows = lines(await open(FULL, home({}, {parts})), MEASURES);
+      const el = await open(FULL, home({}, {parts}));
+      const rows = lines(el, MEASURES);
       expect(rows[2]).toContain('20.5°C');
       expect(rows[4]).toContain('37Pa');
+      const {items} = all(el, 'sf-wheel')[0] as unknown as {items: Raw[]};
+      expect(items[0]!.text).toBe('18°C');
     }
   );
 

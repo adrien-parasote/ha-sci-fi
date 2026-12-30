@@ -99,7 +99,7 @@ tiles:
 | `state_red` | String | | Entity state value mapping to red | |
 
 > [!NOTE]
-> `state_green/yellow/orange/red` must match the exact state strings returned by your alert sensor entity.
+> `state_green/yellow/orange/red` are the states returned by your alert sensor entity; case and outer spaces do not matter. Left out, they read `Vert`, `Jaune`, `Orange` and `Rouge`.
 
 ### Options — `tiles[]`
 

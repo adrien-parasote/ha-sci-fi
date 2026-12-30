@@ -71,8 +71,7 @@ export class SfEditorAction extends LitElement {
     } else if (field === 'navigation_path') {
       newVal.navigation_path = val;
     } else if (field === 'data.entity_id') {
-      if (!newVal.data) newVal.data = {};
-      newVal.data.entity_id = val;
+      newVal.data = {...newVal.data, entity_id: val};
     }
 
     this._dispatch(newVal as ActionConfig);

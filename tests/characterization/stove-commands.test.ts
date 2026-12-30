@@ -84,7 +84,7 @@ describe('the bar of the stove card', () => {
       [
         'sf-wheel',
         'Temperature | 21',
-        ['18 18°C', '19 19°C', '20 20°C', '21 21°C', '22 22°C', '23 23°C'],
+        ['18 18°F', '19 19°F', '20 20°F', '21 21°F', '22 22°F', '23 23°F'],
       ],
       [
         'sf-button-card-select',
@@ -109,7 +109,7 @@ describe('the bar of the stove card', () => {
   it('offers little for a stove that says nothing', async () => {
     const temperatures = Array.from(
       {length: 16},
-      (_, i) => `${15 + i} ${15 + i}°C`
+      (_, i) => `${15 + i} ${15 + i}°F`
     );
     expect(controls(await bar({}, {[STOVE]: {attributes: {}}}))).toEqual([
       ['sf-button-card-select', 'Mode | Heat | mdi:fire', []],
@@ -141,7 +141,7 @@ describe('the bar of the stove card', () => {
   it.each([
     [{temperature: 20.5}, '21'],
     [{temperature: 20.4}, '20'],
-    [{temperature: 0}, '0'],
+    [{temperature: 0}, '18'],
     [{temperature: null}, '19'],
     [{temperature: undefined, current_temperature: null}, '20'],
   ])('stops the wheel on the asked temperature: %j', async (attributes, id) => {
@@ -188,8 +188,8 @@ describe('a gesture on the bar of the stove card', () => {
   });
 
   it.each([
-    ['fifty temperatures', {min_temp: 1, max_temp: 50}, 1, 50],
-    ['the usual ones past fifty', {min_temp: 1, max_temp: 51}, 15, 30],
+    ['two hundred temperatures', {min_temp: 1, max_temp: 200}, 1, 200],
+    ['the usual ones past two hundred', {min_temp: 1, max_temp: 201}, 15, 30],
     ['the usual ones on a huge maximum', {min_temp: 5, max_temp: 1e10}, 15, 30],
     ['the usual ones on inverted bounds', {min_temp: 30, max_temp: 5}, 15, 30],
   ])('O3: offers %s', async (_, attributes, first, last) => {
@@ -198,7 +198,7 @@ describe('a gesture on the bar of the stove card', () => {
     expect(items).toEqual(
       Array.from({length: last - first + 1}, (_, i) => ({
         id: String(first + i),
-        text: `${first + i}°C`,
+        text: `${first + i}°F`,
       }))
     );
   });

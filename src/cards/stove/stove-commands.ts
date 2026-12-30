@@ -22,6 +22,7 @@ import {
   type NumberWheelSpec,
   isNumberDisabled,
   isNumeric,
+  nearestIndex,
   numberGrid,
   numberValue,
 } from './number-wheel.js';
@@ -116,18 +117,25 @@ function renderMode(view: StoveCommandsView): TemplateResult {
 
 /** The range of a stove that gives none, or one too wide for a wheel. */
 const TEMPERATURE_FALLBACK: NumberTrio = {min: 15, max: 30, step: 1};
+/** Wide enough for any stove, in °F as in °C: from freezing to boiling water is 181 values in °F. */
+const TEMPERATURE_MAX_ITEMS = 200;
 
 function renderTargetTemperature(view: StoveCommandsView): TemplateResult {
-  const {stoveState, call} = view;
+  const {hass, stoveState, call} = view;
+  const unit = hass.config?.unit_system?.temperature ?? '°C';
   const target =
     stoveState.attributes.temperature ??
     stoveState.attributes.current_temperature ??
     20;
   const {min_temp: min, max_temp: max} = stoveState.attributes;
-  const grid = numberGrid({min, max}, TEMPERATURE_FALLBACK);
+  const grid = numberGrid(
+    {min, max},
+    TEMPERATURE_FALLBACK,
+    TEMPERATURE_MAX_ITEMS
+  );
   const items = Array.from({length: grid.n}, (_, k) => {
     const degrees = String(numberValue(grid, k));
-    return {id: degrees, text: `${degrees}°C`};
+    return {id: degrees, text: `${degrees}${unit}`};
   });
   const onChange = (e: CustomEvent<{id: string}>) => {
     const temperature = parseFloat(e.detail.id);
@@ -142,7 +150,7 @@ function renderTargetTemperature(view: StoveCommandsView): TemplateResult {
   return html`
     <sf-wheel
       .items="${items}"
-      .selectedId="${String(Math.round(target))}"
+      .selectedId="${String(numberValue(grid, nearestIndex(grid, target)))}"
       text="${msg('Temperature')}"
       @wheel-change="${onChange}"
     ></sf-wheel>
@@ -234,8 +242,7 @@ function numberSelectedId(
   if (pick) return String(pick.index);
   if (!isNumeric(entity.state)) return null;
   const grid = numberGrid(entity.attributes, spec.fallback);
-  const k = Math.round((Number(entity.state) - grid.min) / grid.step);
-  return String(Math.min(Math.max(k, 0), grid.n - 1));
+  return String(nearestIndex(grid, Number(entity.state)));
 }
 
 /** FR-4, FR-7, FR-13: a number wheel of the bottom bar; nothing when not configured (FR-3). */

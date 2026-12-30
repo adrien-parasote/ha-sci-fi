@@ -175,7 +175,7 @@ The weather alert band is displayed only when the alert state is NOT green.
 
 ### Alert Level Detection
 
-`_getAlertLevel()` maps the entity `state` to a level string (`green` / `yellow` / `orange` / `red`) by comparing it (case-insensitive) against the configured `state_yellow`, `state_orange`, `state_red` values (defaults: `jaune`, `orange`, `rouge`).
+`readWeatherAlert()` (`src/selectors/weather-alert.ts`, shared with `sci-fi-weather`) maps the entity `state` to a level string (`green` / `yellow` / `orange` / `red`) by comparing it (case-insensitive) against the configured `state_yellow`, `state_orange`, `state_red` values (defaults: `jaune`, `orange`, `rouge`).
 
 ### Alert Label — Phenomenon Name from Entity Attributes
 
@@ -204,9 +204,9 @@ When the weather tile is active (`data-active="true"`) and a non-green alert is 
 | `red` | `#ff4d6d` | `8px` (more intense) |
 | `green` (default) | `var(--sf-primary, #00d2ff)` | standard |
 
-The `data-alert-level` attribute is set on the weather tile (a `<button>` when `weather.link` is set, a `<div>` otherwise) by `_renderWeatherTile()` via `_getAlertLevel()`. The icon color also updates to match.
+The `data-alert-level` attribute is set on the weather tile (a `<button>` when `weather.link` is set, a `<div>` otherwise) by `_renderWeatherTile()` via `readWeatherAlert()`. The icon color also updates to match.
 
-**Rule of Divergence:** `_getAlertLevel()` is a single shared helper used by both `_renderWeatherTile()` and `_renderWeatherAlert()` — do not duplicate the level detection logic.
+**Rule of Divergence:** `readWeatherAlert()` is the single reader of an alert entity, for the tile, the banner and the `sci-fi-weather` card — do not duplicate the level detection logic.
 
 ## Responsive 100% Sizing & Viewport Height Filling
 
@@ -265,7 +265,7 @@ Instead of fixed sizing, hexagons dynamically resize to fit exactly 100% of thei
 | 5 | **Monolithic or manual grid positioning** | Absolute positioning of tiles requires complex JS coordinate math. | Use flex rows with decorative half-hexagons and negative margin vertical overlap. |
 | 6 | **Setting style properties inside the constructor** | Setting style properties inside custom element constructors blocks element upgrades and throws DOMExceptions. | Set styles/custom properties safely in `connectedCallback` or `willUpdate`. |
 | 7 | **Using entity `state` as the alert banner label** | Entity state is the color level ("Jaune"), not the phenomenon name. Displaying it gives no user-readable context. | Read `Object.keys(alertEntity.attributes)` filtered by non-green values to get phenomenon names ("canicule", "vent"). |
-| 8 | **Duplicating `_getAlertLevel()` logic** | Two independent copies diverge silently: banner and tile show different levels. | Always call the single shared `_getAlertLevel()` helper from both `_renderWeatherAlert()` and `_renderWeatherTile()`. |
+| 8 | **Duplicating the alert reading** | Two independent copies diverge silently: banner, tile and weather card show different levels. | Always call the single shared `readWeatherAlert()`. |
 
 ---
 

@@ -92,10 +92,14 @@ export function gridOf(min: number, max: number, step: number): NumberGrid {
   };
 }
 
-/** FR-5.1: per-bound fallback, then the whole trio falls back when it is incoherent or too large. */
+/**
+ * FR-5.1: per-bound fallback, then the whole trio falls back when it is incoherent
+ * or gives more than `maxItems` items.
+ */
 export function numberGrid(
   attrs: Record<string, unknown> | undefined,
-  fallback: NumberTrio
+  fallback: NumberTrio,
+  maxItems = NUMBER_MAX_ITEMS
 ): NumberGrid {
   const bound = (key: keyof NumberTrio): number =>
     isNumeric(attrs?.[key]) ? Number(attrs?.[key]) : fallback[key];
@@ -105,12 +109,18 @@ export function numberGrid(
   const fallbackGrid = gridOf(fallback.min, fallback.max, fallback.step);
   if (step <= 0 || min > max) return fallbackGrid;
   const grid = gridOf(min, max, step);
-  return grid.n > NUMBER_MAX_ITEMS ? fallbackGrid : grid;
+  return grid.n > maxItems ? fallbackGrid : grid;
 }
 
 /** v_k of FR-5.2, rounded to the grid's decimals. */
 export function numberValue(grid: NumberGrid, k: number): number {
   return Number((grid.min + k * grid.step).toFixed(grid.d));
+}
+
+/** FR-6: the index of the item nearest to a value, clamped to the grid. */
+export function nearestIndex(grid: NumberGrid, value: number): number {
+  const k = Math.round((value - grid.min) / grid.step);
+  return Math.min(Math.max(k, 0), grid.n - 1);
 }
 
 /**

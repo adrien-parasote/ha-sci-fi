@@ -165,11 +165,11 @@ describe('what the repository holds', () => {
 });
 
 describe('locked dependencies', () => {
-  // From 8.4, Vite refuses the decorated fields of the sources a test runs from an older commit.
-  // Any update of Vitest moves Vite along unless package.json holds it.
-  it('holds Vite at the version the lock file installs', () => {
-    expect(pkg.overrides.vite).toBe('8.3.8');
-    expect(lockedPackages['node_modules/vite']!.version).toBe('8.3.8');
+  it('leaves Vite at the version Vitest asks for', () => {
+    expect(pkg.overrides).not.toHaveProperty('vite');
+    const [major, minor] =
+      lockedPackages['node_modules/vite']!.version.split('.').map(Number);
+    expect(major! * 100 + minor!).toBeGreaterThanOrEqual(804);
   });
 
   it('builds with Rollup 5, which every Rollup plugin accepts', () => {

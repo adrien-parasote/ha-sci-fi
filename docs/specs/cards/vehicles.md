@@ -2,7 +2,7 @@
 
 > Document Type: Implementation
 > Covers: Full reconstruction of `sci-fi-vehicles` card to match `main` branch layout — landspeeder image, header with vehicle navigation, and AC actions.
-> Depends on: [Spec 05](./05_cards.md#sci-fi-vehicles), [Spec 03](./03_base_classes.md#L1)
+> Depends on: [Spec 05](../05_cards.md#sci-fi-vehicles), [Spec 03](../03_base_classes.md#L1)
 > ADR-005: Zero breaking YAML changes — all config fields in `SciFiVehicleEntry` and `SciFiVehiclesConfig` frozen; CSS selectors used by tests frozen.
 
 ---
@@ -716,17 +716,17 @@ The following `msg()` keys are **new** and must be added to `src/locales/locales
 
 | Reference | Location |
 |---|---|
-| Current vehicle card (to replace) | [sci-fi-vehicles.ts](../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
-| Vehicle config types (frozen) | [config.ts L220-L242](../../src/types/config.ts#L220-L242) |
+| Current vehicle card (to replace) | [sci-fi-vehicles.ts](../../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
+| Vehicle config types (frozen) | [config.ts](../../../src/cards/vehicles/config.ts#L27) |
 | Main branch card.js (reference) | 'git show main:src/cards/vehicles/card.js' |
 | Main branch landspeeder (reference) | 'git show main:src/components/landspeeder/sf-landspeeder.js' |
 | Main branch landspeeder style (reference) | 'git show main:src/components/landspeeder/style.js' |
 | Main branch SVG top data | 'git show main:src/components/landspeeder/data/top.js' |
 | Main branch vehicle constants | 'git show main:src/helpers/entities/vehicle/vehicle_const.js' |
-| Stove styles pattern | [stove/styles.ts](../../src/cards/stove/styles.ts#L1) |
-| sf-wheel component | [sf-wheel.ts](../../src/components/sf-wheel.ts#L1) |
-| sf-button-card component | [sf-button-card.ts](../../src/components/buttons/sf-button-card.ts#L1) |
-| sf-button component | [sf-button.ts](../../src/components/buttons/sf-button.ts#L1) |
-| Common tokens | [styles/common.ts](../../src/styles/common.ts#L1) |
-| Existing vehicle tests | [sci-fi-vehicles.test.ts](../../tests/cards/vehicles/sci-fi-vehicles.test.ts#L1) |
-| Stove spec (pattern to follow) | [Spec 11](./11_stove_card_design_update.md#L1) |
+| Stove styles pattern | [stove/styles.ts](../../../src/cards/stove/styles.ts#L1) |
+| sf-wheel component | [sf-wheel.ts](../../../src/components/sf-wheel.ts#L1) |
+| sf-button-card component | [sf-button-card.ts](../../../src/components/buttons/sf-button-card.ts#L1) |
+| sf-button component | [sf-button.ts](../../../src/components/buttons/sf-button.ts#L1) |
+| Common tokens | [styles/common.ts](../../../src/styles/common.ts#L1) |
+| Existing vehicle tests | [sci-fi-vehicles.test.ts](../../../tests/cards/vehicles/sci-fi-vehicles.test.ts#L1) |
+| Stove spec (pattern to follow) | [Spec 14](./stove.md#L1) |

@@ -1,3 +1,5 @@
+import {beforeEach, vi} from 'vitest';
+
 // Git sets these for its hooks, and they win over the folder a command runs in: a test that runs
 // git in a folder of its own would write in the repository of whoever started the suite.
 for (const name of [
@@ -42,4 +44,24 @@ console.warn = (...args: any[]) => {
     if (args[0].includes('[sf-icon]')) return;
   }
   originalWarn(...args);
+};
+
+// A test cut by its time limit goes on running, on the page of the next one. Moving the clock is
+// where it waits: it stops there, before it touches the next test or its snapshots.
+let currentTest = {};
+beforeEach(() => {
+  currentTest = {};
+});
+const advance = vi.advanceTimersByTimeAsync.bind(vi);
+vi.advanceTimersByTimeAsync = async (ms) => {
+  const test = currentTest;
+  await advance(ms);
+  if (test !== currentTest) throw new Error('This test is over');
+  return vi;
+};
+// A move of the clock already under way goes on after its test: it must find nothing left to run.
+const useRealTimers = vi.useRealTimers.bind(vi);
+vi.useRealTimers = () => {
+  if (vi.isFakeTimers()) vi.clearAllTimers();
+  return useRealTimers();
 };

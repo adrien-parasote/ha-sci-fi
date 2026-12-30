@@ -51,9 +51,9 @@ alert:
 The `sci-fi-weather` component has lost its original, complex UI during the migration to Lit and TypeScript. The goal is to strictly restore the original design, functionality, and styling from the legacy codebase while respecting the new architecture.
 
 ## Deep Links
-- **Source Component**: [sci-fi-weather.ts](../../src/cards/weather/sci-fi-weather.ts#L1)
-- **Base Class**: [base-card.ts](../../src/utils/base-card.ts#L1)
-- **Types**: [config.ts `SciFiWeatherConfig`](../../src/types/config.ts#L1)
+- **Source Component**: [sci-fi-weather.ts](../../../src/cards/weather/sci-fi-weather.ts#L1)
+- **Base Class**: [base-card.ts](../../../src/utils/base-card.ts#L1)
+- **Types**: [config.ts `SciFiWeatherConfig`](../../../src/cards/weather/config.ts#L18)
 
 ## Assumptions
 

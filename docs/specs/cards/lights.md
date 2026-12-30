@@ -72,7 +72,7 @@ custom_entities:
 > l'ensemble des cas non joués de ces marques et refuse l'écart dans les deux
 > sens — un cas non marqué que rien ne cite, comme un cas marqué qu'un test porte.
 
-> Full test suite in [tests/cards/lights/](../../tests/cards/lights/#L1).
+> Full test suite in [tests/cards/lights/](../../../tests/cards/lights/#L1).
 
 | ID | Type | Description | Input | Expected Output |
 |---|---|---|---|---|

@@ -47,21 +47,21 @@ Every agent executing this specification must strictly adhere to the following b
 
 | Path / Identifier | Format | Schema location | Consumers |
 |---|---|---|---|
-| 'dev/workbench.html' | HTML / ESM | [dev/workbench.html](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/dev/workbench.html#L1) | Developer workbench environment |
+| 'dev/workbench.html' | HTML / ESM | [dev/workbench.html](../../dev/workbench.html#L1) | Developer workbench environment |
 
  ### Consumes
 
 | Path / Identifier | Format | Schema location | Producer |
 |---|---|---|---|
-| `src/utils/base-card.ts` | TypeScript | [base-card.ts](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/src/utils/base-card.ts#L21-L37) | Spec 03 (Base Classes) |
-| `src/utils/base-editor.ts` | TypeScript | [base-editor.ts](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/src/utils/base-editor.ts#L20-L32) | Spec 03 (Base Classes) |
-| `src/locales/localization.ts` | TypeScript | [localization.ts](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/src/locales/localization.ts#L8-L12) | Spec 06 (i18n setup) |
+| `src/utils/base-card.ts` | TypeScript | [base-card.ts](../../src/utils/base-card.ts#L21-L37) | Spec 03 (Base Classes) |
+| `src/utils/base-editor.ts` | TypeScript | [base-editor.ts](../../src/utils/base-editor.ts#L20-L32) | Spec 03 (Base Classes) |
+| `src/locales/localization.ts` | TypeScript | [localization.ts](../../src/locales/localization.ts#L8-L12) | Spec 06 (i18n setup) |
 
  ### Public Interface
 
 | Type | Identifier | Documented at |
 |---|---|---|
-| Custom Event | `config-changed` | [base-editor.ts](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/src/utils/base-editor.ts#L54-L63) |
+| Custom Event | `config-changed` | [base-editor.ts](../../src/utils/base-editor.ts#L54-L63) |
 
  ### External Invocations
 
@@ -73,7 +73,7 @@ Every agent executing this specification must strictly adhere to the following b
 
 | Concept | Status in this spec | Mentioned in |
 |---|---|---|
-| Dynamic Localization | Handled reactively via hass locale set | [localization.ts](file:///Users/adrien.parasote/Documents/perso/HA/ha-sci-fi/src/locales/localization.ts#L8-L12) |
+| Dynamic Localization | Handled reactively via hass locale set | [localization.ts](../../src/locales/localization.ts#L8-L12) |
 
 ---
 

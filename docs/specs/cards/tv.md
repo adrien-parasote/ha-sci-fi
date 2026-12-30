@@ -1,5 +1,5 @@
 > Document Type: Implementation
-> Covers: F-CARD-09 from [tv_card_blueprint.md](../strategic/tv_card_blueprint.md#q6--features-ordered-by-dependency)  
+> Covers: F-CARD-09 from [tv_card_blueprint.md](../../strategic/tv_card_blueprint.md#q6--features-ordered-by-dependency)  
 > Depends on: [Spec 03](../03_base_classes.md#blueprint-coverage), [Spec 04](../04_components.md#blueprint-coverage)  
 
 # Spec 07 — Planet Orbit Exit (TV Card v1.1)

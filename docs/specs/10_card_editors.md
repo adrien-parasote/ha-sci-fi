@@ -408,7 +408,7 @@ A number still being typed is left as it is on screen: a text the browser cannot
 </div>
 ```
 
-**Filter override:** filters by `entity_id.toUpperCase().includes(query)`
+**Filter override:** keeps an entity whose `friendly_name` or `entity_id` contains the query, whatever the case
 
 **Items:** le module exporte aussi ce qui les construit. `editorEntitiesOf(states, domain, defaultIcon?)` rend
 les entités d'un domaine, dans l'ordre de `hass.states` ; `toEditorEntity(state, defaultIcon?)` met en forme un

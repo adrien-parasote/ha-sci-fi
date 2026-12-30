@@ -2,7 +2,7 @@
 
 > Document Type: Implementation
 > Covers: Full reconstruction of `sci-fi-plugs` card to match `main` branch layout — single-plug-at-a-time view with header (area icon + name + model/manufacturer), animated plug image, sensor list, power chart (Chart.js), and footer navigation.
-> Depends on: [Spec 05](./05_cards.md#sci-fi-plugs), [Spec 03](./03_base_classes.md#L1)
+> Depends on: [Spec 05](../05_cards.md#sci-fi-plugs), [Spec 03](../03_base_classes.md#L1)
 > ADR-005: Zero breaking YAML changes — all config fields in `SciFiPlugDevice` and `SciFiPlugsConfig` frozen; `sensors = Record<entityId, SciFiPlugSensorEntry>` preserved.
 
 ---
@@ -742,20 +742,20 @@ from the selected key's record.
 
 | Reference | Location |
 |---|---|
-| Current plugs card (to replace) | [sci-fi-plugs.ts](../../src/cards/plugs/sci-fi-plugs.ts#L1) |
-| Plugs config types (frozen) | [config.ts](../../src/cards/plugs/config.ts#L1) |
+| Current plugs card (to replace) | [sci-fi-plugs.ts](../../../src/cards/plugs/sci-fi-plugs.ts#L1) |
+| Plugs config types (frozen) | [config.ts](../../../src/cards/plugs/config.ts#L1) |
 | Main branch card.js (reference) | 'git show main:src/cards/plugs/card.js' |
 | Main branch style.js (reference) | 'git show main:src/cards/plugs/style.js' |
 | Main branch plug_const.js | 'git show main:src/helpers/entities/plug/plug_const.js' |
-| Vehicle card (navigation pattern) | [sci-fi-vehicles.ts](../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
-| Vehicle styles pattern | [vehicles/styles.ts](../../src/cards/vehicles/styles.ts#L1) |
-| Stove styles pattern | [stove/styles.ts](../../src/cards/stove/styles.ts#L1) |
-| sf-button component | [sf-button.ts](../../src/components/buttons/sf-button.ts#L1) |
-| sf-icon component | [sf-icon/](../../src/components/sf-icon/#L1) |
-| Common tokens | [styles/common.ts](../../src/styles/common.ts#L1) |
-| Existing plugs tests | [sci-fi-plugs.test.ts](../../tests/cards/plugs/sci-fi-plugs.test.ts#L1) |
+| Vehicle card (navigation pattern) | [sci-fi-vehicles.ts](../../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
+| Vehicle styles pattern | [vehicles/styles.ts](../../../src/cards/vehicles/styles.ts#L1) |
+| Stove styles pattern | [stove/styles.ts](../../../src/cards/stove/styles.ts#L1) |
+| sf-button component | [sf-button.ts](../../../src/components/buttons/sf-button.ts#L1) |
+| sf-icon component | [sf-icon/](../../../src/components/sf-icon/#L1) |
+| Common tokens | [styles/common.ts](../../../src/styles/common.ts#L1) |
+| Existing plugs tests | [sci-fi-plugs.test.ts](../../../tests/cards/plugs/sci-fi-plugs.test.ts#L1) |
 | Vehicle spec (navigation pattern) | [Spec 12](./vehicles.md#L1) |
-| Stove spec (styles.ts pattern) | [Spec 11](./11_stove_card_design_update.md#L1) |
+| Stove spec (styles.ts pattern) | [Spec 14](./stove.md#L1) |
 | Screenshots (main UX) | 'git show main:screenshot/plug_1.jpeg' |
 
 

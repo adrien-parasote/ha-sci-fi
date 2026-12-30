@@ -7,7 +7,7 @@ import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {describe, expect, it} from 'vitest';
+import {afterAll, describe, expect, it, vi} from 'vitest';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const testSources = (): string[] =>
@@ -116,5 +116,35 @@ describe('test environment', () => {
 
   it('a test has a minute, for a loaded machine to finish it', ({task}) => {
     expect(task.timeout).toBeGreaterThanOrEqual(60_000);
+  });
+});
+
+describe('a test that goes on after its end', () => {
+  let goingOn: Promise<void>;
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  it('moves the clock', () => {
+    vi.useFakeTimers();
+    goingOn = (async () => {
+      for (let i = 0; i < 1000; i++) await vi.advanceTimersByTimeAsync(1);
+    })();
+    goingOn.catch(() => {});
+  });
+
+  it('stops there once the next one starts', async () => {
+    await expect(goingOn).rejects.toThrow('This test is over');
+    await vi.advanceTimersByTimeAsync(1);
+  });
+
+  it('runs none of its timers once its clock is gone', async () => {
+    vi.useFakeTimers();
+    const late = vi.fn();
+    setTimeout(late, 5);
+    const move = vi.advanceTimersByTimeAsync(10);
+    vi.useRealTimers();
+    await move;
+    expect(late).not.toHaveBeenCalled();
   });
 });

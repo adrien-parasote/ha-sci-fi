@@ -3,7 +3,7 @@
 > Document Type: Strategic
 > Stream Coding · STRATEGY gate · Revised 2026-05-24
 > Decision: **Full rewrite TypeScript — ZERO breaking YAML changes**
-> Implementation specs: [Spec 01](./specs/01_infrastructure.md) · [Spec 02](./specs/02_domain_selectors.md) · [Spec 03](./specs/03_base_classes.md) · [Spec 04](./specs/04_components.md) · [Spec 05](./specs/05_cards.md) · [Spec 06](./specs/06_entry_migration.md)
+> Implementation specs: [Spec 01](../specs/01_infrastructure.md) · [Spec 02](../specs/02_domain_selectors.md) · [Spec 03](../specs/03_base_classes.md) · [Spec 04](../specs/04_components.md) · [Spec 05](../specs/05_cards.md) · [Spec 06](../specs/06_entry_migration.md)
 
 ---
 
@@ -13,12 +13,12 @@
 
 | # | Anti-Pattern | Pointer |
 |---|---|---|
-| 1 | Renaming YAML fields | [ADR-005](#adr-005--zero-breaking-yaml-changes-️-nouveau--critique) + [05_cards.md AP#1](./specs/05_cards.md#anti-patterns) |
-| 2 | Replacing config-metadata with simple TS types | [ADR-006](#adr-006--config-metadatats-conservé-pas-remplacé-par-zod) + [05_cards.md AP#4](./specs/05_cards.md#anti-patterns) |
+| 1 | Renaming YAML fields | [ADR-005](#adr-005--zero-breaking-yaml-changes-️-nouveau--critique) + [05_cards.md AP#1](../specs/05_cards.md#anti-patterns) |
+| 2 | Replacing config-metadata with simple TS types | [ADR-006](#adr-006--config-metadatats-conservé-pas-remplacé-par-zod) + [05_cards.md AP#4](../specs/05_cards.md#anti-patterns) |
 | 3 | Building with Vite instead of Rollup 4 | [ADR-002](#adr-002--rollup-4-pas-vite) |
 | 4 | Using lodash-es `isEqual` (Lit `@state()` handles diff) | [ADR-003](#adr-003--lodash-es-supprimé) |
 | 5 | CSS `rem` fallbacks in HA cards (HA root = 24px, not 16px) | L058 → use absolute `px` fallbacks |
-| 6 | Missing `:host { display: block }` on LitElement components | L059 → [04_components.md AP#8](./specs/04_components.md#anti-patterns) |
+| 6 | Missing `:host { display: block }` on LitElement components | L059 → [04_components.md AP#8](../specs/04_components.md#anti-patterns) |
 
 ---
 
@@ -139,16 +139,16 @@
 ### Q6 — Features (ordonnées par dépendance d'implémentation)
 
 #### Tier 0 — Infrastructure (prérequis de tout le reste)
-1. **Setup TypeScript + Rollup 4 + ESLint** → `tsconfig.json`, `rollup.config.mjs`, `.eslintrc.json` — [Spec 01](./specs/01_infrastructure.md#blueprint-coverage)
-2. **Setup `@web/test-runner`** → `web-test-runner.config.mjs`, `tests/fixtures/mock-hass.ts` — [Spec 01](./specs/01_infrastructure.md#blueprint-coverage)
-3. **Types HA centralisés** → `src/types/ha.ts` + `src/types/config.ts` (**champs YAML = noms exacts v0.9.6**) — [Spec 01](./specs/01_infrastructure.md#blueprint-coverage)
-4. **Base classes** → `SciFiBaseCard`, `SciFiBaseEditor` en TypeScript avec décorateurs — [Spec 03](./specs/03_base_classes.md#blueprint-coverage)
-5. **`config-metadata.ts` migré** → schéma déclaratif typé, validation identique à v0.9.6 — [Spec 03](./specs/03_base_classes.md#blueprint-coverage)
+1. **Setup TypeScript + Rollup 4 + ESLint** → `tsconfig.json`, `rollup.config.mjs`, `.eslintrc.json` — [Spec 01](../specs/01_infrastructure.md#blueprint-coverage)
+2. **Setup `@web/test-runner`** → `web-test-runner.config.mjs`, `tests/fixtures/mock-hass.ts` — [Spec 01](../specs/01_infrastructure.md#blueprint-coverage)
+3. **Types HA centralisés** → `src/types/ha.ts` + `src/types/config.ts` (**champs YAML = noms exacts v0.9.6**) — [Spec 01](../specs/01_infrastructure.md#blueprint-coverage)
+4. **Base classes** → `SciFiBaseCard`, `SciFiBaseEditor` en TypeScript avec décorateurs — [Spec 03](../specs/03_base_classes.md#blueprint-coverage)
+5. **`config-metadata.ts` migré** → schéma déclaratif typé, validation identique à v0.9.6 — [Spec 03](../specs/03_base_classes.md#blueprint-coverage)
 
 #### Tier 1 — Domain model (testable sans browser)
-6. **House / Floor / Area** → immutable, `ReadonlyMap`, testé unitairement — [Spec 02](./specs/02_domain_selectors.md#blueprint-coverage)
-7. **Entity models** → `LightEntity`, `ClimateEntity`, `PlugEntity`, `VacuumEntity`, `WeatherEntity`, `StoveEntity`, `VehicleEntity` — [Spec 02](./specs/02_domain_selectors.md#blueprint-coverage)
-8. **Icon cache** → module isolé `src/components/sf-icon/icon-cache.ts` — [Spec 04](./specs/04_components.md#blueprint-coverage)
+6. **House / Floor / Area** → immutable, `ReadonlyMap`, testé unitairement — [Spec 02](../specs/02_domain_selectors.md#blueprint-coverage)
+7. **Entity models** → `LightEntity`, `ClimateEntity`, `PlugEntity`, `VacuumEntity`, `WeatherEntity`, `StoveEntity`, `VehicleEntity` — [Spec 02](../specs/02_domain_selectors.md#blueprint-coverage)
+8. **Icon cache** → module isolé `src/components/sf-icon/icon-cache.ts` — [Spec 04](../specs/04_components.md#blueprint-coverage)
 
 #### Tier 2 — Composants partagés
 9. **`sf-icon`** → typé, cache encapsulé
@@ -156,18 +156,18 @@
 11. **`sf-toggle-switch`**, **`sf-tabs`**, **`sf-toast`** → migrés TS
 12. **`sf-circle-progress-bar`**, **`sf-hexa-row`** → migrés TS
 13. **Boutons et inputs** → migrés TS
-14. **`sf-radiator`** → migré TS, composant unique co-localisé dans `cards/climates/` (ADR-017) — pas de découpage, voir [Spec 04](./specs/04_components.md#sf-radiator--one-element-on-purpose)
+14. **`sf-radiator`** → migré TS, composant unique co-localisé dans `cards/climates/` (ADR-017) — pas de découpage, voir [Spec 04](../specs/04_components.md#sf-radiator--one-element-on-purpose)
 15. **`sf-landspeeder`** → migré TS (SVG animé véhicule)
 
 #### Tier 3 — Cartes (par ordre de complexité croissante)
-16. **sci-fi-hexa-tiles** → carte hub principale — [Spec 05](./specs/05_cards.md#sci-fi-hexa-tiles)
-17. **sci-fi-lights** → plus utilisée — carte de référence pour le pattern — [Spec 05](./specs/05_cards.md#sci-fi-lights)
-18. **sci-fi-climates** → dépend de `sf-radiator` — [Spec 05](./specs/05_cards.md#sci-fi-climates)
-19. **sci-fi-plugs** → patterns similaires à lights — [Spec 05](./specs/05_cards.md#sci-fi-plugs)
-20. **sci-fi-weather** → Chart.js + Météo-France — [Spec 05](./specs/05_cards.md#sci-fi-weather)
-21. **sci-fi-stove** → Fumis + `sf-stove` — [Spec 05](./specs/05_cards.md#sci-fi-stove)
-22. **sci-fi-vehicles** → Renault + `sf-landspeeder` — [Spec 05](./specs/05_cards.md#sci-fi-vehicles)
-23. **sci-fi-vacuum** → multi-vacuum + shortcuts segments — [Spec 05](./specs/05_cards.md#sci-fi-vacuum)
+16. **sci-fi-hexa-tiles** → carte hub principale — [Spec 05](../specs/05_cards.md#sci-fi-hexa-tiles)
+17. **sci-fi-lights** → plus utilisée — carte de référence pour le pattern — [Spec 05](../specs/05_cards.md#sci-fi-lights)
+18. **sci-fi-climates** → dépend de `sf-radiator` — [Spec 05](../specs/05_cards.md#sci-fi-climates)
+19. **sci-fi-plugs** → patterns similaires à lights — [Spec 05](../specs/05_cards.md#sci-fi-plugs)
+20. **sci-fi-weather** → Chart.js + Météo-France — [Spec 05](../specs/05_cards.md#sci-fi-weather)
+21. **sci-fi-stove** → Fumis + `sf-stove` — [Spec 05](../specs/05_cards.md#sci-fi-stove)
+22. **sci-fi-vehicles** → Renault + `sf-landspeeder` — [Spec 05](../specs/05_cards.md#sci-fi-vehicles)
+23. **sci-fi-vacuum** → multi-vacuum + shortcuts segments — [Spec 05](../specs/05_cards.md#sci-fi-vacuum)
 
 #### Tier 4 — Polish et infrastructure finale
 24. **GitHub Actions CI** → lint + typecheck + test + build + HACS validate

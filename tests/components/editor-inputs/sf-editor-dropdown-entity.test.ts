@@ -45,7 +45,7 @@ describe('sf-editor-dropdown-entity', () => {
   it('IT-1003: filters by friendly_name', async () => {
     const items = [
       makeEntity({
-        entity_id: 'light.salon',
+        entity_id: 'light.abc',
         attributes: {friendly_name: 'Salon'},
       }),
       makeEntity({

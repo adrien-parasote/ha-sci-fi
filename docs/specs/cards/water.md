@@ -56,8 +56,8 @@ For entities to appear automatically in the card, they must:
 - Sync button: bare `mdi:refresh` icon (no border), spins during loading.
 
 ## Code Contracts
-- **Card**: `sci-fi-water-management` (extends [SciFiBaseCard](./03_base_classes.md#scifibasecard))
-- **Editor**: `sci-fi-water-management-editor` (extends [SciFiBaseEditor](./10_card_editors.md#scifibaseeditor))
+- **Card**: `sci-fi-water-management` (extends [SciFiBaseCard](../03_base_classes.md#scifibasecard))
+- **Editor**: `sci-fi-water-management-editor` (extends [SciFiBaseEditor](../10_card_editors.md#scifibaseeditor))
 - **Config Interface**: `SciFiWaterManagementConfig`
 
 ### Properties

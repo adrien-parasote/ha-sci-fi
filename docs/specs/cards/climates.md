@@ -117,7 +117,7 @@ An icon or a colour the configuration does not give, or gives empty, is the defa
 > l'ensemble des cas non joués de ces marques et refuse l'écart dans les deux
 > sens — un cas non marqué que rien ne cite, comme un cas marqué qu'un test porte.
 
-> Full test suite in [tests/cards/climates/](../../tests/cards/climates/#L1).
+> Full test suite in [tests/cards/climates/](../../../tests/cards/climates/#L1).
 
 | ID | Type | Description | Input | Expected Output |
 |---|---|---|---|---|

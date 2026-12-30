@@ -35,7 +35,6 @@ vi.mock('../../dev/modules/ha-connection.js', () => ({
   getLiveHass: () => null,
   getHaConnection: () => null,
   getHaAuth: () => null,
-  getCurrentLanguage: () => 'fr',
   setCurrentLanguage: vi.fn(),
 }));
 

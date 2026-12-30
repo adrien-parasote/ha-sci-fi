@@ -2,7 +2,7 @@
 
 > Document Type: Implementation
 > Covers: Full reconstruction of `sci-fi-vacuum` card to match `main` branch layout — animated sub-header icon traversing the card, header (name + fan speed + battery + mop_intensite), info sensors (current_clean_area + current_clean_duration), full-width map, actions bar (default buttons + shortcuts), and bottom device navigation.
-> Depends on: [Spec 05](./05_cards.md#sci-fi-vacuum), [Spec 03](./03_base_classes.md#L1)
+> Depends on: [Spec 05](../05_cards.md#sci-fi-vacuum), [Spec 03](../03_base_classes.md#L1)
 > ADR-005: Zero breaking YAML changes — all config fields in `SciFiVacuumEntry` and `SciFiVacuumConfig` frozen; `entity` (not `entity_id`), `mop_intensite` (FR spelling) preserved.
 
 ---
@@ -949,20 +949,20 @@ private _callShortcut(v: SciFiVacuumEntry, idx: number): void {
 
 | Reference | Location |
 |---|---|
-| Current vacuum card (to replace) | [sci-fi-vacuum.ts](../../src/cards/vacuum/sci-fi-vacuum.ts#L1) |
-| Vacuum config types (frozen) | [config.ts](../../src/cards/vacuum/config.ts#L1) |
+| Current vacuum card (to replace) | [sci-fi-vacuum.ts](../../../src/cards/vacuum/sci-fi-vacuum.ts#L1) |
+| Vacuum config types (frozen) | [config.ts](../../../src/cards/vacuum/config.ts#L1) |
 | Main branch card.js (reference) | 'git show main:src/cards/vacuum/card.js' |
 | Main branch style.js (reference) | 'git show main:src/cards/vacuum/style.js' |
 | Main branch vacuum_const.js | 'git show main:src/helpers/entities/vacuum/vacuum_const.js' |
-| Plugs card (sf-toast + styles.ts pattern) | [sci-fi-plugs.ts](../../src/cards/plugs/sci-fi-plugs.ts#L1) |
-| Plugs styles pattern | [plugs/styles.ts](../../src/cards/plugs/styles.ts#L1) |
-| Vehicle card (navigation pattern) | [sci-fi-vehicles.ts](../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
-| sf-button component | [sf-button.ts](../../src/components/buttons/sf-button.ts#L1) |
-| sf-icon component | [sf-icon/](../../src/components/sf-icon/#L1) |
-| sf-toast component | [sf-toast.ts](../../src/components/sf-toast.ts#L1) |
-| Common tokens | [styles/common.ts](../../src/styles/common.ts#L1) |
-| Existing vacuum tests | [sci-fi-vacuum.test.ts](../../tests/cards/vacuum/sci-fi-vacuum.test.ts#L1) |
-| Plugs spec (styles.ts + toast pattern) | [Spec 13](./13_plugs_card_design_update.md#L1) |
+| Plugs card (sf-toast + styles.ts pattern) | [sci-fi-plugs.ts](../../../src/cards/plugs/sci-fi-plugs.ts#L1) |
+| Plugs styles pattern | [plugs/styles.ts](../../../src/cards/plugs/styles.ts#L1) |
+| Vehicle card (navigation pattern) | [sci-fi-vehicles.ts](../../../src/cards/vehicles/sci-fi-vehicles.ts#L1) |
+| sf-button component | [sf-button.ts](../../../src/components/buttons/sf-button.ts#L1) |
+| sf-icon component | [sf-icon/](../../../src/components/sf-icon/#L1) |
+| sf-toast component | [sf-toast.ts](../../../src/components/sf-toast.ts#L1) |
+| Common tokens | [styles/common.ts](../../../src/styles/common.ts#L1) |
+| Existing vacuum tests | [sci-fi-vacuum.test.ts](../../../tests/cards/vacuum/sci-fi-vacuum.test.ts#L1) |
+| Plugs spec (styles.ts + toast pattern) | [Spec 13](./plugs.md#L1) |
 | Vehicle spec (navigation pattern) | [Spec 12](./vehicles.md#L1) |
-| Stove spec (styles.ts pattern) | [Spec 11](./11_stove_card_design_update.md#L1) |
+| Stove spec (styles.ts pattern) | [Spec 14](./stove.md#L1) |
 | Screenshots (main UX) | 'git show main:screenshot/vacuum.jpeg' |

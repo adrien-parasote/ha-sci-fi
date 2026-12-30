@@ -413,11 +413,6 @@ export function getHaAuth() {
   return haAuth;
 }
 
-/** @returns {string} Current language code */
-export function getCurrentLanguage() {
-  return currentLanguage;
-}
-
 /**
  * Set the current language code.
  * @param {string} lang

@@ -2,7 +2,7 @@
 
 > Document Type: Implementation
 > Covers: Feature-Water-History-01 (Unified activity and execution log shown in every accordion of the water card: the Automations accordion and each device accordion, each filtered to its own entities, as [water.md](./water.md) F-WATER-05 requires)
-> Depends on: [Spec 05](./05_cards.md#sci-fi-water-management), [Spec 03](./03_base_classes.md#L1)
+> Depends on: [Spec 05](../05_cards.md#sci-fi-water-management), [Spec 03](../03_base_classes.md#L1)
 >
 > **Arbitrage 2026-11-02 (bead `ha-sci-fi-enr`, décision utilisateur) : [water.md](./water.md) fait foi, le code la suit, et cette spec est alignée sur eux.** Fenêtre 7 jours, endpoint primaire `history/history_during_period` avec repli `logbook/get_events`, récupération au chargement du plancher : voir § 1. Les écarts du code que cette spec ne cache plus sont listés § Known Gaps, un bead chacun ; D12 (affichage hors ligne), un temps retiré, est résolu par le lot `water-offline`.
 
@@ -173,5 +173,5 @@ While `this.hass` is undefined the card calls nothing, shows no row and no loadi
 | Reference | Location |
 |---|---|
 | Base Water Card Spec | [water.md](./water.md#L1) |
-| Lovelace Card Spec | [05_cards.md#sci-fi-water-management](./05_cards.md#sci-fi-water-management) |
-| Common Styles Spec | [03_base_classes.md#L1](./03_base_classes.md#L1) |
+| Lovelace Card Spec | [05_cards.md#sci-fi-water-management](../05_cards.md#sci-fi-water-management) |
+| Common Styles Spec | [03_base_classes.md#L1](../03_base_classes.md#L1) |

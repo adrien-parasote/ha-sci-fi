@@ -74,8 +74,7 @@ règles le rendent lisible, et chacune est tenue par une garde de
 > 2. [strategic/blueprint.md](./strategic/blueprint.md) — strategy + ADR summary index (full ADRs in [docs/adr/](./adr/))
 > 3. [specs/05_cards.md](./specs/05_cards.md#blueprint-coverage) — full YAML contracts per card
 > 4. [guidelines.md](./guidelines.md) — complete card development and urbanization guide
-> 5. [`.agents/learnings.md`](../.agents/learnings.md) — 101 project-specific learnings (L012 to L120)
-> 6. [`docs/adr/`](./adr/) — 18 Architectural Decision Records (ADR-001 to ADR-018)
+> 5. [`docs/adr/`](./adr/) — 18 Architectural Decision Records (ADR-001 to ADR-018)
 
 ---
 
